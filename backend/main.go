@@ -3,7 +3,9 @@ package main
 import (
 	"GeoBingo/internal/cache"
 	"GeoBingo/internal/database"
+	"GeoBingo/internal/repository"
 	"context"
+	"fmt"
 	"log"
 
 	"github.com/joho/godotenv"
@@ -30,4 +32,13 @@ func main() {
 
 	defer dbPool.Close()
 	log.Println("PostgreSQL conectado")
+
+	countryRepository := repository.NewCountryRepository(dbPool)
+
+	pais, err := countryRepository.GetCountryByID(ctx, "BRA")
+	if err != nil {
+		log.Println("Erro na busca:", err)
+	} else {
+		fmt.Printf("Encontrado: %s - Continente: %s\n", pais.Name, pais.Continent)
+	}
 }
