@@ -15,15 +15,21 @@ import (
 )
 
 type jsonCountry struct {
-	ID             string   `json:"id"`
-	Name           nameInfo `json:"name"`
-	Geography      geoInfo  `json:"geography"`
-	Capital        *capInfo `json:"capital"`
-	Population     int64    `json:"population"`
-	Languages      []lang   `json:"languages"`
-	Currencies     []curr   `json:"currencies"`
-	GovernmentType string   `json:"government_type"`
-	Flag           flagInfo `json:"flag"`
+	ID             string          `json:"id"`
+	Name           nameInfo        `json:"name"`
+	Geography      geoInfo         `json:"geography"`
+	Capital        *capInfo        `json:"capital"`
+	Population     int64           `json:"population"`
+	Languages      []langInfo      `json:"languages"`
+	Currencies     []currInfo      `json:"currencies"`
+	GovernmentType string          `json:"government_type"`
+	Classification classInfo       `json:"classification"`
+	Flag           flagInfo        `json:"flag"`
+	Cars           carsInfo        `json:"cars"`
+	Timezones      []string        `json:"timezones"`
+	TLDs           []string        `json:"tlds"`
+	CallingCodes   []string        `json:"calling_codes"`
+	Memberships    map[string]bool `json:"memberships"`
 }
 
 type nameInfo struct {
@@ -32,30 +38,47 @@ type nameInfo struct {
 }
 
 type geoInfo struct {
-	Continent  string   `json:"continent"`
-	Region     string   `json:"region"`
-	Subregion  string   `json:"subregion"`
-	Landlocked bool     `json:"landlocked"`
-	Borders    []string `json:"borders"`
-	Area       struct {
-		Km2 float64 `json:"km2"`
-	} `json:"area"`
+	Continent   string    `json:"continent"`
+	Region      string    `json:"region"`
+	Subregion   string    `json:"subregion"`
+	Landlocked  bool      `json:"landlocked"`
+	Borders     []string  `json:"borders"`
+	Area        areaInfo  `json:"area"`
+	Coordinates coordInfo `json:"coordinates"`
+}
+
+type areaInfo struct {
+	Km2 float64 `json:"km2"`
+}
+
+type coordInfo struct {
+	Latitude  float64 `json:"latitude"`
+	Longitude float64 `json:"longitude"`
 }
 
 type capInfo struct {
 	Name string `json:"name"`
 }
 
-type lang struct {
+type langInfo struct {
 	Name string `json:"name"`
 }
 
-type curr struct {
+type currInfo struct {
 	Code string `json:"code"`
 }
 
 type flagInfo struct {
 	Emoji string `json:"emoji"`
+}
+
+type classInfo struct {
+	IsSovereign bool `json:"is_sovereign"`
+	UNMember    bool `json:"un_member"`
+}
+
+type carsInfo struct {
+	DrivingSide string `json:"driving_side"`
 }
 
 func RunSeeder(ctx context.Context, repo *repository.CountryRepository, filePath string) error {
@@ -82,10 +105,14 @@ func RunSeeder(ctx context.Context, repo *repository.CountryRepository, filePath
 	query := `
 		INSERT INTO countries (
 			id, name, official_name, continent, region, subregion, 
-			capital, population, area_km2, is_landlocked, 
-			government_type, flag_emoji, borders, languages, currencies
+			capital, population, area_km2, is_landlocked, is_independent,
+			is_un_member, driving_side, government_type, flag_emoji, 
+			borders, languages, currencies, timezones, tlds, 
+			calling_codes, memberships, latitude, longitude
 		) VALUES (
-			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15
+			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 
+			$12, $13, $14, $15, $16, $17, $18, $19, $20,
+			$21, $22, $23, $24
 		)
 		ON CONFLICT (id) DO NOTHING;
 	`
@@ -99,8 +126,10 @@ func RunSeeder(ctx context.Context, repo *repository.CountryRepository, filePath
 
 		batch.Queue(query,
 			c.ID, c.Name, c.OfficialName, c.Continent, c.Region, c.Subregion,
-			c.Capital, c.Population, c.AreaKm2, c.IsLandlocked,
-			c.GovernmentType, c.FlagEmoji, c.Borders, c.Languages, c.Currencies,
+			c.Capital, c.Population, c.AreaKm2, c.IsLandlocked, c.IsIndependent,
+			c.IsUNMember, c.DrivingSide, c.GovernmentType, c.FlagEmoji,
+			c.Borders, c.Languages, c.Currencies, c.Timezones, c.TLDs,
+			c.CallingCodes, c.Memberships, c.Latitude, c.Longitude,
 		)
 	}
 
@@ -110,11 +139,11 @@ func RunSeeder(ctx context.Context, repo *repository.CountryRepository, filePath
 	for i := 0; i < batch.Len(); i++ {
 		_, err := br.Exec()
 		if err != nil {
-			return fmt.Errorf("erro ao executar inserção no batch (index %d): %w", i, err)
+			return fmt.Errorf("erro na inserção do batch %d: %w", i, err)
 		}
 	}
 
-	log.Printf("Seeding concluído! %d países inseridos/verificados com sucesso.\n", batch.Len())
+	log.Printf("Seeding concluído com sucesso! %d países processados.\n", batch.Len())
 	return nil
 }
 
@@ -139,6 +168,13 @@ func mapJsonToModel(rc jsonCountry) models.Country {
 		borders = []string{}
 	}
 
+	var activeMemberships []string
+	for org, isActive := range rc.Memberships {
+		if isActive {
+			activeMemberships = append(activeMemberships, org)
+		}
+	}
+
 	return models.Country{
 		ID:             rc.ID,
 		Name:           rc.Name.Common,
@@ -150,10 +186,19 @@ func mapJsonToModel(rc jsonCountry) models.Country {
 		Population:     rc.Population,
 		AreaKm2:        rc.Geography.Area.Km2,
 		IsLandlocked:   rc.Geography.Landlocked,
+		IsIndependent:  rc.Classification.IsSovereign,
+		IsUNMember:     rc.Classification.UNMember,
+		DrivingSide:    rc.Cars.DrivingSide,
 		GovernmentType: rc.GovernmentType,
 		FlagEmoji:      rc.Flag.Emoji,
 		Borders:        borders,
 		Languages:      langs,
 		Currencies:     currs,
+		Timezones:      rc.Timezones,
+		TLDs:           rc.TLDs,
+		CallingCodes:   rc.CallingCodes,
+		Memberships:    activeMemberships,
+		Latitude:       rc.Geography.Coordinates.Latitude,
+		Longitude:      rc.Geography.Coordinates.Longitude,
 	}
 }

@@ -10,10 +10,19 @@ type Country struct {
 	Capital        string
 	Population     int64
 	AreaKm2        float64
+	Latitude       float64
+	Longitude      float64
 	IsLandlocked   bool
+	IsIndependent  bool
+	IsUNMember     bool
+	DrivingSide    string
 	GovernmentType string
 	FlagEmoji      string
 	Borders        []string
 	Languages      []string
 	Currencies     []string
+	Timezones      []string
+	TLDs           []string
+	CallingCodes   []string
+	Memberships    []string
 }

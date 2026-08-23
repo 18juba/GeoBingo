@@ -23,8 +23,10 @@ func (r *CountryRepository) GetCountryByID(ctx context.Context, id string) (*mod
 	query := `
 		SELECT 
 			id, name, official_name, continent, region, subregion, 
-			capital, population, area_km2, is_landlocked, 
-			government_type, flag_emoji, borders, languages, currencies
+			capital, population, area_km2, latitude, longitude, 
+			is_landlocked, is_independent, is_un_member, driving_side, 
+			government_type, flag_emoji, borders, languages, currencies, 
+			timezones, tlds, calling_codes, memberships
 		FROM countries 
 		WHERE id = $1
 	`
@@ -33,8 +35,10 @@ func (r *CountryRepository) GetCountryByID(ctx context.Context, id string) (*mod
 
 	err := r.db.QueryRow(ctx, query, id).Scan(
 		&c.ID, &c.Name, &c.OfficialName, &c.Continent, &c.Region, &c.Subregion,
-		&c.Capital, &c.Population, &c.AreaKm2, &c.IsLandlocked,
+		&c.Capital, &c.Population, &c.AreaKm2, &c.Latitude, &c.Longitude,
+		&c.IsLandlocked, &c.IsIndependent, &c.IsUNMember, &c.DrivingSide,
 		&c.GovernmentType, &c.FlagEmoji, &c.Borders, &c.Languages, &c.Currencies,
+		&c.Timezones, &c.TLDs, &c.CallingCodes, &c.Memberships,
 	)
 
 	if err != nil {
