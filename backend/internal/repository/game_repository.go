@@ -166,6 +166,12 @@ func categoryCondition(category models.Category, parameter int) (string, any, er
 	case "landlocked":
 		value, err := strconv.ParseBool(category.RuleValue)
 		return "is_landlocked = " + placeholder, value, err
+	case "border_count_min":
+		value, err := strconv.Atoi(category.RuleValue)
+		return "COALESCE(cardinality(borders), 0) >= " + placeholder, value, err
+	case "timezone_count_min":
+		value, err := strconv.Atoi(category.RuleValue)
+		return "COALESCE(cardinality(timezones), 0) >= " + placeholder, value, err
 	case "population_min", "population_max":
 		value, err := strconv.ParseInt(category.RuleValue, 10, 64)
 		operator := ">="
