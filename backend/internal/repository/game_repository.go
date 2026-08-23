@@ -1,0 +1,196 @@
+package repository
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strconv"
+	"strings"
+	"time"
+
+	"GeoBingo/internal/models"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+var (
+	ErrBoardNotFound   = errors.New("tabuleiro não encontrado")
+	ErrCountryNotFound = errors.New("país não encontrado")
+)
+
+type GameRepository struct {
+	db *pgxpool.Pool
+}
+
+func NewGameRepository(db *pgxpool.Pool) *GameRepository {
+	return &GameRepository{db: db}
+}
+
+func (r *GameRepository) GetActiveCategories(ctx context.Context) ([]models.Category, error) {
+	rows, err := r.db.Query(ctx, `
+		SELECT id, slug, label, group_key, rule_type, rule_value
+		FROM categories WHERE is_active ORDER BY id`)
+	if err != nil {
+		return nil, fmt.Errorf("erro ao buscar categorias: %w", err)
+	}
+	defer rows.Close()
+
+	categories, err := pgx.CollectRows(rows, pgx.RowToStructByPos[models.Category])
+	if err != nil {
+		return nil, fmt.Errorf("erro ao ler categorias: %w", err)
+	}
+	return categories, nil
+}
+
+func (r *GameRepository) CandidateCountryIDs(ctx context.Context, first, second models.Category) ([]string, error) {
+	firstSQL, firstArg, err := categoryCondition(first, 1)
+	if err != nil {
+		return nil, err
+	}
+	secondSQL, secondArg, err := categoryCondition(second, 2)
+	if err != nil {
+		return nil, err
+	}
+
+	query := `SELECT id FROM countries WHERE is_independent AND (` + firstSQL + `) AND (` + secondSQL + `) ORDER BY id`
+	rows, err := r.db.Query(ctx, query, firstArg, secondArg)
+	if err != nil {
+		return nil, fmt.Errorf("erro ao buscar interseção de categorias: %w", err)
+	}
+	defer rows.Close()
+
+	ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return nil, fmt.Errorf("erro ao ler países candidatos: %w", err)
+	}
+	return ids, nil
+}
+
+func (r *GameRepository) SaveDailyBoard(ctx context.Context, date time.Time, rowIDs, columnIDs []int64) (*models.DailyBoard, error) {
+	_, err := r.db.Exec(ctx, `
+		INSERT INTO daily_boards (play_date, row_category_ids, column_category_ids)
+		VALUES ($1, $2, $3) ON CONFLICT (play_date) DO NOTHING`, date, rowIDs, columnIDs)
+	if err != nil {
+		return nil, fmt.Errorf("erro ao salvar tabuleiro: %w", err)
+	}
+	return r.GetDailyBoardByDate(ctx, date)
+}
+
+func (r *GameRepository) GetDailyBoardByDate(ctx context.Context, date time.Time) (*models.DailyBoard, error) {
+	var board models.DailyBoard
+	var rowIDs, columnIDs []int64
+	err := r.db.QueryRow(ctx, `
+		SELECT id, play_date, row_category_ids, column_category_ids, created_at
+		FROM daily_boards WHERE play_date = $1`, date).Scan(
+		&board.ID, &board.PlayDate, &rowIDs, &columnIDs, &board.CreatedAt,
+	)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrBoardNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("erro ao buscar tabuleiro: %w", err)
+	}
+
+	board.RowCategories, err = r.categoriesByIDs(ctx, rowIDs)
+	if err != nil {
+		return nil, err
+	}
+	board.ColumnCategories, err = r.categoriesByIDs(ctx, columnIDs)
+	if err != nil {
+		return nil, err
+	}
+	return &board, nil
+}
+
+func (r *GameRepository) categoriesByIDs(ctx context.Context, ids []int64) ([]models.Category, error) {
+	rows, err := r.db.Query(ctx, `
+		SELECT id, slug, label, group_key, rule_type, rule_value
+		FROM categories WHERE id = ANY($1)`, ids)
+	if err != nil {
+		return nil, fmt.Errorf("erro ao buscar categorias do tabuleiro: %w", err)
+	}
+	defer rows.Close()
+
+	items, err := pgx.CollectRows(rows, pgx.RowToStructByPos[models.Category])
+	if err != nil {
+		return nil, fmt.Errorf("erro ao ler categorias do tabuleiro: %w", err)
+	}
+	byID := make(map[int64]models.Category, len(items))
+	for _, item := range items {
+		byID[item.ID] = item
+	}
+	ordered := make([]models.Category, 0, len(ids))
+	for _, id := range ids {
+		category, ok := byID[id]
+		if !ok {
+			return nil, fmt.Errorf("categoria %d do tabuleiro não existe", id)
+		}
+		ordered = append(ordered, category)
+	}
+	return ordered, nil
+}
+
+func (r *GameRepository) CountryMatches(ctx context.Context, countryID string, first, second models.Category) (bool, error) {
+	firstSQL, firstArg, err := categoryCondition(first, 2)
+	if err != nil {
+		return false, err
+	}
+	secondSQL, secondArg, err := categoryCondition(second, 3)
+	if err != nil {
+		return false, err
+	}
+	query := `SELECT COALESCE(is_independent AND (` + firstSQL + `) AND (` + secondSQL + `), FALSE) FROM countries WHERE id = $1`
+	var matches bool
+	if err := r.db.QueryRow(ctx, query, strings.ToUpper(countryID), firstArg, secondArg).Scan(&matches); errors.Is(err, pgx.ErrNoRows) {
+		return false, ErrCountryNotFound
+	} else if err != nil {
+		return false, fmt.Errorf("erro ao validar país: %w", err)
+	}
+	return matches, nil
+}
+
+func categoryCondition(category models.Category, parameter int) (string, any, error) {
+	placeholder := "$" + strconv.Itoa(parameter)
+	switch category.RuleType {
+	case "continent":
+		return "continent = " + placeholder, category.RuleValue, nil
+	case "language":
+		return placeholder + " = ANY(languages)", category.RuleValue, nil
+	case "currency":
+		return placeholder + " = ANY(currencies)", category.RuleValue, nil
+	case "membership":
+		return placeholder + " = ANY(memberships)", category.RuleValue, nil
+	case "driving_side":
+		return "driving_side = " + placeholder, category.RuleValue, nil
+	case "landlocked":
+		value, err := strconv.ParseBool(category.RuleValue)
+		return "is_landlocked = " + placeholder, value, err
+	case "population_min", "population_max":
+		value, err := strconv.ParseInt(category.RuleValue, 10, 64)
+		operator := ">="
+		if category.RuleType == "population_max" {
+			operator = "<"
+		}
+		return "population " + operator + " " + placeholder, value, err
+	case "area_min", "area_max":
+		value, err := strconv.ParseFloat(category.RuleValue, 64)
+		operator := ">="
+		if category.RuleType == "area_max" {
+			operator = "<"
+		}
+		return "area_km2 " + operator + " " + placeholder, value, err
+	case "latitude_sign", "longitude_sign":
+		column := "latitude"
+		if category.RuleType == "longitude_sign" {
+			column = "longitude"
+		}
+		if category.RuleValue == "positive" {
+			return column + " >= " + placeholder, float64(0), nil
+		}
+		if category.RuleValue == "negative" {
+			return column + " < " + placeholder, float64(0), nil
+		}
+	}
+	return "", nil, fmt.Errorf("tipo de regra de categoria inválido: %q", category.RuleType)
+}
