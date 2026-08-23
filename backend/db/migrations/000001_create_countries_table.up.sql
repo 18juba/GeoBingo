@@ -16,6 +16,9 @@ CREATE TABLE countries (
     driving_side VARCHAR(10),
     government_type VARCHAR(150),
     flag_emoji VARCHAR(20),
+    flag_svg VARCHAR(255),
+    dominant_color VARCHAR(15),
+    prominent_color VARCHAR(15),
     borders VARCHAR(3)[],
     languages VARCHAR(100)[],
     currencies VARCHAR(50)[],
@@ -32,6 +35,8 @@ CREATE INDEX idx_countries_is_independent ON countries(is_independent);
 CREATE INDEX idx_countries_is_un_member ON countries(is_un_member);
 CREATE INDEX idx_countries_latitude ON countries(latitude);
 CREATE INDEX idx_countries_longitude ON countries(longitude);
+CREATE INDEX idx_countries_dominant_color ON countries(dominant_color);
+CREATE INDEX idx_countries_prominent_color ON countries(prominent_color);
 
 CREATE INDEX idx_countries_borders ON countries USING GIN (borders);
 CREATE INDEX idx_countries_languages ON countries USING GIN (languages);

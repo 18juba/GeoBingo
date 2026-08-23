@@ -69,7 +69,10 @@ type currInfo struct {
 }
 
 type flagInfo struct {
-	Emoji string `json:"emoji"`
+	Emoji          string `json:"emoji"`
+	SVG            string `json:"svg"`
+	DominantColor  string `json:"dominant_color"`
+	ProminentColor string `json:"prominent_color"`
 }
 
 type classInfo struct {
@@ -107,12 +110,13 @@ func RunSeeder(ctx context.Context, repo *repository.CountryRepository, filePath
 			id, name, official_name, continent, region, subregion, 
 			capital, population, area_km2, is_landlocked, is_independent,
 			is_un_member, driving_side, government_type, flag_emoji, 
+			flag_svg, dominant_color, prominent_color,
 			borders, languages, currencies, timezones, tlds, 
 			calling_codes, memberships, latitude, longitude
 		) VALUES (
 			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 
 			$12, $13, $14, $15, $16, $17, $18, $19, $20,
-			$21, $22, $23, $24
+			$21, $22, $23, $24, $25, $26, $27
 		)
 		ON CONFLICT (id) DO NOTHING;
 	`
@@ -128,6 +132,7 @@ func RunSeeder(ctx context.Context, repo *repository.CountryRepository, filePath
 			c.ID, c.Name, c.OfficialName, c.Continent, c.Region, c.Subregion,
 			c.Capital, c.Population, c.AreaKm2, c.IsLandlocked, c.IsIndependent,
 			c.IsUNMember, c.DrivingSide, c.GovernmentType, c.FlagEmoji,
+			c.FlagSVG, c.DominantColor, c.ProminentColor,
 			c.Borders, c.Languages, c.Currencies, c.Timezones, c.TLDs,
 			c.CallingCodes, c.Memberships, c.Latitude, c.Longitude,
 		)
@@ -191,6 +196,9 @@ func mapJsonToModel(rc jsonCountry) models.Country {
 		DrivingSide:    rc.Cars.DrivingSide,
 		GovernmentType: rc.GovernmentType,
 		FlagEmoji:      rc.Flag.Emoji,
+		FlagSVG:        rc.Flag.SVG,
+		DominantColor:  rc.Flag.DominantColor,
+		ProminentColor: rc.Flag.ProminentColor,
 		Borders:        borders,
 		Languages:      langs,
 		Currencies:     currs,

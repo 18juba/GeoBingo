@@ -18,6 +18,9 @@ type Country struct {
 	DrivingSide    string
 	GovernmentType string
 	FlagEmoji      string
+	FlagSVG        string
+	DominantColor  string
+	ProminentColor string
 	Borders        []string
 	Languages      []string
 	Currencies     []string
