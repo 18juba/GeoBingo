@@ -25,6 +25,7 @@ var (
 	ErrInvalidDate    = errors.New("data deve estar no formato AAAA-MM-DD")
 	ErrInvalidCell    = errors.New("linha e coluna devem estar entre 0 e 2")
 	ErrInvalidCountry = errors.New("código do país deve ter 3 letras")
+	ErrInvalidMatrix  = errors.New("a matriz enviada deve ser exatamente 3x3")
 )
 
 type boardRepository interface {
@@ -249,4 +250,53 @@ func distinctGroups(categories []models.Category) int {
 		groups[category.GroupKey] = struct{}{}
 	}
 	return len(groups)
+}
+
+func (s *BoardService) CheckFullBoard(ctx context.Context, dateString string, submission models.BoardSubmission) (models.BoardValidationResult, error) {
+	date, err := parseDate(dateString)
+	if err != nil {
+		return models.BoardValidationResult{}, err
+	}
+
+	if len(submission.Matrix) != models.BoardSize {
+		return models.BoardValidationResult{}, ErrInvalidMatrix
+	}
+
+	board, err := s.repo.GetDailyBoardByDate(ctx, date)
+	if err != nil {
+		return models.BoardValidationResult{}, err
+	}
+
+	usedCountries := make(map[string]bool)
+
+	for r := 0; r < models.BoardSize; r++ {
+		if len(submission.Matrix[r]) != models.BoardSize {
+			return models.BoardValidationResult{}, ErrInvalidMatrix
+		}
+
+		for c := 0; c < models.BoardSize; c++ {
+			countryID := strings.ToUpper(strings.TrimSpace(submission.Matrix[r][c]))
+
+			if len(countryID) != 3 {
+				return models.BoardValidationResult{}, ErrInvalidCountry
+			}
+
+			// Em GeoBingo não se pode repetir o mesmo país no tabuleiro
+			if usedCountries[countryID] {
+				return models.BoardValidationResult{Won: false}, nil
+			}
+			usedCountries[countryID] = true
+
+			correct, err := s.repo.CountryMatches(ctx, countryID, board.RowCategories[r], board.ColumnCategories[c])
+			if err != nil {
+				return models.BoardValidationResult{}, err
+			}
+
+			if !correct {
+				return models.BoardValidationResult{Won: false}, nil
+			}
+		}
+	}
+
+	return models.BoardValidationResult{Won: true}, nil
 }

@@ -12,7 +12,8 @@ func New(address string, boardHandler *handler.BoardHandler) *http.Server {
 	mux.HandleFunc("GET /health", handler.Health)
 	mux.HandleFunc("GET /boards/today", boardHandler.Today)
 	mux.HandleFunc("GET /boards/{date}", boardHandler.ByDate)
-	mux.HandleFunc("POST /boards/{date}/guesses", boardHandler.Guess)
+	mux.HandleFunc("POST /boards/{date}/guesses", boardHandler.Guesses)
+	mux.HandleFunc("POST /boards/{date}/validate", boardHandler.ValidateBoard)
 
 	return &http.Server{
 		Addr:              address,

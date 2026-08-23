@@ -30,3 +30,11 @@ type Guess struct {
 type GuessResult struct {
 	Correct bool `json:"correct"`
 }
+
+type BoardSubmission struct {
+	Matrix [][]string `json:"matrix"`
+}
+
+type BoardValidationResult struct {
+	Won bool `json:"won"`
+}

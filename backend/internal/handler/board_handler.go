@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 
@@ -18,6 +19,7 @@ type boardService interface {
 	GetTodayBoard(context.Context) (*models.DailyBoard, error)
 	GetBoardByDate(context.Context, string) (*models.DailyBoard, error)
 	CheckGuess(context.Context, string, models.Guess) (models.GuessResult, error)
+	CheckFullBoard(context.Context, string, models.BoardSubmission) (models.BoardValidationResult, error)
 }
 
 type BoardHandler struct {
@@ -46,7 +48,7 @@ func (h *BoardHandler) ByDate(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, board)
 }
 
-func (h *BoardHandler) Guess(w http.ResponseWriter, r *http.Request) {
+func (h *BoardHandler) Guesses(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxGuessBodyBytes)
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
@@ -92,5 +94,41 @@ func writeServiceError(w http.ResponseWriter, err error) {
 		writeError(w, http.StatusNotFound, err.Error())
 	default:
 		writeError(w, http.StatusInternalServerError, "erro interno do servidor")
+	}
+}
+
+func (h *BoardHandler) ValidateBoard(w http.ResponseWriter, r *http.Request) {
+	date := r.PathValue("date")
+
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+
+	var submission models.BoardSubmission
+	if err := decoder.Decode(&submission); err != nil {
+		http.Error(w, `{"error": "corpo da requisição inválido"}`, http.StatusBadRequest)
+		return
+	}
+
+	result, err := h.service.CheckFullBoard(r.Context(), date, submission)
+	if err != nil {
+		if errors.Is(err, repository.ErrBoardNotFound) {
+			http.Error(w, `{"error": "tabuleiro não encontrado para esta data"}`, http.StatusNotFound)
+			return
+		}
+
+		if errors.Is(err, service.ErrInvalidDate) ||
+			errors.Is(err, service.ErrInvalidCountry) ||
+			errors.Is(err, service.ErrInvalidMatrix) {
+			http.Error(w, fmt.Sprintf(`{"error": "%s"}`, err.Error()), http.StatusBadRequest)
+			return
+		}
+
+		http.Error(w, `{"error": "erro interno no servidor"}`, http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(result); err != nil {
+		http.Error(w, `{"error": "erro interno no servidor"}`, http.StatusInternalServerError)
 	}
 }
