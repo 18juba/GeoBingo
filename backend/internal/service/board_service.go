@@ -55,6 +55,15 @@ func (s *BoardService) GenerateNextDailyBoard(ctx context.Context) (*models.Dail
 	return s.GenerateDailyBoard(ctx, dateOnly(now))
 }
 
+func (s *BoardService) GetTodayBoard(ctx context.Context) (*models.DailyBoard, error) {
+	today := dateOnly(time.Now().In(s.location))
+	board, err := s.GetBoardByDate(ctx, today.Format("2006-01-02"))
+	if errors.Is(err, repository.ErrBoardNotFound) {
+		return s.GenerateDailyBoard(ctx, today)
+	}
+	return board, err
+}
+
 func (s *BoardService) GenerateDailyBoard(ctx context.Context, date time.Time) (*models.DailyBoard, error) {
 	date = dateOnly(date)
 	if existing, err := s.repo.GetDailyBoardByDate(ctx, date); err == nil {
