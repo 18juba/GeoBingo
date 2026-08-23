@@ -5,13 +5,18 @@ import (
 	"GeoBingo/internal/database"
 	"GeoBingo/internal/repository"
 	"context"
-	"fmt"
 	"log"
+	"os"
+
+	"flag"
 
 	"github.com/joho/godotenv"
 )
 
 func main() {
+	seedFlag := flag.Bool("seed", false, "Roda o script para popular o banco de dados e sai")
+	flag.Parse()
+
 	if err := godotenv.Load(); err != nil {
 		log.Println(".env não encontrado, usando variáveis do sistema.")
 	}
@@ -35,10 +40,11 @@ func main() {
 
 	countryRepository := repository.NewCountryRepository(dbPool)
 
-	pais, err := countryRepository.GetCountryByID(ctx, "BRA")
-	if err != nil {
-		log.Println("Erro na busca:", err)
-	} else {
-		fmt.Printf("Encontrado: %s - Continente: %s\n", pais.Name, pais.Continent)
+	if *seedFlag {
+		err := database.RunSeeder(ctx, countryRepository, os.Getenv("COUNTRIES_JSON_PATH"))
+		if err != nil {
+			log.Fatalf("Falha no Seeder: %v", err)
+		}
+		os.Exit(0)
 	}
 }

@@ -21,7 +21,10 @@ func NewCountryRepository(db *pgxpool.Pool) *CountryRepository {
 
 func (r *CountryRepository) GetCountryByID(ctx context.Context, id string) (*models.Country, error) {
 	query := `
-		SELECT id, name, continent
+		SELECT 
+			id, name, official_name, continent, region, subregion, 
+			capital, population, area_km2, is_landlocked, 
+			government_type, flag_emoji, borders, languages, currencies
 		FROM countries 
 		WHERE id = $1
 	`
@@ -29,9 +32,9 @@ func (r *CountryRepository) GetCountryByID(ctx context.Context, id string) (*mod
 	var c models.Country
 
 	err := r.db.QueryRow(ctx, query, id).Scan(
-		&c.ID,
-		&c.Name,
-		&c.Continent,
+		&c.ID, &c.Name, &c.OfficialName, &c.Continent, &c.Region, &c.Subregion,
+		&c.Capital, &c.Population, &c.AreaKm2, &c.IsLandlocked,
+		&c.GovernmentType, &c.FlagEmoji, &c.Borders, &c.Languages, &c.Currencies,
 	)
 
 	if err != nil {
@@ -39,4 +42,8 @@ func (r *CountryRepository) GetCountryByID(ctx context.Context, id string) (*mod
 	}
 
 	return &c, nil
+}
+
+func (r *CountryRepository) GetDB() *pgxpool.Pool {
+	return r.db
 }
