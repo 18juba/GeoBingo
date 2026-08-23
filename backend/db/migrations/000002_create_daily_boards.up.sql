@@ -50,4 +50,8 @@ INSERT INTO categories (slug, label, group_key, rule_type, rule_value) VALUES
     ('population-10m', 'Mais de 10 milhões de habitantes', 'population', 'population_min', '10000000'),
     ('population-under-10m', 'Menos de 10 milhões de habitantes', 'population', 'population_max', '10000000'),
     ('area-500k', 'Área maior que 500 mil km²', 'area', 'area_min', '500000'),
-    ('area-under-500k', 'Área menor que 500 mil km²', 'area', 'area_max', '500000');
+    ('area-under-500k', 'Área menor que 500 mil km²', 'area', 'area_max', '500000'),
+    ('borders-5-plus', 'Faz fronteira com 5 ou mais países', 'borders', 'border_count_min', '5'),
+    ('borders-8-plus', 'Faz fronteira com 8 ou mais países', 'borders', 'border_count_min', '8'),
+    ('timezones-3-plus', 'Abrange 3 ou mais fusos horários', 'timezones', 'timezone_count_min', '3'),
+    ('timezones-5-plus', 'Abrange 5 ou mais fusos horários', 'timezones', 'timezone_count_min', '5');   
