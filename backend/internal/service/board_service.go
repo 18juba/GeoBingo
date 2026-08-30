@@ -19,6 +19,7 @@ import (
 const (
 	defaultGenerationAttempts = 1000
 	minimumCellCandidates     = 2
+	defaultGameMode           = "geography"
 )
 
 var (
@@ -54,14 +55,23 @@ type BoardService struct {
 	repo     boardRepository
 	redis    *redis.Client
 	location *time.Location
+	mode     string
 }
 
 func NewBoardService(repo *repository.GameRepository, redisClient *redis.Client, location *time.Location) *BoardService {
+	return NewBoardServiceWithMode(repo, redisClient, location, defaultGameMode)
+}
+
+func NewBoardServiceWithMode(repo *repository.GameRepository, redisClient *redis.Client, location *time.Location, mode string) *BoardService {
 	if location == nil {
 		location = time.UTC
 	}
+	mode = strings.TrimSpace(mode)
+	if mode == "" {
+		mode = defaultGameMode
+	}
 	return &BoardService{
-		repo: repo, redis: redisClient, location: location,
+		repo: repo, redis: redisClient, location: location, mode: mode,
 	}
 }
 
@@ -125,7 +135,7 @@ func (s *BoardService) GetBoardByDate(ctx context.Context, dateString string) (*
 	if err != nil {
 		return nil, err
 	}
-	key := boardCacheKey(date)
+	key := s.cacheKey(date)
 	if s.redis != nil {
 		if value, err := s.redis.Get(ctx, key).Bytes(); err == nil {
 			var board models.DailyBoard
@@ -231,7 +241,7 @@ func (s *BoardService) cacheBoard(ctx context.Context, board *models.DailyBoard,
 	}
 	value, err := json.Marshal(board)
 	if err == nil {
-		_ = s.redis.Set(ctx, boardCacheKey(board.PlayDate), value, ttl).Err()
+		_ = s.redis.Set(ctx, s.cacheKey(board.PlayDate), value, ttl).Err()
 	}
 }
 
@@ -248,7 +258,17 @@ func dateOnly(value time.Time) time.Time {
 	return time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
 }
 
-func boardCacheKey(date time.Time) string { return "board:" + date.Format("2006-01-02") }
+func (s *BoardService) cacheKey(date time.Time) string {
+	mode := s.mode
+	if mode == "" {
+		mode = defaultGameMode
+	}
+	return boardCacheKey(mode, date)
+}
+
+func boardCacheKey(mode string, date time.Time) string {
+	return "board:" + mode + ":" + date.Format("2006-01-02")
+}
 
 func categoryIDs(categories []models.Category) []int64 {
 	ids := make([]int64, len(categories))
