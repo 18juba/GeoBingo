@@ -26,6 +26,16 @@ type BoardHandler struct {
 	service boardService
 }
 
+type cellErrorResponse struct {
+	Row    int `json:"row"`
+	Column int `json:"column"`
+}
+
+type invalidBoardCountryResponse struct {
+	Error string             `json:"error"`
+	Cell  cellErrorResponse `json:"cell"`
+}
+
 func NewBoardHandler(boardService boardService) *BoardHandler {
 	return &BoardHandler{service: boardService}
 }
@@ -111,6 +121,17 @@ func (h *BoardHandler) ValidateBoard(w http.ResponseWriter, r *http.Request) {
 
 	result, err := h.service.CheckFullBoard(r.Context(), date, submission)
 	if err != nil {
+		var invalidCountryError *service.InvalidBoardCountryError
+		if errors.As(err, &invalidCountryError) {
+			writeJSON(w, http.StatusBadRequest, invalidBoardCountryResponse{
+				Error: invalidCountryError.Error(),
+				Cell: cellErrorResponse{
+					Row: invalidCountryError.Row, Column: invalidCountryError.Column,
+				},
+			})
+			return
+		}
+
 		if errors.Is(err, repository.ErrBoardNotFound) {
 			http.Error(w, `{"error": "tabuleiro não encontrado para esta data"}`, http.StatusNotFound)
 			return

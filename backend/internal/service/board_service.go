@@ -28,6 +28,20 @@ var (
 	ErrInvalidMatrix  = errors.New("a matriz enviada deve ser exatamente 3x3")
 )
 
+type InvalidBoardCountryError struct {
+	Row       int
+	Column    int
+	CountryID string
+}
+
+func (e *InvalidBoardCountryError) Error() string {
+	return fmt.Sprintf("país %q não encontrado", e.CountryID)
+}
+
+func (e *InvalidBoardCountryError) Unwrap() error {
+	return repository.ErrCountryNotFound
+}
+
 type boardRepository interface {
 	GetActiveCategories(context.Context) ([]models.Category, error)
 	CandidateCountryIDs(context.Context, models.Category, models.Category) ([]string, error)
@@ -268,6 +282,8 @@ func (s *BoardService) CheckFullBoard(ctx context.Context, dateString string, su
 	}
 
 	usedCountries := make(map[string]bool)
+	won := true
+	var firstInvalidCountry *InvalidBoardCountryError
 
 	for r := 0; r < models.BoardSize; r++ {
 		if len(submission.Matrix[r]) != models.BoardSize {
@@ -283,20 +299,33 @@ func (s *BoardService) CheckFullBoard(ctx context.Context, dateString string, su
 
 			// Em GeoBingo não se pode repetir o mesmo país no tabuleiro
 			if usedCountries[countryID] {
-				return models.BoardValidationResult{Won: false}, nil
+				won = false
+			} else {
+				usedCountries[countryID] = true
 			}
-			usedCountries[countryID] = true
 
 			correct, err := s.repo.CountryMatches(ctx, countryID, board.RowCategories[r], board.ColumnCategories[c])
 			if err != nil {
+				if errors.Is(err, repository.ErrCountryNotFound) {
+					if firstInvalidCountry == nil {
+						firstInvalidCountry = &InvalidBoardCountryError{
+							Row: r, Column: c, CountryID: countryID,
+						}
+					}
+					won = false
+					continue
+				}
 				return models.BoardValidationResult{}, err
 			}
 
 			if !correct {
-				return models.BoardValidationResult{Won: false}, nil
+				won = false
 			}
 		}
 	}
 
-	return models.BoardValidationResult{Won: true}, nil
+	if firstInvalidCountry != nil {
+		return models.BoardValidationResult{}, firstInvalidCountry
+	}
+	return models.BoardValidationResult{Won: won}, nil
 }
