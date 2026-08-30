@@ -37,10 +37,12 @@ func main() {
 
 	redisClient, err := cache.NewRedisClient(ctx)
 	if err != nil {
-		log.Fatalf("Falha crítica no Redis: %v", err)
+		log.Printf("Redis indisponível; seguindo sem cache: %v", err)
+		redisClient = nil
+	} else {
+		defer redisClient.Close()
+		log.Println("Redis conectado")
 	}
-	defer redisClient.Close()
-	log.Println("Redis conectado")
 
 	dbPool, err := database.NewPostgresPool(ctx)
 	if err != nil {

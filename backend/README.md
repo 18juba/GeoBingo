@@ -4,7 +4,10 @@
 
 Crie um arquivo `.env` na raiz do backend e baseie-se no `.env.example`.
 
-## 2. Instalar e rodar o Redis
+## 2. Instalar e rodar o Redis (opcional)
+
+O Redis é utilizado apenas como cache. Se ele não estiver configurado ou disponível,
+a API continua funcionando normalmente consultando o PostgreSQL.
 
 Utilize o comando abaixo:
 
