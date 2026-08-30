@@ -13,7 +13,7 @@ import (
 	"GeoBingo/internal/service"
 )
 
-const maxGuessBodyBytes = 4 << 10
+const maxJSONBodyBytes = 4 << 10
 
 type boardService interface {
 	GetTodayBoard(context.Context) (*models.DailyBoard, error)
@@ -59,17 +59,17 @@ func (h *BoardHandler) ByDate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *BoardHandler) Guesses(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, maxGuessBodyBytes)
+	r.Body = http.MaxBytesReader(w, r.Body, maxJSONBodyBytes)
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
 
 	var guess models.Guess
 	if err := decoder.Decode(&guess); err != nil {
-		writeError(w, http.StatusBadRequest, "corpo JSON inválido")
+		writeError(w, http.StatusBadRequest, requestBodyErrorMessage(err, "corpo JSON inválido"))
 		return
 	}
 	if err := ensureSingleJSONValue(decoder); err != nil {
-		writeError(w, http.StatusBadRequest, "o corpo deve conter um único objeto JSON")
+		writeError(w, http.StatusBadRequest, requestBodyErrorMessage(err, "o corpo deve conter um único objeto JSON"))
 		return
 	}
 
@@ -93,6 +93,14 @@ func ensureSingleJSONValue(decoder *json.Decoder) error {
 	return err
 }
 
+func requestBodyErrorMessage(err error, fallback string) string {
+	var maxBytesError *http.MaxBytesError
+	if errors.As(err, &maxBytesError) {
+		return fmt.Sprintf("o corpo da requisição excede o limite de %d bytes", maxJSONBodyBytes)
+	}
+	return fallback
+}
+
 func writeServiceError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, service.ErrInvalidDate),
@@ -109,13 +117,18 @@ func writeServiceError(w http.ResponseWriter, err error) {
 
 func (h *BoardHandler) ValidateBoard(w http.ResponseWriter, r *http.Request) {
 	date := r.PathValue("date")
+	r.Body = http.MaxBytesReader(w, r.Body, maxJSONBodyBytes)
 
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
 
 	var submission models.BoardSubmission
 	if err := decoder.Decode(&submission); err != nil {
-		http.Error(w, `{"error": "corpo da requisição inválido"}`, http.StatusBadRequest)
+		writeError(w, http.StatusBadRequest, requestBodyErrorMessage(err, "corpo da requisição inválido"))
+		return
+	}
+	if err := ensureSingleJSONValue(decoder); err != nil {
+		writeError(w, http.StatusBadRequest, requestBodyErrorMessage(err, "o corpo deve conter um único objeto JSON"))
 		return
 	}
 
