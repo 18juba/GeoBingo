@@ -11,14 +11,21 @@ type Category struct {
 	GroupKey  string `json:"group_key"`
 	RuleType  string `json:"-"`
 	RuleValue string `json:"-"`
+	GameMode  string `json:"-"`
 }
 
 type DailyBoard struct {
 	ID               int64      `json:"id"`
+	GameMode         string     `json:"game_mode"`
 	PlayDate         time.Time  `json:"play_date"`
 	RowCategories    []Category `json:"rows"`
 	ColumnCategories []Category `json:"columns"`
 	CreatedAt        time.Time  `json:"created_at"`
+}
+
+type AvailableBoardDates struct {
+	GameMode string   `json:"game_mode"`
+	Dates    []string `json:"dates"`
 }
 
 type Guess struct {

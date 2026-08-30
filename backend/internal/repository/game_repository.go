@@ -27,10 +27,10 @@ func NewGameRepository(db *pgxpool.Pool) *GameRepository {
 	return &GameRepository{db: db}
 }
 
-func (r *GameRepository) GetActiveCategories(ctx context.Context) ([]models.Category, error) {
+func (r *GameRepository) GetActiveCategories(ctx context.Context, gameMode string) ([]models.Category, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT id, slug, label, group_key, rule_type, rule_value
-		FROM categories WHERE is_active ORDER BY id`)
+		SELECT id, slug, label, group_key, rule_type, rule_value, game_mode
+		FROM categories WHERE game_mode = $1 AND is_active ORDER BY id`, gameMode)
 	if err != nil {
 		return nil, fmt.Errorf("erro ao buscar categorias: %w", err)
 	}
@@ -67,23 +67,23 @@ func (r *GameRepository) CandidateCountryIDs(ctx context.Context, first, second 
 	return ids, nil
 }
 
-func (r *GameRepository) SaveDailyBoard(ctx context.Context, date time.Time, rowIDs, columnIDs []int64) (*models.DailyBoard, error) {
+func (r *GameRepository) SaveDailyBoard(ctx context.Context, gameMode string, date time.Time, rowIDs, columnIDs []int64) (*models.DailyBoard, error) {
 	_, err := r.db.Exec(ctx, `
-		INSERT INTO daily_boards (play_date, row_category_ids, column_category_ids)
-		VALUES ($1, $2, $3) ON CONFLICT (play_date) DO NOTHING`, date, rowIDs, columnIDs)
+		INSERT INTO daily_boards (game_mode, play_date, row_category_ids, column_category_ids)
+		VALUES ($1, $2, $3, $4) ON CONFLICT (game_mode, play_date) DO NOTHING`, gameMode, date, rowIDs, columnIDs)
 	if err != nil {
 		return nil, fmt.Errorf("erro ao salvar tabuleiro: %w", err)
 	}
-	return r.GetDailyBoardByDate(ctx, date)
+	return r.GetDailyBoardByDate(ctx, gameMode, date)
 }
 
-func (r *GameRepository) GetDailyBoardByDate(ctx context.Context, date time.Time) (*models.DailyBoard, error) {
+func (r *GameRepository) GetDailyBoardByDate(ctx context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
 	var board models.DailyBoard
 	var rowIDs, columnIDs []int64
 	err := r.db.QueryRow(ctx, `
-		SELECT id, play_date, row_category_ids, column_category_ids, created_at
-		FROM daily_boards WHERE play_date = $1`, date).Scan(
-		&board.ID, &board.PlayDate, &rowIDs, &columnIDs, &board.CreatedAt,
+		SELECT id, game_mode, play_date, row_category_ids, column_category_ids, created_at
+		FROM daily_boards WHERE game_mode = $1 AND play_date = $2`, gameMode, date).Scan(
+		&board.ID, &board.GameMode, &board.PlayDate, &rowIDs, &columnIDs, &board.CreatedAt,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrBoardNotFound
@@ -92,21 +92,39 @@ func (r *GameRepository) GetDailyBoardByDate(ctx context.Context, date time.Time
 		return nil, fmt.Errorf("erro ao buscar tabuleiro: %w", err)
 	}
 
-	board.RowCategories, err = r.categoriesByIDs(ctx, rowIDs)
+	board.RowCategories, err = r.categoriesByIDs(ctx, gameMode, rowIDs)
 	if err != nil {
 		return nil, err
 	}
-	board.ColumnCategories, err = r.categoriesByIDs(ctx, columnIDs)
+	board.ColumnCategories, err = r.categoriesByIDs(ctx, gameMode, columnIDs)
 	if err != nil {
 		return nil, err
 	}
 	return &board, nil
 }
 
-func (r *GameRepository) categoriesByIDs(ctx context.Context, ids []int64) ([]models.Category, error) {
+func (r *GameRepository) GetBoardDates(ctx context.Context, gameMode string) ([]time.Time, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT id, slug, label, group_key, rule_type, rule_value
-		FROM categories WHERE id = ANY($1)`, ids)
+		SELECT play_date
+		FROM daily_boards
+		WHERE game_mode = $1
+		ORDER BY play_date`, gameMode)
+	if err != nil {
+		return nil, fmt.Errorf("erro ao buscar datas dos tabuleiros: %w", err)
+	}
+	defer rows.Close()
+
+	dates, err := pgx.CollectRows(rows, pgx.RowTo[time.Time])
+	if err != nil {
+		return nil, fmt.Errorf("erro ao ler datas dos tabuleiros: %w", err)
+	}
+	return dates, nil
+}
+
+func (r *GameRepository) categoriesByIDs(ctx context.Context, gameMode string, ids []int64) ([]models.Category, error) {
+	rows, err := r.db.Query(ctx, `
+		SELECT id, slug, label, group_key, rule_type, rule_value, game_mode
+		FROM categories WHERE game_mode = $1 AND id = ANY($2)`, gameMode, ids)
 	if err != nil {
 		return nil, fmt.Errorf("erro ao buscar categorias do tabuleiro: %w", err)
 	}

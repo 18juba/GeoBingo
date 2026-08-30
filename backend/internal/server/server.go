@@ -10,10 +10,11 @@ import (
 func New(address string, boardHandler *handler.BoardHandler) *http.Server {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", handler.Health)
-	mux.HandleFunc("GET /boards/today", boardHandler.Today)
-	mux.HandleFunc("GET /boards/{date}", boardHandler.ByDate)
-	mux.HandleFunc("POST /boards/{date}/guesses", boardHandler.Guesses)
-	mux.HandleFunc("POST /boards/{date}/validate", boardHandler.ValidateBoard)
+	mux.HandleFunc("GET /boards/{game_mode}/today", boardHandler.Today)
+	mux.HandleFunc("GET /boards/{game_mode}/dates", boardHandler.AvailableDates)
+	mux.HandleFunc("GET /boards/{game_mode}/{date}", boardHandler.ByDate)
+	mux.HandleFunc("POST /boards/{game_mode}/{date}/guesses", boardHandler.Guesses)
+	mux.HandleFunc("POST /boards/{game_mode}/{date}/validate", boardHandler.ValidateBoard)
 
 	return &http.Server{
 		Addr:              address,

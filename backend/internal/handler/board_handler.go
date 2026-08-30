@@ -16,10 +16,11 @@ import (
 const maxJSONBodyBytes = 4 << 10
 
 type boardService interface {
-	GetTodayBoard(context.Context) (*models.DailyBoard, error)
-	GetBoardByDate(context.Context, string) (*models.DailyBoard, error)
-	CheckGuess(context.Context, string, models.Guess) (models.GuessResult, error)
-	CheckFullBoard(context.Context, string, models.BoardSubmission) (models.BoardValidationResult, error)
+	GetTodayBoard(context.Context, string) (*models.DailyBoard, error)
+	GetBoardByDate(context.Context, string, string) (*models.DailyBoard, error)
+	GetAvailableBoardDates(context.Context, string) (models.AvailableBoardDates, error)
+	CheckGuess(context.Context, string, string, models.Guess) (models.GuessResult, error)
+	CheckFullBoard(context.Context, string, string, models.BoardSubmission) (models.BoardValidationResult, error)
 }
 
 type BoardHandler struct {
@@ -41,7 +42,7 @@ func NewBoardHandler(boardService boardService) *BoardHandler {
 }
 
 func (h *BoardHandler) Today(w http.ResponseWriter, r *http.Request) {
-	board, err := h.service.GetTodayBoard(r.Context())
+	board, err := h.service.GetTodayBoard(r.Context(), r.PathValue("game_mode"))
 	if err != nil {
 		writeServiceError(w, err)
 		return
@@ -50,12 +51,21 @@ func (h *BoardHandler) Today(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *BoardHandler) ByDate(w http.ResponseWriter, r *http.Request) {
-	board, err := h.service.GetBoardByDate(r.Context(), r.PathValue("date"))
+	board, err := h.service.GetBoardByDate(r.Context(), r.PathValue("game_mode"), r.PathValue("date"))
 	if err != nil {
 		writeServiceError(w, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, board)
+}
+
+func (h *BoardHandler) AvailableDates(w http.ResponseWriter, r *http.Request) {
+	dates, err := h.service.GetAvailableBoardDates(r.Context(), r.PathValue("game_mode"))
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, dates)
 }
 
 func (h *BoardHandler) Guesses(w http.ResponseWriter, r *http.Request) {
@@ -73,7 +83,7 @@ func (h *BoardHandler) Guesses(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := h.service.CheckGuess(r.Context(), r.PathValue("date"), guess)
+	result, err := h.service.CheckGuess(r.Context(), r.PathValue("game_mode"), r.PathValue("date"), guess)
 	if err != nil {
 		writeServiceError(w, err)
 		return
@@ -105,7 +115,8 @@ func writeServiceError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, service.ErrInvalidDate),
 		errors.Is(err, service.ErrInvalidCell),
-		errors.Is(err, service.ErrInvalidCountry):
+		errors.Is(err, service.ErrInvalidCountry),
+		errors.Is(err, service.ErrInvalidGameMode):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, repository.ErrBoardNotFound),
 		errors.Is(err, repository.ErrCountryNotFound):
@@ -132,7 +143,7 @@ func (h *BoardHandler) ValidateBoard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := h.service.CheckFullBoard(r.Context(), date, submission)
+	result, err := h.service.CheckFullBoard(r.Context(), r.PathValue("game_mode"), date, submission)
 	if err != nil {
 		var invalidCountryError *service.InvalidBoardCountryError
 		if errors.As(err, &invalidCountryError) {
