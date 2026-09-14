@@ -9,7 +9,8 @@ RUN go mod download
 
 COPY . .
 
-RUN CGO_ENABLED=0 GOOS=linux go build -tags timetzdata -ldflags="-s -w" -o geobingo-api main.go
+RUN CGO_ENABLED=0 GOOS=linux go build -tags timetzdata -ldflags="-s -w" -o geobingo-api .
+RUN CGO_ENABLED=0 GOOS=linux go build -tags timetzdata -ldflags="-s -w" -o geobingo-migrate ./cmd/migrate
 
 FROM alpine:3.20
 
@@ -18,6 +19,7 @@ RUN apk add --no-cache tzdata
 WORKDIR /app
 
 COPY --from=builder /app/geobingo-api .
+COPY --from=builder /app/geobingo-migrate .
 
 COPY --from=builder /app/countries.json .
 
