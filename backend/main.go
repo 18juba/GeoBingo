@@ -1,14 +1,9 @@
 package main
 
 import (
-	"GeoBingo/internal/cache"
-	"GeoBingo/internal/database"
-	"GeoBingo/internal/handler"
-	"GeoBingo/internal/repository"
-	appserver "GeoBingo/internal/server"
-	"GeoBingo/internal/service"
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"log"
 	"net/http"
@@ -17,93 +12,110 @@ import (
 	"syscall"
 	"time"
 
-	"flag"
-
-	"github.com/joho/godotenv"
+	"GeoBingo/internal/app"
+	"GeoBingo/internal/database"
+	"GeoBingo/internal/handler"
+	"GeoBingo/internal/jobs"
+	appserver "GeoBingo/internal/server"
 )
 
+const defaultGameMode = "geography"
+
 func main() {
+	if err := run(); err != nil {
+		log.Printf("%v", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
 	seedFlag := flag.Bool("seed", false, "Roda o script para popular o banco de dados e sai")
 	generateNextFlag := flag.Bool("generate-next-board", false, "Gera o tabuleiro de amanhã e sai")
 	generateDateFlag := flag.String("generate-board", "", "Gera o tabuleiro da data informada (AAAA-MM-DD) e sai")
+	gameModeFlag := flag.String("game-mode", defaultGameMode, "Modo de jogo do tabuleiro")
 	serveFlag := flag.Bool("serve", false, "Inicia o servidor HTTP")
 	flag.Parse()
 
-	if err := godotenv.Load(); err != nil {
-		log.Println(".env não encontrado, usando variáveis do sistema.")
+	operations := 0
+	if *seedFlag {
+		operations++
+	}
+	if *generateNextFlag {
+		operations++
+	}
+	if *generateDateFlag != "" {
+		operations++
+	}
+	if *serveFlag {
+		operations++
+	}
+	if operations > 1 {
+		return errors.New("apenas uma operação pode ser executada por vez")
 	}
 
 	ctx := context.Background()
-
-	redisClient, err := cache.NewRedisClient(ctx)
+	dependencies, err := app.New(ctx)
 	if err != nil {
-		log.Printf("Redis indisponível; seguindo sem cache: %v", err)
-		redisClient = nil
-	} else {
-		defer redisClient.Close()
-		log.Println("Redis conectado")
+		return fmt.Errorf("falha ao inicializar dependências: %w", err)
 	}
-
-	dbPool, err := database.NewPostgresPool(ctx)
-	if err != nil {
-		log.Fatalf("Falha crítica no pool do Postgre: %v", err)
-	}
-
-	defer dbPool.Close()
-	log.Println("PostgreSQL conectado")
-
-	countryRepository := repository.NewCountryRepository(dbPool)
+	defer dependencies.Close()
 
 	if *seedFlag {
-		err := database.RunSeeder(ctx, countryRepository, os.Getenv("COUNTRIES_JSON_PATH"))
-		if err != nil {
-			log.Fatalf("Falha no Seeder: %v", err)
+		if err := database.RunSeeder(ctx, dependencies.CountryRepository, os.Getenv("COUNTRIES_JSON_PATH")); err != nil {
+			return fmt.Errorf("falha no Seeder: %w", err)
 		}
-		os.Exit(0)
+		return nil
 	}
-
-	gameRepository := repository.NewGameRepository(dbPool)
-	locationName := os.Getenv("GAME_TIMEZONE")
-	if locationName == "" {
-		locationName = "America/Sao_Paulo"
-	}
-	location, err := time.LoadLocation(locationName)
-	if err != nil {
-		log.Fatalf("GAME_TIMEZONE inválido: %v", err)
-	}
-	boardService := service.NewBoardService(gameRepository, redisClient, location)
 
 	if *generateNextFlag {
-		board, err := boardService.GenerateNextDailyBoard(ctx)
+		dailyJob := jobs.NewDailyBoardJob(
+			dependencies.BoardService,
+			*gameModeFlag,
+			dependencies.Location,
+			jobs.DefaultRetryConfig(),
+			log.Default(),
+		)
+		board, err := dailyJob.Run(ctx)
 		if err != nil {
-			log.Fatalf("Falha ao gerar próximo tabuleiro: %v", err)
+			return fmt.Errorf("falha ao gerar próximo tabuleiro: %w", err)
 		}
 		fmt.Printf("Tabuleiro %s gerado (id %d)\n", board.PlayDate.Format("2006-01-02"), board.ID)
-		return
+		return nil
 	}
+
 	if *generateDateFlag != "" {
-		date, err := time.Parse("2006-01-02", *generateDateFlag)
+		date, err := time.ParseInLocation("2006-01-02", *generateDateFlag, dependencies.Location)
 		if err != nil {
-			log.Fatal("A data deve estar no formato AAAA-MM-DD")
+			return errors.New("a data deve estar no formato AAAA-MM-DD")
 		}
-		board, err := boardService.GenerateDailyBoard(ctx, date)
+		boardJob := jobs.NewBoardJob(
+			dependencies.BoardService,
+			*gameModeFlag,
+			date,
+			jobs.DefaultRetryConfig(),
+			log.Default(),
+		)
+		board, err := boardJob.RunPast(ctx)
 		if err != nil {
-			log.Fatalf("Falha ao gerar tabuleiro: %v", err)
+			return fmt.Errorf("falha ao gerar tabuleiro: %w", err)
 		}
 		fmt.Printf("Tabuleiro %s gerado (id %d)\n", board.PlayDate.Format("2006-01-02"), board.ID)
-		return
+		return nil
 	}
+
 	if *serveFlag {
 		address := os.Getenv("HTTP_PORT")
 		if address == "" {
 			address = ":8080"
 		}
-		boardHandler := handler.NewBoardHandler(boardService)
+		boardHandler := handler.NewBoardHandler(dependencies.BoardService)
 		httpServer := appserver.New(address, boardHandler)
 		if err := runHTTPServer(httpServer); err != nil {
-			log.Fatalf("Falha no servidor HTTP: %v", err)
+			return fmt.Errorf("falha no servidor HTTP: %w", err)
 		}
 	}
+
+	return nil
 }
 
 func runHTTPServer(httpServer *http.Server) error {

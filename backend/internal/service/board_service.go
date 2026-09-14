@@ -23,11 +23,12 @@ const (
 )
 
 var (
-	ErrInvalidDate    = errors.New("data deve estar no formato AAAA-MM-DD")
-	ErrInvalidCell    = errors.New("linha e coluna devem estar entre 0 e 2")
-	ErrInvalidCountry = errors.New("código do país deve ter 3 letras")
-	ErrInvalidMatrix  = errors.New("a matriz enviada deve ser exatamente 3x3")
-	ErrInvalidGameMode = errors.New("modo de jogo inválido")
+	ErrInvalidDate              = errors.New("data deve estar no formato AAAA-MM-DD")
+	ErrInvalidCell              = errors.New("linha e coluna devem estar entre 0 e 2")
+	ErrInvalidCountry           = errors.New("código do país deve ter 3 letras")
+	ErrInvalidMatrix            = errors.New("a matriz enviada deve ser exatamente 3x3")
+	ErrInvalidGameMode          = errors.New("modo de jogo inválido")
+	ErrBoardDateMustBeInThePast = errors.New("a data do tabuleiro deve ser estritamente anterior a hoje")
 )
 
 type InvalidBoardCountryError struct {
@@ -58,6 +59,7 @@ type BoardService struct {
 	redis    *redis.Client
 	location *time.Location
 	mode     string
+	now      func() time.Time
 }
 
 func NewBoardService(repo *repository.GameRepository, redisClient *redis.Client, location *time.Location) *BoardService {
@@ -104,9 +106,39 @@ func (s *BoardService) gameMode() string {
 	return mode
 }
 
+func (s *BoardService) GenerateNextBoard(ctx context.Context, gameMode string) (*models.DailyBoard, error) {
+	mode, err := parseGameMode(gameMode)
+	if err != nil {
+		return nil, err
+	}
+
+	tomorrow := s.currentDate().AddDate(0, 0, 1)
+	return s.generateDailyBoard(ctx, mode, tomorrow)
+}
+
+func (s *BoardService) GeneratePastBoard(ctx context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
+	mode, err := parseGameMode(gameMode)
+	if err != nil {
+		return nil, err
+	}
+
+	date = dateOnly(date)
+	if !date.Before(s.currentDate()) {
+		return nil, ErrBoardDateMustBeInThePast
+	}
+	return s.generateDailyBoard(ctx, mode, date)
+}
+
+func (s *BoardService) EnsureBoardForDate(ctx context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
+	mode, err := parseGameMode(gameMode)
+	if err != nil {
+		return nil, err
+	}
+	return s.generateDailyBoard(ctx, mode, dateOnly(date))
+}
+
 func (s *BoardService) GenerateNextDailyBoard(ctx context.Context) (*models.DailyBoard, error) {
-	now := time.Now().In(s.location).AddDate(0, 0, 1)
-	return s.GenerateDailyBoard(ctx, dateOnly(now))
+	return s.GenerateNextBoard(ctx, s.gameMode())
 }
 
 func (s *BoardService) GetTodayBoard(ctx context.Context, gameMode string) (*models.DailyBoard, error) {
@@ -115,16 +147,12 @@ func (s *BoardService) GetTodayBoard(ctx context.Context, gameMode string) (*mod
 		return nil, err
 	}
 
-	today := dateOnly(time.Now().In(s.location))
-	board, err := s.getBoardByDate(ctx, mode, today)
-	if errors.Is(err, repository.ErrBoardNotFound) {
-		return s.generateDailyBoard(ctx, mode, today)
-	}
-	return board, err
+	today := s.currentDate()
+	return s.getBoardByDate(ctx, mode, today)
 }
 
 func (s *BoardService) GenerateDailyBoard(ctx context.Context, date time.Time) (*models.DailyBoard, error) {
-	return s.generateDailyBoard(ctx, s.gameMode(), date)
+	return s.EnsureBoardForDate(ctx, s.gameMode(), date)
 }
 
 func (s *BoardService) generateDailyBoard(ctx context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
@@ -355,6 +383,24 @@ func parseDate(value string) (time.Time, error) {
 		return time.Time{}, ErrInvalidDate
 	}
 	return date, nil
+}
+
+func (s *BoardService) boardLocation() *time.Location {
+	if s.location == nil {
+		return time.UTC
+	}
+	return s.location
+}
+
+func (s *BoardService) currentTime() time.Time {
+	if s.now != nil {
+		return s.now()
+	}
+	return time.Now()
+}
+
+func (s *BoardService) currentDate() time.Time {
+	return dateOnly(s.currentTime().In(s.boardLocation()))
 }
 
 func dateOnly(value time.Time) time.Time {

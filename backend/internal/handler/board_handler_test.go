@@ -9,16 +9,18 @@ import (
 	"testing"
 
 	"GeoBingo/internal/models"
+	"GeoBingo/internal/repository"
 )
 
 type boardHandlerServiceStub struct {
 	validateCalls  int
 	availableDates models.AvailableBoardDates
 	availableMode  string
+	todayErr       error
 }
 
 func (s *boardHandlerServiceStub) GetTodayBoard(context.Context, string) (*models.DailyBoard, error) {
-	return nil, nil
+	return nil, s.todayErr
 }
 
 func (s *boardHandlerServiceStub) GetBoardByDate(context.Context, string, string) (*models.DailyBoard, error) {
@@ -86,5 +88,19 @@ func TestAvailableDatesReturnsDatesForRequestedMode(t *testing.T) {
 	}
 	if len(result.Dates) != 2 || result.Dates[0] != "2026-08-27" || result.Dates[1] != "2026-08-29" {
 		t.Fatalf("datas inesperadas: %#v", result.Dates)
+	}
+}
+
+func TestTodayReturnsNotFoundWhenBoardDoesNotExist(t *testing.T) {
+	service := &boardHandlerServiceStub{todayErr: repository.ErrBoardNotFound}
+	handler := NewBoardHandler(service)
+	request := httptest.NewRequest(http.MethodGet, "/boards/geography/today", nil)
+	request.SetPathValue("game_mode", "geography")
+	response := httptest.NewRecorder()
+
+	handler.Today(response, request)
+
+	if response.Code != http.StatusNotFound {
+		t.Fatalf("esperava status 404, recebeu %d", response.Code)
 	}
 }

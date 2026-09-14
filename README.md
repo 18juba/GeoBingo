@@ -1,33 +1,33 @@
-Crie um arquivo `.env` na raiz do projeto e baseie-se no `.env.example`.
+Crie um arquivo `.env` na raiz do projeto e baseie-se no `.env.docker.example`.
 
-## 2. Iniciar Todo o Ambiente
+## 2. Iniciar Banco e Redis
 
-Este comando sobe o Banco de Dados, o Redis e a API automaticamente em segundo plano.
+Suba primeiro as dependências da aplicação:
 
 ```bash
-docker compose up -d --build
+docker compose up -d --build db redis
 ```
 
 ## 3. Executar as migrations
 
-As migrations não são executadas automaticamente pelo backend. Depois de subir o ambiente, aplique-as manualmente pelo CLI dentro do container:
+As migrations não são executadas automaticamente pelo backend. Execute-as manualmente pelo CLI em um container temporário:
 
 ```bash
-docker compose exec backend ./geobingo-migrate up
+docker compose run --rm --build backend ./geobingo-migrate up
 ```
 
 Para consultar o estado atual:
 
 ```bash
-docker compose exec backend ./geobingo-migrate status
-docker compose exec backend ./geobingo-migrate version
+docker compose run --rm backend ./geobingo-migrate status
+docker compose run --rm backend ./geobingo-migrate version
 ```
 
 Para visualizar todos os comandos disponíveis:
 
 ```bash
-docker compose exec backend ./geobingo-migrate help
-docker compose exec backend ./geobingo-migrate "?"
+docker compose run --rm backend ./geobingo-migrate help
+docker compose run --rm backend ./geobingo-migrate "?"
 ```
 
 Se o container do backend não estiver rodando, use:
@@ -38,32 +38,51 @@ docker compose run --rm backend ./geobingo-migrate up
 
 Outros comandos disponíveis incluem down, down 1, down all, steps, goto, force e drop. Tenha cuidado com os comandos que revertem ou descartam migrations.
 
-## 4. Popular a tabela de países (Seed)
+## 4. Iniciar API e worker
 
-Com o ambiente rodando, utilize este comando para ler o arquivo `countries.json` e popular a tabela de países dentro do container:
-
-```bash
-docker compose exec backend ./geobingo-api -seed
-```
-
-## 5. Gerar o Tabuleiro de Amanhã
+Após aplicar as migrations e popular os países, inicie os processos de aplicação.
 
 ```bash
-docker compose exec backend ./geobingo-api -generate-next-board
+docker compose up -d backend worker
 ```
 
-## 6. Gerar o Tabuleiro para uma Data Específica
+O worker garante os tabuleiros de hoje e de amanhã ao iniciar e executa a geração diária conforme `BOARD_GENERATION_SCHEDULE` (por padrão, às 23:55 em `America/Sao_Paulo`). A API não gera o tabuleiro automaticamente ao consultar `/today`; se ele não existir, a resposta é `404`.
+
+Para executar somente a recuperação uma vez:
 
 ```bash
-docker compose exec backend ./geobingo-api -generate-board=2026-08-25
+docker compose run --rm worker ./geobingo-worker -once
 ```
 
-## 7. Ver os Logs do Servidor HTTP
+## 5. Popular a tabela de países (Seed)
+
+Depois das migrations, utilize este comando para ler o arquivo `countries.json` e popular a tabela de países dentro do container:
+
+```bash
+docker compose run --rm backend ./geobingo-api -seed
+```
+
+## 6. Gerar o Tabuleiro de Amanhã
+
+```bash
+docker compose exec backend ./geobingo-api -generate-next-board -game-mode=geography
+```
+
+## 7. Gerar o Tabuleiro para uma Data Específica
+
+A data precisa ser estritamente anterior ao dia atual no fuso configurado em `GAME_TIMEZONE`.
+
+```bash
+docker compose exec backend ./geobingo-api -generate-board=2026-08-25 -game-mode=geography
+```
+
+## 8. Ver os Logs
 
 Você pode acompanhar os logs e as requisições com:
 
 ```bash
 docker compose logs -f backend
+docker compose logs -f worker
 ```
 
 ---
@@ -73,20 +92,24 @@ docker compose logs -f backend
 Para preparar o ambiente do zero, popular os dados e testar pela primeira vez:
 
 ```bash
-# 1. Suba todo o ambiente e construa a imagem da API
-docker compose up -d --build
+# 1. Suba o banco e o Redis
+docker compose up -d --build db redis
 
 # 2. Aplique as migrations do banco
-docker compose exec backend ./geobingo-migrate up
+docker compose run --rm --build backend ./geobingo-migrate up
 
-# 3. Popule os dados iniciais dos países
-docker compose exec backend ./geobingo-api -seed
+# 3. Popule os dados iniciais dos países antes da recuperação do worker
+docker compose run --rm backend ./geobingo-api -seed
 
-# 4. Gere o próximo tabuleiro diário
-docker compose exec backend ./geobingo-api -generate-next-board
+# 4. Suba a API e o worker
+docker compose up -d backend worker
 
-# 5. Acompanhe os logs para verificar se está tudo OK
+# 5. Gere manualmente o próximo tabuleiro, se necessário
+docker compose exec backend ./geobingo-api -generate-next-board -game-mode=geography
+
+# 6. Acompanhe os logs para verificar se está tudo OK
 docker compose logs -f backend
+docker compose logs -f worker
 ```
 
 ---

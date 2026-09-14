@@ -33,7 +33,7 @@ type cellErrorResponse struct {
 }
 
 type invalidBoardCountryResponse struct {
-	Error string             `json:"error"`
+	Error string            `json:"error"`
 	Cell  cellErrorResponse `json:"cell"`
 }
 
@@ -163,7 +163,8 @@ func (h *BoardHandler) ValidateBoard(w http.ResponseWriter, r *http.Request) {
 
 		if errors.Is(err, service.ErrInvalidDate) ||
 			errors.Is(err, service.ErrInvalidCountry) ||
-			errors.Is(err, service.ErrInvalidMatrix) {
+			errors.Is(err, service.ErrInvalidMatrix) ||
+			errors.Is(err, service.ErrInvalidGameMode) {
 			http.Error(w, fmt.Sprintf(`{"error": "%s"}`, err.Error()), http.StatusBadRequest)
 			return
 		}
