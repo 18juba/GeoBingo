@@ -248,6 +248,7 @@ func printUsage() {
 	fmt.Println("  steps <n>           N steps (positivo = up, negativo = down)")
 	fmt.Println("  drop                Descartar todas as migrations")
 	fmt.Println("  force <version>     Forçar versão sem executar migrations")
+	fmt.Println("  help, ?             Exibir esta ajuda")
 }
 
 func main() {
@@ -260,12 +261,12 @@ func main() {
 func run() error {
 	if len(os.Args) < 2 {
 		printUsage()
-		return fmt.Errorf("comando obrigatório")
+		return nil
 	}
 
 	cmd := os.Args[1]
 
-	if cmd == "help" || cmd == "-h" || cmd == "--help" {
+	if cmd == "help" || cmd == "?" || cmd == "-h" || cmd == "--help" {
 		printUsage()
 		return nil
 	}
