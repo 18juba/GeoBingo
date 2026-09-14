@@ -109,7 +109,8 @@ func run() error {
 			address = ":8080"
 		}
 		boardHandler := handler.NewBoardHandler(dependencies.BoardService)
-		httpServer := appserver.New(address, boardHandler)
+		healthHandler := handler.NewHealthHandler(dependencies.DB, dependencies.Redis)
+		httpServer := appserver.NewWithHealth(address, boardHandler, healthHandler)
 		if err := runHTTPServer(httpServer); err != nil {
 			return fmt.Errorf("falha no servidor HTTP: %w", err)
 		}

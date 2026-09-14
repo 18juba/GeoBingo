@@ -7,8 +7,8 @@ meta:
   modified: 1787513725690
   description: ""
 collection:
-  - url: "{{ _.host }}/health"
-    name: Health
+  - url: "{{ _.host }}/health/live"
+    name: Health live
     meta:
       id: req_fc79aa44d8214301a06489e4677cdd2a
       created: 1787513729905
@@ -16,6 +16,24 @@ collection:
       isPrivate: false
       description: ""
       sortKey: -1787513729905
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: "{{ _.host }}/health/ready"
+    name: Health ready
+    meta:
+      id: req_fc79aa44d8214301a06489e4677cdd2b
+      created: 1787513730000
+      modified: 1787513780713
+      isPrivate: false
+      description: ""
+      sortKey: -1787513730000
     method: GET
     settings:
       renderRequestBody: true

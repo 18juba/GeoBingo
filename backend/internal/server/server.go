@@ -8,8 +8,17 @@ import (
 )
 
 func New(address string, boardHandler *handler.BoardHandler) *http.Server {
+	return NewWithHealth(address, boardHandler, handler.NewHealthHandler(nil, nil))
+}
+
+func NewWithHealth(address string, boardHandler *handler.BoardHandler, healthHandler *handler.HealthHandler) *http.Server {
+	if healthHandler == nil {
+		healthHandler = handler.NewHealthHandler(nil, nil)
+	}
+
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", handler.Health)
+	mux.HandleFunc("GET /health/live", healthHandler.Live)
+	mux.HandleFunc("GET /health/ready", healthHandler.Ready)
 	mux.HandleFunc("GET /boards/{game_mode}/today", boardHandler.Today)
 	mux.HandleFunc("GET /boards/{game_mode}/dates", boardHandler.AvailableDates)
 	mux.HandleFunc("GET /boards/{game_mode}/{date}", boardHandler.ByDate)

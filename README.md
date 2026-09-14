@@ -48,6 +48,8 @@ docker compose up -d backend worker
 
 O worker garante os tabuleiros de hoje e de amanhã ao iniciar e executa a geração diária conforme `BOARD_GENERATION_SCHEDULE` (por padrão, às 23:55 em `America/Sao_Paulo`). A API não gera o tabuleiro automaticamente ao consultar `/today`; se ele não existir, a resposta é `404`.
 
+Os endpoints de saúde são `/health/live` para liveness e `/health/ready` para readiness. O segundo verifica o PostgreSQL e informa o estado opcional do Redis.
+
 Para executar somente a recuperação uma vez:
 
 ```bash
