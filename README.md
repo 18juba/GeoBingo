@@ -1,6 +1,6 @@
 Crie um arquivo `.env` na raiz do projeto e baseie-se no `.env.docker.example`.
 
-## 2. Iniciar Banco e Redis
+## 1. Iniciar Banco e Redis
 
 Suba primeiro as dependências da aplicação:
 
@@ -8,7 +8,7 @@ Suba primeiro as dependências da aplicação:
 docker compose up -d --build db redis
 ```
 
-## 3. Executar as migrations
+## 2. Executar as migrations
 
 As migrations não são executadas automaticamente pelo backend. Execute-as manualmente pelo CLI em um container temporário:
 
@@ -38,6 +38,14 @@ docker compose run --rm backend ./geobingo-migrate up
 
 Outros comandos disponíveis incluem down, down 1, down all, steps, goto, force e drop. Tenha cuidado com os comandos que revertem ou descartam migrations.
 
+## 3. Popular a tabela de países (Seed)
+
+Depois das migrations, utilize este comando para ler o arquivo `countries.json` e popular a tabela de países dentro do container:
+
+```bash
+docker compose run --rm backend ./geobingo-api -seed
+```
+
 ## 4. Iniciar API e worker
 
 Após aplicar as migrations e popular os países, inicie os processos de aplicação.
@@ -56,21 +64,13 @@ Para executar somente a recuperação uma vez:
 docker compose run --rm worker ./geobingo-worker -once
 ```
 
-## 5. Popular a tabela de países (Seed)
-
-Depois das migrations, utilize este comando para ler o arquivo `countries.json` e popular a tabela de países dentro do container:
-
-```bash
-docker compose run --rm backend ./geobingo-api -seed
-```
-
-## 6. Gerar o Tabuleiro de Amanhã
+## 5. Gerar o Tabuleiro de Amanhã
 
 ```bash
 docker compose exec backend ./geobingo-api -generate-next-board -game-mode=geography
 ```
 
-## 7. Gerar o Tabuleiro para uma Data Específica
+## 6. Gerar o Tabuleiro para uma Data Específica
 
 A data precisa ser estritamente anterior ao dia atual no fuso configurado em `GAME_TIMEZONE`.
 
@@ -78,7 +78,7 @@ A data precisa ser estritamente anterior ao dia atual no fuso configurado em `GA
 docker compose exec backend ./geobingo-api -generate-board=2026-08-25 -game-mode=geography
 ```
 
-## 8. Ver os Logs
+## 7. Ver os Logs
 
 Você pode acompanhar os logs e as requisições com:
 
