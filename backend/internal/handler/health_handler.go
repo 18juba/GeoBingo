@@ -1,0 +1,97 @@
+package handler
+
+import (
+	"context"
+	"net/http"
+	"time"
+
+	"github.com/redis/go-redis/v9"
+)
+
+const (
+	readinessTimeout     = 2 * time.Second
+	optionalRedisTimeout = 500 * time.Millisecond
+)
+
+type Pinger interface {
+	Ping(context.Context) error
+}
+
+type HealthHandler struct {
+	database Pinger
+	redis    Pinger
+}
+
+type healthResponse struct {
+	Status string            `json:"status"`
+	Checks map[string]string `json:"checks,omitempty"`
+}
+
+type redisPinger struct {
+	client *redis.Client
+}
+
+func NewHealthHandler(database Pinger, redisClient *redis.Client) *HealthHandler {
+	var redisChecker Pinger
+	if redisClient != nil {
+		redisChecker = redisPinger{client: redisClient}
+	}
+	return &HealthHandler{
+		database: database,
+		redis:    redisChecker,
+	}
+}
+
+func (p redisPinger) Ping(ctx context.Context) error {
+	return p.client.Ping(ctx).Err()
+}
+
+func (h *HealthHandler) Live(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, healthResponse{Status: "ok"})
+}
+
+func (h *HealthHandler) Ready(w http.ResponseWriter, r *http.Request) {
+	checks := make(map[string]string, 2)
+	ready := true
+
+	if h == nil || h.database == nil {
+		checks["postgres"] = "unavailable"
+		ready = false
+	} else {
+		ctx, cancel := context.WithTimeout(r.Context(), readinessTimeout)
+		err := h.database.Ping(ctx)
+		cancel()
+		if err != nil {
+			checks["postgres"] = "error"
+			ready = false
+		} else {
+			checks["postgres"] = "ok"
+		}
+	}
+
+	if h == nil || h.redis == nil {
+		checks["redis"] = "disabled"
+	} else {
+		ctx, cancel := context.WithTimeout(r.Context(), optionalRedisTimeout)
+		err := h.redis.Ping(ctx)
+		cancel()
+		if err != nil {
+			checks["redis"] = "degraded"
+		} else {
+			checks["redis"] = "ok"
+		}
+	}
+
+	if !ready {
+		writeJSON(w, http.StatusServiceUnavailable, healthResponse{
+			Status: "not_ready",
+			Checks: checks,
+		})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, healthResponse{
+		Status: "ready",
+		Checks: checks,
+	})
+}

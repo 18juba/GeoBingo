@@ -1,50 +1,143 @@
 package main
 
 import (
-	"GeoBingo/internal/cache"
-	"GeoBingo/internal/database"
-	"GeoBingo/internal/repository"
 	"context"
-	"log"
-	"os"
-
+	"errors"
 	"flag"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
-	"github.com/joho/godotenv"
+	"GeoBingo/internal/app"
+	"GeoBingo/internal/database"
+	"GeoBingo/internal/handler"
+	"GeoBingo/internal/jobs"
+	appserver "GeoBingo/internal/server"
 )
 
+const defaultGameMode = "geography"
+
 func main() {
+	if err := run(); err != nil {
+		log.Printf("%v", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
 	seedFlag := flag.Bool("seed", false, "Roda o script para popular o banco de dados e sai")
+	generateNextFlag := flag.Bool("generate-next-board", false, "Gera o tabuleiro de amanhã e sai")
+	generateDateFlag := flag.String("generate-board", "", "Gera o tabuleiro da data informada (AAAA-MM-DD) e sai")
+	gameModeFlag := flag.String("game-mode", defaultGameMode, "Modo de jogo do tabuleiro")
+	serveFlag := flag.Bool("serve", false, "Inicia o servidor HTTP")
 	flag.Parse()
 
-	if err := godotenv.Load(); err != nil {
-		log.Println(".env não encontrado, usando variáveis do sistema.")
+	operations := 0
+	if *seedFlag {
+		operations++
+	}
+	if *generateNextFlag {
+		operations++
+	}
+	if *generateDateFlag != "" {
+		operations++
+	}
+	if *serveFlag {
+		operations++
+	}
+	if operations > 1 {
+		return errors.New("apenas uma operação pode ser executada por vez")
 	}
 
 	ctx := context.Background()
-
-	redisClient, err := cache.NewRedisClient(ctx)
+	dependencies, err := app.New(ctx)
 	if err != nil {
-		log.Fatalf("Falha crítica no Redis: %v", err)
+		return fmt.Errorf("falha ao inicializar dependências: %w", err)
 	}
-	defer redisClient.Close()
-	log.Println("Redis conectado")
-
-	dbPool, err := database.NewPostgresPool(ctx)
-	if err != nil {
-		log.Fatalf("Falha crítica no pool do Postgre: %v", err)
-	}
-
-	defer dbPool.Close()
-	log.Println("PostgreSQL conectado")
-
-	countryRepository := repository.NewCountryRepository(dbPool)
+	defer dependencies.Close()
 
 	if *seedFlag {
-		err := database.RunSeeder(ctx, countryRepository, os.Getenv("COUNTRIES_JSON_PATH"))
-		if err != nil {
-			log.Fatalf("Falha no Seeder: %v", err)
+		if err := database.RunSeeder(ctx, dependencies.CountryRepository, os.Getenv("COUNTRIES_JSON_PATH")); err != nil {
+			return fmt.Errorf("falha no Seeder: %w", err)
 		}
-		os.Exit(0)
+		return nil
+	}
+
+	if *generateNextFlag {
+		dailyJob := jobs.NewDailyBoardJob(
+			dependencies.BoardService,
+			*gameModeFlag,
+			dependencies.Location,
+			jobs.DefaultRetryConfig(),
+			log.Default(),
+		)
+		board, err := dailyJob.Run(ctx)
+		if err != nil {
+			return fmt.Errorf("falha ao gerar próximo tabuleiro: %w", err)
+		}
+		fmt.Printf("Tabuleiro %s gerado (id %d)\n", board.PlayDate.Format("2006-01-02"), board.ID)
+		return nil
+	}
+
+	if *generateDateFlag != "" {
+		date, err := time.ParseInLocation("2006-01-02", *generateDateFlag, dependencies.Location)
+		if err != nil {
+			return errors.New("a data deve estar no formato AAAA-MM-DD")
+		}
+		boardJob := jobs.NewBoardJob(
+			dependencies.BoardService,
+			*gameModeFlag,
+			date,
+			jobs.DefaultRetryConfig(),
+			log.Default(),
+		)
+		board, err := boardJob.RunPast(ctx)
+		if err != nil {
+			return fmt.Errorf("falha ao gerar tabuleiro: %w", err)
+		}
+		fmt.Printf("Tabuleiro %s gerado (id %d)\n", board.PlayDate.Format("2006-01-02"), board.ID)
+		return nil
+	}
+
+	if *serveFlag {
+		address := os.Getenv("HTTP_PORT")
+		if address == "" {
+			address = ":8080"
+		}
+		boardHandler := handler.NewBoardHandler(dependencies.BoardService)
+		healthHandler := handler.NewHealthHandler(dependencies.DB, dependencies.Redis)
+		httpServer := appserver.NewWithHealth(address, boardHandler, healthHandler)
+		if err := runHTTPServer(httpServer); err != nil {
+			return fmt.Errorf("falha no servidor HTTP: %w", err)
+		}
+	}
+
+	return nil
+}
+
+func runHTTPServer(httpServer *http.Server) error {
+	shutdownSignal, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	serverError := make(chan error, 1)
+	go func() {
+		log.Printf("Servidor HTTP ouvindo em %s", httpServer.Addr)
+		serverError <- httpServer.ListenAndServe()
+	}()
+
+	select {
+	case err := <-serverError:
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
+		return err
+	case <-shutdownSignal.Done():
+		shutdownContext, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		return httpServer.Shutdown(shutdownContext)
 	}
 }

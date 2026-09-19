@@ -1,0 +1,182 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: documentation
+meta:
+  id: wrk_c7387d6593e54656b813b4072c7b3751
+  created: 1787513673767
+  modified: 1787513725690
+  description: ""
+collection:
+  - url: "{{ _.host }}/health/live"
+    name: Health live
+    meta:
+      id: req_fc79aa44d8214301a06489e4677cdd2a
+      created: 1787513729905
+      modified: 1787513780713
+      isPrivate: false
+      description: ""
+      sortKey: -1787513729905
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - url: "{{ _.host }}/health/ready"
+    name: Health ready
+    meta:
+      id: req_fc79aa44d8214301a06489e4677cdd2b
+      created: 1787513730000
+      modified: 1787513780713
+      isPrivate: false
+      description: ""
+      sortKey: -1787513730000
+    method: GET
+    settings:
+      renderRequestBody: true
+      encodeUrl: true
+      followRedirects: global
+      cookies:
+        send: true
+        store: true
+      rebuildPath: true
+  - name: Board
+    meta:
+      id: fld_4bc3513a466649399b3c9d1a38d4c04a
+      created: 1787513783837
+      modified: 1787513783837
+      sortKey: -1787513783837
+      description: ""
+    children:
+      - url: "{{ _.host }}/boards/geography/today"
+        name: Today
+        meta:
+          id: req_42ede0cb627348bab98b761d9ca8ba47
+          created: 1787513788086
+          modified: 1787513802644
+          isPrivate: false
+          description: ""
+          sortKey: -1787513788086
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.host }}/boards/geography/dates"
+        name: Available dates
+        meta:
+          id: req_4e0c5a4f7d2a4e4d9b6f4c6e1a2b3c4d
+          created: 1787513789000
+          modified: 1787513789000
+          isPrivate: false
+          description: ""
+          sortKey: -1787513789000
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.host }}/boards/geography/2026-08-23"
+        name: By date
+        meta:
+          id: req_ccf7860e251349c086bd1d6648951d92
+          created: 1787513805392
+          modified: 1787514104558
+          isPrivate: false
+          description: ""
+          sortKey: -1787513805392
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.host }}/boards/geography/2026-08-23/guesses"
+        name: Guess
+        meta:
+          id: req_b33f50959629408db693fa786e56def7
+          created: 1787513848639
+          modified: 1787514061643
+          isPrivate: false
+          description: ""
+          sortKey: -1787513848639
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "row": 2,
+              "column": 2,
+              "country_id": "BRA"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.host }}/boards/geography/2026-08-23/validate"
+        name: Validate board
+        meta:
+          id: req_5f1d7a3b9c2e4f6a8b0d1e3c5a7f9b2d
+          created: 1787513850000
+          modified: 1787513850000
+          isPrivate: false
+          description: ""
+          sortKey: -1787513850000
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "matrix": [
+                ["BRA", "FRA", "JPN"],
+                ["ARG", "DEU", "AUS"],
+                ["CHL", "CAN", "EGY"]
+              ]
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_71c44d102b70a207761fdb611982356a333899da
+    created: 1787513673796
+    modified: 1787513673796
+environments:
+  name: Base Environment
+  meta:
+    id: env_71c44d102b70a207761fdb611982356a333899da
+    created: 1787513673794
+    modified: 1787513740950
+    isPrivate: false
+  data:
+    host: http://localhost:8080
