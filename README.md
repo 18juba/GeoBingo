@@ -87,6 +87,22 @@ docker compose logs -f backend
 docker compose logs -f worker
 ```
 
+## 9. Observabilidade opcional
+
+A API e o worker emitem logs estruturados em JSON e expõem métricas internas. A aplicação não depende da stack de observabilidade para funcionar.
+
+Para acompanhar métricas e consultar logs históricos em um dashboard, suba a stack opcional:
+
+```bash
+docker compose -f docker-compose.yml -f observability/docker-compose.yml up -d prometheus grafana loki alloy
+```
+
+Acesse o Grafana em http://localhost:3000. O dashboard GeoBingo - Overview é criado automaticamente e reúne API, worker, geração de tabuleiros, cache, dependências e logs.
+
+As métricas não são publicadas na internet: o Prometheus acessa internamente backend:9090/metrics e worker:9091/metrics.
+
+Consulte observability/README.md para detalhes sobre credenciais, retenção e encerramento da stack.
+
 ---
 
 ## Exemplo de Execução Inicial Completa

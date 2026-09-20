@@ -4,16 +4,20 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"time"
 
 	"GeoBingo/internal/models"
+	"GeoBingo/internal/observability"
 	"GeoBingo/internal/service"
 )
 
 const (
-	defaultAttemptTimeout = 2 * time.Minute
-	defaultAttempts       = 3
+	defaultAttemptTimeout  = 2 * time.Minute
+	defaultAttempts        = 3
+	TriggerManual          = "manual"
+	TriggerCron            = "cron"
+	TriggerStartupRecovery = "startup_recovery"
 )
 
 type BoardGenerator interface {
@@ -54,12 +58,21 @@ type BoardJob struct {
 	gameMode  string
 	date      time.Time
 	retry     RetryConfig
-	logger    *log.Logger
+	logger    *slog.Logger
+	observer  observability.JobObserver
+	trigger   string
 }
 
-func NewBoardJob(generator BoardGenerator, gameMode string, date time.Time, retry RetryConfig, logger *log.Logger) *BoardJob {
+func NewBoardJob(generator BoardGenerator, gameMode string, date time.Time, retry RetryConfig, logger *slog.Logger) *BoardJob {
+	return NewBoardJobWithObserver(generator, gameMode, date, retry, logger, nil, TriggerManual)
+}
+
+func NewBoardJobWithObserver(generator BoardGenerator, gameMode string, date time.Time, retry RetryConfig, logger *slog.Logger, observer observability.JobObserver, trigger string) *BoardJob {
 	if logger == nil {
-		logger = log.Default()
+		logger = slog.Default()
+	}
+	if trigger == "" {
+		trigger = TriggerManual
 	}
 	return &BoardJob{
 		generator: generator,
@@ -67,6 +80,8 @@ func NewBoardJob(generator BoardGenerator, gameMode string, date time.Time, retr
 		date:      date,
 		retry:     normalizeRetryConfig(retry),
 		logger:    logger,
+		observer:  observer,
+		trigger:   trigger,
 	}
 }
 
@@ -74,7 +89,7 @@ func (j *BoardJob) Run(ctx context.Context) (*models.DailyBoard, error) {
 	if j == nil || j.generator == nil {
 		return nil, errors.New("gerador de tabuleiros não configurado")
 	}
-	return runWithRetry(ctx, j.retry, j.logger, j.description("garantir"), func(attemptContext context.Context) (*models.DailyBoard, error) {
+	return j.run(ctx, "garantir", func(attemptContext context.Context) (*models.DailyBoard, error) {
 		return j.generator.EnsureBoardForDate(attemptContext, j.gameMode, j.date)
 	})
 }
@@ -83,9 +98,37 @@ func (j *BoardJob) RunPast(ctx context.Context) (*models.DailyBoard, error) {
 	if j == nil || j.generator == nil {
 		return nil, errors.New("gerador de tabuleiros não configurado")
 	}
-	return runWithRetry(ctx, j.retry, j.logger, j.description("gerar data passada"), func(attemptContext context.Context) (*models.DailyBoard, error) {
+	return j.run(ctx, "gerar data passada", func(attemptContext context.Context) (*models.DailyBoard, error) {
 		return j.generator.GeneratePastBoard(attemptContext, j.gameMode, j.date)
 	})
+}
+
+func (j *BoardJob) run(ctx context.Context, operation string, action func(context.Context) (*models.DailyBoard, error)) (*models.DailyBoard, error) {
+	startedAt := time.Now()
+	board, err, attempts := runWithRetry(ctx, j.retry, j.logger, j.description(operation), func(attempt int) {
+		if j.observer != nil {
+			j.observer.ObserveJobAttempt("board_generation", j.gameMode, j.trigger)
+		}
+		j.logger.Debug("tentativa de geração iniciada", "job", "board_generation", "game_mode", j.gameMode, "trigger", j.trigger, "board_date", j.date.Format("2006-01-02"), "attempt", attempt)
+	}, action)
+
+	result := "success"
+	if err != nil {
+		result = "failure"
+		j.logger.Error("job de geração de tabuleiro falhou", "job", "board_generation", "game_mode", j.gameMode, "trigger", j.trigger, "board_date", j.date.Format("2006-01-02"), "attempts", attempts, "error", err)
+	}
+	if j.observer != nil {
+		j.observer.ObserveJobResult(observability.JobEvent{
+			Job:       "board_generation",
+			GameMode:  j.gameMode,
+			Trigger:   j.trigger,
+			Result:    result,
+			Duration:  time.Since(startedAt),
+			Attempts:  attempts,
+			BoardDate: j.date,
+		})
+	}
+	return board, err
 }
 
 func (j *BoardJob) description(operation string) string {
@@ -120,49 +163,55 @@ func defaultRetryable(err error) bool {
 func runWithRetry(
 	ctx context.Context,
 	config RetryConfig,
-	logger *log.Logger,
+	logger *slog.Logger,
 	description string,
+	onAttempt func(int),
 	operation func(context.Context) (*models.DailyBoard, error),
-) (*models.DailyBoard, error) {
+) (*models.DailyBoard, error, int) {
 	if ctx == nil {
 		ctx = context.Background()
 	}
 	config = normalizeRetryConfig(config)
 	if logger == nil {
-		logger = log.Default()
+		logger = slog.Default()
 	}
 
 	var lastErr error
+	attempts := 0
 	for attempt := 0; attempt < config.Attempts; attempt++ {
 		if err := ctx.Err(); err != nil {
-			return nil, err
+			return nil, err, attempts
 		}
 		if attempt > 0 {
 			if err := config.Sleep(ctx, retryDelay(config.Delays, attempt)); err != nil {
-				return nil, err
+				return nil, err, attempts
 			}
 		}
 
+		attempts++
+		if onAttempt != nil {
+			onAttempt(attempts)
+		}
 		attemptContext, cancel := context.WithTimeout(ctx, config.AttemptTimeout)
 		board, err := operation(attemptContext)
 		cancel()
 		if err == nil {
-			return board, nil
+			return board, nil, attempts
 		}
 
 		lastErr = err
 		if ctx.Err() != nil {
-			return nil, ctx.Err()
+			return nil, ctx.Err(), attempts
 		}
 		if !config.Retryable(err) {
-			return nil, err
+			return nil, err, attempts
 		}
 		if attempt < config.Attempts-1 {
-			logger.Printf("%s falhou na tentativa %d/%d: %v; tentando novamente", description, attempt+1, config.Attempts, err)
+			logger.Warn("tentativa de job falhou; tentando novamente", "description", description, "attempt", attempts, "attempts", config.Attempts, "error", err)
 		}
 	}
 
-	return nil, fmt.Errorf("%s falhou após %d tentativas: %w", description, config.Attempts, lastErr)
+	return nil, fmt.Errorf("%s falhou após %d tentativas: %w", description, config.Attempts, lastErr), attempts
 }
 
 func retryDelay(delays []time.Duration, attempt int) time.Duration {

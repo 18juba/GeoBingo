@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
 	"os"
 
 	"GeoBingo/internal/models"
@@ -85,7 +84,7 @@ type carsInfo struct {
 }
 
 func RunSeeder(ctx context.Context, repo *repository.CountryRepository, filePath string) error {
-	log.Println("Iniciando processo de Seeding...")
+	fmt.Println("Iniciando processo de Seeding...")
 
 	file, err := os.Open(filePath)
 	if err != nil {
@@ -148,7 +147,7 @@ func RunSeeder(ctx context.Context, repo *repository.CountryRepository, filePath
 		}
 	}
 
-	log.Printf("Seeding concluído com sucesso! %d países processados.\n", batch.Len())
+	fmt.Printf("Seeding concluído com sucesso! %d países processados.\n", batch.Len())
 	return nil
 }
 

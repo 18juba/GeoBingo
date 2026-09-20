@@ -3,7 +3,7 @@ package jobs
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -16,10 +16,10 @@ type Scheduler struct {
 	dailyJob *DailyBoardJob
 	schedule string
 	location *time.Location
-	logger   *log.Logger
+	logger   *slog.Logger
 }
 
-func NewScheduler(dailyJob *DailyBoardJob, schedule string, location *time.Location, logger *log.Logger) (*Scheduler, error) {
+func NewScheduler(dailyJob *DailyBoardJob, schedule string, location *time.Location, logger *slog.Logger) (*Scheduler, error) {
 	if dailyJob == nil {
 		return nil, fmt.Errorf("job diário não configurado")
 	}
@@ -30,7 +30,7 @@ func NewScheduler(dailyJob *DailyBoardJob, schedule string, location *time.Locat
 		location = time.UTC
 	}
 	if logger == nil {
-		logger = log.Default()
+		logger = slog.Default()
 	}
 
 	parser := cron.NewParser(cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow)
@@ -47,6 +47,10 @@ func NewScheduler(dailyJob *DailyBoardJob, schedule string, location *time.Locat
 }
 
 func (s *Scheduler) Run(ctx context.Context) error {
+	return s.RunWithStarted(ctx, nil)
+}
+
+func (s *Scheduler) RunWithStarted(ctx context.Context, onStarted func()) error {
 	if s == nil || s.dailyJob == nil {
 		return fmt.Errorf("scheduler não configurado")
 	}
@@ -57,10 +61,10 @@ func (s *Scheduler) Run(ctx context.Context) error {
 		return err
 	}
 
-	scheduler := newCron(s.location)
+	scheduler := newCronWithLogger(s.location, s.logger)
 	_, err := scheduler.AddFunc(s.schedule, func() {
 		if _, err := s.dailyJob.Run(ctx); err != nil {
-			s.logger.Printf("falha no job diário de geração: %v", err)
+			s.logger.Error("falha no job diário de geração", "error", err)
 		}
 	})
 	if err != nil {
@@ -68,20 +72,43 @@ func (s *Scheduler) Run(ctx context.Context) error {
 	}
 
 	scheduler.Start()
+	if onStarted != nil {
+		onStarted()
+	}
 	<-ctx.Done()
 	<-scheduler.Stop().Done()
 	return nil
 }
 
 func newCron(location *time.Location) *cron.Cron {
+	return newCronWithLogger(location, slog.Default())
+}
+
+func newCronWithLogger(location *time.Location, logger *slog.Logger) *cron.Cron {
 	if location == nil {
 		location = time.UTC
+	}
+	if logger == nil {
+		logger = slog.Default()
 	}
 	return cron.New(
 		cron.WithLocation(location),
 		cron.WithChain(
-			cron.Recover(cron.DefaultLogger),
-			cron.SkipIfStillRunning(cron.DefaultLogger),
+			cron.Recover(slogCronLogger{logger: logger}),
+			cron.SkipIfStillRunning(slogCronLogger{logger: logger}),
 		),
 	)
+}
+
+type slogCronLogger struct {
+	logger *slog.Logger
+}
+
+func (l slogCronLogger) Info(message string, keyValues ...interface{}) {
+	l.logger.Info(message, keyValues...)
+}
+
+func (l slogCronLogger) Error(err error, message string, keyValues ...interface{}) {
+	keyValues = append(keyValues, "error", err)
+	l.logger.Error(message, keyValues...)
 }

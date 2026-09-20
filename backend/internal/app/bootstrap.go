@@ -2,12 +2,13 @@ package app
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"os"
 	"time"
 
 	"GeoBingo/internal/cache"
 	"GeoBingo/internal/database"
+	"GeoBingo/internal/observability"
 	"GeoBingo/internal/repository"
 	"GeoBingo/internal/service"
 
@@ -21,6 +22,8 @@ const defaultGameTimezone = "America/Sao_Paulo"
 type Dependencies struct {
 	DB                *pgxpool.Pool
 	Redis             *redis.Client
+	Logger            *slog.Logger
+	Metrics           *observability.Metrics
 	CountryRepository *repository.CountryRepository
 	GameRepository    *repository.GameRepository
 	BoardService      *service.BoardService
@@ -28,16 +31,23 @@ type Dependencies struct {
 }
 
 func New(ctx context.Context) (*Dependencies, error) {
+	return NewWithObservability(ctx, slog.Default(), nil)
+}
+
+func NewWithObservability(ctx context.Context, logger *slog.Logger, metrics *observability.Metrics) (*Dependencies, error) {
+	if logger == nil {
+		logger = slog.Default()
+	}
 	if err := godotenv.Load(); err != nil {
-		log.Println(".env não encontrado, usando variáveis do sistema.")
+		logger.Warn("arquivo .env não encontrado; usando variáveis do sistema", "error", err)
 	}
 
 	redisClient, err := cache.NewRedisClient(ctx)
 	if err != nil {
-		log.Printf("Redis indisponível; seguindo sem cache: %v", err)
+		logger.Warn("redis indisponível; seguindo sem cache", "error", err)
 		redisClient = nil
 	} else {
-		log.Println("Redis conectado")
+		logger.Info("redis conectado")
 	}
 
 	dbPool, err := database.NewPostgresPool(ctx)
@@ -47,7 +57,7 @@ func New(ctx context.Context) (*Dependencies, error) {
 		}
 		return nil, err
 	}
-	log.Println("PostgreSQL conectado")
+	logger.Info("postgresql conectado")
 
 	locationName := os.Getenv("GAME_TIMEZONE")
 	if locationName == "" {
@@ -66,9 +76,11 @@ func New(ctx context.Context) (*Dependencies, error) {
 	return &Dependencies{
 		DB:                dbPool,
 		Redis:             redisClient,
+		Logger:            logger,
+		Metrics:           metrics,
 		CountryRepository: repository.NewCountryRepository(dbPool),
 		GameRepository:    gameRepository,
-		BoardService:      service.NewBoardService(gameRepository, redisClient, location),
+		BoardService:      service.NewBoardServiceWithMetrics(gameRepository, redisClient, location, metrics),
 		Location:          location,
 	}, nil
 }

@@ -27,6 +27,6 @@ COPY --from=builder /app/countries.json .
 
 COPY --from=builder /app/db ./db
 
-EXPOSE 8080
+EXPOSE 8080 9090 9091
 
 CMD ["./geobingo-api", "-serve"]

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"GeoBingo/internal/models"
+	"GeoBingo/internal/observability"
 	"GeoBingo/internal/repository"
 
 	"github.com/redis/go-redis/v9"
@@ -60,13 +61,22 @@ type BoardService struct {
 	location *time.Location
 	mode     string
 	now      func() time.Time
+	metrics  *observability.Metrics
 }
 
 func NewBoardService(repo *repository.GameRepository, redisClient *redis.Client, location *time.Location) *BoardService {
-	return NewBoardServiceWithMode(repo, redisClient, location, defaultGameMode)
+	return NewBoardServiceWithModeAndMetrics(repo, redisClient, location, defaultGameMode, nil)
+}
+
+func NewBoardServiceWithMetrics(repo *repository.GameRepository, redisClient *redis.Client, location *time.Location, metrics *observability.Metrics) *BoardService {
+	return NewBoardServiceWithModeAndMetrics(repo, redisClient, location, defaultGameMode, metrics)
 }
 
 func NewBoardServiceWithMode(repo *repository.GameRepository, redisClient *redis.Client, location *time.Location, mode string) *BoardService {
+	return NewBoardServiceWithModeAndMetrics(repo, redisClient, location, mode, nil)
+}
+
+func NewBoardServiceWithModeAndMetrics(repo *repository.GameRepository, redisClient *redis.Client, location *time.Location, mode string, metrics *observability.Metrics) *BoardService {
 	if location == nil {
 		location = time.UTC
 	}
@@ -75,7 +85,7 @@ func NewBoardServiceWithMode(repo *repository.GameRepository, redisClient *redis
 		mode = defaultGameMode
 	}
 	return &BoardService{
-		repo: repo, redis: redisClient, location: location, mode: mode,
+		repo: repo, redis: redisClient, location: location, mode: mode, metrics: metrics,
 	}
 }
 
@@ -217,13 +227,22 @@ func (s *BoardService) GetBoardByDate(ctx context.Context, gameMode, dateString 
 func (s *BoardService) getBoardByDate(ctx context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
 	key := boardCacheKey(gameMode, date)
 	if s.redis != nil {
-		if value, err := s.redis.Get(ctx, key).Bytes(); err == nil {
+		value, err := s.redis.Get(ctx, key).Bytes()
+		if err == nil {
 			var board models.DailyBoard
 			if json.Unmarshal(value, &board) == nil {
+				s.observeCache("get", "hit")
 				board.GameMode = gameMode
 				return &board, nil
 			}
+			s.observeCache("get", "error")
+		} else if errors.Is(err, redis.Nil) {
+			s.observeCache("get", "miss")
+		} else {
+			s.observeCache("get", "error")
 		}
+	} else {
+		s.observeCache("get", "disabled")
 	}
 
 	board, err := s.repo.GetDailyBoardByDate(ctx, gameMode, date)
@@ -287,7 +306,13 @@ func (s *BoardService) CheckGuess(ctx context.Context, gameMode, dateString stri
 	}
 	correct, err := s.repo.CountryMatches(ctx, guess.CountryID, board.RowCategories[guess.Row], board.ColumnCategories[guess.Column])
 	if err != nil {
+		s.observeGuess(mode, "error")
 		return models.GuessResult{}, err
+	}
+	if correct {
+		s.observeGuess(mode, "correct")
+	} else {
+		s.observeGuess(mode, "incorrect")
 	}
 	return models.GuessResult{Correct: correct}, nil
 }
@@ -352,29 +377,48 @@ func pickCategories(random *rand.Rand, categories []models.Category, count int) 
 
 func (s *BoardService) cacheBoard(ctx context.Context, mode string, board *models.DailyBoard, ttl time.Duration) {
 	if s.redis == nil {
+		s.observeCache("set", "disabled")
 		return
 	}
 	value, err := json.Marshal(board)
-	if err == nil {
-		_ = s.redis.Set(ctx, boardCacheKey(mode, board.PlayDate), value, ttl).Err()
+	if err != nil {
+		s.observeCache("set", "error")
+		return
 	}
+	if err := s.redis.Set(ctx, boardCacheKey(mode, board.PlayDate), value, ttl).Err(); err != nil {
+		s.observeCache("set", "error")
+		return
+	}
+	s.observeCache("set", "success")
 }
 
 func (s *BoardService) cacheBoardDates(ctx context.Context, mode string, dates []string, ttl time.Duration) {
 	if s.redis == nil {
+		s.observeCache("set_dates", "disabled")
 		return
 	}
 	value, err := json.Marshal(dates)
-	if err == nil {
-		_ = s.redis.Set(ctx, boardDatesCacheKey(mode), value, ttl).Err()
+	if err != nil {
+		s.observeCache("set_dates", "error")
+		return
 	}
+	if err := s.redis.Set(ctx, boardDatesCacheKey(mode), value, ttl).Err(); err != nil {
+		s.observeCache("set_dates", "error")
+		return
+	}
+	s.observeCache("set_dates", "success")
 }
 
 func (s *BoardService) invalidateBoardDatesCache(ctx context.Context, mode string) {
 	if s.redis == nil {
+		s.observeCache("delete_dates", "disabled")
 		return
 	}
-	_ = s.redis.Del(ctx, boardDatesCacheKey(mode)).Err()
+	if err := s.redis.Del(ctx, boardDatesCacheKey(mode)).Err(); err != nil {
+		s.observeCache("delete_dates", "error")
+		return
+	}
+	s.observeCache("delete_dates", "success")
 }
 
 func parseDate(value string) (time.Time, error) {
@@ -432,11 +476,22 @@ func distinctGroups(categories []models.Category) int {
 	return len(groups)
 }
 
-func (s *BoardService) CheckFullBoard(ctx context.Context, gameMode, dateString string, submission models.BoardSubmission) (models.BoardValidationResult, error) {
+func (s *BoardService) CheckFullBoard(ctx context.Context, gameMode, dateString string, submission models.BoardSubmission) (result models.BoardValidationResult, returnErr error) {
 	mode, err := parseGameMode(gameMode)
 	if err != nil {
 		return models.BoardValidationResult{}, err
 	}
+	defer func() {
+		outcome := "error"
+		if returnErr == nil {
+			if result.Won {
+				outcome = "won"
+			} else {
+				outcome = "lost"
+			}
+		}
+		s.observeValidation(mode, outcome)
+	}()
 	date, err := parseDate(dateString)
 	if err != nil {
 		return models.BoardValidationResult{}, err
@@ -498,4 +553,22 @@ func (s *BoardService) CheckFullBoard(ctx context.Context, gameMode, dateString 
 		return models.BoardValidationResult{}, firstInvalidCountry
 	}
 	return models.BoardValidationResult{Won: won}, nil
+}
+
+func (s *BoardService) observeGuess(gameMode, result string) {
+	if s != nil && s.metrics != nil {
+		s.metrics.ObserveGuess(gameMode, result)
+	}
+}
+
+func (s *BoardService) observeValidation(gameMode, result string) {
+	if s != nil && s.metrics != nil {
+		s.metrics.ObserveValidation(gameMode, result)
+	}
+}
+
+func (s *BoardService) observeCache(operation, outcome string) {
+	if s != nil && s.metrics != nil {
+		s.metrics.ObserveCache(operation, outcome)
+	}
 }

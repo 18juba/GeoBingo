@@ -1,10 +1,12 @@
 package server
 
 import (
+	"log/slog"
 	"net/http"
 	"time"
 
 	"GeoBingo/internal/handler"
+	"GeoBingo/internal/observability"
 )
 
 func New(address string, boardHandler *handler.BoardHandler) *http.Server {
@@ -12,8 +14,15 @@ func New(address string, boardHandler *handler.BoardHandler) *http.Server {
 }
 
 func NewWithHealth(address string, boardHandler *handler.BoardHandler, healthHandler *handler.HealthHandler) *http.Server {
+	return NewWithObservability(address, boardHandler, healthHandler, nil, nil)
+}
+
+func NewWithObservability(address string, boardHandler *handler.BoardHandler, healthHandler *handler.HealthHandler, metrics *observability.Metrics, logger *slog.Logger) *http.Server {
 	if healthHandler == nil {
 		healthHandler = handler.NewHealthHandler(nil, nil)
+	}
+	if boardHandler == nil {
+		boardHandler = handler.NewBoardHandler(nil)
 	}
 
 	mux := http.NewServeMux()
@@ -25,6 +34,40 @@ func NewWithHealth(address string, boardHandler *handler.BoardHandler, healthHan
 	mux.HandleFunc("POST /boards/{game_mode}/{date}/guesses", boardHandler.Guesses)
 	mux.HandleFunc("POST /boards/{game_mode}/{date}/validate", boardHandler.ValidateBoard)
 
+	return &http.Server{
+		Addr:              address,
+		Handler:           observability.HTTPMiddleware(metrics, logger)(securityHeaders(mux)),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+}
+
+func NewMetricsServer(address string, metrics *observability.Metrics) *http.Server {
+	mux := http.NewServeMux()
+	if metrics == nil {
+		metrics = observability.NewMetrics("unknown")
+	}
+	mux.Handle("GET /metrics", metrics.Handler())
+	return operationalServer(address, mux)
+}
+
+func NewWorkerAdminServer(address string, healthHandler *handler.WorkerHealthHandler, metrics *observability.Metrics) *http.Server {
+	mux := http.NewServeMux()
+	if healthHandler == nil {
+		healthHandler = handler.NewWorkerHealthHandler(nil)
+	}
+	if metrics == nil {
+		metrics = observability.NewMetrics("unknown")
+	}
+	mux.HandleFunc("GET /health/live", healthHandler.Live)
+	mux.HandleFunc("GET /health/ready", healthHandler.Ready)
+	mux.Handle("GET /metrics", metrics.Handler())
+	return operationalServer(address, mux)
+}
+
+func operationalServer(address string, mux http.Handler) *http.Server {
 	return &http.Server{
 		Addr:              address,
 		Handler:           securityHeaders(mux),

@@ -3,10 +3,11 @@ package jobs
 import (
 	"context"
 	"errors"
-	"log"
+	"log/slog"
 	"time"
 
 	"GeoBingo/internal/models"
+	"GeoBingo/internal/observability"
 )
 
 type DailyBoardJob struct {
@@ -15,7 +16,9 @@ type DailyBoardJob struct {
 	location  *time.Location
 	now       func() time.Time
 	retry     RetryConfig
-	logger    *log.Logger
+	logger    *slog.Logger
+	observer  observability.JobObserver
+	trigger   string
 }
 
 func NewDailyBoardJob(
@@ -23,13 +26,28 @@ func NewDailyBoardJob(
 	gameMode string,
 	location *time.Location,
 	retry RetryConfig,
-	logger *log.Logger,
+	logger *slog.Logger,
+) *DailyBoardJob {
+	return NewDailyBoardJobWithObserver(generator, gameMode, location, retry, logger, nil, TriggerManual)
+}
+
+func NewDailyBoardJobWithObserver(
+	generator BoardGenerator,
+	gameMode string,
+	location *time.Location,
+	retry RetryConfig,
+	logger *slog.Logger,
+	observer observability.JobObserver,
+	trigger string,
 ) *DailyBoardJob {
 	if location == nil {
 		location = time.UTC
 	}
 	if logger == nil {
-		logger = log.Default()
+		logger = slog.Default()
+	}
+	if trigger == "" {
+		trigger = TriggerManual
 	}
 	return &DailyBoardJob{
 		generator: generator,
@@ -38,6 +56,8 @@ func NewDailyBoardJob(
 		now:       time.Now,
 		retry:     normalizeRetryConfig(retry),
 		logger:    logger,
+		observer:  observer,
+		trigger:   trigger,
 	}
 }
 
@@ -47,7 +67,7 @@ func (j *DailyBoardJob) Run(ctx context.Context) (*models.DailyBoard, error) {
 	}
 
 	tomorrow := j.currentDate().AddDate(0, 0, 1)
-	return NewBoardJob(j.generator, j.gameMode, tomorrow, j.retry, j.logger).Run(ctx)
+	return NewBoardJobWithObserver(j.generator, j.gameMode, tomorrow, j.retry, j.logger, j.observer, j.trigger).Run(ctx)
 }
 
 func (j *DailyBoardJob) Recover(ctx context.Context) error {
@@ -60,7 +80,7 @@ func (j *DailyBoardJob) Recover(ctx context.Context) error {
 	var firstErr error
 
 	for _, date := range dates {
-		_, err := NewBoardJob(j.generator, j.gameMode, date, j.retry, j.logger).Run(ctx)
+		_, err := NewBoardJobWithObserver(j.generator, j.gameMode, date, j.retry, j.logger, j.observer, TriggerStartupRecovery).Run(ctx)
 		if err == nil {
 			continue
 		}
@@ -68,7 +88,7 @@ func (j *DailyBoardJob) Recover(ctx context.Context) error {
 		if firstErr == nil {
 			firstErr = err
 		}
-		j.logger.Printf("falha na recuperação do tabuleiro %s: %v", date.Format("2006-01-02"), err)
+		j.logger.Error("falha na recuperação do tabuleiro", "game_mode", j.gameMode, "board_date", date.Format("2006-01-02"), "error", err)
 		if ctx != nil && ctx.Err() != nil {
 			return ctx.Err()
 		}

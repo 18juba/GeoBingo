@@ -20,6 +20,11 @@ type Pinger interface {
 type HealthHandler struct {
 	database Pinger
 	redis    Pinger
+	metrics  healthMetrics
+}
+
+type healthMetrics interface {
+	SetDependency(string, bool)
 }
 
 type healthResponse struct {
@@ -32,6 +37,10 @@ type redisPinger struct {
 }
 
 func NewHealthHandler(database Pinger, redisClient *redis.Client) *HealthHandler {
+	return NewHealthHandlerWithMetrics(database, redisClient, nil)
+}
+
+func NewHealthHandlerWithMetrics(database Pinger, redisClient *redis.Client, metrics healthMetrics) *HealthHandler {
 	var redisChecker Pinger
 	if redisClient != nil {
 		redisChecker = redisPinger{client: redisClient}
@@ -39,6 +48,7 @@ func NewHealthHandler(database Pinger, redisClient *redis.Client) *HealthHandler
 	return &HealthHandler{
 		database: database,
 		redis:    redisChecker,
+		metrics:  metrics,
 	}
 }
 
@@ -57,6 +67,9 @@ func (h *HealthHandler) Ready(w http.ResponseWriter, r *http.Request) {
 	if h == nil || h.database == nil {
 		checks["postgres"] = "unavailable"
 		ready = false
+		if h != nil && h.metrics != nil {
+			h.metrics.SetDependency("postgres", false)
+		}
 	} else {
 		ctx, cancel := context.WithTimeout(r.Context(), readinessTimeout)
 		err := h.database.Ping(ctx)
@@ -64,8 +77,14 @@ func (h *HealthHandler) Ready(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			checks["postgres"] = "error"
 			ready = false
+			if h.metrics != nil {
+				h.metrics.SetDependency("postgres", false)
+			}
 		} else {
 			checks["postgres"] = "ok"
+			if h.metrics != nil {
+				h.metrics.SetDependency("postgres", true)
+			}
 		}
 	}
 
@@ -77,8 +96,14 @@ func (h *HealthHandler) Ready(w http.ResponseWriter, r *http.Request) {
 		cancel()
 		if err != nil {
 			checks["redis"] = "degraded"
+			if h.metrics != nil {
+				h.metrics.SetDependency("redis", false)
+			}
 		} else {
 			checks["redis"] = "ok"
+			if h.metrics != nil {
+				h.metrics.SetDependency("redis", true)
+			}
 		}
 	}
 

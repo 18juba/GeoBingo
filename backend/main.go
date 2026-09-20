@@ -5,7 +5,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -16,14 +16,20 @@ import (
 	"GeoBingo/internal/database"
 	"GeoBingo/internal/handler"
 	"GeoBingo/internal/jobs"
+	"GeoBingo/internal/observability"
 	appserver "GeoBingo/internal/server"
+
+	"github.com/joho/godotenv"
 )
 
 const defaultGameMode = "geography"
 
 func main() {
+	_ = godotenv.Load()
+	logger := observability.NewLogger("api")
+	slog.SetDefault(logger)
 	if err := run(); err != nil {
-		log.Printf("%v", err)
+		logger.Error("aplicação encerrada com erro", "error", err)
 		os.Exit(1)
 	}
 }
@@ -54,7 +60,9 @@ func run() error {
 	}
 
 	ctx := context.Background()
-	dependencies, err := app.New(ctx)
+	logger := slog.Default()
+	metrics := observability.NewMetrics("api")
+	dependencies, err := app.NewWithObservability(ctx, logger, metrics)
 	if err != nil {
 		return fmt.Errorf("falha ao inicializar dependências: %w", err)
 	}
@@ -68,12 +76,14 @@ func run() error {
 	}
 
 	if *generateNextFlag {
-		dailyJob := jobs.NewDailyBoardJob(
+		dailyJob := jobs.NewDailyBoardJobWithObserver(
 			dependencies.BoardService,
 			*gameModeFlag,
 			dependencies.Location,
 			jobs.DefaultRetryConfig(),
-			log.Default(),
+			logger,
+			metrics,
+			jobs.TriggerManual,
 		)
 		board, err := dailyJob.Run(ctx)
 		if err != nil {
@@ -88,12 +98,14 @@ func run() error {
 		if err != nil {
 			return errors.New("a data deve estar no formato AAAA-MM-DD")
 		}
-		boardJob := jobs.NewBoardJob(
+		boardJob := jobs.NewBoardJobWithObserver(
 			dependencies.BoardService,
 			*gameModeFlag,
 			date,
 			jobs.DefaultRetryConfig(),
-			log.Default(),
+			logger,
+			metrics,
+			jobs.TriggerManual,
 		)
 		board, err := boardJob.RunPast(ctx)
 		if err != nil {
@@ -108,10 +120,15 @@ func run() error {
 		if address == "" {
 			address = ":8080"
 		}
+		metricsAddress := os.Getenv("METRICS_PORT")
+		if metricsAddress == "" {
+			metricsAddress = ":9090"
+		}
 		boardHandler := handler.NewBoardHandler(dependencies.BoardService)
-		healthHandler := handler.NewHealthHandler(dependencies.DB, dependencies.Redis)
-		httpServer := appserver.NewWithHealth(address, boardHandler, healthHandler)
-		if err := runHTTPServer(httpServer); err != nil {
+		healthHandler := handler.NewHealthHandlerWithMetrics(dependencies.DB, dependencies.Redis, metrics)
+		httpServer := appserver.NewWithObservability(address, boardHandler, healthHandler, metrics, logger)
+		metricsServer := appserver.NewMetricsServer(metricsAddress, metrics)
+		if err := runHTTPServers([]*http.Server{httpServer, metricsServer}, logger); err != nil {
 			return fmt.Errorf("falha no servidor HTTP: %w", err)
 		}
 	}
@@ -119,25 +136,44 @@ func run() error {
 	return nil
 }
 
-func runHTTPServer(httpServer *http.Server) error {
+func runHTTPServers(servers []*http.Server, logger *slog.Logger) error {
 	shutdownSignal, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	serverError := make(chan error, 1)
-	go func() {
-		log.Printf("Servidor HTTP ouvindo em %s", httpServer.Addr)
-		serverError <- httpServer.ListenAndServe()
-	}()
+	serverError := make(chan error, len(servers))
+	for _, server := range servers {
+		server := server
+		go func() {
+			logger.Info("servidor HTTP ouvindo", "address", server.Addr)
+			err := server.ListenAndServe()
+			if errors.Is(err, http.ErrServerClosed) {
+				serverError <- nil
+				return
+			}
+			serverError <- err
+		}()
+	}
 
 	select {
 	case err := <-serverError:
-		if errors.Is(err, http.ErrServerClosed) {
-			return nil
+		stop()
+		if shutdownErr := shutdownHTTPServers(servers); err == nil {
+			return shutdownErr
 		}
 		return err
 	case <-shutdownSignal.Done():
-		shutdownContext, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		return httpServer.Shutdown(shutdownContext)
+		return shutdownHTTPServers(servers)
 	}
+}
+
+func shutdownHTTPServers(servers []*http.Server) error {
+	shutdownContext, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	for _, server := range servers {
+		if err := server.Shutdown(shutdownContext); err != nil {
+			return err
+		}
+	}
+	return nil
 }

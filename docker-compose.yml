@@ -33,6 +33,8 @@ services:
       - .env
     ports:
       - "8080:8080"
+    expose:
+      - "9090"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/health/ready"]
       interval: 30s
@@ -52,6 +54,14 @@ services:
     env_file:
       - .env
     command: ["./geobingo-worker"]
+    expose:
+      - "9091"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9091/health/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
       db:
         condition: service_healthy
