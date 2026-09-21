@@ -17,9 +17,10 @@ const { restante } = useContagem(rodada.terminaEm)
   >
     
     <div
-      class="pointer-events-none absolute inset-0 bg-[url('/images/mapa-mundi-escuro.svg')] bg-cover bg-center"
+      class="pointer-events-none absolute inset-0 bg-[url('/images/mapa-mundi-escuro.png')] bg-cover bg-center opacity-30"
       aria-hidden="true"
     />
+
 
     <section class="relative flex w-full max-w-md flex-col items-center gap-3 text-center">
       <p class="text-xl font-light tracking-wide text-white/50">
