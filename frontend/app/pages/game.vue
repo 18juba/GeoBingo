@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Celula } from '~/utils/input.ts'
+import type { Cell } from '~/utils/input.ts'
 
 useSeoMeta({ title: 'Geobingo · Cartela de hoje' })
 
@@ -9,11 +9,11 @@ const colunas = ['Possui menos de 10 milhões de habitantes', 'lalalalalal', 'la
 const linhas = ['Localizado na Europa', 'lalalalalal', 'lalalalalal']
 
 
-const celulas = ref<Celula[]>([
-  { pais: 'Malta', estado: 'certo' },
-  { pais: 'Islândia', estado: 'certo' },
-  { pais: 'Rússia', estado: 'errado' },
-  ...Array.from({ length: 6 }, (): Celula => ({ pais: null, estado: 'vazio' })),
+const celulas = ref<Cell[]>([
+  { country: 'Malta', state: 'correct' },
+  { country: 'Islândia', state: 'correct' },
+  { country: 'Rússia', state: 'wrong' },
+  ...Array.from({ length: 6 }, (): Cell => ({ country: null, state: 'empty' })),
 ])
 
 const paises = [
@@ -37,14 +37,14 @@ const paisesFiltrados = computed(() =>
 
 // ?. porque o Nuxt 4 liga o "noUncheckedIndexedAccess": array[i] pode ser undefined
 const podeRemover = computed(
-  () => selecionada.value !== null && celulas.value[selecionada.value]?.estado === 'preenchido',
+  () => selecionada.value !== null && celulas.value[selecionada.value]?.state === 'filled',
 )
-const podeEnviar = computed(() => celulas.value.some(c => c.estado === 'preenchido'))
+const podeEnviar = computed(() => celulas.value.some(c => c.state === 'filled'))
 
 // ---------- Ações ----------
 function clicarCelula(i: number) {
   selecionada.value = i
-  if (celulas.value[i]?.estado === 'vazio') {
+  if (celulas.value[i]?.state === 'empty') {
     busca.value = ''
     modalPaisAberto.value = true
   }
@@ -53,19 +53,19 @@ function clicarCelula(i: number) {
 function escolherPais(pais: string) {
   if (selecionada.value === null) return
   // Substituímos o objeto inteiro: o Vue detecta a mudança e atualiza só essa célula
-  celulas.value[selecionada.value] = { pais, estado: 'preenchido' }
+  celulas.value[selecionada.value] = { country: pais, state: 'filled' }
   modalPaisAberto.value = false
 }
 
 function remover() {
   if (selecionada.value === null || !podeRemover.value) return
-  celulas.value[selecionada.value] = { pais: null, estado: 'vazio' }
+  celulas.value[selecionada.value] = { country: null, state: 'empty' }
 }
 
 function enviar() {
   // TODO: POST para a API com as células preenchidas; a resposta define
-  // o estado de cada uma como 'certo' ou 'errado'
-  console.log('Enviar', celulas.value.filter(c => c.estado === 'preenchido'))
+  // o estado de cada uma como 'correct' ou 'wrong'
+  console.log('Enviar', celulas.value.filter(c => c.state === 'filled'))
 }
 
 // Textos longos (a dica da 1ª coluna) precisam de fonte menor que os curtos
@@ -127,10 +127,10 @@ const tamanhoDaDica = (texto: string) =>
       <HeptagonCell
         v-for="(celula, i) in celulas"
         :key="i"
-        :estado="celula.estado"
-        :pais="celula.pais"
-        :selecionada="selecionada === i"
-        :disabled="celula.estado === 'certo'"
+        :state="celula.state"
+        :country="celula.country"
+        :selected="selecionada === i"
+        :disabled="celula.state === 'correct'"
         class="p-2"
         @click="clicarCelula(i)"
       />

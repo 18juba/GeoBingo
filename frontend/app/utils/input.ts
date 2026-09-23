@@ -1,6 +1,6 @@
-export type EstadoCelula = 'vazio' | 'preenchido' | 'certo' | 'errado'
+export type CellState = 'empty' | 'filled' | 'correct' | 'wrong'
 
-export interface Celula {
-  pais: string | null
-  estado: EstadoCelula
+export interface Cell {
+  country: string | null
+  state: CellState
 }
