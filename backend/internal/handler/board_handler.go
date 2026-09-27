@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 
 	"GeoBingo/internal/models"
@@ -44,7 +45,7 @@ func NewBoardHandler(boardService boardService) *BoardHandler {
 func (h *BoardHandler) Today(w http.ResponseWriter, r *http.Request) {
 	board, err := h.service.GetTodayBoard(r.Context(), r.PathValue("game_mode"))
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, board)
@@ -53,7 +54,7 @@ func (h *BoardHandler) Today(w http.ResponseWriter, r *http.Request) {
 func (h *BoardHandler) ByDate(w http.ResponseWriter, r *http.Request) {
 	board, err := h.service.GetBoardByDate(r.Context(), r.PathValue("game_mode"), r.PathValue("date"))
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, board)
@@ -62,7 +63,7 @@ func (h *BoardHandler) ByDate(w http.ResponseWriter, r *http.Request) {
 func (h *BoardHandler) AvailableDates(w http.ResponseWriter, r *http.Request) {
 	dates, err := h.service.GetAvailableBoardDates(r.Context(), r.PathValue("game_mode"))
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, dates)
@@ -85,7 +86,7 @@ func (h *BoardHandler) Guesses(w http.ResponseWriter, r *http.Request) {
 
 	result, err := h.service.CheckGuess(r.Context(), r.PathValue("game_mode"), r.PathValue("date"), guess)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, result)
@@ -111,7 +112,7 @@ func requestBodyErrorMessage(err error, fallback string) string {
 	return fallback
 }
 
-func writeServiceError(w http.ResponseWriter, err error) {
+func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, service.ErrInvalidDate),
 		errors.Is(err, service.ErrInvalidCell),
@@ -122,6 +123,7 @@ func writeServiceError(w http.ResponseWriter, err error) {
 		errors.Is(err, repository.ErrCountryNotFound):
 		writeError(w, http.StatusNotFound, err.Error())
 	default:
+		slog.ErrorContext(r.Context(), "falha interna ao processar requisição", "route", r.Pattern, "error", err)
 		writeError(w, http.StatusInternalServerError, "erro interno do servidor")
 	}
 }
@@ -169,12 +171,14 @@ func (h *BoardHandler) ValidateBoard(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		slog.ErrorContext(r.Context(), "falha interna ao validar tabuleiro", "route", r.Pattern, "error", err)
 		http.Error(w, `{"error": "erro interno no servidor"}`, http.StatusInternalServerError)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(result); err != nil {
+		slog.ErrorContext(r.Context(), "falha interna ao validar tabuleiro", "route", r.Pattern, "error", err)
 		http.Error(w, `{"error": "erro interno no servidor"}`, http.StatusInternalServerError)
 	}
 }

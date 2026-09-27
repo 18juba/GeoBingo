@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -75,6 +76,7 @@ func (h *HealthHandler) Ready(w http.ResponseWriter, r *http.Request) {
 		err := h.database.Ping(ctx)
 		cancel()
 		if err != nil {
+			slog.ErrorContext(r.Context(), "PostgreSQL readiness check falhou", "error", err)
 			checks["postgres"] = "error"
 			ready = false
 			if h.metrics != nil {
@@ -95,6 +97,7 @@ func (h *HealthHandler) Ready(w http.ResponseWriter, r *http.Request) {
 		err := h.redis.Ping(ctx)
 		cancel()
 		if err != nil {
+			slog.WarnContext(r.Context(), "Redis readiness check degradado", "error", err)
 			checks["redis"] = "degraded"
 			if h.metrics != nil {
 				h.metrics.SetDependency("redis", false)

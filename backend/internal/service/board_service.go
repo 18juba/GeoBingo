@@ -8,8 +8,10 @@ import (
 	"math/rand"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"time"
 
+	"GeoBingo/internal/cache"
 	"GeoBingo/internal/models"
 	"GeoBingo/internal/observability"
 	"GeoBingo/internal/repository"
@@ -21,6 +23,7 @@ const (
 	defaultGenerationAttempts = 1000
 	minimumCellCandidates     = 2
 	defaultGameMode           = "geography"
+	redisFailureCooldown      = 5 * time.Second
 )
 
 var (
@@ -56,12 +59,13 @@ type boardRepository interface {
 }
 
 type BoardService struct {
-	repo     boardRepository
-	redis    *redis.Client
-	location *time.Location
-	mode     string
-	now      func() time.Time
-	metrics  *observability.Metrics
+	repo                  boardRepository
+	redis                 *redis.Client
+	location              *time.Location
+	mode                  string
+	now                   func() time.Time
+	metrics               *observability.Metrics
+	redisUnavailableUntil atomic.Int64
 }
 
 func NewBoardService(repo *repository.GameRepository, redisClient *redis.Client, location *time.Location) *BoardService {
@@ -226,8 +230,10 @@ func (s *BoardService) GetBoardByDate(ctx context.Context, gameMode, dateString 
 
 func (s *BoardService) getBoardByDate(ctx context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
 	key := boardCacheKey(gameMode, date)
-	if s.redis != nil {
-		value, err := s.redis.Get(ctx, key).Bytes()
+	if s.cacheEnabled("get") {
+		cacheContext, cancel := cacheOperationContext(ctx)
+		value, err := s.redis.Get(cacheContext, key).Bytes()
+		cancel()
 		if err == nil {
 			var board models.DailyBoard
 			if json.Unmarshal(value, &board) == nil {
@@ -239,10 +245,8 @@ func (s *BoardService) getBoardByDate(ctx context.Context, gameMode string, date
 		} else if errors.Is(err, redis.Nil) {
 			s.observeCache("get", "miss")
 		} else {
-			s.observeCache("get", "error")
+			s.markRedisUnavailable(ctx, "get")
 		}
-	} else {
-		s.observeCache("get", "disabled")
 	}
 
 	board, err := s.repo.GetDailyBoardByDate(ctx, gameMode, date)
@@ -260,12 +264,21 @@ func (s *BoardService) GetAvailableBoardDates(ctx context.Context, gameMode stri
 	}
 
 	key := boardDatesCacheKey(mode)
-	if s.redis != nil {
-		if value, err := s.redis.Get(ctx, key).Bytes(); err == nil {
+	if s.cacheEnabled("get_dates") {
+		cacheContext, cancel := cacheOperationContext(ctx)
+		value, err := s.redis.Get(cacheContext, key).Bytes()
+		cancel()
+		if err == nil {
 			var dates []string
 			if json.Unmarshal(value, &dates) == nil {
+				s.observeCache("get_dates", "hit")
 				return models.AvailableBoardDates{GameMode: mode, Dates: dates}, nil
 			}
+			s.observeCache("get_dates", "error")
+		} else if errors.Is(err, redis.Nil) {
+			s.observeCache("get_dates", "miss")
+		} else {
+			s.markRedisUnavailable(ctx, "get_dates")
 		}
 	}
 
@@ -376,8 +389,7 @@ func pickCategories(random *rand.Rand, categories []models.Category, count int) 
 }
 
 func (s *BoardService) cacheBoard(ctx context.Context, mode string, board *models.DailyBoard, ttl time.Duration) {
-	if s.redis == nil {
-		s.observeCache("set", "disabled")
+	if !s.cacheEnabled("set") {
 		return
 	}
 	value, err := json.Marshal(board)
@@ -385,16 +397,18 @@ func (s *BoardService) cacheBoard(ctx context.Context, mode string, board *model
 		s.observeCache("set", "error")
 		return
 	}
-	if err := s.redis.Set(ctx, boardCacheKey(mode, board.PlayDate), value, ttl).Err(); err != nil {
-		s.observeCache("set", "error")
+	cacheContext, cancel := cacheOperationContext(ctx)
+	err = s.redis.Set(cacheContext, boardCacheKey(mode, board.PlayDate), value, ttl).Err()
+	cancel()
+	if err != nil {
+		s.markRedisUnavailable(ctx, "set")
 		return
 	}
 	s.observeCache("set", "success")
 }
 
 func (s *BoardService) cacheBoardDates(ctx context.Context, mode string, dates []string, ttl time.Duration) {
-	if s.redis == nil {
-		s.observeCache("set_dates", "disabled")
+	if !s.cacheEnabled("set_dates") {
 		return
 	}
 	value, err := json.Marshal(dates)
@@ -402,23 +416,65 @@ func (s *BoardService) cacheBoardDates(ctx context.Context, mode string, dates [
 		s.observeCache("set_dates", "error")
 		return
 	}
-	if err := s.redis.Set(ctx, boardDatesCacheKey(mode), value, ttl).Err(); err != nil {
-		s.observeCache("set_dates", "error")
+	cacheContext, cancel := cacheOperationContext(ctx)
+	err = s.redis.Set(cacheContext, boardDatesCacheKey(mode), value, ttl).Err()
+	cancel()
+	if err != nil {
+		s.markRedisUnavailable(ctx, "set_dates")
 		return
 	}
 	s.observeCache("set_dates", "success")
 }
 
 func (s *BoardService) invalidateBoardDatesCache(ctx context.Context, mode string) {
-	if s.redis == nil {
-		s.observeCache("delete_dates", "disabled")
+	if !s.cacheEnabled("delete_dates") {
 		return
 	}
-	if err := s.redis.Del(ctx, boardDatesCacheKey(mode)).Err(); err != nil {
-		s.observeCache("delete_dates", "error")
+	cacheContext, cancel := cacheOperationContext(ctx)
+	err := s.redis.Del(cacheContext, boardDatesCacheKey(mode)).Err()
+	cancel()
+	if err != nil {
+		s.markRedisUnavailable(ctx, "delete_dates")
 		return
 	}
 	s.observeCache("delete_dates", "success")
+}
+
+func (s *BoardService) cacheEnabled(operation string) bool {
+	if s == nil || s.redis == nil {
+		s.observeCache(operation, "disabled")
+		return false
+	}
+	if time.Now().UnixNano() < s.redisUnavailableUntil.Load() {
+		s.observeCache(operation, "circuit_open")
+		return false
+	}
+	return true
+}
+
+func (s *BoardService) markRedisUnavailable(ctx context.Context, operation string) {
+	s.observeCache(operation, "error")
+	if s == nil || (ctx != nil && ctx.Err() != nil) {
+		return
+	}
+
+	retryAfter := time.Now().Add(redisFailureCooldown).UnixNano()
+	for {
+		current := s.redisUnavailableUntil.Load()
+		if current >= retryAfter {
+			return
+		}
+		if s.redisUnavailableUntil.CompareAndSwap(current, retryAfter) {
+			return
+		}
+	}
+}
+
+func cacheOperationContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	return context.WithTimeout(ctx, cache.RedisOperationTimeout)
 }
 
 func parseDate(value string) (time.Time, error) {

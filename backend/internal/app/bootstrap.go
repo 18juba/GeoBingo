@@ -44,8 +44,7 @@ func NewWithObservability(ctx context.Context, logger *slog.Logger, metrics *obs
 
 	redisClient, err := cache.NewRedisClient(ctx)
 	if err != nil {
-		logger.Warn("redis indisponível; seguindo sem cache", "error", err)
-		redisClient = nil
+		logger.Warn("redis indisponível na inicialização; seguindo em modo degradado", "error", err)
 	} else {
 		logger.Info("redis conectado")
 	}
