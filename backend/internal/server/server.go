@@ -30,6 +30,9 @@ func NewWithObservability(address string, boardHandler *handler.BoardHandler, he
 		mux.HandleFunc("POST /themes/{theme}/sessions", sessions[0].Create)
 		mux.HandleFunc("GET /sessions/{id}", sessions[0].Get)
 		mux.HandleFunc("POST /sessions/{id}/guesses", sessions[0].Guess)
+		mux.HandleFunc("GET /sessions/{id}/result", sessions[0].Result)
+		mux.HandleFunc("POST /sessions/{id}/result", sessions[0].PublishResult)
+		mux.HandleFunc("GET /themes/{theme}/daily/today/leaderboard", sessions[0].Leaderboard)
 	}
 	mux.HandleFunc("GET /health/live", healthHandler.Live)
 	mux.HandleFunc("GET /health/ready", healthHandler.Ready)

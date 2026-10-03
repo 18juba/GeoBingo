@@ -14,6 +14,7 @@ func TestTerritoryCanBePlayedInSnapshotAndSession(t *testing.T) {
 	pool := testPool(t)
 	fixtures(t, pool)
 	applyMigration(t, pool, 4)
+	applyMigration(t, pool, 6)
 	applyMigration(t, pool, 5)
 	ctx := context.Background()
 	repo := repository.NewGameRepository(pool)

@@ -116,6 +116,7 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 		t.Fatal(err)
 	}
 	applyMigration(t, pool, 4)
+	applyMigration(t, pool, 6)
 	board, err := repo.GetDailyBoardByDate(ctx, "geography", date)
 	if err != nil {
 		t.Fatal(err)
@@ -295,6 +296,13 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 		t.Fatal(count, err)
 	}
 	// A reversible migration is also tested against the isolated schema.
+	timerDown, err := os.ReadFile("../../db/migrations/000006_add_results_and_timer.down.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = pool.Exec(ctx, string(timerDown)); err != nil {
+		t.Fatal(err)
+	}
 	raw, err := os.ReadFile("../../db/migrations/000004_freeze_boards_and_sessions.down.sql")
 	if err != nil {
 		t.Fatal(err)
@@ -303,5 +311,6 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 		t.Fatal(err)
 	}
 	applyMigration(t, pool, 4)
+	applyMigration(t, pool, 6)
 
 }

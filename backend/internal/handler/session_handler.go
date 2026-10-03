@@ -8,6 +8,9 @@ import (
 )
 
 type sessionService interface {
+	GetResult(context.Context, string) (*models.GameResult, error)
+	PublishResult(context.Context, string, models.PublishResultRequest) (*models.GameResult, error)
+	TodayLeaderboard(context.Context, string) (*models.Leaderboard, error)
 	Create(context.Context, string, models.SessionRequest) (*models.Session, error)
 	Get(context.Context, string) (*models.Session, error)
 	Guess(context.Context, string, models.Guess) (*models.SessionGuessResult, error)
@@ -56,6 +59,35 @@ func (h *SessionHandler) Guess(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	result, err := h.service.Guess(r.Context(), r.PathValue("id"), guess)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, 200, result)
+}
+
+func (h *SessionHandler) Result(w http.ResponseWriter, r *http.Request) {
+	result, err := h.service.GetResult(r.Context(), r.PathValue("id"))
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, 200, result)
+}
+func (h *SessionHandler) PublishResult(w http.ResponseWriter, r *http.Request) {
+	var request models.PublishResultRequest
+	if !decodeSessionBody(w, r, &request) {
+		return
+	}
+	result, err := h.service.PublishResult(r.Context(), r.PathValue("id"), request)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, 200, result)
+}
+func (h *SessionHandler) Leaderboard(w http.ResponseWriter, r *http.Request) {
+	result, err := h.service.TodayLeaderboard(r.Context(), r.PathValue("theme"))
 	if err != nil {
 		writeServiceError(w, r, err)
 		return

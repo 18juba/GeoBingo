@@ -115,6 +115,10 @@ func requestBodyErrorMessage(err error, fallback string) string {
 
 func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
+	case errors.Is(err, repository.ErrResultNotReady), errors.Is(err, repository.ErrResultPublished):
+		writeError(w, http.StatusConflict, err.Error())
+	case errors.Is(err, repository.ErrInvalidPlayerName):
+		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, engine.ErrNoValidBoard), errors.Is(err, engine.ErrInsufficientCategories):
 		writeError(w, http.StatusUnprocessableEntity, err.Error())
 	case errors.Is(err, engine.ErrInvalidAnswer), errors.Is(err, engine.ErrInvalidDifficulty), errors.Is(err, service.ErrInvalidSessionRequest), errors.Is(err, engine.ErrUnsupportedTheme), errors.Is(err, service.ErrInvalidDate),
