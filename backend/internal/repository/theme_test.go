@@ -46,6 +46,7 @@ func (*footballFixtureDomain) ValidateCategory(c models.Category) error {
 func TestNewThemeUsesSameBackendWithLongEntityIdentifiers(t *testing.T) {
 	pool := testPool(t)
 	applyMigration(t, pool, 4)
+	applyMigration(t, pool, 5)
 	ctx := context.Background()
 	repo := repository.NewGameRepository(pool)
 	if err := repo.RegisterDomain("football", &footballFixtureDomain{repo}); err != nil {

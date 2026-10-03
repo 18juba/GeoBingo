@@ -58,7 +58,7 @@ func (r *GameRepository) CandidateCountryIDs(ctx context.Context, first, second 
 		return nil, err
 	}
 
-	query := `SELECT id FROM countries WHERE is_independent AND (` + firstSQL + `) AND (` + secondSQL + `) ORDER BY id`
+	query := `SELECT id FROM countries WHERE (` + firstSQL + `) AND (` + secondSQL + `) ORDER BY id`
 	rows, err := r.db.Query(ctx, query, firstArg, secondArg)
 	if err != nil {
 		return nil, fmt.Errorf("erro ao buscar interseção de categorias: %w", err)
@@ -190,7 +190,7 @@ func (r *GameRepository) CountryMatches(ctx context.Context, countryID string, f
 	if err != nil {
 		return false, err
 	}
-	query := `SELECT COALESCE(is_independent AND (` + firstSQL + `) AND (` + secondSQL + `), FALSE) FROM countries WHERE id = $1`
+	query := `SELECT COALESCE((` + firstSQL + `) AND (` + secondSQL + `), FALSE) FROM countries WHERE id = $1`
 	var matches bool
 	if err := r.db.QueryRow(ctx, query, strings.ToUpper(countryID), firstArg, secondArg).Scan(&matches); errors.Is(err, pgx.ErrNoRows) {
 		return false, ErrCountryNotFound
@@ -213,6 +213,13 @@ func categoryCondition(category models.Category, parameter int) (string, any, er
 		return placeholder + " = ANY(memberships)", category.RuleValue, nil
 	case "driving_side":
 		return "driving_side = " + placeholder, category.RuleValue, nil
+	case "independent", "un_member":
+		value, err := strconv.ParseBool(category.RuleValue)
+		column := "is_independent"
+		if category.RuleType == "un_member" {
+			column = "is_un_member"
+		}
+		return column + " = " + placeholder, value, err
 	case "landlocked":
 		value, err := strconv.ParseBool(category.RuleValue)
 		return "is_landlocked = " + placeholder, value, err

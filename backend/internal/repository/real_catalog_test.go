@@ -20,6 +20,7 @@ import (
 func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 	pool := testPool(t)
 	applyMigration(t, pool, 4)
+	applyMigration(t, pool, 5)
 	ctx := context.Background()
 	if err := database.RunSeeder(ctx, repository.NewCountryRepository(pool), "../../countries.json"); err != nil {
 		t.Fatal(err)
@@ -30,6 +31,27 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("real catalog: %d categories, %d entities, dataset %s", len(catalog.Categories), len(catalog.EntityIDs), catalog.Version)
+	if catalog.Rules.EligibleEntities != "countries_and_territories" {
+		t.Fatal("wrong geography eligibility")
+	}
+	for _, id := range []string{"GRL", "PRI", "HKG"} {
+		country, err := repository.NewCountryRepository(pool).GetCountryByID(ctx, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if country.IsIndependent {
+			t.Fatalf("fixture %s must be a territory", id)
+		}
+		category := models.Category{RuleType: "continent", RuleValue: country.Continent}
+		correct, err := repo.CountryMatches(ctx, id, category, models.Category{RuleType: "area_min", RuleValue: "0"})
+		if err != nil || !correct {
+			t.Fatalf("territory %s rejected: %v", id, err)
+		}
+		independent, err := repo.CountryMatches(ctx, id, category, models.Category{RuleType: "independent", RuleValue: "true"})
+		if err != nil || independent {
+			t.Fatalf("territory %s incorrectly considered independent: %v", id, err)
+		}
+	}
 	var snapshot *models.BoardSnapshot
 	for seed := int64(0); seed < 20; seed++ {
 		s, err := engine.Generate(ctx, catalog, seed, "any", 1000)

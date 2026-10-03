@@ -58,10 +58,10 @@ O worker garante os tabuleiros de hoje e de amanhã ao iniciar e executa a gera�
 
 Os endpoints de saúde são `/health/live` para liveness e `/health/ready` para readiness. O segundo verifica o PostgreSQL e informa o estado opcional do Redis.
 
-Para executar somente a recuperação uma vez:
+Para executar somente a recuperação uma vez, reconstruindo a imagem para usar o código atual:
 
 ```bash
-docker compose run --rm worker ./geobingo-worker -once
+docker compose run --rm --build worker ./geobingo-worker -once
 ```
 
 ## 5. Gerar o Tabuleiro de Amanhã
@@ -185,4 +185,9 @@ Caso precise apagar todo o banco de dados e recomeçar do zero (útil para limpa
 
 ```bash
 docker compose down -v
+docker compose up -d db redis
+docker compose run --rm --build backend ./geobingo-migrate up
+docker compose run --rm backend ./geobingo-api -seed
+docker compose run --rm --build worker ./geobingo-worker -once
+docker compose up -d --build backend worker
 ```

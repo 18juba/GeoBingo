@@ -73,7 +73,16 @@ func fixtures(t *testing.T, pool *pgxpool.Pool) {
 		if i >= 6 {
 			continent = "Europe"
 		}
-		_, err := pool.Exec(ctx, `INSERT INTO countries(id,name,continent,is_independent,population,area_km2,latitude,longitude,is_landlocked,driving_side,borders,languages,currencies,timezones,memberships) VALUES($1,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`, id, continent, i != 11, int64(i*100), float64(i*10), float64(i-6), float64(i-6), i%2 == 0, "right", []string{"AAA", "BBB"}, []string{"English"}, []string{"EUR"}, []string{"UTC", "UTC+1"}, []string{"nato"})
+		languages, currencies, memberships, borders, timezones, driving := []string{"English"}, []string{"EUR"}, []string{"nato"}, []string{"AAA", "BBB"}, []string{"UTC", "UTC+1"}, "right"
+		if i == 11 {
+			languages = []string{}
+			currencies = []string{}
+			memberships = []string{}
+			borders = []string{}
+			timezones = []string{}
+			driving = "left"
+		}
+		_, err := pool.Exec(ctx, `INSERT INTO countries(id,name,continent,is_independent,population,area_km2,latitude,longitude,is_landlocked,driving_side,borders,languages,currencies,timezones,memberships,is_un_member) VALUES($1,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`, id, continent, i != 11, int64(i*100), float64(i*10), float64(i-6), float64(i-6), i%2 == 0, driving, borders, languages, currencies, timezones, memberships, i != 11)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -115,11 +124,13 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 		t.Fatal("legacy board not frozen correctly")
 	}
 	// Verify the real SQL semantics, including exclusive maximum boundaries,
-	// nullable data, independent-country eligibility and unknown identifiers.
+	// nullable data, category-specific independence and UN membership.
 	rules := []struct {
 		kind, value string
 		yes, no     string
 	}{
+		{"independent", "true", "AAA", "LLL"}, {"independent", "false", "LLL", "AAA"},
+		{"un_member", "true", "AAA", "LLL"}, {"un_member", "false", "LLL", "AAA"},
 		{"continent", "Africa", "AAA", "GGG"}, {"language", "English", "AAA", "LLL"},
 		{"currency", "EUR", "BBB", "LLL"}, {"membership", "nato", "CCC", "LLL"},
 		{"driving_side", "right", "AAA", "LLL"}, {"landlocked", "true", "AAA", "BBB"},
@@ -130,6 +141,9 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 		{"longitude_sign", "positive", "GGG", "FFF"}, {"longitude_sign", "negative", "FFF", "GGG"},
 	}
 	all := models.Category{RuleType: "population_min", RuleValue: "0"}
+	if correct, err := repo.CountryMatches(ctx, "LLL", all, all); err != nil || !correct {
+		t.Fatal("territory excluded by global eligibility", err)
+	}
 	for _, rule := range rules {
 		t.Run(rule.kind+rule.value, func(t *testing.T) {
 			c := models.Category{RuleType: rule.kind, RuleValue: rule.value}
@@ -289,4 +303,5 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 		t.Fatal(err)
 	}
 	applyMigration(t, pool, 4)
+
 }

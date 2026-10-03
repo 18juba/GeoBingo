@@ -6,7 +6,7 @@ O jogo cruza três categorias de linha com três de coluna. Cada célula recebe 
 
 - `internal/engine`: catálogo, interseções, geração por compatibilidade, dificuldade e atribuição de respostas distintas. Não conhece PostgreSQL, países, jogadores ou regras SQL.
 - `engine.Domain`: contrato de um tema: `Load`, `Normalize` e `ValidateCategory`. O catálogo deve reunir regras e candidatos de uma leitura consistente.
-- `internal/repository/domain.go`: adaptador de geografia. Lê categorias, universo de países e candidatos de cada categoria uma vez, numa transação PostgreSQL `REPEATABLE READ`. Só países independentes são elegíveis.
+- `internal/repository/domain.go`: adaptador de geografia. Lê categorias, universo de países e candidatos de cada categoria uma vez, numa transação PostgreSQL `REPEATABLE READ`. Países e territórios cadastrados são elegíveis. Independência e participação na ONU são verificadas somente quando a categoria pede esses fatos.
 - `internal/service`: desafio diário e criação de sessões de treino. As rotas antigas continuam disponíveis.
 - `internal/repository`: snapshots persistentes, administração de categorias e sessões transacionais.
 - `cmd/admin`: ferramenta local de conteúdo. Não expõe uma API administrativa pública.
@@ -27,7 +27,7 @@ Os snapshots e os candidatos não são retornados nas respostas públicas. O cac
 
 ## Regras e dificuldade
 
-As regras atuais são: matriz 3×3, nove respostas corretas para vencer, respostas distintas e pelo menos duas alternativas em cada célula. Na geografia, códigos de três letras são normalizados para maiúsculas e países não independentes não são elegíveis.
+As regras atuais são: matriz 3×3, nove respostas corretas para vencer, respostas distintas e pelo menos duas alternativas em cada célula. Na geografia, códigos de três letras são normalizados para maiúsculas. `eligible_entities: "countries_and_territories"` permite todos os países e territórios importados; não exige independência nem participação na ONU. Categorias `independent` e `un_member`, com valores booleanos, fazem essas distinções explicitamente.
 
 A geração exige seis grupos diferentes. Calcula a compatibilidade entre pares de categorias em memória, escolhe colunas compatíveis com todas as linhas e verifica a existência de uma atribuição com nove entidades distintas usando caminhos aumentantes. Isso evita a busca exponencial e consultas SQL a cada tentativa.
 
@@ -42,6 +42,18 @@ A dificuldade inicial usa a média de candidatos por célula:
 `any` aceita qualquer nível. `BOARD_DIFFICULTY=any` é o padrão para novos desafios diários; sessões de treino podem solicitar dificuldade individualmente. Essas faixas medem disponibilidade de respostas, não familiaridade cultural. A auditoria também informa mínimo, interseções fracas e disponibilidade por nível. `engine.Statistics` calcula mínimo, máximo, média, união de candidatos e concentração (maior fração de células em que uma mesma resposta aparece), para permitir ajustes editoriais futuros.
 
 A dificuldade solicitada nunca é silenciosamente substituída. Se nenhuma combinação for encontrada no limite de 1.000 tentativas, a criação de treino responde `422`. O worker não repete erros estruturais como dificuldade impossível ou tema não registrado; falhas transitórias continuam usando as tentativas existentes.
+
+## Países e territórios
+
+A migration 5 inclui “País independente”, “Território não independente”, “Membro da ONU” e “Não é membro da ONU”. As duas categorias de independência compartilham o grupo `independence`; as duas de participação na ONU compartilham `un-membership`, evitando escolher categorias opostas do mesmo grupo no tabuleiro.
+
+Os fatos são os valores `classification.is_sovereign` e `classification.un_member` do `countries.json`, importados como `is_independent` e `is_un_member`. Independência não é inferida a partir de participação na ONU. Valores nulos não satisfazem categorias booleanas, nem mesmo as de valor `false`.
+
+O arquivo atual tem 254 registros, mas o importador aceita os 250 que usam identificadores de três caracteres. Os quatro registros com UUID continuam fora desse catálogo; ampliar para territórios não muda o formato de identificador da geografia. A classificação representa os dados do arquivo, não uma nova avaliação de reconhecimento diplomático.
+
+Na interface, use “Escolha um país ou território”. O frontend atual ainda é o template inicial do SvelteKit, sem seletor do jogo.
+
+Em desenvolvimento, recrie o ambiente conforme o README da raiz para gerar tabuleiros novos com essa elegibilidade. Snapshots já armazenados continuam contendo as respostas de quando foram gerados; não há reprocessamento retroativo.
 
 ## API
 
@@ -119,4 +131,12 @@ go vet ./...
 go test ./internal/engine -fuzz=FuzzDistinctAssignment -fuzztime=5s -parallel=4
 ```
 
-A suíte inclui todos os tipos de regra SQL, fronteiras numéricas, dados nulos, países inelegíveis, congelamento de tabuleiros existentes, imutabilidade, importação atômica, concorrência e expiração de sessões, outro tema, partida completa por HTTP e geração com os 250 países reais. O fuzzing compara o algoritmo de atribuição com uma busca exaustiva independente.
+A suíte inclui todos os tipos de regra SQL, fronteiras numéricas, dados nulos, territórios elegíveis e regras de independência e ONU, congelamento de tabuleiros existentes, imutabilidade, importação atômica, concorrência e expiração de sessões, outro tema, partida completa por HTTP e geração com os 250 países reais. O fuzzing compara o algoritmo de atribuição com uma busca exaustiva independente.
+## Testes com Docker
+
+Execute na raiz do GeoBingo. O projeto de testes usa PostgreSQL 15 temporário e separado dos serviços e volumes do jogo:
+
+```bash
+docker compose -p geobingo-tests -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from tests
+docker compose -p geobingo-tests -f docker-compose.test.yml down
+```
