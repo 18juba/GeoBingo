@@ -21,13 +21,17 @@ func TestTerritoryCanBePlayedInSnapshotAndSession(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ids := []int64{}
+	selected := []models.Category{}
 	for _, c := range categories {
 		if c.RuleType == "population_min" {
-			ids = append(ids, c.ID)
+			selected = append(selected, c)
 		}
 	}
-	board, err := repo.SaveDailyBoard(ctx, "geography", time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC), ids[:3], ids[3:6])
+	catalog, err := repo.LoadCatalog(ctx, "geography")
+	if err != nil {
+		t.Fatal(err)
+	}
+	board, err := repo.SaveSnapshotBoard(ctx, "geography", time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC), catalog.Snapshot(selected[:3], selected[3:6]))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +58,7 @@ func TestTerritoryCanBePlayedInSnapshotAndSession(t *testing.T) {
 	}
 	independentFalse := models.Category{RuleType: "independent", RuleValue: "false"}
 	unTrue := models.Category{RuleType: "un_member", RuleValue: "true"}
-	if correct, err := repo.CountryMatches(ctx, "LLL", independentFalse, unTrue); err != nil || !correct {
+	if correct, err := repository.NewGeographyDomain(pool).CountryMatches(ctx, "LLL", independentFalse, unTrue); err != nil || !correct {
 		t.Fatal("independence conflated with UN membership", err)
 	}
 	if _, err := pool.Exec(ctx, `UPDATE countries SET is_independent=NULL,is_un_member=NULL WHERE id='LLL'`); err != nil {
@@ -63,7 +67,7 @@ func TestTerritoryCanBePlayedInSnapshotAndSession(t *testing.T) {
 	for _, kind := range []string{"independent", "un_member"} {
 		for _, value := range []string{"true", "false"} {
 			category := models.Category{RuleType: kind, RuleValue: value}
-			if correct, err := repo.CountryMatches(ctx, "LLL", category, category); err != nil || correct {
+			if correct, err := repository.NewGeographyDomain(pool).CountryMatches(ctx, "LLL", category, category); err != nil || correct {
 				t.Fatal("unknown classification matched", kind, value, err)
 			}
 		}

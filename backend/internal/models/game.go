@@ -22,7 +22,6 @@ type DailyBoard struct {
 	Rules            BoardRules     `json:"rules"`
 	Snapshot         *BoardSnapshot `json:"-"`
 	ID               int64          `json:"id"`
-	GameMode         string         `json:"game_mode"`
 	PlayDate         time.Time      `json:"play_date,omitzero"`
 	RowCategories    []Category     `json:"rows"`
 	ColumnCategories []Category     `json:"columns"`
@@ -30,15 +29,14 @@ type DailyBoard struct {
 }
 
 type AvailableBoardDates struct {
-	GameMode string   `json:"game_mode"`
-	Dates    []string `json:"dates"`
+	Theme string   `json:"theme"`
+	Dates []string `json:"dates"`
 }
 
 type Guess struct {
-	AnswerID  string `json:"answer_id,omitempty"`
-	Row       int    `json:"row"`
-	Column    int    `json:"column"`
-	CountryID string `json:"country_id"`
+	AnswerID string `json:"answer_id"`
+	Row      int    `json:"row"`
+	Column   int    `json:"column"`
 }
 
 type GuessResult struct {

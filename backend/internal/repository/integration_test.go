@@ -141,21 +141,21 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 		{"longitude_sign", "positive", "GGG", "FFF"}, {"longitude_sign", "negative", "FFF", "GGG"},
 	}
 	all := models.Category{RuleType: "population_min", RuleValue: "0"}
-	if correct, err := repo.CountryMatches(ctx, "LLL", all, all); err != nil || !correct {
+	if correct, err := repository.NewGeographyDomain(pool).CountryMatches(ctx, "LLL", all, all); err != nil || !correct {
 		t.Fatal("territory excluded by global eligibility", err)
 	}
 	for _, rule := range rules {
 		t.Run(rule.kind+rule.value, func(t *testing.T) {
 			c := models.Category{RuleType: rule.kind, RuleValue: rule.value}
-			yes, err := repo.CountryMatches(ctx, rule.yes, c, all)
+			yes, err := repository.NewGeographyDomain(pool).CountryMatches(ctx, rule.yes, c, all)
 			if err != nil || !yes {
 				t.Fatal(yes, err)
 			}
-			no, err := repo.CountryMatches(ctx, rule.no, c, all)
+			no, err := repository.NewGeographyDomain(pool).CountryMatches(ctx, rule.no, c, all)
 			if err != nil || no {
 				t.Fatal(no, err)
 			}
-			candidates, err := repo.CandidateCountryIDs(ctx, c, all)
+			candidates, err := repository.NewGeographyDomain(pool).CandidateCountryIDs(ctx, c, all)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -176,7 +176,7 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 	if _, err := pool.Exec(ctx, `UPDATE countries SET population=NULL WHERE id='KKK'`); err != nil {
 		t.Fatal(err)
 	}
-	if correct, err := repo.CountryMatches(ctx, "KKK", all, all); err != nil || correct {
+	if correct, err := repository.NewGeographyDomain(pool).CountryMatches(ctx, "KKK", all, all); err != nil || correct {
 		t.Fatal("NULL should not match", err)
 	}
 	catalog, err := repo.LoadCatalog(ctx, "geography")

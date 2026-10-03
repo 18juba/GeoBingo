@@ -39,13 +39,9 @@ func run() error {
 	seedFlag := flag.Bool("seed", false, "Roda o script para popular o banco de dados e sai")
 	generateNextFlag := flag.Bool("generate-next-board", false, "Gera o tabuleiro de amanhã e sai")
 	generateDateFlag := flag.String("generate-board", "", "Gera o tabuleiro da data informada (AAAA-MM-DD) e sai")
-	gameModeFlag := flag.String("game-mode", defaultGameMode, "Modo de jogo do tabuleiro")
-	themeFlag := flag.String("theme", "", "Tema do tabuleiro; alias de game-mode")
+	themeFlag := flag.String("theme", defaultGameMode, "Tema do tabuleiro")
 	serveFlag := flag.Bool("serve", false, "Inicia o servidor HTTP")
 	flag.Parse()
-	if *themeFlag != "" {
-		*gameModeFlag = *themeFlag
-	}
 
 	operations := 0
 	if *seedFlag {
@@ -83,7 +79,7 @@ func run() error {
 	if *generateNextFlag {
 		dailyJob := jobs.NewDailyBoardJobWithObserver(
 			dependencies.BoardService,
-			*gameModeFlag,
+			*themeFlag,
 			dependencies.Location,
 			jobs.DefaultRetryConfig(),
 			logger,
@@ -105,7 +101,7 @@ func run() error {
 		}
 		boardJob := jobs.NewBoardJobWithObserver(
 			dependencies.BoardService,
-			*gameModeFlag,
+			*themeFlag,
 			date,
 			jobs.DefaultRetryConfig(),
 			logger,

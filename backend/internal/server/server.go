@@ -33,24 +33,11 @@ func NewWithObservability(address string, boardHandler *handler.BoardHandler, he
 	}
 	mux.HandleFunc("GET /health/live", healthHandler.Live)
 	mux.HandleFunc("GET /health/ready", healthHandler.Ready)
-	// Explicit theme + modality routes, with legacy /boards routes retained.
-	withTheme := func(next http.HandlerFunc) http.HandlerFunc {
-		return func(w http.ResponseWriter, r *http.Request) {
-			r.SetPathValue("game_mode", r.PathValue("theme"))
-			next(w, r)
-		}
-	}
-	mux.HandleFunc("GET /themes/{theme}/daily/today", withTheme(boardHandler.Today))
-	mux.HandleFunc("GET /themes/{theme}/daily/dates", withTheme(boardHandler.AvailableDates))
-	mux.HandleFunc("GET /themes/{theme}/daily/{date}", withTheme(boardHandler.ByDate))
-	mux.HandleFunc("POST /themes/{theme}/daily/{date}/guesses", withTheme(boardHandler.Guesses))
-	mux.HandleFunc("POST /themes/{theme}/daily/{date}/validate", withTheme(boardHandler.ValidateBoard))
-	mux.HandleFunc("GET /boards/{game_mode}/today", boardHandler.Today)
-	mux.HandleFunc("GET /boards/{game_mode}/dates", boardHandler.AvailableDates)
-	mux.HandleFunc("GET /boards/{game_mode}/{date}", boardHandler.ByDate)
-	mux.HandleFunc("POST /boards/{game_mode}/{date}/guesses", boardHandler.Guesses)
-	mux.HandleFunc("POST /boards/{game_mode}/{date}/validate", boardHandler.ValidateBoard)
-
+	mux.HandleFunc("GET /themes/{theme}/daily/today", boardHandler.Today)
+	mux.HandleFunc("GET /themes/{theme}/daily/dates", boardHandler.AvailableDates)
+	mux.HandleFunc("GET /themes/{theme}/daily/{date}", boardHandler.ByDate)
+	mux.HandleFunc("POST /themes/{theme}/daily/{date}/guesses", boardHandler.Guesses)
+	mux.HandleFunc("POST /themes/{theme}/daily/{date}/validate", boardHandler.ValidateBoard)
 	return &http.Server{
 		Addr:              address,
 		Handler:           observability.HTTPMiddleware(metrics, logger)(securityHeaders(mux)),

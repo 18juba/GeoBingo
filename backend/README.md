@@ -7,13 +7,13 @@ O jogo cruza três categorias de linha com três de coluna. Cada célula recebe 
 - `internal/engine`: catálogo, interseções, geração por compatibilidade, dificuldade e atribuição de respostas distintas. Não conhece PostgreSQL, países, jogadores ou regras SQL.
 - `engine.Domain`: contrato de um tema: `Load`, `Normalize` e `ValidateCategory`. O catálogo deve reunir regras e candidatos de uma leitura consistente.
 - `internal/repository/domain.go`: adaptador de geografia. Lê categorias, universo de países e candidatos de cada categoria uma vez, numa transação PostgreSQL `REPEATABLE READ`. Países e territórios cadastrados são elegíveis. Independência e participação na ONU são verificadas somente quando a categoria pede esses fatos.
-- `internal/service`: desafio diário e criação de sessões de treino. As rotas antigas continuam disponíveis.
+- `internal/service`: desafio diário e criação de sessões de treino.
 - `internal/repository`: snapshots persistentes, administração de categorias e sessões transacionais.
 - `cmd/admin`: ferramenta local de conteúdo. Não expõe uma API administrativa pública.
 
 Para adicionar um tema, mantenha seus modelos próprios, implemente `engine.Domain` e registre-o em `GameRepository.RegisterDomain` durante o bootstrap, antes de atender requisições. O adaptador deve carregar categorias com IDs positivos e estáveis, `GameMode` igual ao tema e candidatos que pertençam ao universo de entidades. `Normalize` define a identidade canônica das respostas. O banco não exige que candidatos sejam países. `theme_test.go` exercita esse contrato com identificadores `player-01`.
 
-`game_mode` permanece no banco e nas respostas antigas como nome compatível para o tema. As modalidades são explicitamente separadas nas sessões e nas novas rotas. `GAME_THEME` é a configuração preferida do worker; na ausência dela, `GAME_MODE` ainda funciona. A flag `-theme` é um alias de `-game-mode` no gerador manual.
+O tema é identificado por `theme` na API, `GAME_THEME` no worker e `-theme` no gerador manual. As modalidades daily e practice são selecionadas ao criar a sessão. Internamente, as tabelas de categorias e tabuleiros ainda usam a coluna `game_mode` para armazenar o tema.
 
 ## Fatos e tabuleiros publicados
 
@@ -23,7 +23,7 @@ Cada tabuleiro persiste um snapshot com as seis categorias completas, as nove li
 
 A migration 4 congela os tabuleiros existentes com os dados disponíveis no momento da migração. Fatos anteriores que já foram sobrescritos não podem ser reconstruídos. Versões legadas têm o prefixo `legacy-`. Execute a migração antes de iniciar a nova API e o worker. Para fatos históricos ou geopolíticos com recorte temporal, o futuro adaptador deve incluir esse período na regra e nos candidatos; o snapshot preservará o resultado daquele recorte.
 
-Os snapshots e os candidatos não são retornados nas respostas públicas. O cache usa o prefixo `board:v2:` para não reutilizar o contrato anterior. Redis continua opcional e nunca é a fonte da validação histórica.
+Os snapshots e os candidatos não são retornados nas respostas públicas. O cache usa o prefixo `board:v3:` para não reutilizar o contrato anterior. Redis continua opcional e nunca é a fonte da validação histórica.
 
 ## Regras e dificuldade
 
@@ -68,7 +68,7 @@ Em desenvolvimento, recrie o ambiente conforme o README da raiz para gerar tabul
 | GET | `/sessions/{id}` | Recuperar progresso |
 | POST | `/sessions/{id}/guesses` | Jogar uma resposta com estado |
 
-As rotas equivalentes `/boards/{game_mode}/...` permanecem compatíveis. Datas usam `AAAA-MM-DD`; índices de linha e coluna vão de 0 a 2. JSON desconhecido, múltiplos objetos e corpos maiores que 4 KiB são rejeitados. Erros são retornados em JSON.
+Datas usam `AAAA-MM-DD`; índices de linha e coluna vão de 0 a 2. JSON desconhecido, múltiplos objetos e corpos maiores que 4 KiB são rejeitados. Erros são retornados em JSON.
 
 Criar uma sessão do desafio diário de hoje:
 
@@ -94,7 +94,7 @@ Enviar uma resposta:
 {"row":0,"column":1,"answer_id":"BRA"}
 ```
 
-`country_id` também é aceito para compatibilidade. Prefira `answer_id` e não combine os dois campos. Na validação completa, `matrix` continua sendo um array 3×3 de identificadores.
+Use `answer_id` para identificar a resposta. Na validação completa, `matrix` continua sendo um array 3×3 de identificadores.
 
 Sessões duram 24 horas. Seu identificador aleatório de 256 bits é a chave de acesso ao progresso: o cliente deve guardá-lo como um token privado. Não há contas ou ranking nesta implementação.
 

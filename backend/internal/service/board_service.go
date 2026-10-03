@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math/rand"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -21,108 +20,78 @@ import (
 
 const (
 	defaultGenerationAttempts = 1000
-	minimumCellCandidates     = 2
-	defaultGameMode           = "geography"
 	redisFailureCooldown      = 5 * time.Second
 )
 
 var (
 	ErrInvalidDate              = errors.New("data deve estar no formato AAAA-MM-DD")
 	ErrInvalidCell              = errors.New("linha e coluna devem estar entre 0 e 2")
-	ErrInvalidCountry           = errors.New("código do país deve ter 3 letras")
 	ErrInvalidMatrix            = errors.New("a matriz enviada deve ser exatamente 3x3")
-	ErrInvalidGameMode          = errors.New("modo de jogo inválido")
+	ErrInvalidTheme             = errors.New("tema inválido")
 	ErrBoardDateMustBeInThePast = errors.New("a data do tabuleiro deve ser estritamente anterior a hoje")
 )
 
-type InvalidBoardCountryError struct {
-	Row       int
-	Column    int
-	CountryID string
+type InvalidBoardAnswerError struct {
+	Row      int
+	Column   int
+	AnswerID string
 }
 
-func (e *InvalidBoardCountryError) Error() string {
-	return fmt.Sprintf("resposta %q não encontrada", e.CountryID)
+func (e *InvalidBoardAnswerError) Error() string {
+	return fmt.Sprintf("resposta %q não encontrada", e.AnswerID)
 }
 
-func (e *InvalidBoardCountryError) Unwrap() error {
-	return repository.ErrCountryNotFound
+func (e *InvalidBoardAnswerError) Unwrap() error {
+	return engine.ErrUnknownEntity
 }
 
 type boardRepository interface {
-	GetActiveCategories(context.Context, string) ([]models.Category, error)
-	CandidateCountryIDs(context.Context, models.Category, models.Category) ([]string, error)
-	SaveDailyBoard(context.Context, string, time.Time, []int64, []int64) (*models.DailyBoard, error)
+	LoadCatalog(context.Context, string) (*engine.Catalog, error)
+	SaveSnapshotBoard(context.Context, string, time.Time, *models.BoardSnapshot) (*models.DailyBoard, error)
+	NormalizeAnswer(string, string) (string, error)
 	GetDailyBoardByDate(context.Context, string, time.Time) (*models.DailyBoard, error)
 	GetBoardDates(context.Context, string) ([]time.Time, error)
-	CountryMatches(context.Context, string, models.Category, models.Category) (bool, error)
 }
-
 type BoardService struct {
 	repo                  boardRepository
 	redis                 *redis.Client
 	location              *time.Location
-	mode                  string
 	difficulty            string
 	now                   func() time.Time
 	metrics               *observability.Metrics
 	redisUnavailableUntil atomic.Int64
 }
 
-func NewBoardService(repo *repository.GameRepository, redisClient *redis.Client, location *time.Location) *BoardService {
-	return NewBoardServiceWithModeAndMetrics(repo, redisClient, location, defaultGameMode, nil)
+func NewBoardService(repo boardRepository, redisClient *redis.Client, location *time.Location) *BoardService {
+	return NewBoardServiceWithMetrics(repo, redisClient, location, nil)
 }
-
-func NewBoardServiceWithMetrics(repo *repository.GameRepository, redisClient *redis.Client, location *time.Location, metrics *observability.Metrics) *BoardService {
-	return NewBoardServiceWithModeAndMetrics(repo, redisClient, location, defaultGameMode, metrics)
-}
-
-func NewBoardServiceWithMode(repo *repository.GameRepository, redisClient *redis.Client, location *time.Location, mode string) *BoardService {
-	return NewBoardServiceWithModeAndMetrics(repo, redisClient, location, mode, nil)
-}
-
-func NewBoardServiceWithModeAndMetrics(repo *repository.GameRepository, redisClient *redis.Client, location *time.Location, mode string, metrics *observability.Metrics) *BoardService {
+func NewBoardServiceWithMetrics(repo boardRepository, redisClient *redis.Client, location *time.Location, metrics *observability.Metrics) *BoardService {
 	if location == nil {
 		location = time.UTC
 	}
-	mode = normalizeGameMode(mode)
-	if mode == "" {
-		mode = defaultGameMode
-	}
-	return &BoardService{
-		repo: repo, redis: redisClient, location: location, mode: mode, metrics: metrics,
-	}
+	return &BoardService{repo: repo, redis: redisClient, location: location, metrics: metrics}
 }
-
-func normalizeGameMode(value string) string {
+func normalizeTheme(value string) string {
 	return strings.ToLower(strings.TrimSpace(value))
 }
 
-func parseGameMode(value string) (string, error) {
-	mode := normalizeGameMode(value)
+func parseTheme(value string) (string, error) {
+	mode := normalizeTheme(value)
 	if mode == "" {
-		return "", ErrInvalidGameMode
+		return "", ErrInvalidTheme
 	}
 	for _, character := range mode {
 		if (character < 'a' || character > 'z') &&
 			(character < '0' || character > '9') &&
 			character != '-' && character != '_' {
-			return "", ErrInvalidGameMode
+			return "", ErrInvalidTheme
 		}
 	}
 	return mode, nil
 }
 
-func (s *BoardService) gameMode() string {
-	mode := normalizeGameMode(s.mode)
-	if mode == "" {
-		return defaultGameMode
-	}
-	return mode
-}
-
 func (s *BoardService) GenerateNextBoard(ctx context.Context, gameMode string) (*models.DailyBoard, error) {
-	mode, err := parseGameMode(gameMode)
+	mode, err := parseTheme(gameMode)
 	if err != nil {
 		return nil, err
 	}
@@ -132,7 +101,7 @@ func (s *BoardService) GenerateNextBoard(ctx context.Context, gameMode string) (
 }
 
 func (s *BoardService) GeneratePastBoard(ctx context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
-	mode, err := parseGameMode(gameMode)
+	mode, err := parseTheme(gameMode)
 	if err != nil {
 		return nil, err
 	}
@@ -145,19 +114,15 @@ func (s *BoardService) GeneratePastBoard(ctx context.Context, gameMode string, d
 }
 
 func (s *BoardService) EnsureBoardForDate(ctx context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
-	mode, err := parseGameMode(gameMode)
+	mode, err := parseTheme(gameMode)
 	if err != nil {
 		return nil, err
 	}
 	return s.generateDailyBoard(ctx, mode, dateOnly(date))
 }
 
-func (s *BoardService) GenerateNextDailyBoard(ctx context.Context) (*models.DailyBoard, error) {
-	return s.GenerateNextBoard(ctx, s.gameMode())
-}
-
 func (s *BoardService) GetTodayBoard(ctx context.Context, gameMode string) (*models.DailyBoard, error) {
-	mode, err := parseGameMode(gameMode)
+	mode, err := parseTheme(gameMode)
 	if err != nil {
 		return nil, err
 	}
@@ -166,12 +131,8 @@ func (s *BoardService) GetTodayBoard(ctx context.Context, gameMode string) (*mod
 	return s.getBoardByDate(ctx, mode, today)
 }
 
-func (s *BoardService) GenerateDailyBoard(ctx context.Context, date time.Time) (*models.DailyBoard, error) {
-	return s.EnsureBoardForDate(ctx, s.gameMode(), date)
-}
-
 func (s *BoardService) generateDailyBoard(ctx context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
-	mode, err := parseGameMode(gameMode)
+	mode, err := parseTheme(gameMode)
 	if err != nil {
 		return nil, err
 	}
@@ -183,59 +144,24 @@ func (s *BoardService) generateDailyBoard(ctx context.Context, gameMode string, 
 		return nil, err
 	}
 
-	if versioned, ok := s.repo.(catalogRepository); ok {
-		catalog, err := versioned.LoadCatalog(ctx, mode)
-		if err != nil {
-			return nil, err
-		}
-		snapshot, err := engine.Generate(ctx, catalog, date.UnixNano(), s.difficulty, defaultGenerationAttempts)
-		if err != nil {
-			return nil, err
-		}
-		board, err := versioned.SaveSnapshotBoard(ctx, mode, date, snapshot)
-		if err != nil {
-			return nil, err
-		}
-		s.cacheBoard(ctx, mode, board, 48*time.Hour)
-		s.invalidateBoardDatesCache(ctx, mode)
-		return board, nil
-	}
-	categories, err := s.repo.GetActiveCategories(ctx, mode)
+	catalog, err := s.repo.LoadCatalog(ctx, mode)
 	if err != nil {
 		return nil, err
 	}
-	if distinctGroups(categories) < models.BoardSize*2 {
-		return nil, fmt.Errorf("são necessários ao menos %d grupos de categorias ativos", models.BoardSize*2)
+	snapshot, err := engine.Generate(ctx, catalog, date.UnixNano(), s.difficulty, defaultGenerationAttempts)
+	if err != nil {
+		return nil, err
 	}
-	random := rand.New(rand.NewSource(date.UnixNano()))
-
-	for attempt := 0; attempt < defaultGenerationAttempts; attempt++ {
-		selected := pickCategories(random, categories, models.BoardSize*2)
-		if len(selected) != models.BoardSize*2 {
-			continue
-		}
-		rows, columns := selected[:models.BoardSize], selected[models.BoardSize:]
-		valid, err := s.isBoardValid(ctx, rows, columns)
-		if err != nil {
-			return nil, err
-		}
-		if !valid {
-			continue
-		}
-
-		board, err := s.repo.SaveDailyBoard(ctx, mode, date, categoryIDs(rows), categoryIDs(columns))
-		if err != nil {
-			return nil, err
-		}
-		s.cacheBoard(ctx, mode, board, 48*time.Hour)
-		s.invalidateBoardDatesCache(ctx, mode)
-		return board, nil
+	board, err := s.repo.SaveSnapshotBoard(ctx, mode, date, snapshot)
+	if err != nil {
+		return nil, err
 	}
-	return nil, fmt.Errorf("não foi possível gerar um tabuleiro válido após %d tentativas", defaultGenerationAttempts)
+	s.cacheBoard(ctx, mode, board, 48*time.Hour)
+	s.invalidateBoardDatesCache(ctx, mode)
+	return board, nil
 }
-
 func (s *BoardService) GetBoardByDate(ctx context.Context, gameMode, dateString string) (*models.DailyBoard, error) {
-	mode, err := parseGameMode(gameMode)
+	mode, err := parseTheme(gameMode)
 	if err != nil {
 		return nil, err
 	}
@@ -256,7 +182,7 @@ func (s *BoardService) getBoardByDate(ctx context.Context, gameMode string, date
 			var board models.DailyBoard
 			if json.Unmarshal(value, &board) == nil {
 				s.observeCache("get", "hit")
-				board.GameMode = gameMode
+				board.Theme = gameMode
 				return &board, nil
 			}
 			s.observeCache("get", "error")
@@ -276,7 +202,7 @@ func (s *BoardService) getBoardByDate(ctx context.Context, gameMode string, date
 }
 
 func (s *BoardService) GetAvailableBoardDates(ctx context.Context, gameMode string) (models.AvailableBoardDates, error) {
-	mode, err := parseGameMode(gameMode)
+	mode, err := parseTheme(gameMode)
 	if err != nil {
 		return models.AvailableBoardDates{}, err
 	}
@@ -290,7 +216,7 @@ func (s *BoardService) GetAvailableBoardDates(ctx context.Context, gameMode stri
 			var dates []string
 			if json.Unmarshal(value, &dates) == nil {
 				s.observeCache("get_dates", "hit")
-				return models.AvailableBoardDates{GameMode: mode, Dates: dates}, nil
+				return models.AvailableBoardDates{Theme: mode, Dates: dates}, nil
 			}
 			s.observeCache("get_dates", "error")
 		} else if errors.Is(err, redis.Nil) {
@@ -311,11 +237,11 @@ func (s *BoardService) GetAvailableBoardDates(ctx context.Context, gameMode stri
 	}
 
 	s.cacheBoardDates(ctx, mode, dates, 24*time.Hour)
-	return models.AvailableBoardDates{GameMode: mode, Dates: dates}, nil
+	return models.AvailableBoardDates{Theme: mode, Dates: dates}, nil
 }
 
 func (s *BoardService) CheckGuess(ctx context.Context, gameMode, dateString string, guess models.Guess) (models.GuessResult, error) {
-	mode, err := parseGameMode(gameMode)
+	mode, err := parseTheme(gameMode)
 	if err != nil {
 		return models.GuessResult{}, err
 	}
@@ -323,28 +249,19 @@ func (s *BoardService) CheckGuess(ctx context.Context, gameMode, dateString stri
 	if err != nil {
 		return models.GuessResult{}, err
 	}
-	if guess.AnswerID != "" {
-		if guess.CountryID != "" && strings.TrimSpace(guess.CountryID) != strings.TrimSpace(guess.AnswerID) {
-			return models.GuessResult{}, engine.ErrInvalidAnswer
-		}
-		guess.CountryID = guess.AnswerID
-	}
-	guess.CountryID, err = s.normalizeAnswer(mode, guess.CountryID)
+	guess.AnswerID, err = s.normalizeAnswer(mode, guess.AnswerID)
 	if err != nil {
 		return models.GuessResult{}, err
 	}
 	if guess.Row < 0 || guess.Row >= models.BoardSize || guess.Column < 0 || guess.Column >= models.BoardSize {
 		return models.GuessResult{}, ErrInvalidCell
 	}
-	if guess.CountryID == "" {
-		return models.GuessResult{}, ErrInvalidCountry
-	}
 
 	board, err := s.repo.GetDailyBoardByDate(ctx, mode, date)
 	if err != nil {
 		return models.GuessResult{}, err
 	}
-	correct, err := s.matchAnswer(ctx, board, guess.Row, guess.Column, guess.CountryID)
+	correct, err := s.matchAnswer(ctx, board, guess.Row, guess.Column, guess.AnswerID)
 	if err != nil {
 		s.observeGuess(mode, "error")
 		return models.GuessResult{}, err
@@ -355,43 +272,6 @@ func (s *BoardService) CheckGuess(ctx context.Context, gameMode, dateString stri
 		s.observeGuess(mode, "incorrect")
 	}
 	return models.GuessResult{Correct: correct}, nil
-}
-
-func (s *BoardService) isBoardValid(ctx context.Context, rows, columns []models.Category) (bool, error) {
-	cells := make([][]string, 0, models.BoardSize*models.BoardSize)
-	for _, row := range rows {
-		for _, column := range columns {
-			ids, err := s.repo.CandidateCountryIDs(ctx, row, column)
-			if err != nil {
-				return false, err
-			}
-			if len(ids) < minimumCellCandidates {
-				return false, nil
-			}
-			cells = append(cells, ids)
-		}
-	}
-	return hasDistinctCountryAssignment(cells), nil
-}
-
-func hasDistinctCountryAssignment(cells [][]string) bool { return engine.DistinctAssignment(cells) }
-
-func pickCategories(random *rand.Rand, categories []models.Category, count int) []models.Category {
-	permutation := random.Perm(len(categories))
-	selected := make([]models.Category, 0, count)
-	groups := make(map[string]bool, count)
-	for _, index := range permutation {
-		category := categories[index]
-		if groups[category.GroupKey] {
-			continue
-		}
-		groups[category.GroupKey] = true
-		selected = append(selected, category)
-		if len(selected) == count {
-			return selected
-		}
-	}
-	return nil
 }
 
 func (s *BoardService) cacheBoard(ctx context.Context, mode string, board *models.DailyBoard, ttl time.Duration) {
@@ -515,31 +395,15 @@ func dateOnly(value time.Time) time.Time {
 }
 
 func boardCacheKey(mode string, date time.Time) string {
-	return "board:v2:" + mode + ":" + date.Format("2006-01-02")
+	return "board:v3:" + mode + ":" + date.Format("2006-01-02")
 }
 
 func boardDatesCacheKey(mode string) string {
-	return "board:v2:" + mode + ":dates"
-}
-
-func categoryIDs(categories []models.Category) []int64 {
-	ids := make([]int64, len(categories))
-	for index, category := range categories {
-		ids[index] = category.ID
-	}
-	return ids
-}
-
-func distinctGroups(categories []models.Category) int {
-	groups := make(map[string]struct{}, len(categories))
-	for _, category := range categories {
-		groups[category.GroupKey] = struct{}{}
-	}
-	return len(groups)
+	return "board:v3:" + mode + ":dates"
 }
 
 func (s *BoardService) CheckFullBoard(ctx context.Context, gameMode, dateString string, submission models.BoardSubmission) (result models.BoardValidationResult, returnErr error) {
-	mode, err := parseGameMode(gameMode)
+	mode, err := parseTheme(gameMode)
 	if err != nil {
 		return models.BoardValidationResult{}, err
 	}
@@ -568,9 +432,9 @@ func (s *BoardService) CheckFullBoard(ctx context.Context, gameMode, dateString 
 		return models.BoardValidationResult{}, err
 	}
 
-	usedCountries := make(map[string]bool)
+	usedAnswers := make(map[string]bool)
 	won := true
-	var firstInvalidCountry *InvalidBoardCountryError
+	var firstInvalidAnswer *InvalidBoardAnswerError
 
 	for r := 0; r < models.BoardSize; r++ {
 		if len(submission.Matrix[r]) != models.BoardSize {
@@ -578,28 +442,24 @@ func (s *BoardService) CheckFullBoard(ctx context.Context, gameMode, dateString 
 		}
 
 		for c := 0; c < models.BoardSize; c++ {
-			countryID, err := s.normalizeAnswer(mode, submission.Matrix[r][c])
+			answerID, err := s.normalizeAnswer(mode, submission.Matrix[r][c])
 			if err != nil {
 				return models.BoardValidationResult{}, err
 			}
 
-			if countryID == "" {
-				return models.BoardValidationResult{}, ErrInvalidCountry
-			}
-
 			// Em GeoBingo não se pode repetir o mesmo país no tabuleiro
-			if usedCountries[countryID] && (board.Snapshot == nil || board.Snapshot.Rules.UniqueAnswers) {
+			if usedAnswers[answerID] && board.Snapshot.Rules.UniqueAnswers {
 				won = false
 			} else {
-				usedCountries[countryID] = true
+				usedAnswers[answerID] = true
 			}
 
-			correct, err := s.matchAnswer(ctx, board, r, c, countryID)
+			correct, err := s.matchAnswer(ctx, board, r, c, answerID)
 			if err != nil {
-				if errors.Is(err, repository.ErrCountryNotFound) || errors.Is(err, engine.ErrUnknownEntity) {
-					if firstInvalidCountry == nil {
-						firstInvalidCountry = &InvalidBoardCountryError{
-							Row: r, Column: c, CountryID: countryID,
+				if errors.Is(err, engine.ErrUnknownEntity) {
+					if firstInvalidAnswer == nil {
+						firstInvalidAnswer = &InvalidBoardAnswerError{
+							Row: r, Column: c, AnswerID: answerID,
 						}
 					}
 					won = false
@@ -614,8 +474,8 @@ func (s *BoardService) CheckFullBoard(ctx context.Context, gameMode, dateString 
 		}
 	}
 
-	if firstInvalidCountry != nil {
-		return models.BoardValidationResult{}, firstInvalidCountry
+	if firstInvalidAnswer != nil {
+		return models.BoardValidationResult{}, firstInvalidAnswer
 	}
 	return models.BoardValidationResult{Won: won}, nil
 }

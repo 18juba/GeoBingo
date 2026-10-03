@@ -51,7 +51,7 @@ collection:
       sortKey: -1787513783837
       description: ""
     children:
-      - url: "{{ _.host }}/boards/geography/today"
+      - url: "{{ _.host }}/themes/geography/daily/today"
         name: Today
         meta:
           id: req_42ede0cb627348bab98b761d9ca8ba47
@@ -69,7 +69,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.host }}/boards/geography/dates"
+      - url: "{{ _.host }}/themes/geography/daily/dates"
         name: Available dates
         meta:
           id: req_4e0c5a4f7d2a4e4d9b6f4c6e1a2b3c4d
@@ -87,7 +87,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.host }}/boards/geography/2026-08-23"
+      - url: "{{ _.host }}/themes/geography/daily/2026-08-23"
         name: By date
         meta:
           id: req_ccf7860e251349c086bd1d6648951d92
@@ -105,7 +105,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.host }}/boards/geography/2026-08-23/guesses"
+      - url: "{{ _.host }}/themes/geography/daily/2026-08-23/guesses"
         name: Guess
         meta:
           id: req_b33f50959629408db693fa786e56def7
@@ -121,7 +121,7 @@ collection:
             {
               "row": 2,
               "column": 2,
-              "country_id": "BRA"
+              "answer_id": "BRA"
             }
         headers:
           - name: Content-Type
@@ -134,7 +134,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.host }}/boards/geography/2026-08-23/validate"
+      - url: "{{ _.host }}/themes/geography/daily/2026-08-23/validate"
         name: Validate board
         meta:
           id: req_5f1d7a3b9c2e4f6a8b0d1e3c5a7f9b2d

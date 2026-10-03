@@ -53,9 +53,7 @@ func run() error {
 	defer dependencies.Close()
 
 	gameMode := os.Getenv("GAME_THEME")
-	if gameMode == "" {
-		gameMode = os.Getenv("GAME_MODE")
-	}
+
 	if gameMode == "" {
 		gameMode = defaultGameMode
 	}

@@ -6,68 +6,63 @@ import (
 	"testing"
 	"time"
 
+	"GeoBingo/internal/engine"
 	"GeoBingo/internal/models"
 	"GeoBingo/internal/repository"
 )
 
 type boardRepositoryStub struct {
-	board            *models.DailyBoard
-	incorrectCountry string
-	unknownCountry   string
-	calls            []string
-	dates            []time.Time
-	missingBoard     bool
-	savedCalls       int
-	requestedModes   []string
-	requestedDates   []time.Time
-	activeCategories []models.Category
-	candidateIDs     []string
+	board          *models.DailyBoard
+	dates          []time.Time
+	missingBoard   bool
+	savedCalls     int
+	requestedModes []string
+	requestedDates []time.Time
 }
 
-func (s *boardRepositoryStub) GetActiveCategories(context.Context, string) ([]models.Category, error) {
-	return s.activeCategories, nil
+func fixtureCatalog() *engine.Catalog {
+	c := &engine.Catalog{Theme: "geography", Candidates: map[int64][]string{}, EntityIDs: []string{"AAA", "BBB", "CCC", "DDD", "EEE", "FFF", "GGG", "HHH", "III"}, Rules: models.BoardRules{Size: 3, UniqueAnswers: true, MinimumCandidates: 2, EligibleEntities: "countries_and_territories"}}
+	for i := int64(1); i <= 6; i++ {
+		c.Categories = append(c.Categories, models.Category{ID: i, GroupKey: string(rune('a' + i)), GameMode: "geography"})
+		c.Candidates[i] = append([]string{}, c.EntityIDs...)
+	}
+	return c
 }
-
-func (s *boardRepositoryStub) CandidateCountryIDs(context.Context, models.Category, models.Category) ([]string, error) {
-	return s.candidateIDs, nil
+func (s *boardRepositoryStub) LoadCatalog(context.Context, string) (*engine.Catalog, error) {
+	return fixtureCatalog(), nil
 }
-
-func (s *boardRepositoryStub) SaveDailyBoard(_ context.Context, gameMode string, date time.Time, _ []int64, _ []int64) (*models.DailyBoard, error) {
+func (s *boardRepositoryStub) NormalizeAnswer(_ string, id string) (string, error) {
+	return engine.NormalizeGeography(id)
+}
+func (s *boardRepositoryStub) SaveSnapshotBoard(_ context.Context, theme string, date time.Time, snapshot *models.BoardSnapshot) (*models.DailyBoard, error) {
 	s.savedCalls++
-	s.requestedModes = append(s.requestedModes, gameMode)
+	s.requestedModes = append(s.requestedModes, theme)
 	s.requestedDates = append(s.requestedDates, date)
 	s.missingBoard = false
+	s.board = &models.DailyBoard{Theme: theme, PlayDate: date, Snapshot: snapshot}
+	s.board.ApplySnapshot()
 	return s.board, nil
 }
-
-func (s *boardRepositoryStub) GetDailyBoardByDate(_ context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
-	s.requestedModes = append(s.requestedModes, gameMode)
+func (s *boardRepositoryStub) GetDailyBoardByDate(_ context.Context, theme string, date time.Time) (*models.DailyBoard, error) {
+	s.requestedModes = append(s.requestedModes, theme)
 	s.requestedDates = append(s.requestedDates, date)
 	if s.missingBoard || s.board == nil {
 		return nil, repository.ErrBoardNotFound
 	}
 	return s.board, nil
 }
-
 func (s *boardRepositoryStub) GetBoardDates(context.Context, string) ([]time.Time, error) {
 	return s.dates, nil
 }
-
-func (s *boardRepositoryStub) CountryMatches(_ context.Context, countryID string, _ models.Category, _ models.Category) (bool, error) {
-	s.calls = append(s.calls, countryID)
-	if countryID == s.unknownCountry {
-		return false, repository.ErrCountryNotFound
-	}
-	return countryID != s.incorrectCountry, nil
-}
-
 func testBoard() *models.DailyBoard {
-	return &models.DailyBoard{
-		RowCategories:    make([]models.Category, models.BoardSize),
-		ColumnCategories: make([]models.Category, models.BoardSize),
+	snapshot, err := engine.Generate(context.Background(), fixtureCatalog(), 1, "any", 100)
+	if err != nil {
+		panic(err)
 	}
+	b := &models.DailyBoard{Theme: "geography", Snapshot: snapshot}
+	b.ApplySnapshot()
+	return b
 }
-
 func testMatrix() [][]string {
 	return [][]string{
 		{"AAA", "BBB", "CCC"},
@@ -76,51 +71,39 @@ func testMatrix() [][]string {
 	}
 }
 
-func TestCheckFullBoardChecksEveryCell(t *testing.T) {
-	repo := &boardRepositoryStub{
-		board:            testBoard(),
-		incorrectCountry: "CCC",
-	}
-	service := &BoardService{repo: repo}
-
+func TestCheckFullBoardUsesFrozenAnswers(t *testing.T) {
+	repo := &boardRepositoryStub{board: testBoard()}
+	service := NewBoardService(repo, nil, time.UTC)
+	repo.board.Snapshot.Cells[2] = []string{"AAA", "BBB"}
 	result, err := service.CheckFullBoard(context.Background(), "geography", "2026-08-29", models.BoardSubmission{Matrix: testMatrix()})
-
-	if err != nil {
-		t.Fatalf("esperava resultado de validação, recebeu erro: %v", err)
+	if err != nil || result.Won {
+		t.Fatalf("incorrect answer accepted: %+v %v", result, err)
 	}
-	if result.Won {
-		t.Fatal("esperava que o tabuleiro fosse considerado perdido")
-	}
-	if len(repo.calls) != models.BoardSize*models.BoardSize {
-		t.Fatalf("esperava verificar 9 células, verificou %d", len(repo.calls))
-	}
-}
-
-func TestCheckFullBoardReportsUnknownCountryCellAfterCheckingMatrix(t *testing.T) {
-	repo := &boardRepositoryStub{
-		board:          testBoard(),
-		unknownCountry: "CCC",
-	}
-	service := &BoardService{repo: repo}
-
-	_, err := service.CheckFullBoard(context.Background(), "geography", "2026-08-29", models.BoardSubmission{Matrix: testMatrix()})
-
-	var countryError *InvalidBoardCountryError
-	if !errors.As(err, &countryError) {
-		t.Fatalf("esperava erro de país inválido, recebeu: %v", err)
-	}
-	if countryError.Row != 0 || countryError.Column != 2 {
-		t.Fatalf("esperava célula (0, 2), recebeu (%d, %d)", countryError.Row, countryError.Column)
-	}
-	if len(repo.calls) != models.BoardSize*models.BoardSize {
-		t.Fatalf("esperava verificar 9 células, verificou %d", len(repo.calls))
+	matrix := testMatrix()
+	matrix[2][2] = "ZZZ"
+	_, err = service.CheckFullBoard(context.Background(), "geography", "2026-08-29", models.BoardSubmission{Matrix: matrix})
+	var answerError *InvalidBoardAnswerError
+	if !errors.As(err, &answerError) || answerError.Row != 2 || answerError.Column != 2 {
+		t.Fatalf("unknown answer after incorrect cell: %v", err)
 	}
 }
-
+func TestCheckFullBoardAcceptsSolutionAndRejectsDuplicates(t *testing.T) {
+	service := NewBoardService(&boardRepositoryStub{board: testBoard()}, nil, time.UTC)
+	matrix := testMatrix()
+	result, err := service.CheckFullBoard(context.Background(), "geography", "2026-08-29", models.BoardSubmission{Matrix: matrix})
+	if err != nil || !result.Won {
+		t.Fatalf("valid solution rejected: %+v %v", result, err)
+	}
+	matrix[0][1] = matrix[0][0]
+	result, err = service.CheckFullBoard(context.Background(), "geography", "2026-08-29", models.BoardSubmission{Matrix: matrix})
+	if err != nil || result.Won {
+		t.Fatalf("duplicate accepted: %+v %v", result, err)
+	}
+}
 func TestBoardCacheKeyIncludesGameMode(t *testing.T) {
 	date := time.Date(2026, time.August, 29, 0, 0, 0, 0, time.UTC)
 
-	if got, want := boardCacheKey("geography", date), "board:v2:geography:2026-08-29"; got != want {
+	if got, want := boardCacheKey("geography", date), "board:v3:geography:2026-08-29"; got != want {
 		t.Fatalf("esperava chave %q, recebeu %q", want, got)
 	}
 }
@@ -139,8 +122,8 @@ func TestGetAvailableBoardDatesFiltersByModeAndFormatsDates(t *testing.T) {
 	if err != nil {
 		t.Fatalf("esperava lista de datas, recebeu erro: %v", err)
 	}
-	if result.GameMode != "geography" {
-		t.Fatalf("esperava modo geography, recebeu %q", result.GameMode)
+	if result.Theme != "geography" {
+		t.Fatalf("esperava modo geography, recebeu %q", result.Theme)
 	}
 	if len(result.Dates) != 2 || result.Dates[0] != "2026-08-27" || result.Dates[1] != "2026-08-29" {
 		t.Fatalf("datas inesperadas: %#v", result.Dates)
@@ -227,23 +210,7 @@ func TestGenerateBoardWorksWithoutRedis(t *testing.T) {
 	if err != nil {
 		t.Fatalf("falha ao carregar fuso: %v", err)
 	}
-	repo := &boardRepositoryStub{
-		board: &models.DailyBoard{
-			GameMode:         "geography",
-			RowCategories:    make([]models.Category, models.BoardSize),
-			ColumnCategories: make([]models.Category, models.BoardSize),
-		},
-		missingBoard: true,
-		candidateIDs: []string{"AAA", "BBB", "CCC", "DDD", "EEE", "FFF", "GGG", "HHH", "III"},
-		activeCategories: []models.Category{
-			{ID: 1, GroupKey: "group-1"},
-			{ID: 2, GroupKey: "group-2"},
-			{ID: 3, GroupKey: "group-3"},
-			{ID: 4, GroupKey: "group-4"},
-			{ID: 5, GroupKey: "group-5"},
-			{ID: 6, GroupKey: "group-6"},
-		},
-	}
+	repo := &boardRepositoryStub{missingBoard: true}
 	boardService := &BoardService{
 		repo:     repo,
 		location: location,

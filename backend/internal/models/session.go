@@ -18,7 +18,7 @@ type Session struct {
 }
 
 func (s *Session) ApplySnapshot() {
-	s.Board = &DailyBoard{GameMode: s.Theme, Modality: s.Modality, Snapshot: s.Snapshot}
+	s.Board = &DailyBoard{Theme: s.Theme, Modality: s.Modality, Snapshot: s.Snapshot}
 	if s.BoardID != nil {
 		s.Board.ID = *s.BoardID
 	}

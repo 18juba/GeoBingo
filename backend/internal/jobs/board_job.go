@@ -157,7 +157,7 @@ func normalizeRetryConfig(config RetryConfig) RetryConfig {
 
 func defaultRetryable(err error) bool {
 	return !errors.Is(err, engine.ErrNoValidBoard) && !errors.Is(err, engine.ErrInsufficientCategories) && !errors.Is(err, engine.ErrInvalidDifficulty) && !errors.Is(err, engine.ErrUnsupportedTheme) && !errors.Is(err, service.ErrInvalidDate) &&
-		!errors.Is(err, service.ErrInvalidGameMode) &&
+		!errors.Is(err, service.ErrInvalidTheme) &&
 		!errors.Is(err, service.ErrBoardDateMustBeInThePast)
 }
 

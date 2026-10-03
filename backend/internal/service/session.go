@@ -21,7 +21,7 @@ func NewSessionService(repo *repository.GameRepository, boards *BoardService) *S
 	return &SessionService{repo, boards}
 }
 func (s *SessionService) Create(ctx context.Context, theme string, request models.SessionRequest) (*models.Session, error) {
-	mode, err := parseGameMode(theme)
+	mode, err := parseTheme(theme)
 	if err != nil {
 		return nil, err
 	}

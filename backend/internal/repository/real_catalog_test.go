@@ -43,11 +43,11 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 			t.Fatalf("fixture %s must be a territory", id)
 		}
 		category := models.Category{RuleType: "continent", RuleValue: country.Continent}
-		correct, err := repo.CountryMatches(ctx, id, category, models.Category{RuleType: "area_min", RuleValue: "0"})
+		correct, err := repository.NewGeographyDomain(pool).CountryMatches(ctx, id, category, models.Category{RuleType: "area_min", RuleValue: "0"})
 		if err != nil || !correct {
 			t.Fatalf("territory %s rejected: %v", id, err)
 		}
-		independent, err := repo.CountryMatches(ctx, id, category, models.Category{RuleType: "independent", RuleValue: "true"})
+		independent, err := repository.NewGeographyDomain(pool).CountryMatches(ctx, id, category, models.Category{RuleType: "independent", RuleValue: "true"})
 		if err != nil || independent {
 			t.Fatalf("territory %s incorrectly considered independent: %v", id, err)
 		}
@@ -83,12 +83,26 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 		}
 		return response
 	}
-	for _, path := range []string{"/boards/geography/today", "/themes/geography/daily/today"} {
+	for _, path := range []string{"/themes/geography/daily/today"} {
 		response := request("GET", path, "", 200)
 		if strings.Contains(response.Body.String(), "entity_ids") || strings.Contains(response.Body.String(), "rule_value") {
 			t.Fatal("daily API leaked answers")
 		}
 	}
+	for _, item := range []struct{ method, path string }{
+		{"GET", "/boards/geography/today"},
+		{"GET", "/boards/geography/dates"},
+		{"GET", "/boards/geography/2026-08-29"},
+		{"POST", "/boards/geography/2026-08-29/guesses"},
+		{"POST", "/boards/geography/2026-08-29/validate"},
+	} {
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, httptest.NewRequest(item.method, item.path, nil))
+		if response.Code != 404 {
+			t.Fatalf("legacy route still available: %s %s", item.method, item.path)
+		}
+	}
+	request("POST", "/themes/geography/daily/"+date.Format("2006-01-02")+"/guesses", `{"country_id":"BRA","row":0,"column":0}`, 400)
 	create := request("POST", "/themes/geography/sessions", `{"modality":"daily"}`, 201)
 	var session models.Session
 	if err := json.Unmarshal(create.Body.Bytes(), &session); err != nil {
@@ -119,7 +133,7 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 		t.Fatal("finished session remains editable")
 	}
 	body, _ := json.Marshal(models.BoardSubmission{Matrix: solution})
-	response = request("POST", "/boards/geography/"+date.Format("2006-01-02")+"/validate", string(body), 200)
+	response = request("POST", "/themes/geography/daily/"+date.Format("2006-01-02")+"/validate", string(body), 200)
 	if !strings.Contains(response.Body.String(), `"won":true`) {
 		t.Fatal("full validation failed")
 	}

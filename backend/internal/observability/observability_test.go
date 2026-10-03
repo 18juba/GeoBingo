@@ -49,12 +49,12 @@ func TestHTTPMiddlewareAddsRequestIDAndRecordsRoute(t *testing.T) {
 	metrics := NewMetrics("api")
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /boards/{game_mode}/today", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("GET /themes/{theme}/daily/today", func(w http.ResponseWriter, _ *http.Request) {
 		http.Error(w, "bad request", http.StatusBadRequest)
 	})
 	handler := HTTPMiddleware(metrics, logger)(mux)
 
-	request := httptest.NewRequest(http.MethodGet, "/boards/geography/today", nil)
+	request := httptest.NewRequest(http.MethodGet, "/themes/geography/daily/today", nil)
 	response := httptest.NewRecorder()
 	handler.ServeHTTP(response, request)
 

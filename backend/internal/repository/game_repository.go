@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
-	"strings"
 	"time"
 
 	"GeoBingo/internal/engine"
@@ -17,8 +16,7 @@ import (
 )
 
 var (
-	ErrBoardNotFound   = errors.New("tabuleiro não encontrado")
-	ErrCountryNotFound = errors.New("país não encontrado")
+	ErrBoardNotFound = errors.New("tabuleiro não encontrado")
 )
 
 type GameRepository struct {
@@ -48,71 +46,10 @@ func (r *GameRepository) GetActiveCategories(ctx context.Context, gameMode strin
 	return categories, nil
 }
 
-func (r *GameRepository) CandidateCountryIDs(ctx context.Context, first, second models.Category) ([]string, error) {
-	firstSQL, firstArg, err := categoryCondition(first, 1)
-	if err != nil {
-		return nil, err
-	}
-	secondSQL, secondArg, err := categoryCondition(second, 2)
-	if err != nil {
-		return nil, err
-	}
-
-	query := `SELECT id FROM countries WHERE (` + firstSQL + `) AND (` + secondSQL + `) ORDER BY id`
-	rows, err := r.db.Query(ctx, query, firstArg, secondArg)
-	if err != nil {
-		return nil, fmt.Errorf("erro ao buscar interseção de categorias: %w", err)
-	}
-	defer rows.Close()
-
-	ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
-	if err != nil {
-		return nil, fmt.Errorf("erro ao ler países candidatos: %w", err)
-	}
-	return ids, nil
-}
-
-func (r *GameRepository) SaveDailyBoard(ctx context.Context, gameMode string, date time.Time, rowIDs, columnIDs []int64) (*models.DailyBoard, error) {
-	catalog, err := r.LoadCatalog(ctx, gameMode)
-	if err != nil {
-		return nil, err
-	}
-	byID := map[int64]models.Category{}
-	for _, c := range catalog.Categories {
-		byID[c.ID] = c
-	}
-	selectIDs := func(ids []int64) ([]models.Category, error) {
-		items := []models.Category{}
-		for _, id := range ids {
-			c, ok := byID[id]
-			if !ok {
-				return nil, fmt.Errorf("categoria %d inexistente ou inativa", id)
-			}
-			items = append(items, c)
-		}
-		return items, nil
-	}
-	if len(rowIDs) != 3 || len(columnIDs) != 3 {
-		return nil, errors.New("tabuleiro deve ser 3x3")
-	}
-	rows, err := selectIDs(rowIDs)
-	if err != nil {
-		return nil, err
-	}
-	columns, err := selectIDs(columnIDs)
-	if err != nil {
-		return nil, err
-	}
-	snapshot := catalog.Snapshot(rows, columns)
-	if snapshot.Statistics.Minimum < 2 || !engine.DistinctAssignment(snapshot.Cells) {
-		return nil, errors.New("tabuleiro sem solução válida")
-	}
-	return r.SaveSnapshotBoard(ctx, gameMode, date, snapshot)
-}
 func (r *GameRepository) GetDailyBoardByDate(ctx context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
 	var board models.DailyBoard
 	var raw []byte
-	err := r.db.QueryRow(ctx, `SELECT id,game_mode,play_date,created_at,snapshot FROM daily_boards WHERE game_mode=$1 AND play_date=$2`, gameMode, date).Scan(&board.ID, &board.GameMode, &board.PlayDate, &board.CreatedAt, &raw)
+	err := r.db.QueryRow(ctx, `SELECT id,game_mode,play_date,created_at,snapshot FROM daily_boards WHERE game_mode=$1 AND play_date=$2`, gameMode, date).Scan(&board.ID, &board.Theme, &board.PlayDate, &board.CreatedAt, &raw)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrBoardNotFound
 	}
@@ -151,53 +88,6 @@ func (r *GameRepository) GetBoardDates(ctx context.Context, gameMode string) ([]
 		return nil, fmt.Errorf("erro ao ler datas dos tabuleiros: %w", err)
 	}
 	return dates, nil
-}
-
-func (r *GameRepository) categoriesByIDs(ctx context.Context, gameMode string, ids []int64) ([]models.Category, error) {
-	rows, err := r.db.Query(ctx, `
-		SELECT id, slug, label, group_key, rule_type, rule_value, game_mode
-		FROM categories WHERE game_mode = $1 AND id = ANY($2)`, gameMode, ids)
-	if err != nil {
-		return nil, fmt.Errorf("erro ao buscar categorias do tabuleiro: %w", err)
-	}
-	defer rows.Close()
-
-	items, err := pgx.CollectRows(rows, pgx.RowToStructByPos[models.Category])
-	if err != nil {
-		return nil, fmt.Errorf("erro ao ler categorias do tabuleiro: %w", err)
-	}
-	byID := make(map[int64]models.Category, len(items))
-	for _, item := range items {
-		byID[item.ID] = item
-	}
-	ordered := make([]models.Category, 0, len(ids))
-	for _, id := range ids {
-		category, ok := byID[id]
-		if !ok {
-			return nil, fmt.Errorf("categoria %d do tabuleiro não existe", id)
-		}
-		ordered = append(ordered, category)
-	}
-	return ordered, nil
-}
-
-func (r *GameRepository) CountryMatches(ctx context.Context, countryID string, first, second models.Category) (bool, error) {
-	firstSQL, firstArg, err := categoryCondition(first, 2)
-	if err != nil {
-		return false, err
-	}
-	secondSQL, secondArg, err := categoryCondition(second, 3)
-	if err != nil {
-		return false, err
-	}
-	query := `SELECT COALESCE((` + firstSQL + `) AND (` + secondSQL + `), FALSE) FROM countries WHERE id = $1`
-	var matches bool
-	if err := r.db.QueryRow(ctx, query, strings.ToUpper(countryID), firstArg, secondArg).Scan(&matches); errors.Is(err, pgx.ErrNoRows) {
-		return false, ErrCountryNotFound
-	} else if err != nil {
-		return false, fmt.Errorf("erro ao validar país: %w", err)
-	}
-	return matches, nil
 }
 
 func categoryCondition(category models.Category, parameter int) (string, any, error) {

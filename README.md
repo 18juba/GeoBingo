@@ -67,7 +67,7 @@ docker compose run --rm --build worker ./geobingo-worker -once
 ## 5. Gerar o Tabuleiro de Amanhã
 
 ```bash
-docker compose exec backend ./geobingo-api -generate-next-board -game-mode=geography
+docker compose exec backend ./geobingo-api -generate-next-board -theme=geography
 ```
 
 ## 6. Gerar o Tabuleiro para uma Data Específica
@@ -75,7 +75,7 @@ docker compose exec backend ./geobingo-api -generate-next-board -game-mode=geogr
 A data precisa ser estritamente anterior ao dia atual no fuso configurado em `GAME_TIMEZONE`.
 
 ```bash
-docker compose exec backend ./geobingo-api -generate-board=2026-08-25 -game-mode=geography
+docker compose exec backend ./geobingo-api -generate-board=2026-08-25 -theme=geography
 ```
 
 ## 7. Ver os Logs
@@ -89,9 +89,9 @@ docker compose logs -f worker
 
 ## 8. Temas, modalidades, administração e testes
 
-No `.env` da raiz, `GAME_THEME=geography` configura o tema do worker. `GAME_MODE` continua sendo usado quando `GAME_THEME` não está definido. `BOARD_DIFFICULTY=any` permite qualquer dificuldade nos novos desafios diários; também aceita `easy`, `medium` e `hard`. Essas configurações não alteram tabuleiros publicados. Mantenha `GAME_TIMEZONE=America/Sao_Paulo` para a virada diária nesse fuso.
+No `.env` da raiz, `GAME_THEME=geography` configura o tema do worker. `BOARD_DIFFICULTY=any` permite qualquer dificuldade nos novos desafios diários; também aceita `easy`, `medium` e `hard`. Essas configurações não alteram tabuleiros publicados. Mantenha `GAME_TIMEZONE=America/Sao_Paulo` para a virada diária nesse fuso.
 
-As rotas antigas `/boards/geography/...` continuam funcionando. As novas rotas explícitas são `/themes/geography/daily/...`. Para jogar com progresso e impedir respostas repetidas durante a partida, crie uma sessão em `POST /themes/geography/sessions`:
+Os tabuleiros diários usam as rotas `/themes/geography/daily/...`. Para jogar com progresso e impedir respostas repetidas durante a partida, crie uma sessão em `POST /themes/geography/sessions`:
 
 ```json
 {"modality":"daily"}
@@ -170,7 +170,7 @@ docker compose run --rm backend ./geobingo-api -seed
 docker compose up -d backend worker
 
 # 5. Gere manualmente o próximo tabuleiro, se necessário
-docker compose exec backend ./geobingo-api -generate-next-board -game-mode=geography
+docker compose exec backend ./geobingo-api -generate-next-board -theme=geography
 
 # 6. Acompanhe os logs para verificar se está tudo OK
 docker compose logs -f backend

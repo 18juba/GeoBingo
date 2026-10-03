@@ -165,3 +165,46 @@ func (r *GameRepository) SaveSnapshotBoard(ctx context.Context, theme string, da
 	}
 	return r.GetDailyBoardByDate(ctx, theme, date)
 }
+
+func (r *GeographyDomain) CandidateCountryIDs(ctx context.Context, first, second models.Category) ([]string, error) {
+	firstSQL, firstArg, err := categoryCondition(first, 1)
+	if err != nil {
+		return nil, err
+	}
+	secondSQL, secondArg, err := categoryCondition(second, 2)
+	if err != nil {
+		return nil, err
+	}
+
+	query := `SELECT id FROM countries WHERE (` + firstSQL + `) AND (` + secondSQL + `) ORDER BY id`
+	rows, err := r.db.Query(ctx, query, firstArg, secondArg)
+	if err != nil {
+		return nil, fmt.Errorf("erro ao buscar interseção de categorias: %w", err)
+	}
+	defer rows.Close()
+
+	ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return nil, fmt.Errorf("erro ao ler países candidatos: %w", err)
+	}
+	return ids, nil
+}
+
+func (r *GeographyDomain) CountryMatches(ctx context.Context, countryID string, first, second models.Category) (bool, error) {
+	firstSQL, firstArg, err := categoryCondition(first, 2)
+	if err != nil {
+		return false, err
+	}
+	secondSQL, secondArg, err := categoryCondition(second, 3)
+	if err != nil {
+		return false, err
+	}
+	query := `SELECT COALESCE((` + firstSQL + `) AND (` + secondSQL + `), FALSE) FROM countries WHERE id = $1`
+	var matches bool
+	if err := r.db.QueryRow(ctx, query, strings.ToUpper(countryID), firstArg, secondArg).Scan(&matches); errors.Is(err, pgx.ErrNoRows) {
+		return false, engine.ErrUnknownEntity
+	} else if err != nil {
+		return false, fmt.Errorf("erro ao validar país: %w", err)
+	}
+	return matches, nil
+}

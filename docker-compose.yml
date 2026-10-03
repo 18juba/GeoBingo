@@ -57,7 +57,7 @@ services:
       - .env
     command: ["./geobingo-worker"]
     environment:
-      GAME_THEME: ${GAME_THEME:-${GAME_MODE:-geography}}
+      GAME_THEME: ${GAME_THEME:-geography}
       BOARD_DIFFICULTY: ${BOARD_DIFFICULTY:-any}
     expose:
       - "9091"

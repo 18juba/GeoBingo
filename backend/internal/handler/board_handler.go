@@ -34,7 +34,7 @@ type cellErrorResponse struct {
 	Column int `json:"column"`
 }
 
-type invalidBoardCountryResponse struct {
+type invalidBoardAnswerResponse struct {
 	Error string            `json:"error"`
 	Cell  cellErrorResponse `json:"cell"`
 }
@@ -44,7 +44,7 @@ func NewBoardHandler(boardService boardService) *BoardHandler {
 }
 
 func (h *BoardHandler) Today(w http.ResponseWriter, r *http.Request) {
-	board, err := h.service.GetTodayBoard(r.Context(), r.PathValue("game_mode"))
+	board, err := h.service.GetTodayBoard(r.Context(), r.PathValue("theme"))
 	if err != nil {
 		writeServiceError(w, r, err)
 		return
@@ -53,7 +53,7 @@ func (h *BoardHandler) Today(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *BoardHandler) ByDate(w http.ResponseWriter, r *http.Request) {
-	board, err := h.service.GetBoardByDate(r.Context(), r.PathValue("game_mode"), r.PathValue("date"))
+	board, err := h.service.GetBoardByDate(r.Context(), r.PathValue("theme"), r.PathValue("date"))
 	if err != nil {
 		writeServiceError(w, r, err)
 		return
@@ -62,7 +62,7 @@ func (h *BoardHandler) ByDate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *BoardHandler) AvailableDates(w http.ResponseWriter, r *http.Request) {
-	dates, err := h.service.GetAvailableBoardDates(r.Context(), r.PathValue("game_mode"))
+	dates, err := h.service.GetAvailableBoardDates(r.Context(), r.PathValue("theme"))
 	if err != nil {
 		writeServiceError(w, r, err)
 		return
@@ -85,7 +85,7 @@ func (h *BoardHandler) Guesses(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := h.service.CheckGuess(r.Context(), r.PathValue("game_mode"), r.PathValue("date"), guess)
+	result, err := h.service.CheckGuess(r.Context(), r.PathValue("theme"), r.PathValue("date"), guess)
 	if err != nil {
 		writeServiceError(w, r, err)
 		return
@@ -119,11 +119,9 @@ func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 		writeError(w, http.StatusUnprocessableEntity, err.Error())
 	case errors.Is(err, engine.ErrInvalidAnswer), errors.Is(err, engine.ErrInvalidDifficulty), errors.Is(err, service.ErrInvalidSessionRequest), errors.Is(err, engine.ErrUnsupportedTheme), errors.Is(err, service.ErrInvalidDate),
 		errors.Is(err, service.ErrInvalidCell), errors.Is(err, service.ErrInvalidMatrix),
-		errors.Is(err, service.ErrInvalidCountry),
-		errors.Is(err, service.ErrInvalidGameMode):
+		errors.Is(err, service.ErrInvalidTheme):
 		writeError(w, http.StatusBadRequest, err.Error())
-	case errors.Is(err, engine.ErrUnknownEntity), errors.Is(err, repository.ErrSessionNotFound), errors.Is(err, repository.ErrBoardNotFound),
-		errors.Is(err, repository.ErrCountryNotFound):
+	case errors.Is(err, engine.ErrUnknownEntity), errors.Is(err, repository.ErrSessionNotFound), errors.Is(err, repository.ErrBoardNotFound):
 		writeError(w, http.StatusNotFound, err.Error())
 	default:
 		slog.ErrorContext(r.Context(), "falha interna ao processar requisição", "route", r.Pattern, "error", err)
@@ -148,14 +146,14 @@ func (h *BoardHandler) ValidateBoard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := h.service.CheckFullBoard(r.Context(), r.PathValue("game_mode"), date, submission)
+	result, err := h.service.CheckFullBoard(r.Context(), r.PathValue("theme"), date, submission)
 	if err != nil {
-		var invalidCountryError *service.InvalidBoardCountryError
-		if errors.As(err, &invalidCountryError) {
-			writeJSON(w, http.StatusBadRequest, invalidBoardCountryResponse{
-				Error: invalidCountryError.Error(),
+		var invalidAnswerError *service.InvalidBoardAnswerError
+		if errors.As(err, &invalidAnswerError) {
+			writeJSON(w, http.StatusBadRequest, invalidBoardAnswerResponse{
+				Error: invalidAnswerError.Error(),
 				Cell: cellErrorResponse{
-					Row: invalidCountryError.Row, Column: invalidCountryError.Column,
+					Row: invalidAnswerError.Row, Column: invalidAnswerError.Column,
 				},
 			})
 			return

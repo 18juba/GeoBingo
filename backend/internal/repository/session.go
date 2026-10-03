@@ -85,11 +85,6 @@ func (r *GameRepository) SessionGuess(ctx context.Context, id string, g models.G
 		return nil, err
 	}
 	answer := g.AnswerID
-	if answer == "" {
-		answer = g.CountryID
-	} else if g.CountryID != "" && g.CountryID != answer {
-		return nil, engine.ErrInvalidAnswer
-	}
 	answer, err = r.NormalizeAnswer(session.Theme, answer)
 	if err != nil {
 		return nil, err

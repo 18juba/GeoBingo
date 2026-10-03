@@ -60,7 +60,7 @@ func TestValidateBoardRejectsOversizedBody(t *testing.T) {
 	handler := NewBoardHandler(service)
 	body := `{"matrix":[["AAA","BBB","CCC"],["DDD","EEE","FFF"],["GGG","HHH","III"]]}` + strings.Repeat(" ", maxJSONBodyBytes)
 
-	request := httptest.NewRequest(http.MethodPost, "/boards/2026-08-29/validate", strings.NewReader(body))
+	request := httptest.NewRequest(http.MethodPost, "/themes/geography/daily/2026-08-29/validate", strings.NewReader(body))
 	response := httptest.NewRecorder()
 
 	handler.ValidateBoard(response, request)
@@ -79,13 +79,13 @@ func TestValidateBoardRejectsOversizedBody(t *testing.T) {
 func TestAvailableDatesReturnsDatesForRequestedMode(t *testing.T) {
 	service := &boardHandlerServiceStub{
 		availableDates: models.AvailableBoardDates{
-			GameMode: "geography",
-			Dates:    []string{"2026-08-27", "2026-08-29"},
+			Theme: "geography",
+			Dates: []string{"2026-08-27", "2026-08-29"},
 		},
 	}
 	handler := NewBoardHandler(service)
-	request := httptest.NewRequest(http.MethodGet, "/boards/geography/dates", nil)
-	request.SetPathValue("game_mode", "geography")
+	request := httptest.NewRequest(http.MethodGet, "/themes/geography/daily/dates", nil)
+	request.SetPathValue("theme", "geography")
 	response := httptest.NewRecorder()
 
 	handler.AvailableDates(response, request)
@@ -108,8 +108,8 @@ func TestAvailableDatesReturnsDatesForRequestedMode(t *testing.T) {
 func TestTodayReturnsNotFoundWhenBoardDoesNotExist(t *testing.T) {
 	service := &boardHandlerServiceStub{todayErr: repository.ErrBoardNotFound}
 	handler := NewBoardHandler(service)
-	request := httptest.NewRequest(http.MethodGet, "/boards/geography/today", nil)
-	request.SetPathValue("game_mode", "geography")
+	request := httptest.NewRequest(http.MethodGet, "/themes/geography/daily/today", nil)
+	request.SetPathValue("theme", "geography")
 	response := httptest.NewRecorder()
 
 	handler.Today(response, request)
