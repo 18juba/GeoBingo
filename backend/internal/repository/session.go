@@ -36,12 +36,12 @@ func (r *GameRepository) CreateSession(ctx context.Context, theme, modality stri
 	return r.GetSession(ctx, id)
 }
 
-const sessionSelect = `SELECT id,theme,modality,board_id,(SELECT play_date FROM daily_boards WHERE id=game_sessions.board_id),snapshot,matrix,attempts,won,created_at,expires_at FROM game_sessions WHERE id=$1 AND expires_at>NOW()`
+const sessionSelect = `SELECT id,theme,modality,board_id,(SELECT play_date FROM daily_boards WHERE id=game_sessions.board_id),snapshot,matrix,attempts,won,created_at,expires_at,started_at,completed_at,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM (COALESCE(completed_at,clock_timestamp())-started_at))*1000))::bigint FROM game_sessions WHERE id=$1 AND expires_at>NOW()`
 
 func scanSession(row pgx.Row) (*models.Session, error) {
 	s := &models.Session{}
 	var snapshot, matrix []byte
-	err := row.Scan(&s.ID, &s.Theme, &s.Modality, &s.BoardID, &s.BoardDate, &snapshot, &matrix, &s.Attempts, &s.Won, &s.CreatedAt, &s.ExpiresAt)
+	err := row.Scan(&s.ID, &s.Theme, &s.Modality, &s.BoardID, &s.BoardDate, &snapshot, &matrix, &s.Attempts, &s.Won, &s.CreatedAt, &s.ExpiresAt, &s.StartedAt, &s.CompletedAt, &s.DurationMS)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrSessionNotFound
 	}
@@ -131,9 +131,19 @@ func (r *GameRepository) SessionGuess(ctx context.Context, id string, g models.G
 	if err != nil {
 		return nil, err
 	}
-	_, err = tx.Exec(ctx, `UPDATE game_sessions SET matrix=$2,attempts=$3,won=$4 WHERE id=$1`, id, matrix, session.Attempts, session.Won)
+	err = tx.QueryRow(ctx, `UPDATE game_sessions SET matrix=$2,attempts=$3,won=$4,
+ completed_at=CASE WHEN $4 THEN clock_timestamp() ELSE completed_at END
+ WHERE id=$1 RETURNING completed_at,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM (COALESCE(completed_at,clock_timestamp())-started_at))*1000))::bigint`, id, matrix, session.Attempts, session.Won).Scan(&session.CompletedAt, &session.DurationMS)
 	if err != nil {
 		return nil, err
+	}
+	if session.Won {
+		_, err = tx.Exec(ctx, `INSERT INTO game_results(session_key,theme,modality,board_id,play_date,started_at,completed_at,duration_ms,attempts)
+ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(session_key) DO NOTHING`,
+			sessionKey(id), session.Theme, session.Modality, session.BoardID, session.BoardDate, session.StartedAt, session.CompletedAt, session.DurationMS, session.Attempts)
+		if err != nil {
+			return nil, err
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err

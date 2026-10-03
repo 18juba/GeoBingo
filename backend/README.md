@@ -65,7 +65,10 @@ Em desenvolvimento, recrie o ambiente conforme o README da raiz para gerar tabul
 | POST | `/themes/{theme}/daily/{date}/guesses` | Validar uma célula sem estado |
 | POST | `/themes/{theme}/daily/{date}/validate` | Validar a matriz completa |
 | POST | `/themes/{theme}/sessions` | Criar sessão diária ou treino |
-| GET | `/sessions/{id}` | Recuperar progresso |
+| GET | `/sessions/{id}` | Recuperar progresso e cronômetro |
+| GET | `/sessions/{id}/result` | Consultar resultado concluído |
+| POST | `/sessions/{id}/result` | Publicar nome após vencer |
+| GET | `/themes/{theme}/daily/today/leaderboard` | Ranking do desafio de hoje |
 | POST | `/sessions/{id}/guesses` | Jogar uma resposta com estado |
 
 Datas usam `AAAA-MM-DD`; índices de linha e coluna vão de 0 a 2. JSON desconhecido, múltiplos objetos e corpos maiores que 4 KiB são rejeitados. Erros são retornados em JSON.
@@ -140,3 +143,23 @@ Execute na raiz do GeoBingo. O projeto de testes usa PostgreSQL 15 temporário e
 docker compose -p geobingo-tests -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from tests
 docker compose -p geobingo-tests -f docker-compose.test.yml down
 ```
+
+## Cronômetro, resultados e ranking
+
+A migration 6 adiciona o cronômetro às sessões e a tabela permanente game_results. Aplique-a antes de iniciar a API atualizada. Ela não reconstrói resultados nem tempos de partidas antigas.
+
+A sessão retorna started_at, duration_ms e, após vencer, completed_at. O PostgreSQL registra o início na criação da sessão e a conclusão na transação da última resposta correta. O tempo inclui pausas e não pode ser enviado pelo cliente. Para exibir um relógio, use duration_ms como referência e incremente-o localmente enquanto a partida estiver em andamento; sincronize ao recuperar a sessão ou enviar uma jogada.
+
+A vitória salva automaticamente o resultado, ainda sem nome, na mesma transação. GET /sessions/{id}/result recupera esse resultado. POST /sessions/{id}/result recebe:
+
+```json
+{"player_name":"Lucas"}
+```
+
+O nome tem de 1 a 40 caracteres; espaços são normalizados e caracteres de controle são rejeitados. O nome é texto público e o frontend deve renderizá-lo como texto, sem interpretar HTML. Publicar antes de vencer retorna 409. Repetir o mesmo nome é idempotente; trocar o nome depois da publicação retorna 409. Use o ID privado da sessão para publicar durante suas 24 horas de validade.
+
+GET /themes/{theme}/daily/today/leaderboard retorna theme, date, total e entries com position, result_id, player_name, duration_ms, attempts e completed_at. Mostra os primeiros 100 resultados nomeados do tabuleiro de hoje, segundo GAME_TIMEZONE. Ordenação: menor tempo, menos tentativas, conclusão mais antiga e ID do resultado. Um tabuleiro ainda não publicado retorna 404; tema desconhecido retorna 400.
+
+Treinos e desafios de outras datas têm seus resultados salvos, mas não aparecem no ranking de hoje. A limpeza de sessões expiradas não apaga resultados. O resultado guarda um hash do token da sessão; o leaderboard nunca expõe esse token nem as respostas.
+
+Sem login, há um resultado por sessão, não uma identidade verificada por pessoa. Nomes podem se repetir e um jogador pode criar novas sessões. O cronômetro começa na criação da sessão, mas a consulta pública de tabuleiros permite conhecer as categorias antes desse instante.
