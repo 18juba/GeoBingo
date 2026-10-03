@@ -118,14 +118,19 @@ collection:
         meta:
           id: req_8dc15b72006c404e9a755032a1734ef1
           created: 1791063303029
-          modified: 1791063634184
+          modified: 1791065154522
           isPrivate: false
           description: ""
-          sortKey: 0
+          sortKey: -726567999174.4688
         method: POST
         body:
           mimeType: application/json
-          text: '{"row":0,"column":0,"answer_id":"BRA"}'
+          text: |-
+            {
+            	"row":2,
+            	"column":2,
+            	"answer_id":"USA"
+            }
         headers:
           - name: Content-Type
             value: application/json
@@ -142,10 +147,10 @@ collection:
         meta:
           id: req_a0d46ec8b3ee40ce80b919d4abfd958d
           created: 1791063303029
-          modified: 1791063628649
+          modified: 1791064937126
           isPrivate: false
           description: ""
-          sortKey: 0
+          sortKey: -670678153084.125
         method: GET
         settings:
           renderRequestBody: true
@@ -160,14 +165,18 @@ collection:
         meta:
           id: req_bf9ea63c12dd4492a0590b112d4f1b4c
           created: 1791063303029
-          modified: 1791063644819
+          modified: 1791065061515
           isPrivate: false
           description: ""
-          sortKey: 0
+          sortKey: -782457845264.8125
         method: POST
         body:
           mimeType: application/json
-          text: '{"modality":"practice","difficulty":"medium"}'
+          text: |-
+            {
+            	"modality":"practice",
+            	"difficulty":"medium"
+            }
         headers:
           - name: Content-Type
             value: application/json
@@ -184,14 +193,17 @@ collection:
         meta:
           id: req_bfacf1bbd1924a4eb86ff74a5f8c02fd
           created: 1791063303029
-          modified: 1791063587135
+          modified: 1791065068019
           isPrivate: false
           description: ""
-          sortKey: 0
+          sortKey: -1341356306168.25
         method: POST
         body:
           mimeType: application/json
-          text: '{"modality":"daily"}'
+          text: |-
+            {
+            	"modality":"daily"
+            }
         headers:
           - name: Content-Type
             value: application/json
@@ -208,21 +220,92 @@ collection:
         meta:
           id: req_ace509fb0db64b34aa9eac6b449d9eed
           created: 1791063540214
-          modified: 1791063570217
+          modified: 1791064922407
           isPrivate: false
           description: ""
-          sortKey: 50
+          sortKey: -894237537445.5
         method: POST
         body:
           mimeType: application/json
           text: |-
             {
               "modality": "daily",
-              "date": "2026-09-03"
+              "date": "2026-10-03"
             }
         headers:
           - name: Content-Type
             value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.host }}/sessions/{{ _.session_id }}/result"
+        name: Declarar nome em uma sessão
+        meta:
+          id: req_ff41fa84629647aa8cce507a690291a2
+          created: 1791064626171
+          modified: 1791065072481
+          isPrivate: false
+          description: ""
+          sortKey: -1791064626171
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+            	"player_name":"Lucas"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.host }}/sessions/{{ _.session_id }}/result"
+        name: Sessão
+        meta:
+          id: req_b36a6e2b4dde445f9f092ee8ed5959f1
+          created: 1791064680307
+          modified: 1791064943811
+          isPrivate: false
+          description: ""
+          sortKey: -698623076129.2969
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Jogos
+    meta:
+      id: fld_380c9b3ccda74409ad14f55e200a4b57
+      created: 1791064970882
+      modified: 1791064972791
+      sortKey: -1340635297428.75
+      description: ""
+    children:
+      - url: "{{ _.host }}/themes/geography/daily/today/leaderboard"
+        name: Ranking do dia
+        meta:
+          id: req_aa07be133dbf4ce5b34f4a4185414d34
+          created: 1791064714867
+          modified: 1791064975518
+          isPrivate: false
+          description: ""
+          sortKey: -1791064975454
+        method: GET
         settings:
           renderRequestBody: true
           encodeUrl: true
@@ -242,8 +325,8 @@ environments:
   meta:
     id: env_71c44d102b70a207761fdb611982356a333899da
     created: 1787513673794
-    modified: 1787513740950
+    modified: 1791063978360
     isPrivate: false
   data:
     host: http://localhost:8080
-    session_id: cole-o-id-da-sessao
+    session_id: 1cc91eba244ee173da914157a661abed6d86d876240bcfc9fc27ad65ebe34684
