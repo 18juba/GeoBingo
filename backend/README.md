@@ -1,165 +1,193 @@
 # Backend do GeoBingo
 
-O jogo cruza três categorias de linha com três de coluna. Cada célula recebe uma entidade que atende às duas categorias. `theme` identifica o conteúdo; `modality` identifica a experiência (`daily` ou `practice`). Hoje o adaptador de produção é `geography`; futebol no teste é uma fixture, não um catálogo de produção.
-
-## Arquitetura
-
-- `internal/engine`: catálogo, interseções, geração por compatibilidade, dificuldade e atribuição de respostas distintas. Não conhece PostgreSQL, países, jogadores ou regras SQL.
-- `engine.Domain`: contrato de um tema: `Load`, `Normalize` e `ValidateCategory`. O catálogo deve reunir regras e candidatos de uma leitura consistente.
-- `internal/repository/domain.go`: adaptador de geografia. Lê categorias, universo de países e candidatos de cada categoria uma vez, numa transação PostgreSQL `REPEATABLE READ`. Países e territórios cadastrados são elegíveis. Independência e participação na ONU são verificadas somente quando a categoria pede esses fatos.
-- `internal/service`: desafio diário e criação de sessões de treino.
-- `internal/repository`: snapshots persistentes, administração de categorias e sessões transacionais.
-- `cmd/admin`: ferramenta local de conteúdo. Não expõe uma API administrativa pública.
-
-Para adicionar um tema, mantenha seus modelos próprios, implemente `engine.Domain` e registre-o em `GameRepository.RegisterDomain` durante o bootstrap, antes de atender requisições. O adaptador deve carregar categorias com IDs positivos e estáveis, `GameMode` igual ao tema e candidatos que pertençam ao universo de entidades. `Normalize` define a identidade canônica das respostas. O banco não exige que candidatos sejam países. `theme_test.go` exercita esse contrato com identificadores `player-01`.
-
-O tema é identificado por `theme` na API, `GAME_THEME` no worker e `-theme` no gerador manual. As modalidades daily e practice são selecionadas ao criar a sessão. Internamente, as tabelas de categorias e tabuleiros ainda usam a coluna `game_mode` para armazenar o tema.
-
-## Fatos e tabuleiros publicados
-
-Um catálogo recebe uma versão SHA-256 calculada sobre categorias, regras, candidatos e universo de respostas. Não é uma cópia de todos os atributos brutos de cada país: é a versão do conteúdo relevante para a validação do jogo.
-
-Cada tabuleiro persiste um snapshot com as seis categorias completas, as nove listas de respostas aceitas, o universo de identificadores e as regras. A validação usa esse snapshot, sem consultar os fatos atuais. Alterar ou desativar uma categoria afeta apenas futuros tabuleiros. Um trigger impede alterações de conteúdo dos desafios diários publicados.
-
-A migration 4 congela os tabuleiros existentes com os dados disponíveis no momento da migração. Fatos anteriores que já foram sobrescritos não podem ser reconstruídos. Versões legadas têm o prefixo `legacy-`. Execute a migração antes de iniciar a nova API e o worker. Para fatos históricos ou geopolíticos com recorte temporal, o futuro adaptador deve incluir esse período na regra e nos candidatos; o snapshot preservará o resultado daquele recorte.
-
-Os snapshots e os candidatos não são retornados nas respostas públicas. O cache usa o prefixo `board:v3:` para não reutilizar o contrato anterior. Redis continua opcional e nunca é a fonte da validação histórica.
-
-## Regras e dificuldade
-
-As regras atuais são: matriz 3×3, nove respostas corretas para vencer, respostas distintas e pelo menos duas alternativas em cada célula. Na geografia, códigos de três letras são normalizados para maiúsculas. `eligible_entities: "countries_and_territories"` permite todos os países e territórios importados; não exige independência nem participação na ONU. Categorias `independent` e `un_member`, com valores booleanos, fazem essas distinções explicitamente.
-
-A geração exige seis grupos diferentes. Calcula a compatibilidade entre pares de categorias em memória, escolhe colunas compatíveis com todas as linhas e verifica a existência de uma atribuição com nove entidades distintas usando caminhos aumentantes. Isso evita a busca exponencial e consultas SQL a cada tentativa.
-
-A dificuldade inicial usa a média de candidatos por célula:
-
-| Nível | Média |
-|---|---|
-| `hard` | menor que 5 |
-| `medium` | de 5 até menos que 15 |
-| `easy` | 15 ou mais |
-
-`any` aceita qualquer nível. `BOARD_DIFFICULTY=any` é o padrão para novos desafios diários; sessões de treino podem solicitar dificuldade individualmente. Essas faixas medem disponibilidade de respostas, não familiaridade cultural. A auditoria também informa mínimo, interseções fracas e disponibilidade por nível. `engine.Statistics` calcula mínimo, máximo, média, união de candidatos e concentração (maior fração de células em que uma mesma resposta aparece), para permitir ajustes editoriais futuros.
-
-A dificuldade solicitada nunca é silenciosamente substituída. Se nenhuma combinação for encontrada no limite de 1.000 tentativas, a criação de treino responde `422`. O worker não repete erros estruturais como dificuldade impossível ou tema não registrado; falhas transitórias continuam usando as tentativas existentes.
-
-## Países e territórios
-
-A migration 5 inclui “País independente”, “Território não independente”, “Membro da ONU” e “Não é membro da ONU”. As duas categorias de independência compartilham o grupo `independence`; as duas de participação na ONU compartilham `un-membership`, evitando escolher categorias opostas do mesmo grupo no tabuleiro.
-
-Os fatos são os valores `classification.is_sovereign` e `classification.un_member` do `countries.json`, importados como `is_independent` e `is_un_member`. Independência não é inferida a partir de participação na ONU. Valores nulos não satisfazem categorias booleanas, nem mesmo as de valor `false`.
-
-O arquivo atual tem 254 registros, mas o importador aceita os 250 que usam identificadores de três caracteres. Os quatro registros com UUID continuam fora desse catálogo; ampliar para territórios não muda o formato de identificador da geografia. A classificação representa os dados do arquivo, não uma nova avaliação de reconhecimento diplomático.
-
-Na interface, use “Escolha um país ou território”. O frontend atual ainda é o template inicial do SvelteKit, sem seletor do jogo.
-
-Em desenvolvimento, recrie o ambiente conforme o README da raiz para gerar tabuleiros novos com essa elegibilidade. Snapshots já armazenados continuam contendo as respostas de quando foram gerados; não há reprocessamento retroativo.
+Para instalar e executar com Docker, siga o [guia da raiz](../README.md). Este documento descreve a API e os comandos de desenvolvimento.
 
 ## API
 
-| Método | Caminho | Função |
+Endereço local: http://localhost:8080. A coleção [documentation.yaml](documentation.yaml) pode ser importada no Insomnia.
+
+O tema disponível é geography. Respostas usam códigos ISO3 de países ou territórios, como BRA. O jogo tem nove células; row e column são índices de 0 a 2.
+
+| Método | Caminho | Uso |
 |---|---|---|
-| GET | `/themes/{theme}/daily/today` | Desafio diário atual |
-| GET | `/themes/{theme}/daily/dates` | Datas disponíveis |
-| GET | `/themes/{theme}/daily/{date}` | Desafio por data |
-| POST | `/themes/{theme}/daily/{date}/guesses` | Validar uma célula sem estado |
-| POST | `/themes/{theme}/daily/{date}/validate` | Validar a matriz completa |
-| POST | `/themes/{theme}/sessions` | Criar sessão diária ou treino |
-| GET | `/sessions/{id}` | Recuperar progresso e cronômetro |
-| GET | `/sessions/{id}/result` | Consultar resultado concluído |
-| POST | `/sessions/{id}/result` | Publicar nome após vencer |
-| GET | `/themes/{theme}/daily/today/leaderboard` | Ranking do desafio de hoje |
-| POST | `/sessions/{id}/guesses` | Jogar uma resposta com estado |
+| GET | /themes/{theme}/daily/today | Consultar o tabuleiro de hoje |
+| GET | /themes/{theme}/daily/dates | Listar datas publicadas |
+| GET | /themes/{theme}/daily/{date} | Consultar um tabuleiro por data |
+| POST | /themes/{theme}/sessions | Criar partida diária ou treino |
+| GET | /sessions/{id} | Recuperar progresso e cronômetro |
+| POST | /sessions/{id}/guesses | Enviar uma resposta |
+| GET | /sessions/{id}/result | Recuperar o resultado concluído |
+| POST | /sessions/{id}/result | Publicar o nome no ranking |
+| GET | /themes/{theme}/daily/today/leaderboard | Consultar o ranking de hoje |
 
-Datas usam `AAAA-MM-DD`; índices de linha e coluna vão de 0 a 2. JSON desconhecido, múltiplos objetos e corpos maiores que 4 KiB são rejeitados. Erros são retornados em JSON.
+### Criar uma partida
 
-Criar uma sessão do desafio diário de hoje:
+Envie um destes corpos para POST /themes/geography/sessions.
+
+Hoje:
 
 ```json
 {"modality":"daily"}
 ```
 
-Ou informar uma data existente, até hoje:
+Uma data publicada anterior, encontrada em GET /themes/geography/daily/dates:
 
 ```json
 {"modality":"daily","date":"2026-09-01"}
 ```
 
-O desafio diário é comum a todos: não aceita uma dificuldade individual. Treino livre cria um tabuleiro novo, sem substituir o desafio diário:
+Treino com tabuleiro novo:
 
 ```json
 {"modality":"practice","difficulty":"medium"}
 ```
 
-Enviar uma resposta:
+Treino aceita any, easy, medium ou hard. Datas usam AAAA-MM-DD e não podem ser futuras. O desafio diário tem dificuldade comum a todos.
+
+Guarde o id retornado: ele dá acesso à partida durante 24 horas e deve permanecer privado.
+
+### Enviar respostas
+
+POST /sessions/{id}/guesses:
 
 ```json
 {"row":0,"column":1,"answer_id":"BRA"}
 ```
 
-Use `answer_id` para identificar a resposta. Na validação completa, `matrix` continua sendo um array 3×3 de identificadores.
+A resposta retorna correct, reason quando aplicável e session com matrix, attempts e won.
 
-Sessões duram 24 horas. Seu identificador aleatório de 256 bits é a chave de acesso ao progresso: o cliente deve guardá-lo como um token privado. Não há contas ou ranking nesta implementação.
+| Resultado | Comportamento |
+|---|---|
+| Resposta correta | Preenche a célula e incrementa attempts |
+| incorrect | Mantém a célula vazia e incrementa attempts |
+| repeated | Resposta já usada; incrementa attempts |
+| occupied | Célula já preenchida; não incrementa attempts |
+| finished | Partida já vencida; não incrementa attempts |
 
-Uma tentativa correta ocupa a célula; uma incorreta mantém a célula vazia. Repetir uma resposta já usada conta como tentativa e retorna `reason: "repeated"`. Células já preenchidas retornam `occupied`, e partidas vencidas retornam `finished`; esses casos não incrementam tentativas. Identificadores inválidos ou desconhecidos também não incrementam. O PostgreSQL bloqueia a sessão durante cada atualização para evitar que requisições concorrentes repitam respostas ou percam tentativas.
+Identificadores inválidos ou desconhecidos não incrementam attempts. As nove células preenchidas marcam won como true.
 
-A validação sem estado de uma célula não conhece outras respostas do jogador. Para controlar repetição durante a partida, use as rotas de sessão. A validação completa continua rejeitando repetições.
+### Cronômetro e ranking
 
-## Administração
+A sessão informa started_at, duration_ms e, após vencer, completed_at. O tempo é calculado no servidor desde a criação da sessão, incluindo pausas. Para exibir o cronômetro, incremente duration_ms localmente e sincronize a cada resposta ou consulta da sessão.
 
-Execute na raiz do projeto ou consulte os comandos Docker no README principal. Exemplos locais, dentro de `backend`:
-
-```text
-go run ./cmd/admin -command=list -theme=geography
-go run ./cmd/admin -command=audit -theme=geography
-go run ./cmd/admin -command=import -theme=geography -file=examples/categories.json -dry-run
-go run ./cmd/admin -command=import -theme=geography -file=examples/categories.json
-go run ./cmd/admin -command=prune-sessions
-```
-
-A importação é validada integralmente antes da gravação e aplicada numa transação. Identifica categorias por `(game_mode, slug)`; um ID fornecido num arquivo exportado não substitui o ID existente. Use `is_active: false` para desativar, preservando tabuleiros publicados. O exemplo importa a categoria de espanhol já existente, sem criar fatos fictícios. A listagem inclui categorias ativas e inativas.
-
-A auditoria informa categorias sem candidatos suficientes, pares de grupos diferentes com interseção menor que dois e dez amostras de geração para cada dificuldade. Uma interseção fraca é um diagnóstico editorial, não um erro automático: o gerador evita usá-la. Limpe sessões expiradas periodicamente com `prune-sessions`.
-
-## Testes
-
-`go test ./...` executa os testes comuns; os testes de integração são ignorados quando `TEST_DATABASE_URL` não existe. Para incluir PostgreSQL, informe essa variável apontando para uma instância de testes. Os testes criam e removem esquemas próprios, nunca usam as tabelas existentes do projeto. O usuário do banco precisa ter permissão para criar esquemas.
-
-PowerShell:
-
-```powershell
-$env:TEST_DATABASE_URL='postgres://usuario:senha@localhost:5432/geobingo_test?sslmode=disable'
-go test -count=1 ./...
-go vet ./...
-go test ./internal/engine -fuzz=FuzzDistinctAssignment -fuzztime=5s -parallel=4
-```
-
-A suíte inclui todos os tipos de regra SQL, fronteiras numéricas, dados nulos, territórios elegíveis e regras de independência e ONU, congelamento de tabuleiros existentes, imutabilidade, importação atômica, concorrência e expiração de sessões, outro tema, partida completa por HTTP e geração com os 250 países reais. O fuzzing compara o algoritmo de atribuição com uma busca exaustiva independente.
-## Testes com Docker
-
-Execute na raiz do GeoBingo. O projeto de testes usa PostgreSQL 15 temporário e separado dos serviços e volumes do jogo:
-
-```bash
-docker compose -p geobingo-tests -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from tests
-docker compose -p geobingo-tests -f docker-compose.test.yml down
-```
-
-## Cronômetro, resultados e ranking
-
-A migration 6 adiciona o cronômetro às sessões e a tabela permanente game_results. Aplique-a antes de iniciar a API atualizada. Ela não reconstrói resultados nem tempos de partidas antigas.
-
-A sessão retorna started_at, duration_ms e, após vencer, completed_at. O PostgreSQL registra o início na criação da sessão e a conclusão na transação da última resposta correta. O tempo inclui pausas e não pode ser enviado pelo cliente. Para exibir um relógio, use duration_ms como referência e incremente-o localmente enquanto a partida estiver em andamento; sincronize ao recuperar a sessão ou enviar uma jogada.
-
-A vitória salva automaticamente o resultado, ainda sem nome, na mesma transação. GET /sessions/{id}/result recupera esse resultado. POST /sessions/{id}/result recebe:
+A vitória salva o resultado automaticamente. Consulte GET /sessions/{id}/result e publique o nome com POST /sessions/{id}/result:
 
 ```json
 {"player_name":"Lucas"}
 ```
 
-O nome tem de 1 a 40 caracteres; espaços são normalizados e caracteres de controle são rejeitados. O nome é texto público e o frontend deve renderizá-lo como texto, sem interpretar HTML. Publicar antes de vencer retorna 409. Repetir o mesmo nome é idempotente; trocar o nome depois da publicação retorna 409. Use o ID privado da sessão para publicar durante suas 24 horas de validade.
+O nome aceita de 1 a 40 caracteres. Espaços são normalizados e caracteres de controle são rejeitados. Renderize o nome como texto no frontend. Repetir a publicação com o mesmo nome é idempotente; trocar o nome depois de publicar retorna 409. Publique antes de a sessão expirar.
 
-GET /themes/{theme}/daily/today/leaderboard retorna theme, date, total e entries com position, result_id, player_name, duration_ms, attempts e completed_at. Mostra os primeiros 100 resultados nomeados do tabuleiro de hoje, segundo GAME_TIMEZONE. Ordenação: menor tempo, menos tentativas, conclusão mais antiga e ID do resultado. Um tabuleiro ainda não publicado retorna 404; tema desconhecido retorna 400.
+O leaderboard retorna theme, date, total e até 100 entries:
 
-Treinos e desafios de outras datas têm seus resultados salvos, mas não aparecem no ranking de hoje. A limpeza de sessões expiradas não apaga resultados. O resultado guarda um hash do token da sessão; o leaderboard nunca expõe esse token nem as respostas.
+```json
+{
+  "position": 1,
+  "result_id": 42,
+  "player_name": "Lucas",
+  "duration_ms": 75321,
+  "attempts": 10,
+  "completed_at": "2026-10-03T18:00:00Z"
+}
+```
 
-Sem login, há um resultado por sessão, não uma identidade verificada por pessoa. Nomes podem se repetir e um jogador pode criar novas sessões. O cronômetro começa na criação da sessão, mas a consulta pública de tabuleiros permite conhecer as categorias antes desse instante.
+Cada entry tem o formato acima. A ordem é menor tempo, menos tentativas, conclusão mais antiga e ID do resultado. Só entram resultados nomeados do desafio diário de hoje, no fuso GAME_TIMEZONE. Treinos e outras datas ficam fora desse ranking.
+
+Resultados permanecem após a limpeza das sessões. Sem login, a participação é por sessão: nomes podem se repetir e uma pessoa pode criar várias partidas. A consulta pública do tabuleiro permite ver as categorias antes de iniciar o cronômetro.
+
+### Erros
+
+| Status | Causas comuns |
+|---|---|
+| 400 | JSON inválido, campo desconhecido, tema, data, nome ou identificador inválido |
+| 404 | Tabuleiro ausente, resposta desconhecida ou sessão expirada/inexistente |
+| 409 | Resultado ainda não concluído ou nome já publicado com outro valor |
+| 422 | Não foi possível gerar um treino com o catálogo e a dificuldade solicitados |
+| 500 | Erro interno; consulte os logs |
+
+Corpos JSON têm limite de 4 KiB e devem conter um único objeto. GET /health/live verifica se a API está ativa; GET /health/ready verifica a disponibilidade do banco.
+
+## Administração com Docker
+
+Execute na raiz do projeto, depois da instalação:
+
+```powershell
+# Conferir categorias e dificuldades possíveis
+docker compose --profile tools run --rm --build admin
+
+# Listar categorias
+docker compose --profile tools run --rm admin ./geobingo-admin -command=list -theme=geography
+
+# Validar um arquivo antes de importar
+docker compose --profile tools run --rm admin ./geobingo-admin -command=import -theme=geography -file=examples/categories.json -dry-run
+
+# Importar
+docker compose --profile tools run --rm admin ./geobingo-admin -command=import -theme=geography -file=examples/categories.json
+
+# Limpar sessões expiradas; preserva resultados
+docker compose --profile tools run --rm admin ./geobingo-admin -command=prune-sessions
+```
+
+Coloque os arquivos de importação em backend/examples. A importação é aplicada numa transação e identifica categorias por tema e slug. Use is_active: false para desativar uma categoria.
+
+Para publicar um tabuleiro antigo, substitua a data por uma anterior a hoje:
+
+```powershell
+docker compose run --rm backend ./geobingo-api -generate-board=2026-09-01 -theme=geography
+```
+
+## Configurações do jogo
+
+| Variável | Padrão do exemplo | Uso |
+|---|---|---|
+| GAME_THEME | geography | Tema gerado pelo worker |
+| GAME_TIMEZONE | America/Sao_Paulo | Data do desafio diário e do ranking |
+| BOARD_GENERATION_SCHEDULE | 55 23 * * * | Horário diário de geração |
+| BOARD_DIFFICULTY | any | Dificuldade dos novos desafios diários |
+
+A dificuldade depende da média de candidatos por célula: hard abaixo de 5, medium de 5 até menos de 15, easy a partir de 15. any aceita qualquer nível. Alterar configurações ou categorias não modifica tabuleiros já publicados.
+
+## Desenvolvimento
+
+Use a versão de Go declarada em go.mod. Dentro de backend, copie .env.example para .env e configure DATABASE_URL para seu banco. Execute as migrations e importe países antes de iniciar os processos:
+
+```powershell
+go run ./cmd/migrate up
+go run . -seed
+go run ./cmd/worker -once
+go run . -serve
+```
+
+Para manter a geração diária, execute go run ./cmd/worker em outro terminal.
+
+### Organização do código
+
+- internal/engine: geração, dificuldade, interseção de categorias e validação das respostas.
+- internal/repository: banco de dados, catálogo geográfico, sessões e resultados.
+- internal/service: fluxo diário, treino e ranking.
+- internal/handler e internal/server: contratos HTTP e rotas.
+- cmd/worker, cmd/admin e cmd/migrate: geração agendada, administração e migrations.
+
+Cada tabuleiro guarda um snapshot das categorias e respostas aceitas. A validação usa esse conteúdo congelado; atualizar countries.json ou editar categorias afeta novos tabuleiros. Respostas aceitas e snapshots não são expostos pela API pública.
+
+A geografia importa países e territórios com identificadores de três caracteres. Os fatos de independência e participação na ONU vêm de classification.is_sovereign e classification.un_member; são regras separadas. Valores nulos não satisfazem categorias booleanas.
+
+Para adicionar um tema, implemente engine.Domain (Load, Normalize e ValidateCategory) e registre-o com GameRepository.RegisterDomain durante a inicialização. O catálogo precisa de seis grupos de categorias e candidatos suficientes para preencher nove células com respostas distintas. Veja internal/repository/theme_test.go para um exemplo de outro tema.
+
+### Testes
+
+Dentro de backend:
+
+```powershell
+go test ./...
+go vet ./...
+```
+
+Sem TEST_DATABASE_URL, os testes de integração são ignorados. Para executá-los com PostgreSQL temporário, use estes comandos na raiz:
+
+```powershell
+docker compose -p geobingo-tests -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from tests
+docker compose -p geobingo-tests -f docker-compose.test.yml down
+```
+
+Para testar com outra instância de PostgreSQL, defina TEST_DATABASE_URL antes de go test -count=1 ./.... Os testes criam e removem esquemas próprios; o usuário do banco precisa de permissão para criar esquemas.

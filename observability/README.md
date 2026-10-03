@@ -1,44 +1,35 @@
-# Observabilidade local do GeoBingo
+# Grafana e logs
 
-Esta stack é opcional. A API e o worker funcionam sem Prometheus, Grafana, Loki ou Alloy.
+Opcional: siga primeiro o [guia de instalação](../README.md). Execute os comandos abaixo na raiz do projeto.
 
-## Subir a stack
+## Iniciar
 
-Depois de iniciar a API e o worker:
-
-```bash
+```powershell
 docker compose -f docker-compose.yml -f observability/docker-compose.yml up -d prometheus grafana loki alloy
 ```
 
-O Grafana ficará disponível em:
+Abra http://localhost:3000 e entre com GRAFANA_ADMIN_USER e GRAFANA_ADMIN_PASSWORD do .env. No arquivo de exemplo, os valores são admin e change-me. Se essas variáveis não forem definidas, o Compose usa admin para ambos.
 
-```text
-http://localhost:3000
+Abra o dashboard **GeoBingo - Overview** para acompanhar requisições, erros, geração de tabuleiros e logs. A senha inicial só é aplicada ao criar os dados do Grafana; editar o .env não troca a senha de uma instalação existente.
+
+## Ver logs dos serviços
+
+```powershell
+docker compose -f docker-compose.yml -f observability/docker-compose.yml logs -f --tail 100 grafana prometheus loki alloy
 ```
 
-O dashboard GeoBingo - Overview é provisionado automaticamente. Ele mostra requisições, erros, latência, geração de tabuleiros, cache, dependências e logs recentes.
+Pressione Ctrl+C para sair.
 
-As métricas da API e do worker ficam somente na rede interna do Compose:
+## Parar apenas o dashboard e a coleta
 
-```text
-backend:9090/metrics
-worker:9091/metrics
+```powershell
+docker compose -f docker-compose.yml -f observability/docker-compose.yml stop grafana prometheus loki alloy
 ```
 
-O Prometheus as coleta a cada 15 segundos. O Loki mantém os logs locais por padrão durante 7 dias.
+Os dados são preservados. Para iniciar novamente, repita o comando da seção Iniciar.
 
-## Acesso
+O comando down com os dois arquivos encerra também a API, o worker, o banco e o Redis. Para parar apenas a observabilidade, use stop como acima.
 
-Por padrão, o usuário do Grafana é admin e a senha é admin. Em ambientes reais, defina GRAFANA_ADMIN_USER e GRAFANA_ADMIN_PASSWORD no .env antes de iniciar a stack.
+## Retenção
 
-## Encerrar
-
-```bash
-docker compose -f docker-compose.yml -f observability/docker-compose.yml down
-```
-
-Os volumes de métricas, dashboards, logs e posições do Alloy são mantidos. Para apagá-los também:
-
-```bash
-docker compose -f docker-compose.yml -f observability/docker-compose.yml down -v
-```
+Por padrão, métricas e logs ficam disponíveis por 7 dias. Para alterar a retenção das métricas, configure PROMETHEUS_RETENTION no .env; a dos logs fica em observability/loki/config.yml.

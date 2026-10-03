@@ -1,61 +1,60 @@
-Pipeline responsável por baixar os dados de países da REST Countries e gerar o dataset utilizado pelo jogo.
+# Atualizar os dados de países
 
-## Pré-requisitos
+Esta etapa é opcional. Para rodar o jogo, use o countries.json que já está no backend e siga o [guia da raiz](../README.md).
 
-* Python 3 instalado
-* Uma API key da REST Countries
+O pipeline baixa dados da REST Countries e gera um novo arquivo. Você precisa de Python 3 e uma chave dessa API.
 
-## Configuração
+## Preparar
 
-Crie um ambiente virtual:
+Execute na pasta pipeline:
 
-```bash
+```powershell
 python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Ative o ambiente virtual no Windows:
+Crie pipeline/.env com sua chave:
 
-```bash
-.venv\Scripts\activate
-```
-
-Instale as dependências:
-
-```bash
-pip install -r requirements.txt
-```
-
-Crie um arquivo `.env` na raiz do projeto:
-
-```env
+```dotenv
 REST_COUNTRIES_API_KEY=sua_api_key
 ```
 
-## Executando o pipeline
+## Gerar os arquivos
 
-Execute o pipeline com:
+Ainda dentro de pipeline:
 
-```bash
-python -m src.main
+```powershell
+.\.venv\Scripts\python.exe -m src.main
 ```
 
-O script irá:
+Os arquivos gerados são:
 
-1. Buscar os dados da REST Countries.
-2. Salvar os dados originais em `data/raw/countries.json`.
-3. Processar e normalizar os dados.
-4. Salvar o resultado em `data/processed/countries.json`.
+- data/raw/countries.json: dados recebidos da API.
+- data/processed/countries.json: dados normalizados para o jogo.
 
-## Inspecionando os dados
+Para gerar um relatório dos dados recebidos:
 
-Para analisar a estrutura e qualidade do dataset:
-
-```bash
-python -m src.inspect
+```powershell
+.\.venv\Scripts\python.exe -m src.inspect
 ```
 
-O relatório será salvo em:
+O relatório fica em data/inspect.json.
 
-```text
-data/inspect.json
+## Usar no GeoBingo
+
+Confira o arquivo processado e, dentro de pipeline, copie-o para o backend:
+
+```powershell
+Copy-Item data/processed/countries.json ../backend/countries.json
 ```
+
+Volte à raiz do projeto e atualize os serviços:
+
+```powershell
+docker compose stop backend worker
+docker compose build backend worker
+docker compose run --rm backend ./geobingo-api -seed
+docker compose up -d backend worker
+```
+
+O novo arquivo afeta o catálogo usado para gerar futuros tabuleiros. Os tabuleiros já publicados preservam as respostas originais.
