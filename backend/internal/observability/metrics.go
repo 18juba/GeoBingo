@@ -31,7 +31,6 @@ type Metrics struct {
 	HTTPDuration         *prometheus.HistogramVec
 	HTTPInFlight         prometheus.Gauge
 	Guesses              *prometheus.CounterVec
-	Validations          *prometheus.CounterVec
 	BoardGenerationTotal *prometheus.CounterVec
 	BoardGenerationTime  *prometheus.HistogramVec
 	BoardGenerationTries *prometheus.HistogramVec
@@ -67,10 +66,6 @@ func NewMetrics(service string) *Metrics {
 		Guesses: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Namespace: "geobingo", Name: "guesses_total",
 			Help: "Palpites processados.",
-		}, []string{"game_mode", "result"}),
-		Validations: prometheus.NewCounterVec(prometheus.CounterOpts{
-			Namespace: "geobingo", Name: "board_validations_total",
-			Help: "Validações completas de tabuleiro processadas.",
 		}, []string{"game_mode", "result"}),
 		BoardGenerationTotal: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Namespace: "geobingo", Name: "board_generation_total",
@@ -113,7 +108,6 @@ func NewMetrics(service string) *Metrics {
 		m.HTTPDuration,
 		m.HTTPInFlight,
 		m.Guesses,
-		m.Validations,
 		m.BoardGenerationTotal,
 		m.BoardGenerationTime,
 		m.BoardGenerationTries,
@@ -138,13 +132,6 @@ func (m *Metrics) ObserveGuess(gameMode, result string) {
 		return
 	}
 	m.Guesses.WithLabelValues(metricGameMode(gameMode), result).Inc()
-}
-
-func (m *Metrics) ObserveValidation(gameMode, result string) {
-	if m == nil {
-		return
-	}
-	m.Validations.WithLabelValues(metricGameMode(gameMode), result).Inc()
 }
 
 func (m *Metrics) ObserveCache(operation, outcome string) {

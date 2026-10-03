@@ -6,7 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"strings"
+
 	"testing"
 
 	"GeoBingo/internal/models"
@@ -27,7 +27,6 @@ func (s *healthPingerStub) Ping(ctx context.Context) error {
 }
 
 type boardHandlerServiceStub struct {
-	validateCalls  int
 	availableDates models.AvailableBoardDates
 	availableMode  string
 	todayErr       error
@@ -44,36 +43,6 @@ func (s *boardHandlerServiceStub) GetBoardByDate(context.Context, string, string
 func (s *boardHandlerServiceStub) GetAvailableBoardDates(_ context.Context, mode string) (models.AvailableBoardDates, error) {
 	s.availableMode = mode
 	return s.availableDates, nil
-}
-
-func (s *boardHandlerServiceStub) CheckGuess(context.Context, string, string, models.Guess) (models.GuessResult, error) {
-	return models.GuessResult{}, nil
-}
-
-func (s *boardHandlerServiceStub) CheckFullBoard(context.Context, string, string, models.BoardSubmission) (models.BoardValidationResult, error) {
-	s.validateCalls++
-	return models.BoardValidationResult{Won: true}, nil
-}
-
-func TestValidateBoardRejectsOversizedBody(t *testing.T) {
-	service := &boardHandlerServiceStub{}
-	handler := NewBoardHandler(service)
-	body := `{"matrix":[["AAA","BBB","CCC"],["DDD","EEE","FFF"],["GGG","HHH","III"]]}` + strings.Repeat(" ", maxJSONBodyBytes)
-
-	request := httptest.NewRequest(http.MethodPost, "/themes/geography/daily/2026-08-29/validate", strings.NewReader(body))
-	response := httptest.NewRecorder()
-
-	handler.ValidateBoard(response, request)
-
-	if response.Code != http.StatusBadRequest {
-		t.Fatalf("esperava status 400, recebeu %d", response.Code)
-	}
-	if !strings.Contains(response.Body.String(), "excede o limite") {
-		t.Fatalf("esperava mensagem de limite excedido, recebeu %q", response.Body.String())
-	}
-	if service.validateCalls != 0 {
-		t.Fatal("o serviço não deveria ser chamado para um corpo acima do limite")
-	}
 }
 
 func TestAvailableDatesReturnsDatesForRequestedMode(t *testing.T) {

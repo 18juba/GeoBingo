@@ -209,7 +209,12 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 		t.Fatal("snapshot mutation allowed")
 	}
 	boards := service.NewBoardService(repo, nil, time.UTC)
-	result, err := boards.CheckGuess(ctx, "geography", "2026-01-02", models.Guess{AnswerID: "aaa", Row: 0, Column: 0})
+	sessions := service.NewSessionService(repo, boards)
+	session, err := sessions.Create(ctx, "geography", models.SessionRequest{Modality: "daily", Date: "2026-01-02"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := sessions.Guess(ctx, session.ID, models.Guess{AnswerID: "aaa", Row: 0, Column: 0})
 	if err != nil || !result.Correct {
 		t.Fatal(result, err)
 	}
@@ -238,7 +243,7 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 	if err := repo.ImportCategories(ctx, "geography", []repository.CategoryDefinition{item}, false); err != nil {
 		t.Fatal(err)
 	}
-	session, err := repo.CreateSession(ctx, "geography", "daily", &generated.ID, generated.Snapshot)
+	session, err = repo.CreateSession(ctx, "geography", "daily", &generated.ID, generated.Snapshot)
 	if err != nil {
 		t.Fatal(err)
 	}

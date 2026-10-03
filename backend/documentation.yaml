@@ -51,24 +51,6 @@ collection:
       sortKey: -1787513783837
       description: ""
     children:
-      - url: "{{ _.host }}/themes/geography/daily/today"
-        name: Today
-        meta:
-          id: req_42ede0cb627348bab98b761d9ca8ba47
-          created: 1787513788086
-          modified: 1787513802644
-          isPrivate: false
-          description: ""
-          sortKey: -1787513788086
-        method: GET
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
       - url: "{{ _.host }}/themes/geography/daily/dates"
         name: Available dates
         meta:
@@ -97,66 +79,6 @@ collection:
           description: ""
           sortKey: -1787513805392
         method: GET
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{ _.host }}/themes/geography/daily/2026-08-23/guesses"
-        name: Guess
-        meta:
-          id: req_b33f50959629408db693fa786e56def7
-          created: 1787513848639
-          modified: 1787514061643
-          isPrivate: false
-          description: ""
-          sortKey: -1787513848639
-        method: POST
-        body:
-          mimeType: application/json
-          text: |-
-            {
-              "row": 2,
-              "column": 2,
-              "answer_id": "BRA"
-            }
-        headers:
-          - name: Content-Type
-            value: application/json
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{ _.host }}/themes/geography/daily/2026-08-23/validate"
-        name: Validate board
-        meta:
-          id: req_5f1d7a3b9c2e4f6a8b0d1e3c5a7f9b2d
-          created: 1787513850000
-          modified: 1787513850000
-          isPrivate: false
-          description: ""
-          sortKey: -1787513850000
-        method: POST
-        body:
-          mimeType: application/json
-          text: |-
-            {
-              "matrix": [
-                ["BRA", "FRA", "JPN"],
-                ["ARG", "DEU", "AUS"],
-                ["CHL", "CAN", "EGY"]
-              ]
-            }
-        headers:
-          - name: Content-Type
-            value: application/json
         settings:
           renderRequestBody: true
           encodeUrl: true

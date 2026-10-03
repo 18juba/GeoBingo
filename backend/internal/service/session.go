@@ -79,5 +79,20 @@ func (s *SessionService) Guess(ctx context.Context, id string, g models.Guess) (
 	if g.Row < 0 || g.Row >= 3 || g.Column < 0 || g.Column >= 3 {
 		return nil, ErrInvalidCell
 	}
-	return s.repo.SessionGuess(ctx, id, g)
+	result, err := s.repo.SessionGuess(ctx, id, g)
+	if err != nil {
+		return nil, err
+	}
+	if s.boards != nil && s.boards.metrics != nil {
+		outcome := result.Reason
+		if outcome == "" {
+			if result.Correct {
+				outcome = "correct"
+			} else {
+				outcome = "incorrect"
+			}
+		}
+		s.boards.metrics.ObserveGuess(result.Session.Theme, outcome)
+	}
+	return result, nil
 }

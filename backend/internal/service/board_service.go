@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -26,24 +25,9 @@ const (
 var (
 	ErrInvalidDate              = errors.New("data deve estar no formato AAAA-MM-DD")
 	ErrInvalidCell              = errors.New("linha e coluna devem estar entre 0 e 2")
-	ErrInvalidMatrix            = errors.New("a matriz enviada deve ser exatamente 3x3")
 	ErrInvalidTheme             = errors.New("tema inválido")
 	ErrBoardDateMustBeInThePast = errors.New("a data do tabuleiro deve ser estritamente anterior a hoje")
 )
-
-type InvalidBoardAnswerError struct {
-	Row      int
-	Column   int
-	AnswerID string
-}
-
-func (e *InvalidBoardAnswerError) Error() string {
-	return fmt.Sprintf("resposta %q não encontrada", e.AnswerID)
-}
-
-func (e *InvalidBoardAnswerError) Unwrap() error {
-	return engine.ErrUnknownEntity
-}
 
 type boardRepository interface {
 	LoadCatalog(context.Context, string) (*engine.Catalog, error)
@@ -240,40 +224,6 @@ func (s *BoardService) GetAvailableBoardDates(ctx context.Context, gameMode stri
 	return models.AvailableBoardDates{Theme: mode, Dates: dates}, nil
 }
 
-func (s *BoardService) CheckGuess(ctx context.Context, gameMode, dateString string, guess models.Guess) (models.GuessResult, error) {
-	mode, err := parseTheme(gameMode)
-	if err != nil {
-		return models.GuessResult{}, err
-	}
-	date, err := parseDate(dateString)
-	if err != nil {
-		return models.GuessResult{}, err
-	}
-	guess.AnswerID, err = s.normalizeAnswer(mode, guess.AnswerID)
-	if err != nil {
-		return models.GuessResult{}, err
-	}
-	if guess.Row < 0 || guess.Row >= models.BoardSize || guess.Column < 0 || guess.Column >= models.BoardSize {
-		return models.GuessResult{}, ErrInvalidCell
-	}
-
-	board, err := s.repo.GetDailyBoardByDate(ctx, mode, date)
-	if err != nil {
-		return models.GuessResult{}, err
-	}
-	correct, err := s.matchAnswer(ctx, board, guess.Row, guess.Column, guess.AnswerID)
-	if err != nil {
-		s.observeGuess(mode, "error")
-		return models.GuessResult{}, err
-	}
-	if correct {
-		s.observeGuess(mode, "correct")
-	} else {
-		s.observeGuess(mode, "incorrect")
-	}
-	return models.GuessResult{Correct: correct}, nil
-}
-
 func (s *BoardService) cacheBoard(ctx context.Context, mode string, board *models.DailyBoard, ttl time.Duration) {
 	if !s.cacheEnabled("set") {
 		return
@@ -400,96 +350,6 @@ func boardCacheKey(mode string, date time.Time) string {
 
 func boardDatesCacheKey(mode string) string {
 	return "board:v3:" + mode + ":dates"
-}
-
-func (s *BoardService) CheckFullBoard(ctx context.Context, gameMode, dateString string, submission models.BoardSubmission) (result models.BoardValidationResult, returnErr error) {
-	mode, err := parseTheme(gameMode)
-	if err != nil {
-		return models.BoardValidationResult{}, err
-	}
-	defer func() {
-		outcome := "error"
-		if returnErr == nil {
-			if result.Won {
-				outcome = "won"
-			} else {
-				outcome = "lost"
-			}
-		}
-		s.observeValidation(mode, outcome)
-	}()
-	date, err := parseDate(dateString)
-	if err != nil {
-		return models.BoardValidationResult{}, err
-	}
-
-	if len(submission.Matrix) != models.BoardSize {
-		return models.BoardValidationResult{}, ErrInvalidMatrix
-	}
-
-	board, err := s.repo.GetDailyBoardByDate(ctx, mode, date)
-	if err != nil {
-		return models.BoardValidationResult{}, err
-	}
-
-	usedAnswers := make(map[string]bool)
-	won := true
-	var firstInvalidAnswer *InvalidBoardAnswerError
-
-	for r := 0; r < models.BoardSize; r++ {
-		if len(submission.Matrix[r]) != models.BoardSize {
-			return models.BoardValidationResult{}, ErrInvalidMatrix
-		}
-
-		for c := 0; c < models.BoardSize; c++ {
-			answerID, err := s.normalizeAnswer(mode, submission.Matrix[r][c])
-			if err != nil {
-				return models.BoardValidationResult{}, err
-			}
-
-			// Em GeoBingo não se pode repetir o mesmo país no tabuleiro
-			if usedAnswers[answerID] && board.Snapshot.Rules.UniqueAnswers {
-				won = false
-			} else {
-				usedAnswers[answerID] = true
-			}
-
-			correct, err := s.matchAnswer(ctx, board, r, c, answerID)
-			if err != nil {
-				if errors.Is(err, engine.ErrUnknownEntity) {
-					if firstInvalidAnswer == nil {
-						firstInvalidAnswer = &InvalidBoardAnswerError{
-							Row: r, Column: c, AnswerID: answerID,
-						}
-					}
-					won = false
-					continue
-				}
-				return models.BoardValidationResult{}, err
-			}
-
-			if !correct {
-				won = false
-			}
-		}
-	}
-
-	if firstInvalidAnswer != nil {
-		return models.BoardValidationResult{}, firstInvalidAnswer
-	}
-	return models.BoardValidationResult{Won: won}, nil
-}
-
-func (s *BoardService) observeGuess(gameMode, result string) {
-	if s != nil && s.metrics != nil {
-		s.metrics.ObserveGuess(gameMode, result)
-	}
-}
-
-func (s *BoardService) observeValidation(gameMode, result string) {
-	if s != nil && s.metrics != nil {
-		s.metrics.ObserveValidation(gameMode, result)
-	}
 }
 
 func (s *BoardService) observeCache(operation, outcome string) {

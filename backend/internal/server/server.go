@@ -36,8 +36,6 @@ func NewWithObservability(address string, boardHandler *handler.BoardHandler, he
 	mux.HandleFunc("GET /themes/{theme}/daily/today", boardHandler.Today)
 	mux.HandleFunc("GET /themes/{theme}/daily/dates", boardHandler.AvailableDates)
 	mux.HandleFunc("GET /themes/{theme}/daily/{date}", boardHandler.ByDate)
-	mux.HandleFunc("POST /themes/{theme}/daily/{date}/guesses", boardHandler.Guesses)
-	mux.HandleFunc("POST /themes/{theme}/daily/{date}/validate", boardHandler.ValidateBoard)
 	return &http.Server{
 		Addr:              address,
 		Handler:           observability.HTTPMiddleware(metrics, logger)(securityHeaders(mux)),

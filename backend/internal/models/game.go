@@ -38,15 +38,3 @@ type Guess struct {
 	Row      int    `json:"row"`
 	Column   int    `json:"column"`
 }
-
-type GuessResult struct {
-	Correct bool `json:"correct"`
-}
-
-type BoardSubmission struct {
-	Matrix [][]string `json:"matrix"`
-}
-
-type BoardValidationResult struct {
-	Won bool `json:"won"`
-}

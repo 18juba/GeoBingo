@@ -63,43 +63,6 @@ func testBoard() *models.DailyBoard {
 	b.ApplySnapshot()
 	return b
 }
-func testMatrix() [][]string {
-	return [][]string{
-		{"AAA", "BBB", "CCC"},
-		{"DDD", "EEE", "FFF"},
-		{"GGG", "HHH", "III"},
-	}
-}
-
-func TestCheckFullBoardUsesFrozenAnswers(t *testing.T) {
-	repo := &boardRepositoryStub{board: testBoard()}
-	service := NewBoardService(repo, nil, time.UTC)
-	repo.board.Snapshot.Cells[2] = []string{"AAA", "BBB"}
-	result, err := service.CheckFullBoard(context.Background(), "geography", "2026-08-29", models.BoardSubmission{Matrix: testMatrix()})
-	if err != nil || result.Won {
-		t.Fatalf("incorrect answer accepted: %+v %v", result, err)
-	}
-	matrix := testMatrix()
-	matrix[2][2] = "ZZZ"
-	_, err = service.CheckFullBoard(context.Background(), "geography", "2026-08-29", models.BoardSubmission{Matrix: matrix})
-	var answerError *InvalidBoardAnswerError
-	if !errors.As(err, &answerError) || answerError.Row != 2 || answerError.Column != 2 {
-		t.Fatalf("unknown answer after incorrect cell: %v", err)
-	}
-}
-func TestCheckFullBoardAcceptsSolutionAndRejectsDuplicates(t *testing.T) {
-	service := NewBoardService(&boardRepositoryStub{board: testBoard()}, nil, time.UTC)
-	matrix := testMatrix()
-	result, err := service.CheckFullBoard(context.Background(), "geography", "2026-08-29", models.BoardSubmission{Matrix: matrix})
-	if err != nil || !result.Won {
-		t.Fatalf("valid solution rejected: %+v %v", result, err)
-	}
-	matrix[0][1] = matrix[0][0]
-	result, err = service.CheckFullBoard(context.Background(), "geography", "2026-08-29", models.BoardSubmission{Matrix: matrix})
-	if err != nil || result.Won {
-		t.Fatalf("duplicate accepted: %+v %v", result, err)
-	}
-}
 func TestBoardCacheKeyIncludesGameMode(t *testing.T) {
 	date := time.Date(2026, time.August, 29, 0, 0, 0, 0, time.UTC)
 

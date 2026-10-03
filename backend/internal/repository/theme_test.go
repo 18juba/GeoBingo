@@ -68,16 +68,23 @@ func TestNewThemeUsesSameBackendWithLongEntityIdentifiers(t *testing.T) {
 	if board.Theme != "football" || board.Rules.EligibleEntities != "players" {
 		t.Fatal("geography rules leaked to football")
 	}
-	result, err := boards.CheckGuess(ctx, "football", "2026-01-01", models.Guess{Row: 0, Column: 0, AnswerID: " PLAYER-01 "})
-	if err != nil || !result.Correct {
-		t.Fatal(result, err)
+	sessions := service.NewSessionService(repo, boards)
+	daily, err := sessions.Create(ctx, "football", models.SessionRequest{Modality: "daily", Date: "2026-01-01"})
+	if err != nil {
+		t.Fatal(err)
 	}
 	matrix := solveSnapshot(t, board.Snapshot)
-	validation, err := boards.CheckFullBoard(ctx, "football", "2026-01-01", models.BoardSubmission{Matrix: matrix})
-	if err != nil || !validation.Won {
-		t.Fatal(validation, err)
+	for row := 0; row < 3; row++ {
+		for col := 0; col < 3; col++ {
+			result, err := sessions.Guess(ctx, daily.ID, models.Guess{Row: row, Column: col, AnswerID: " " + strings.ToUpper(matrix[row][col]) + " "})
+			if err != nil || !result.Correct {
+				t.Fatal(result, err)
+			}
+			if row == 2 && col == 2 && !result.Session.Won {
+				t.Fatal("daily session did not finish")
+			}
+		}
 	}
-	sessions := service.NewSessionService(repo, boards)
 	session, err := sessions.Create(ctx, "football", models.SessionRequest{Modality: "practice", Difficulty: "medium"})
 	if err != nil {
 		t.Fatal(err)

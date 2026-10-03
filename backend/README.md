@@ -62,8 +62,6 @@ Em desenvolvimento, recrie o ambiente conforme o README da raiz para gerar tabul
 | GET | `/themes/{theme}/daily/today` | Desafio diário atual |
 | GET | `/themes/{theme}/daily/dates` | Datas disponíveis |
 | GET | `/themes/{theme}/daily/{date}` | Desafio por data |
-| POST | `/themes/{theme}/daily/{date}/guesses` | Validar uma célula sem estado |
-| POST | `/themes/{theme}/daily/{date}/validate` | Validar a matriz completa |
 | POST | `/themes/{theme}/sessions` | Criar sessão diária ou treino |
 | GET | `/sessions/{id}` | Recuperar progresso |
 | POST | `/sessions/{id}/guesses` | Jogar uma resposta com estado |
@@ -94,13 +92,12 @@ Enviar uma resposta:
 {"row":0,"column":1,"answer_id":"BRA"}
 ```
 
-Use `answer_id` para identificar a resposta. Na validação completa, `matrix` continua sendo um array 3×3 de identificadores.
+Toda jogada usa `POST /sessions/{id}/guesses`, com `answer_id` para identificar a resposta. O servidor atualiza o progresso e calcula a vitória após cada jogada; não há validação de matriz enviada pelo cliente.
 
 Sessões duram 24 horas. Seu identificador aleatório de 256 bits é a chave de acesso ao progresso: o cliente deve guardá-lo como um token privado. Não há contas ou ranking nesta implementação.
 
 Uma tentativa correta ocupa a célula; uma incorreta mantém a célula vazia. Repetir uma resposta já usada conta como tentativa e retorna `reason: "repeated"`. Células já preenchidas retornam `occupied`, e partidas vencidas retornam `finished`; esses casos não incrementam tentativas. Identificadores inválidos ou desconhecidos também não incrementam. O PostgreSQL bloqueia a sessão durante cada atualização para evitar que requisições concorrentes repitam respostas ou percam tentativas.
 
-A validação sem estado de uma célula não conhece outras respostas do jogador. Para controlar repetição durante a partida, use as rotas de sessão. A validação completa continua rejeitando repetições.
 
 ## Administração
 

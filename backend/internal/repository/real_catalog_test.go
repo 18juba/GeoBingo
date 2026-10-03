@@ -95,6 +95,8 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 		{"GET", "/boards/geography/2026-08-29"},
 		{"POST", "/boards/geography/2026-08-29/guesses"},
 		{"POST", "/boards/geography/2026-08-29/validate"},
+		{"POST", "/themes/geography/daily/2026-08-29/guesses"},
+		{"POST", "/themes/geography/daily/2026-08-29/validate"},
 	} {
 		response := httptest.NewRecorder()
 		router.ServeHTTP(response, httptest.NewRequest(item.method, item.path, nil))
@@ -102,12 +104,12 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 			t.Fatalf("legacy route still available: %s %s", item.method, item.path)
 		}
 	}
-	request("POST", "/themes/geography/daily/"+date.Format("2006-01-02")+"/guesses", `{"country_id":"BRA","row":0,"column":0}`, 400)
 	create := request("POST", "/themes/geography/sessions", `{"modality":"daily"}`, 201)
 	var session models.Session
 	if err := json.Unmarshal(create.Body.Bytes(), &session); err != nil {
 		t.Fatal(err)
 	}
+	request("POST", "/sessions/"+session.ID+"/guesses", `{"country_id":"BRA","row":0,"column":0}`, 400)
 	get := request("GET", "/sessions/"+session.ID, "", 200)
 	if !strings.Contains(get.Body.String(), date.Format("2006-01-02")) {
 		t.Fatal("lost daily session date")
@@ -132,17 +134,6 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 	if !strings.Contains(response.Body.String(), "finished") {
 		t.Fatal("finished session remains editable")
 	}
-	body, _ := json.Marshal(models.BoardSubmission{Matrix: solution})
-	response = request("POST", "/themes/geography/daily/"+date.Format("2006-01-02")+"/validate", string(body), 200)
-	if !strings.Contains(response.Body.String(), `"won":true`) {
-		t.Fatal("full validation failed")
-	}
-	solution[0][1] = solution[0][0]
-	body, _ = json.Marshal(models.BoardSubmission{Matrix: solution})
-	response = request("POST", "/themes/geography/daily/"+date.Format("2006-01-02")+"/validate", string(body), 200)
-	if !strings.Contains(response.Body.String(), `"won":false`) {
-		t.Fatal("duplicate accepted in full board")
-	}
 	for _, body := range []string{`{"modality":"practice","difficulty":"any"}`, `{"modality":"practice","difficulty":"medium"}`} {
 		request("POST", "/themes/geography/sessions", body, 201)
 	}
@@ -154,7 +145,6 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 	request("POST", "/themes/geography/sessions", strings.Repeat(" ", 5000)+`{}`, 400)
 	request("POST", "/themes/football/sessions", `{"modality":"practice"}`, 400)
 	request("GET", "/sessions/not-a-session", "", 404)
-	request("POST", "/themes/geography/daily/"+date.Format("2006-01-02")+"/validate", `{"matrix":[]}`, 400)
 	if daily.DatasetVersion != snapshot.DatasetVersion {
 		t.Fatal("dataset mismatch")
 	}
