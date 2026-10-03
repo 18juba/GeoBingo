@@ -31,6 +31,8 @@ services:
     restart: always
     env_file:
       - .env
+    environment:
+      BOARD_DIFFICULTY: ${BOARD_DIFFICULTY:-any}
     ports:
       - "8080:8080"
     expose:
@@ -54,6 +56,9 @@ services:
     env_file:
       - .env
     command: ["./geobingo-worker"]
+    environment:
+      GAME_THEME: ${GAME_THEME:-${GAME_MODE:-geography}}
+      BOARD_DIFFICULTY: ${BOARD_DIFFICULTY:-any}
     expose:
       - "9091"
     healthcheck:
@@ -67,6 +72,18 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
+
+  admin:
+    build: ./backend
+    profiles: ["tools"]
+    env_file:
+      - .env
+    command: ["./geobingo-admin", "-command=audit", "-theme=geography"]
+    volumes:
+      - ./backend/examples:/app/examples:ro
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   postgres_data:

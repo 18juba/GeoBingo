@@ -17,7 +17,7 @@ func NewWithHealth(address string, boardHandler *handler.BoardHandler, healthHan
 	return NewWithObservability(address, boardHandler, healthHandler, nil, nil)
 }
 
-func NewWithObservability(address string, boardHandler *handler.BoardHandler, healthHandler *handler.HealthHandler, metrics *observability.Metrics, logger *slog.Logger) *http.Server {
+func NewWithObservability(address string, boardHandler *handler.BoardHandler, healthHandler *handler.HealthHandler, metrics *observability.Metrics, logger *slog.Logger, sessions ...*handler.SessionHandler) *http.Server {
 	if healthHandler == nil {
 		healthHandler = handler.NewHealthHandler(nil, nil)
 	}
@@ -26,8 +26,25 @@ func NewWithObservability(address string, boardHandler *handler.BoardHandler, he
 	}
 
 	mux := http.NewServeMux()
+	if len(sessions) > 0 && sessions[0] != nil {
+		mux.HandleFunc("POST /themes/{theme}/sessions", sessions[0].Create)
+		mux.HandleFunc("GET /sessions/{id}", sessions[0].Get)
+		mux.HandleFunc("POST /sessions/{id}/guesses", sessions[0].Guess)
+	}
 	mux.HandleFunc("GET /health/live", healthHandler.Live)
 	mux.HandleFunc("GET /health/ready", healthHandler.Ready)
+	// Explicit theme + modality routes, with legacy /boards routes retained.
+	withTheme := func(next http.HandlerFunc) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			r.SetPathValue("game_mode", r.PathValue("theme"))
+			next(w, r)
+		}
+	}
+	mux.HandleFunc("GET /themes/{theme}/daily/today", withTheme(boardHandler.Today))
+	mux.HandleFunc("GET /themes/{theme}/daily/dates", withTheme(boardHandler.AvailableDates))
+	mux.HandleFunc("GET /themes/{theme}/daily/{date}", withTheme(boardHandler.ByDate))
+	mux.HandleFunc("POST /themes/{theme}/daily/{date}/guesses", withTheme(boardHandler.Guesses))
+	mux.HandleFunc("POST /themes/{theme}/daily/{date}/validate", withTheme(boardHandler.ValidateBoard))
 	mux.HandleFunc("GET /boards/{game_mode}/today", boardHandler.Today)
 	mux.HandleFunc("GET /boards/{game_mode}/dates", boardHandler.AvailableDates)
 	mux.HandleFunc("GET /boards/{game_mode}/{date}", boardHandler.ByDate)

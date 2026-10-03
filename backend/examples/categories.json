@@ -1,0 +1,11 @@
+[
+  {
+    "slug": "spanish",
+    "label": "Espanhol é idioma oficial",
+    "group_key": "language",
+    "rule_type": "language",
+    "rule_value": "Spanish",
+    "game_mode": "geography",
+    "is_active": true
+  }
+]

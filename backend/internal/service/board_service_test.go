@@ -120,7 +120,7 @@ func TestCheckFullBoardReportsUnknownCountryCellAfterCheckingMatrix(t *testing.T
 func TestBoardCacheKeyIncludesGameMode(t *testing.T) {
 	date := time.Date(2026, time.August, 29, 0, 0, 0, 0, time.UTC)
 
-	if got, want := boardCacheKey("geography", date), "board:geography:2026-08-29"; got != want {
+	if got, want := boardCacheKey("geography", date), "board:v2:geography:2026-08-29"; got != want {
 		t.Fatalf("esperava chave %q, recebeu %q", want, got)
 	}
 }

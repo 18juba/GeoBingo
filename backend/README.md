@@ -1,0 +1,122 @@
+# Backend do GeoBingo
+
+O jogo cruza três categorias de linha com três de coluna. Cada célula recebe uma entidade que atende às duas categorias. `theme` identifica o conteúdo; `modality` identifica a experiência (`daily` ou `practice`). Hoje o adaptador de produção é `geography`; futebol no teste é uma fixture, não um catálogo de produção.
+
+## Arquitetura
+
+- `internal/engine`: catálogo, interseções, geração por compatibilidade, dificuldade e atribuição de respostas distintas. Não conhece PostgreSQL, países, jogadores ou regras SQL.
+- `engine.Domain`: contrato de um tema: `Load`, `Normalize` e `ValidateCategory`. O catálogo deve reunir regras e candidatos de uma leitura consistente.
+- `internal/repository/domain.go`: adaptador de geografia. Lê categorias, universo de países e candidatos de cada categoria uma vez, numa transação PostgreSQL `REPEATABLE READ`. Só países independentes são elegíveis.
+- `internal/service`: desafio diário e criação de sessões de treino. As rotas antigas continuam disponíveis.
+- `internal/repository`: snapshots persistentes, administração de categorias e sessões transacionais.
+- `cmd/admin`: ferramenta local de conteúdo. Não expõe uma API administrativa pública.
+
+Para adicionar um tema, mantenha seus modelos próprios, implemente `engine.Domain` e registre-o em `GameRepository.RegisterDomain` durante o bootstrap, antes de atender requisições. O adaptador deve carregar categorias com IDs positivos e estáveis, `GameMode` igual ao tema e candidatos que pertençam ao universo de entidades. `Normalize` define a identidade canônica das respostas. O banco não exige que candidatos sejam países. `theme_test.go` exercita esse contrato com identificadores `player-01`.
+
+`game_mode` permanece no banco e nas respostas antigas como nome compatível para o tema. As modalidades são explicitamente separadas nas sessões e nas novas rotas. `GAME_THEME` é a configuração preferida do worker; na ausência dela, `GAME_MODE` ainda funciona. A flag `-theme` é um alias de `-game-mode` no gerador manual.
+
+## Fatos e tabuleiros publicados
+
+Um catálogo recebe uma versão SHA-256 calculada sobre categorias, regras, candidatos e universo de respostas. Não é uma cópia de todos os atributos brutos de cada país: é a versão do conteúdo relevante para a validação do jogo.
+
+Cada tabuleiro persiste um snapshot com as seis categorias completas, as nove listas de respostas aceitas, o universo de identificadores e as regras. A validação usa esse snapshot, sem consultar os fatos atuais. Alterar ou desativar uma categoria afeta apenas futuros tabuleiros. Um trigger impede alterações de conteúdo dos desafios diários publicados.
+
+A migration 4 congela os tabuleiros existentes com os dados disponíveis no momento da migração. Fatos anteriores que já foram sobrescritos não podem ser reconstruídos. Versões legadas têm o prefixo `legacy-`. Execute a migração antes de iniciar a nova API e o worker. Para fatos históricos ou geopolíticos com recorte temporal, o futuro adaptador deve incluir esse período na regra e nos candidatos; o snapshot preservará o resultado daquele recorte.
+
+Os snapshots e os candidatos não são retornados nas respostas públicas. O cache usa o prefixo `board:v2:` para não reutilizar o contrato anterior. Redis continua opcional e nunca é a fonte da validação histórica.
+
+## Regras e dificuldade
+
+As regras atuais são: matriz 3×3, nove respostas corretas para vencer, respostas distintas e pelo menos duas alternativas em cada célula. Na geografia, códigos de três letras são normalizados para maiúsculas e países não independentes não são elegíveis.
+
+A geração exige seis grupos diferentes. Calcula a compatibilidade entre pares de categorias em memória, escolhe colunas compatíveis com todas as linhas e verifica a existência de uma atribuição com nove entidades distintas usando caminhos aumentantes. Isso evita a busca exponencial e consultas SQL a cada tentativa.
+
+A dificuldade inicial usa a média de candidatos por célula:
+
+| Nível | Média |
+|---|---|
+| `hard` | menor que 5 |
+| `medium` | de 5 até menos que 15 |
+| `easy` | 15 ou mais |
+
+`any` aceita qualquer nível. `BOARD_DIFFICULTY=any` é o padrão para novos desafios diários; sessões de treino podem solicitar dificuldade individualmente. Essas faixas medem disponibilidade de respostas, não familiaridade cultural. A auditoria também informa mínimo, interseções fracas e disponibilidade por nível. `engine.Statistics` calcula mínimo, máximo, média, união de candidatos e concentração (maior fração de células em que uma mesma resposta aparece), para permitir ajustes editoriais futuros.
+
+A dificuldade solicitada nunca é silenciosamente substituída. Se nenhuma combinação for encontrada no limite de 1.000 tentativas, a criação de treino responde `422`. O worker não repete erros estruturais como dificuldade impossível ou tema não registrado; falhas transitórias continuam usando as tentativas existentes.
+
+## API
+
+| Método | Caminho | Função |
+|---|---|---|
+| GET | `/themes/{theme}/daily/today` | Desafio diário atual |
+| GET | `/themes/{theme}/daily/dates` | Datas disponíveis |
+| GET | `/themes/{theme}/daily/{date}` | Desafio por data |
+| POST | `/themes/{theme}/daily/{date}/guesses` | Validar uma célula sem estado |
+| POST | `/themes/{theme}/daily/{date}/validate` | Validar a matriz completa |
+| POST | `/themes/{theme}/sessions` | Criar sessão diária ou treino |
+| GET | `/sessions/{id}` | Recuperar progresso |
+| POST | `/sessions/{id}/guesses` | Jogar uma resposta com estado |
+
+As rotas equivalentes `/boards/{game_mode}/...` permanecem compatíveis. Datas usam `AAAA-MM-DD`; índices de linha e coluna vão de 0 a 2. JSON desconhecido, múltiplos objetos e corpos maiores que 4 KiB são rejeitados. Erros são retornados em JSON.
+
+Criar uma sessão do desafio diário de hoje:
+
+```json
+{"modality":"daily"}
+```
+
+Ou informar uma data existente, até hoje:
+
+```json
+{"modality":"daily","date":"2026-09-01"}
+```
+
+O desafio diário é comum a todos: não aceita uma dificuldade individual. Treino livre cria um tabuleiro novo, sem substituir o desafio diário:
+
+```json
+{"modality":"practice","difficulty":"medium"}
+```
+
+Enviar uma resposta:
+
+```json
+{"row":0,"column":1,"answer_id":"BRA"}
+```
+
+`country_id` também é aceito para compatibilidade. Prefira `answer_id` e não combine os dois campos. Na validação completa, `matrix` continua sendo um array 3×3 de identificadores.
+
+Sessões duram 24 horas. Seu identificador aleatório de 256 bits é a chave de acesso ao progresso: o cliente deve guardá-lo como um token privado. Não há contas ou ranking nesta implementação.
+
+Uma tentativa correta ocupa a célula; uma incorreta mantém a célula vazia. Repetir uma resposta já usada conta como tentativa e retorna `reason: "repeated"`. Células já preenchidas retornam `occupied`, e partidas vencidas retornam `finished`; esses casos não incrementam tentativas. Identificadores inválidos ou desconhecidos também não incrementam. O PostgreSQL bloqueia a sessão durante cada atualização para evitar que requisições concorrentes repitam respostas ou percam tentativas.
+
+A validação sem estado de uma célula não conhece outras respostas do jogador. Para controlar repetição durante a partida, use as rotas de sessão. A validação completa continua rejeitando repetições.
+
+## Administração
+
+Execute na raiz do projeto ou consulte os comandos Docker no README principal. Exemplos locais, dentro de `backend`:
+
+```text
+go run ./cmd/admin -command=list -theme=geography
+go run ./cmd/admin -command=audit -theme=geography
+go run ./cmd/admin -command=import -theme=geography -file=examples/categories.json -dry-run
+go run ./cmd/admin -command=import -theme=geography -file=examples/categories.json
+go run ./cmd/admin -command=prune-sessions
+```
+
+A importação é validada integralmente antes da gravação e aplicada numa transação. Identifica categorias por `(game_mode, slug)`; um ID fornecido num arquivo exportado não substitui o ID existente. Use `is_active: false` para desativar, preservando tabuleiros publicados. O exemplo importa a categoria de espanhol já existente, sem criar fatos fictícios. A listagem inclui categorias ativas e inativas.
+
+A auditoria informa categorias sem candidatos suficientes, pares de grupos diferentes com interseção menor que dois e dez amostras de geração para cada dificuldade. Uma interseção fraca é um diagnóstico editorial, não um erro automático: o gerador evita usá-la. Limpe sessões expiradas periodicamente com `prune-sessions`.
+
+## Testes
+
+`go test ./...` executa os testes comuns; os testes de integração são ignorados quando `TEST_DATABASE_URL` não existe. Para incluir PostgreSQL, informe essa variável apontando para uma instância de testes. Os testes criam e removem esquemas próprios, nunca usam as tabelas existentes do projeto. O usuário do banco precisa ter permissão para criar esquemas.
+
+PowerShell:
+
+```powershell
+$env:TEST_DATABASE_URL='postgres://usuario:senha@localhost:5432/geobingo_test?sslmode=disable'
+go test -count=1 ./...
+go vet ./...
+go test ./internal/engine -fuzz=FuzzDistinctAssignment -fuzztime=5s -parallel=4
+```
+
+A suíte inclui todos os tipos de regra SQL, fronteiras numéricas, dados nulos, países inelegíveis, congelamento de tabuleiros existentes, imutabilidade, importação atômica, concorrência e expiração de sessões, outro tema, partida completa por HTTP e geração com os 250 países reais. O fuzzing compara o algoritmo de atribuição com uma busca exaustiva independente.

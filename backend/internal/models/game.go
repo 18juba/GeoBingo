@@ -15,12 +15,18 @@ type Category struct {
 }
 
 type DailyBoard struct {
-	ID               int64      `json:"id"`
-	GameMode         string     `json:"game_mode"`
-	PlayDate         time.Time  `json:"play_date"`
-	RowCategories    []Category `json:"rows"`
-	ColumnCategories []Category `json:"columns"`
-	CreatedAt        time.Time  `json:"created_at"`
+	Theme            string         `json:"theme"`
+	Modality         string         `json:"modality"`
+	DatasetVersion   string         `json:"dataset_version"`
+	Difficulty       string         `json:"difficulty"`
+	Rules            BoardRules     `json:"rules"`
+	Snapshot         *BoardSnapshot `json:"-"`
+	ID               int64          `json:"id"`
+	GameMode         string         `json:"game_mode"`
+	PlayDate         time.Time      `json:"play_date,omitzero"`
+	RowCategories    []Category     `json:"rows"`
+	ColumnCategories []Category     `json:"columns"`
+	CreatedAt        time.Time      `json:"created_at,omitzero"`
 }
 
 type AvailableBoardDates struct {
@@ -29,6 +35,7 @@ type AvailableBoardDates struct {
 }
 
 type Guess struct {
+	AnswerID  string `json:"answer_id,omitempty"`
 	Row       int    `json:"row"`
 	Column    int    `json:"column"`
 	CountryID string `json:"country_id"`

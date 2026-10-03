@@ -72,6 +72,14 @@ func NewWithObservability(ctx context.Context, logger *slog.Logger, metrics *obs
 	}
 
 	gameRepository := repository.NewGameRepository(dbPool)
+	boardService := service.NewBoardServiceWithMetrics(gameRepository, redisClient, location, metrics)
+	if err := boardService.SetDifficulty(os.Getenv("BOARD_DIFFICULTY")); err != nil {
+		dbPool.Close()
+		if redisClient != nil {
+			_ = redisClient.Close()
+		}
+		return nil, err
+	}
 	return &Dependencies{
 		DB:                dbPool,
 		Redis:             redisClient,
@@ -79,7 +87,7 @@ func NewWithObservability(ctx context.Context, logger *slog.Logger, metrics *obs
 		Metrics:           metrics,
 		CountryRepository: repository.NewCountryRepository(dbPool),
 		GameRepository:    gameRepository,
-		BoardService:      service.NewBoardServiceWithMetrics(gameRepository, redisClient, location, metrics),
+		BoardService:      boardService,
 		Location:          location,
 	}, nil
 }

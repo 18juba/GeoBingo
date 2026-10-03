@@ -165,6 +165,53 @@ collection:
             send: true
             store: true
           rebuildPath: true
+  - name: Themes and sessions
+    meta:
+      id: fld_f3a54f257664429d829fc9e091a67185
+    children:
+      - url: "{{ _.host }}/themes/geography/daily/today"
+        name: Daily board (theme route)
+        method: GET
+        meta:
+          id: req_f4d2e1e0de714964bdeb79f57fb03f38
+      - url: "{{ _.host }}/themes/geography/sessions"
+        name: Create daily session
+        method: POST
+        meta:
+          id: req_bfacf1bbd1924a4eb86ff74a5f8c02fd
+        body:
+          mimeType: application/json
+          text: '{"modality":"daily"}'
+        headers:
+          - name: Content-Type
+            value: application/json
+      - url: "{{ _.host }}/themes/geography/sessions"
+        name: Create practice session
+        method: POST
+        meta:
+          id: req_bf9ea63c12dd4492a0590b112d4f1b4c
+        body:
+          mimeType: application/json
+          text: '{"modality":"practice","difficulty":"medium"}'
+        headers:
+          - name: Content-Type
+            value: application/json
+      - url: "{{ _.host }}/sessions/{{ _.session_id }}"
+        name: Session progress
+        method: GET
+        meta:
+          id: req_a0d46ec8b3ee40ce80b919d4abfd958d
+      - url: "{{ _.host }}/sessions/{{ _.session_id }}/guesses"
+        name: Session guess
+        method: POST
+        meta:
+          id: req_8dc15b72006c404e9a755032a1734ef1
+        body:
+          mimeType: application/json
+          text: '{"row":0,"column":0,"answer_id":"BRA"}'
+        headers:
+          - name: Content-Type
+            value: application/json
 cookieJar:
   name: Default Jar
   meta:
@@ -180,3 +227,4 @@ environments:
     isPrivate: false
   data:
     host: http://localhost:8080
+    session_id: cole-o-id-da-sessao

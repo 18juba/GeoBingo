@@ -8,7 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"GeoBingo/internal/engine"
 	"GeoBingo/internal/models"
+	"encoding/json"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -20,11 +22,14 @@ var (
 )
 
 type GameRepository struct {
-	db *pgxpool.Pool
+	db      *pgxpool.Pool
+	domains *engine.Registry
 }
 
 func NewGameRepository(db *pgxpool.Pool) *GameRepository {
-	return &GameRepository{db: db}
+	r := &GameRepository{db: db, domains: engine.NewRegistry()}
+	_ = r.domains.Register("geography", NewGeographyDomain(db))
+	return r
 }
 
 func (r *GameRepository) GetActiveCategories(ctx context.Context, gameMode string) ([]models.Category, error) {
@@ -68,41 +73,68 @@ func (r *GameRepository) CandidateCountryIDs(ctx context.Context, first, second 
 }
 
 func (r *GameRepository) SaveDailyBoard(ctx context.Context, gameMode string, date time.Time, rowIDs, columnIDs []int64) (*models.DailyBoard, error) {
-	_, err := r.db.Exec(ctx, `
-		INSERT INTO daily_boards (game_mode, play_date, row_category_ids, column_category_ids)
-		VALUES ($1, $2, $3, $4) ON CONFLICT (game_mode, play_date) DO NOTHING`, gameMode, date, rowIDs, columnIDs)
+	catalog, err := r.LoadCatalog(ctx, gameMode)
 	if err != nil {
-		return nil, fmt.Errorf("erro ao salvar tabuleiro: %w", err)
+		return nil, err
 	}
-	return r.GetDailyBoardByDate(ctx, gameMode, date)
+	byID := map[int64]models.Category{}
+	for _, c := range catalog.Categories {
+		byID[c.ID] = c
+	}
+	selectIDs := func(ids []int64) ([]models.Category, error) {
+		items := []models.Category{}
+		for _, id := range ids {
+			c, ok := byID[id]
+			if !ok {
+				return nil, fmt.Errorf("categoria %d inexistente ou inativa", id)
+			}
+			items = append(items, c)
+		}
+		return items, nil
+	}
+	if len(rowIDs) != 3 || len(columnIDs) != 3 {
+		return nil, errors.New("tabuleiro deve ser 3x3")
+	}
+	rows, err := selectIDs(rowIDs)
+	if err != nil {
+		return nil, err
+	}
+	columns, err := selectIDs(columnIDs)
+	if err != nil {
+		return nil, err
+	}
+	snapshot := catalog.Snapshot(rows, columns)
+	if snapshot.Statistics.Minimum < 2 || !engine.DistinctAssignment(snapshot.Cells) {
+		return nil, errors.New("tabuleiro sem solução válida")
+	}
+	return r.SaveSnapshotBoard(ctx, gameMode, date, snapshot)
 }
-
 func (r *GameRepository) GetDailyBoardByDate(ctx context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
 	var board models.DailyBoard
-	var rowIDs, columnIDs []int64
-	err := r.db.QueryRow(ctx, `
-		SELECT id, game_mode, play_date, row_category_ids, column_category_ids, created_at
-		FROM daily_boards WHERE game_mode = $1 AND play_date = $2`, gameMode, date).Scan(
-		&board.ID, &board.GameMode, &board.PlayDate, &rowIDs, &columnIDs, &board.CreatedAt,
-	)
+	var raw []byte
+	err := r.db.QueryRow(ctx, `SELECT id,game_mode,play_date,created_at,snapshot FROM daily_boards WHERE game_mode=$1 AND play_date=$2`, gameMode, date).Scan(&board.ID, &board.GameMode, &board.PlayDate, &board.CreatedAt, &raw)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrBoardNotFound
 	}
 	if err != nil {
-		return nil, fmt.Errorf("erro ao buscar tabuleiro: %w", err)
-	}
-
-	board.RowCategories, err = r.categoriesByIDs(ctx, gameMode, rowIDs)
-	if err != nil {
 		return nil, err
 	}
-	board.ColumnCategories, err = r.categoriesByIDs(ctx, gameMode, columnIDs)
-	if err != nil {
-		return nil, err
+	if len(raw) == 0 || string(raw) == "null" {
+		return nil, errors.New("tabuleiro sem snapshot: aplique a migration 4")
 	}
+	if err := json.Unmarshal(raw, &board.Snapshot); err != nil {
+		return nil, fmt.Errorf("snapshot inválido: %w", err)
+	}
+	if err := engine.ValidateSnapshot(board.Snapshot); err != nil {
+		return nil, errors.New("snapshot incompleto")
+	}
+	if board.Snapshot.Statistics.Difficulty == "" {
+		board.Snapshot.Statistics = engine.Statistics(board.Snapshot.Cells)
+	}
+	board.Modality = "daily"
+	board.ApplySnapshot()
 	return &board, nil
 }
-
 func (r *GameRepository) GetBoardDates(ctx context.Context, gameMode string) ([]time.Time, error) {
 	rows, err := r.db.Query(ctx, `
 		SELECT play_date

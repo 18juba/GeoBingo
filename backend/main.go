@@ -18,6 +18,7 @@ import (
 	"GeoBingo/internal/jobs"
 	"GeoBingo/internal/observability"
 	appserver "GeoBingo/internal/server"
+	"GeoBingo/internal/service"
 
 	"github.com/joho/godotenv"
 )
@@ -39,8 +40,12 @@ func run() error {
 	generateNextFlag := flag.Bool("generate-next-board", false, "Gera o tabuleiro de amanhã e sai")
 	generateDateFlag := flag.String("generate-board", "", "Gera o tabuleiro da data informada (AAAA-MM-DD) e sai")
 	gameModeFlag := flag.String("game-mode", defaultGameMode, "Modo de jogo do tabuleiro")
+	themeFlag := flag.String("theme", "", "Tema do tabuleiro; alias de game-mode")
 	serveFlag := flag.Bool("serve", false, "Inicia o servidor HTTP")
 	flag.Parse()
+	if *themeFlag != "" {
+		*gameModeFlag = *themeFlag
+	}
 
 	operations := 0
 	if *seedFlag {
@@ -126,7 +131,7 @@ func run() error {
 		}
 		boardHandler := handler.NewBoardHandler(dependencies.BoardService)
 		healthHandler := handler.NewHealthHandlerWithMetrics(dependencies.DB, dependencies.Redis, metrics)
-		httpServer := appserver.NewWithObservability(address, boardHandler, healthHandler, metrics, logger)
+		httpServer := appserver.NewWithObservability(address, boardHandler, healthHandler, metrics, logger, handler.NewSessionHandler(service.NewSessionService(dependencies.GameRepository, dependencies.BoardService)))
 		metricsServer := appserver.NewMetricsServer(metricsAddress, metrics)
 		if err := runHTTPServers([]*http.Server{httpServer, metricsServer}, logger); err != nil {
 			return fmt.Errorf("falha no servidor HTTP: %w", err)

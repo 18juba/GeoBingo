@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"GeoBingo/internal/engine"
 	"GeoBingo/internal/models"
 	"GeoBingo/internal/repository"
 	"GeoBingo/internal/service"
@@ -114,12 +115,14 @@ func requestBodyErrorMessage(err error, fallback string) string {
 
 func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
-	case errors.Is(err, service.ErrInvalidDate),
-		errors.Is(err, service.ErrInvalidCell),
+	case errors.Is(err, engine.ErrNoValidBoard), errors.Is(err, engine.ErrInsufficientCategories):
+		writeError(w, http.StatusUnprocessableEntity, err.Error())
+	case errors.Is(err, engine.ErrInvalidAnswer), errors.Is(err, engine.ErrInvalidDifficulty), errors.Is(err, service.ErrInvalidSessionRequest), errors.Is(err, engine.ErrUnsupportedTheme), errors.Is(err, service.ErrInvalidDate),
+		errors.Is(err, service.ErrInvalidCell), errors.Is(err, service.ErrInvalidMatrix),
 		errors.Is(err, service.ErrInvalidCountry),
 		errors.Is(err, service.ErrInvalidGameMode):
 		writeError(w, http.StatusBadRequest, err.Error())
-	case errors.Is(err, repository.ErrBoardNotFound),
+	case errors.Is(err, engine.ErrUnknownEntity), errors.Is(err, repository.ErrSessionNotFound), errors.Is(err, repository.ErrBoardNotFound),
 		errors.Is(err, repository.ErrCountryNotFound):
 		writeError(w, http.StatusNotFound, err.Error())
 	default:
@@ -158,27 +161,8 @@ func (h *BoardHandler) ValidateBoard(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		if errors.Is(err, repository.ErrBoardNotFound) {
-			http.Error(w, `{"error": "tabuleiro não encontrado para esta data"}`, http.StatusNotFound)
-			return
-		}
-
-		if errors.Is(err, service.ErrInvalidDate) ||
-			errors.Is(err, service.ErrInvalidCountry) ||
-			errors.Is(err, service.ErrInvalidMatrix) ||
-			errors.Is(err, service.ErrInvalidGameMode) {
-			http.Error(w, fmt.Sprintf(`{"error": "%s"}`, err.Error()), http.StatusBadRequest)
-			return
-		}
-
-		slog.ErrorContext(r.Context(), "falha interna ao validar tabuleiro", "route", r.Pattern, "error", err)
-		http.Error(w, `{"error": "erro interno no servidor"}`, http.StatusInternalServerError)
+		writeServiceError(w, r, err)
 		return
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(result); err != nil {
-		slog.ErrorContext(r.Context(), "falha interna ao validar tabuleiro", "route", r.Pattern, "error", err)
-		http.Error(w, `{"error": "erro interno no servidor"}`, http.StatusInternalServerError)
-	}
+	writeJSON(w, http.StatusOK, result)
 }

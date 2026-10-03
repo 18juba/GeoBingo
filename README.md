@@ -87,6 +87,53 @@ docker compose logs -f backend
 docker compose logs -f worker
 ```
 
+## 8. Temas, modalidades, administração e testes
+
+No `.env` da raiz, `GAME_THEME=geography` configura o tema do worker. `GAME_MODE` continua sendo usado quando `GAME_THEME` não está definido. `BOARD_DIFFICULTY=any` permite qualquer dificuldade nos novos desafios diários; também aceita `easy`, `medium` e `hard`. Essas configurações não alteram tabuleiros publicados. Mantenha `GAME_TIMEZONE=America/Sao_Paulo` para a virada diária nesse fuso.
+
+As rotas antigas `/boards/geography/...` continuam funcionando. As novas rotas explícitas são `/themes/geography/daily/...`. Para jogar com progresso e impedir respostas repetidas durante a partida, crie uma sessão em `POST /themes/geography/sessions`:
+
+```json
+{"modality":"daily"}
+```
+
+Treino livre usa o mesmo endpoint e gera um desafio independente:
+
+```json
+{"modality":"practice","difficulty":"medium"}
+```
+
+Guarde o `id` retornado e envie respostas para `POST /sessions/{id}/guesses`:
+
+```json
+{"row":0,"column":0,"answer_id":"BRA"}
+```
+
+`GET /sessions/{id}` recupera o progresso. As sessões duram 24 horas. Mais detalhes, códigos de erro e semântica das tentativas estão em [backend/README.md](backend/README.md). A coleção `backend/documentation.yaml` inclui exemplos das novas requisições.
+
+O serviço `admin`, do perfil `tools`, só é executado quando solicitado. Ele usa o banco existente, sem expor uma API administrativa:
+
+```bash
+# Auditoria do catálogo e das dificuldades
+docker compose --profile tools run --rm --build admin
+
+# Listagem, incluindo categorias inativas
+docker compose --profile tools run --rm admin ./geobingo-admin -command=list -theme=geography
+
+# Validar o exemplo sem gravar
+docker compose --profile tools run --rm admin ./geobingo-admin -command=import -theme=geography -file=examples/categories.json -dry-run
+
+# Aplicar a importação, numa transação
+docker compose --profile tools run --rm admin ./geobingo-admin -command=import -theme=geography -file=examples/categories.json
+
+# Remover sessões expiradas
+docker compose --profile tools run --rm admin ./geobingo-admin -command=prune-sessions
+```
+
+A pasta `backend/examples` é montada somente para leitura no serviço administrativo. Coloque nela arquivos a importar. A auditoria mostra categorias e interseções fracas e testa a possibilidade de gerar cada dificuldade. Não garante que qualquer catálogo editado admita todos os níveis; uma dificuldade impossível produz um erro explícito.
+
+Para testes locais, execute `go test ./...` e `go vet ./...` dentro de `backend`. Defina `TEST_DATABASE_URL` para incluir os testes de integração; eles criam e removem esquemas exclusivos na instância informada. Consulte o README do backend para os comandos completos.
+
 ## 9. Observabilidade opcional
 
 A API e o worker emitem logs estruturados em JSON e expõem métricas internas. A aplicação não depende da stack de observabilidade para funcionar.

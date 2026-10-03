@@ -6,12 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"math/rand"
-	"sort"
 	"strings"
 	"sync/atomic"
 	"time"
 
 	"GeoBingo/internal/cache"
+	"GeoBingo/internal/engine"
 	"GeoBingo/internal/models"
 	"GeoBingo/internal/observability"
 	"GeoBingo/internal/repository"
@@ -42,7 +42,7 @@ type InvalidBoardCountryError struct {
 }
 
 func (e *InvalidBoardCountryError) Error() string {
-	return fmt.Sprintf("país %q não encontrado", e.CountryID)
+	return fmt.Sprintf("resposta %q não encontrada", e.CountryID)
 }
 
 func (e *InvalidBoardCountryError) Unwrap() error {
@@ -63,6 +63,7 @@ type BoardService struct {
 	redis                 *redis.Client
 	location              *time.Location
 	mode                  string
+	difficulty            string
 	now                   func() time.Time
 	metrics               *observability.Metrics
 	redisUnavailableUntil atomic.Int64
@@ -182,6 +183,23 @@ func (s *BoardService) generateDailyBoard(ctx context.Context, gameMode string, 
 		return nil, err
 	}
 
+	if versioned, ok := s.repo.(catalogRepository); ok {
+		catalog, err := versioned.LoadCatalog(ctx, mode)
+		if err != nil {
+			return nil, err
+		}
+		snapshot, err := engine.Generate(ctx, catalog, date.UnixNano(), s.difficulty, defaultGenerationAttempts)
+		if err != nil {
+			return nil, err
+		}
+		board, err := versioned.SaveSnapshotBoard(ctx, mode, date, snapshot)
+		if err != nil {
+			return nil, err
+		}
+		s.cacheBoard(ctx, mode, board, 48*time.Hour)
+		s.invalidateBoardDatesCache(ctx, mode)
+		return board, nil
+	}
 	categories, err := s.repo.GetActiveCategories(ctx, mode)
 	if err != nil {
 		return nil, err
@@ -305,11 +323,20 @@ func (s *BoardService) CheckGuess(ctx context.Context, gameMode, dateString stri
 	if err != nil {
 		return models.GuessResult{}, err
 	}
-	guess.CountryID = strings.ToUpper(strings.TrimSpace(guess.CountryID))
+	if guess.AnswerID != "" {
+		if guess.CountryID != "" && strings.TrimSpace(guess.CountryID) != strings.TrimSpace(guess.AnswerID) {
+			return models.GuessResult{}, engine.ErrInvalidAnswer
+		}
+		guess.CountryID = guess.AnswerID
+	}
+	guess.CountryID, err = s.normalizeAnswer(mode, guess.CountryID)
+	if err != nil {
+		return models.GuessResult{}, err
+	}
 	if guess.Row < 0 || guess.Row >= models.BoardSize || guess.Column < 0 || guess.Column >= models.BoardSize {
 		return models.GuessResult{}, ErrInvalidCell
 	}
-	if len(guess.CountryID) != 3 {
+	if guess.CountryID == "" {
 		return models.GuessResult{}, ErrInvalidCountry
 	}
 
@@ -317,7 +344,7 @@ func (s *BoardService) CheckGuess(ctx context.Context, gameMode, dateString stri
 	if err != nil {
 		return models.GuessResult{}, err
 	}
-	correct, err := s.repo.CountryMatches(ctx, guess.CountryID, board.RowCategories[guess.Row], board.ColumnCategories[guess.Column])
+	correct, err := s.matchAnswer(ctx, board, guess.Row, guess.Column, guess.CountryID)
 	if err != nil {
 		s.observeGuess(mode, "error")
 		return models.GuessResult{}, err
@@ -347,28 +374,7 @@ func (s *BoardService) isBoardValid(ctx context.Context, rows, columns []models.
 	return hasDistinctCountryAssignment(cells), nil
 }
 
-func hasDistinctCountryAssignment(cells [][]string) bool {
-	sort.Slice(cells, func(i, j int) bool { return len(cells[i]) < len(cells[j]) })
-	used := make(map[string]bool, len(cells))
-	var visit func(int) bool
-	visit = func(index int) bool {
-		if index == len(cells) {
-			return true
-		}
-		for _, countryID := range cells[index] {
-			if used[countryID] {
-				continue
-			}
-			used[countryID] = true
-			if visit(index + 1) {
-				return true
-			}
-			delete(used, countryID)
-		}
-		return false
-	}
-	return visit(0)
-}
+func hasDistinctCountryAssignment(cells [][]string) bool { return engine.DistinctAssignment(cells) }
 
 func pickCategories(random *rand.Rand, categories []models.Category, count int) []models.Category {
 	permutation := random.Perm(len(categories))
@@ -509,11 +515,11 @@ func dateOnly(value time.Time) time.Time {
 }
 
 func boardCacheKey(mode string, date time.Time) string {
-	return "board:" + mode + ":" + date.Format("2006-01-02")
+	return "board:v2:" + mode + ":" + date.Format("2006-01-02")
 }
 
 func boardDatesCacheKey(mode string) string {
-	return "board:" + mode + ":dates"
+	return "board:v2:" + mode + ":dates"
 }
 
 func categoryIDs(categories []models.Category) []int64 {
@@ -572,22 +578,25 @@ func (s *BoardService) CheckFullBoard(ctx context.Context, gameMode, dateString 
 		}
 
 		for c := 0; c < models.BoardSize; c++ {
-			countryID := strings.ToUpper(strings.TrimSpace(submission.Matrix[r][c]))
+			countryID, err := s.normalizeAnswer(mode, submission.Matrix[r][c])
+			if err != nil {
+				return models.BoardValidationResult{}, err
+			}
 
-			if len(countryID) != 3 {
+			if countryID == "" {
 				return models.BoardValidationResult{}, ErrInvalidCountry
 			}
 
 			// Em GeoBingo não se pode repetir o mesmo país no tabuleiro
-			if usedCountries[countryID] {
+			if usedCountries[countryID] && (board.Snapshot == nil || board.Snapshot.Rules.UniqueAnswers) {
 				won = false
 			} else {
 				usedCountries[countryID] = true
 			}
 
-			correct, err := s.repo.CountryMatches(ctx, countryID, board.RowCategories[r], board.ColumnCategories[c])
+			correct, err := s.matchAnswer(ctx, board, r, c, countryID)
 			if err != nil {
-				if errors.Is(err, repository.ErrCountryNotFound) {
+				if errors.Is(err, repository.ErrCountryNotFound) || errors.Is(err, engine.ErrUnknownEntity) {
 					if firstInvalidCountry == nil {
 						firstInvalidCountry = &InvalidBoardCountryError{
 							Row: r, Column: c, CountryID: countryID,
