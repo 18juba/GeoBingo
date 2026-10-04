@@ -29,7 +29,7 @@ const { restante } = useContagem(rodada.terminaEm)
 
       
       <UButton
-        to="/jogo"
+        to="/game"
         block
         size="xl"
         class="rounded-sm bg-geo-azul py-3 text-2xl font-semibold text-white hover:bg-geo-azul/90"
