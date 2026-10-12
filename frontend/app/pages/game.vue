@@ -8,13 +8,8 @@ useSeoMeta({ title: 'Geobingo · Cartela de hoje' })
 const colunas = ['Possui menos de 10 milhões de habitantes', 'lalalalalal', 'lalalalalal']
 const linhas = ['Localizado na Europa', 'lalalalalal', 'lalalalalallelelel']
 
-
-const celulas = ref<Cell[]>([
-  { country: 'Malta', state: 'correct' },
-  { country: 'Islândia', state: 'correct' },
-  { country: 'Rússia', state: 'wrong' },
-  ...Array.from({ length: 6 }, (): Cell => ({ country: null, state: 'empty' })),
-])
+const novaCartela = () => Array.from({ length: 9 }, (): Cell => ({ country: null, state: 'empty' }))
+const celulas = ref<Cell[]>(novaCartela())
 
 const paises = [
   'Alemanha', 'Argentina', 'Austrália', 'Brasil', 'Canadá', 'Chile', 'China',
@@ -22,11 +17,25 @@ const paises = [
   'Japão', 'Malta', 'México', 'Noruega', 'Portugal', 'Rússia', 'Suíça',
 ]
 
-
 const selecionada = ref<number | null>(null)
 const modalPaisAberto = ref(false)
 const ajudaAberta = ref(false)
 const busca = ref('')
+
+const enviando = ref(false)
+const venceu = ref(false)
+const erroEnvio = ref('')
+const modalVitoriaAberto = ref(false)
+const modalDerrotaAberto = ref(false)
+
+// Intervalo (s) entre o início da revelação de uma célula e a seguinte
+const ATRASO_ENTRE_CELULAS = 0.2
+
+// Tempo (ms) com a cartela toda colorida antes de o modal abrir
+const PAUSA_ANTES_DO_MODAL = 800
+
+let pendentes = 0
+let ganhou = false
 
 // Remove acentos e maiúsculas para "india" encontrar "Índia"
 const normalizar = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
@@ -35,14 +44,17 @@ const paisesFiltrados = computed(() =>
   paises.filter(p => normalizar(p).includes(normalizar(busca.value))),
 )
 
+const bloqueado = computed(() => enviando.value || venceu.value)
+
 // ?. porque o Nuxt 4 liga o "noUncheckedIndexedAccess": array[i] pode ser undefined
 const podeRemover = computed(
-  () => selecionada.value !== null && celulas.value[selecionada.value]?.state === 'filled',
+  () => !bloqueado.value && selecionada.value !== null && celulas.value[selecionada.value]?.state === 'filled',
 )
-const podeEnviar = computed(() => celulas.value.some(c => c.state === 'filled'))
+const podeEnviar = computed(() => !bloqueado.value && celulas.value.every(c => c.state === 'filled'))
 
 // ---------- Ações ----------
 function clicarCelula(i: number) {
+  if (bloqueado.value) return
   selecionada.value = i
   if (celulas.value[i]?.state === 'empty') {
     busca.value = ''
@@ -52,7 +64,6 @@ function clicarCelula(i: number) {
 
 function escolherPais(pais: string) {
   if (selecionada.value === null) return
-  // Substituímos o objeto inteiro: o Vue detecta a mudança e atualiza só essa célula
   celulas.value[selecionada.value] = { country: pais, state: 'filled' }
   modalPaisAberto.value = false
 }
@@ -62,14 +73,60 @@ function remover() {
   celulas.value[selecionada.value] = { country: null, state: 'empty' }
 }
 
-function enviar() {
-  // MOCK: simula a resposta da API. Remover quando o backend estiver pronto
-  celulas.value = celulas.value.map(c =>
-    c.state === 'filled'
-      ? { ...c, state: Math.random() > 0.5 ? 'correct' : 'wrong' }
-      : c,
-  )
+// MOCK: simula a API. Qualquer cartela sem "Rússia" ganha; com "Rússia", essa célula erra.
+// TODO: trocar por
+//   $fetch<{ resultados: ('correct' | 'wrong')[] }>('/api/rodadas/hoje/validar', { method: 'POST', body: { respostas } })
+async function validarCartela(respostas: { posicao: number, pais: string }[]) {
+  await new Promise(resolve => setTimeout(resolve, 800))
+  return respostas.map(r => (r.pais === 'Rússia' ? 'wrong' : 'correct') as 'correct' | 'wrong')
 }
+
+async function enviar() {
+  if (!podeEnviar.value) return
+
+  enviando.value = true
+  erroEnvio.value = ''
+  selecionada.value = null
+
+  try {
+    const respostas = celulas.value.map((c, posicao) => ({ posicao, pais: c.country ?? '' }))
+    const resultados = await validarCartela(respostas)
+
+    ganhou = resultados.every(r => r === 'correct')
+    pendentes = celulas.value.length
+    celulas.value = celulas.value.map((c, i): Cell => ({ ...c, state: resultados[i] ?? 'wrong' }))
+  }
+  catch {
+    enviando.value = false
+    erroEnvio.value = 'Não foi possível enviar sua cartela. Tente novamente.'
+  }
+}
+
+let timerModal: ReturnType<typeof setTimeout> | undefined
+
+function aoTerminarCelula() {
+  pendentes -= 1
+  if (pendentes > 0) return
+
+  timerModal = setTimeout(() => {
+    enviando.value = false
+    venceu.value = ganhou
+
+    if (ganhou) modalVitoriaAberto.value = true
+    else modalDerrotaAberto.value = true
+  }, PAUSA_ANTES_DO_MODAL)
+}
+
+onBeforeUnmount(() => clearTimeout(timerModal))
+
+function recomecar() {
+  celulas.value = novaCartela()
+  selecionada.value = null
+  modalDerrotaAberto.value = false
+}
+
+const irParaRodadas = () => navigateTo('/rodadas')
+const irParaInicio = () => navigateTo('/')
 
 // Textos longos (a dica da 1ª coluna) precisam de fonte menor que os curtos
 const tamanhoDaDica = (texto: string) =>
@@ -77,9 +134,7 @@ const tamanhoDaDica = (texto: string) =>
 </script>
 
 <template>
-  <!-- isolate: cria um contexto de empilhamento próprio, assim os z-index daqui não vazam para fora -->
   <main class="relative isolate flex min-h-dvh flex-col items-center justify-center gap-8 overflow-y-auto px-4 py-16">
-    <!-- Mapa antigo desfocado (camada de fundo: z-0). Exporte do Figma para public/images/ -->
     <div
       class="pointer-events-none absolute inset-0 z-0 bg-[url('/images/mapa-antigo.jpg')] bg-cover bg-center blur-sm scale-100"
       aria-hidden="true" />
@@ -117,8 +172,11 @@ const tamanhoDaDica = (texto: string) =>
         </div>
 
         <HeptagonCell v-for="(celula, i) in celulas" :key="i" :state="celula.state" :country="celula.country"
-          :selected="selecionada === i" :disabled="celula.state === 'correct'" @click="clicarCelula(i)" />
+          :selected="selecionada === i" :atraso="i * ATRASO_ENTRE_CELULAS" :disabled="bloqueado"
+          @click="clicarCelula(i)" @terminou="aoTerminarCelula" />
       </section>
+
+      <p v-if="erroEnvio" class="text-sm text-white" role="alert">{{ erroEnvio }}</p>
 
       <!-- Ações -->
       <div class="flex w-full justify-end lg:ml-15 gap-6">
@@ -127,7 +185,7 @@ const tamanhoDaDica = (texto: string) =>
           @click="remover">
           Remover
         </UButton>
-        <UButton size="xl" :disabled="!podeEnviar"
+        <UButton size="xl" :disabled="!podeEnviar" :loading="enviando"
           class="w-32 justify-center rounded-sm bg-geo-enviar text-lg font-normal text-white shadow-md hover:bg-geo-enviar/90 sm:w-44"
           @click="enviar">
           Enviar
@@ -164,5 +222,19 @@ const tamanhoDaDica = (texto: string) =>
         </p>
       </template>
     </UModal>
+
+    <WinOrLose v-model:open="modalDerrotaAberto" variante="derrota"
+      titulo="Ah, poxa… não foi dessa vez"
+      texto="O importante é continuar aprendendo coisas novas. Que tal tentar de novo?"
+      imagem="/images/derrota.svg" alt="Ilustração de uma pessoa descansando entre livros"
+      primario="Bora de novo!" secundario="Explorar outros geobingos"
+      @primario="recomecar" @secundario="irParaRodadas" />
+
+    <WinOrLose v-model:open="modalVitoriaAberto" variante="vitoria"
+      titulo="Você completou a cartela!"
+      texto="Cada país que você descobriu hoje é uma nova história sobre o mundo. Volte amanhã para outra descoberta."
+      imagem="/images/vitoria.svg" alt="Ilustração de comemoração"
+      primario="Jogar outro geobingo" secundario="Voltar ao início"
+      @primario="irParaRodadas" @secundario="irParaInicio" />
   </main>
 </template>

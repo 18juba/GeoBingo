@@ -1,8 +1,3 @@
-/**
- * Composable = o "custom hook" do Vue.
- * Ficando em app/composables/, o Nuxt importa automaticamente: basta chamar
- * useContagem(...) em qualquer página ou componente.
- */
 export function useContagem(fim: Date) {
   const restante = ref('')
   let timer: ReturnType<typeof setInterval> | undefined
@@ -23,7 +18,6 @@ export function useContagem(fim: Date) {
     timer = setInterval(atualizar, 30_000)
   })
 
-  // Equivale ao "return () => clearInterval(...)" de um useEffect
   onUnmounted(() => clearInterval(timer))
 
   return { restante }
