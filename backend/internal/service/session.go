@@ -3,21 +3,32 @@ package service
 import (
 	"GeoBingo/internal/engine"
 	"GeoBingo/internal/models"
-	"GeoBingo/internal/repository"
 	"context"
 	"crypto/rand"
 	"encoding/binary"
 	"errors"
+	"time"
 )
 
 var ErrInvalidSessionRequest = errors.New("modalidade, data ou dificuldade inválida")
 
+type sessionRepository interface {
+	GetDailyBoardByDate(context.Context, string, time.Time) (*models.DailyBoard, error)
+	CreateSession(context.Context, string, string, *int64, *models.BoardSnapshot) (*models.Session, error)
+	LoadCatalog(context.Context, string) (*engine.Catalog, error)
+	GetSession(context.Context, string) (*models.Session, error)
+	SessionGuess(context.Context, string, models.Guess) (*models.SessionGuessResult, error)
+	GetSessionResult(context.Context, string) (*models.GameResult, error)
+	PublishResult(context.Context, string, string) (*models.GameResult, error)
+	Leaderboard(context.Context, string, time.Time) (*models.Leaderboard, error)
+}
+
 type SessionService struct {
-	repo   *repository.GameRepository
+	repo   sessionRepository
 	boards *BoardService
 }
 
-func NewSessionService(repo *repository.GameRepository, boards *BoardService) *SessionService {
+func NewSessionService(repo sessionRepository, boards *BoardService) *SessionService {
 	return &SessionService{repo, boards}
 }
 func (s *SessionService) Create(ctx context.Context, theme string, request models.SessionRequest) (*models.Session, error) {

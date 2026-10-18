@@ -43,7 +43,7 @@ func NewWithObservability(address string, boardHandler *handler.BoardHandler, he
 	mux.HandleFunc("POST /themes/{theme}/daily/{date}/validate", boardHandler.ValidateBoard)
 	return &http.Server{
 		Addr:              address,
-		Handler:           observability.HTTPMiddleware(metrics, logger)(securityHeaders(mux)),
+		Handler:           requestDeadline(requestTimeout, observability.HTTPMiddleware(metrics, logger)(securityHeaders(mux))),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,

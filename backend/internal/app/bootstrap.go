@@ -13,7 +13,6 @@ import (
 	"GeoBingo/internal/service"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/joho/godotenv"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -37,9 +36,6 @@ func New(ctx context.Context) (*Dependencies, error) {
 func NewWithObservability(ctx context.Context, logger *slog.Logger, metrics *observability.Metrics) (*Dependencies, error) {
 	if logger == nil {
 		logger = slog.Default()
-	}
-	if err := godotenv.Load(); err != nil {
-		logger.Warn("arquivo .env não encontrado; usando variáveis do sistema", "error", err)
 	}
 
 	redisClient, err := cache.NewRedisClient(ctx)

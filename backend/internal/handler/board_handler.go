@@ -13,6 +13,7 @@ import (
 	"GeoBingo/internal/models"
 	"GeoBingo/internal/repository"
 	"GeoBingo/internal/service"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 const maxJSONBodyBytes = 4 << 10
@@ -114,7 +115,12 @@ func requestBodyErrorMessage(err error, fallback string) string {
 }
 
 func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
+	var postgresError *pgconn.PgError
 	switch {
+	case errors.Is(err, context.DeadlineExceeded):
+		writeError(w, http.StatusGatewayTimeout, "tempo limite da operação excedido")
+	case errors.As(err, &postgresError) && (postgresError.Code == "55P03" || postgresError.Code == "57014"):
+		writeError(w, http.StatusServiceUnavailable, "banco temporariamente ocupado; tente novamente")
 	case errors.Is(err, repository.ErrResultNotReady), errors.Is(err, repository.ErrResultPublished):
 		writeError(w, http.StatusConflict, err.Error())
 	case errors.Is(err, repository.ErrInvalidPlayerName):

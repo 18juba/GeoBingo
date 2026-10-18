@@ -157,7 +157,6 @@ func (s *BoardService) generateDailyBoard(ctx context.Context, gameMode string, 
 		return nil, err
 	}
 	s.cacheBoard(ctx, mode, board, 48*time.Hour)
-	s.invalidateBoardDatesCache(ctx, mode)
 	return board, nil
 }
 func (s *BoardService) GetBoardByDate(ctx context.Context, gameMode, dateString string) (*models.DailyBoard, error) {
@@ -207,25 +206,6 @@ func (s *BoardService) GetAvailableBoardDates(ctx context.Context, gameMode stri
 		return models.AvailableBoardDates{}, err
 	}
 
-	key := boardDatesCacheKey(mode)
-	if s.cacheEnabled("get_dates") {
-		cacheContext, cancel := cacheOperationContext(ctx)
-		value, err := s.redis.Get(cacheContext, key).Bytes()
-		cancel()
-		if err == nil {
-			var dates []string
-			if json.Unmarshal(value, &dates) == nil {
-				s.observeCache("get_dates", "hit")
-				return models.AvailableBoardDates{Theme: mode, Dates: dates}, nil
-			}
-			s.observeCache("get_dates", "error")
-		} else if errors.Is(err, redis.Nil) {
-			s.observeCache("get_dates", "miss")
-		} else {
-			s.markRedisUnavailable(ctx, "get_dates")
-		}
-	}
-
 	boardDates, err := s.repo.GetBoardDates(ctx, mode)
 	if err != nil {
 		return models.AvailableBoardDates{}, err
@@ -236,7 +216,6 @@ func (s *BoardService) GetAvailableBoardDates(ctx context.Context, gameMode stri
 		dates = append(dates, dateOnly(boardDate).Format("2006-01-02"))
 	}
 
-	s.cacheBoardDates(ctx, mode, dates, 24*time.Hour)
 	return models.AvailableBoardDates{Theme: mode, Dates: dates}, nil
 }
 
@@ -291,39 +270,6 @@ func (s *BoardService) cacheBoard(ctx context.Context, mode string, board *model
 		return
 	}
 	s.observeCache("set", "success")
-}
-
-func (s *BoardService) cacheBoardDates(ctx context.Context, mode string, dates []string, ttl time.Duration) {
-	if !s.cacheEnabled("set_dates") {
-		return
-	}
-	value, err := json.Marshal(dates)
-	if err != nil {
-		s.observeCache("set_dates", "error")
-		return
-	}
-	cacheContext, cancel := cacheOperationContext(ctx)
-	err = s.redis.Set(cacheContext, boardDatesCacheKey(mode), value, ttl).Err()
-	cancel()
-	if err != nil {
-		s.markRedisUnavailable(ctx, "set_dates")
-		return
-	}
-	s.observeCache("set_dates", "success")
-}
-
-func (s *BoardService) invalidateBoardDatesCache(ctx context.Context, mode string) {
-	if !s.cacheEnabled("delete_dates") {
-		return
-	}
-	cacheContext, cancel := cacheOperationContext(ctx)
-	err := s.redis.Del(cacheContext, boardDatesCacheKey(mode)).Err()
-	cancel()
-	if err != nil {
-		s.markRedisUnavailable(ctx, "delete_dates")
-		return
-	}
-	s.observeCache("delete_dates", "success")
 }
 
 func (s *BoardService) cacheEnabled(operation string) bool {
@@ -396,10 +342,6 @@ func dateOnly(value time.Time) time.Time {
 
 func boardCacheKey(mode string, date time.Time) string {
 	return "board:v3:" + mode + ":" + date.Format("2006-01-02")
-}
-
-func boardDatesCacheKey(mode string) string {
-	return "board:v3:" + mode + ":dates"
 }
 
 func (s *BoardService) CheckFullBoard(ctx context.Context, gameMode, dateString string, submission models.BoardSubmission) (result models.BoardValidationResult, returnErr error) {

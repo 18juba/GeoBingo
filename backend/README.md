@@ -103,6 +103,8 @@ Resultados permanecem após a limpeza das sessões. Sem login, a participação 
 | 404 | Tabuleiro ausente, resposta desconhecida ou sessão expirada/inexistente |
 | 409 | Resultado ainda não concluído ou nome já publicado com outro valor |
 | 422 | Não foi possível gerar um treino com o catálogo e a dificuldade solicitados |
+| 503 | PostgreSQL excedeu o limite de consulta ou espera por bloqueio; tente novamente |
+| 504 | A operação excedeu o prazo da requisição |
 | 500 | Erro interno; consulte os logs |
 
 Corpos JSON têm limite de 4 KiB e devem conter um único objeto. GET /health/live verifica se a API está ativa; GET /health/ready verifica a disponibilidade do banco.
@@ -191,3 +193,35 @@ docker compose -p geobingo-tests -f docker-compose.test.yml down
 ```
 
 Para testar com outra instância de PostgreSQL, defina TEST_DATABASE_URL antes de go test -count=1 ./.... Os testes criam e removem esquemas próprios; o usuário do banco precisa de permissão para criar esquemas.
+
+## Limites de operação e cache
+
+A API limita cada requisição a 10 segundos pelo contexto propagado às consultas,
+à aquisição de conexões e à geração de treinos. Os limites HTTP de leitura e
+escrita são independentes desse prazo. A inicialização confirma a conexão com
+PostgreSQL com um ping de até 3 segundos e fecha o pool se falhar.
+
+As conexões do pool adotam `statement_timeout=30000`, `lock_timeout=2000` e
+`idle_in_transaction_session_timeout=15000` (milissegundos), além de um
+`connect_timeout` padrão de 3 segundos. Os parâmetros podem ser substituídos na
+`DATABASE_URL`, inclusive por processo, sem alterar configurações globais do
+banco. Exemplo: acrescente `&statement_timeout=60000&lock_timeout=3000` a uma URL
+que já contenha parâmetros. O worker mantém o prazo próprio por tentativa;
+migrations usam sua conexão separada e não recebem os limites do pool da API.
+
+PostgreSQL permanece como fonte de verdade. Apenas os dados públicos de
+tabuleiros imutáveis são armazenados em Redis, com TTL e fallback para o banco.
+A lista de datas publicadas é consultada diretamente no PostgreSQL para evitar
+invalidações perdidas e gravações concorrentes de listas antigas. Chaves antigas
+de datas podem expirar naturalmente; não são mais lidas.
+
+### Verificações automáticas
+
+No PowerShell, execute `./check.ps1` dentro de backend para validar formatação,
+análise estática e testes. O workflow `.github/workflows/backend.yml` também
+executa os testes com PostgreSQL e Redis isolados pelo Compose de testes.
+
+Os testes de Redis usam `TEST_REDIS_ADDR` e removem somente suas próprias chaves;
+não executam `FLUSHDB`. A execução com Compose já define essa variável e
+`TEST_DATABASE_URL`. Para um Redis de testes externo: defina
+`TEST_REDIS_ADDR=localhost:6379`. Use uma instância dedicada aos testes.

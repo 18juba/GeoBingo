@@ -89,43 +89,12 @@ func (r *GameRepository) SessionGuess(ctx context.Context, id string, g models.G
 	if err != nil {
 		return nil, err
 	}
-	correct, err := engine.Match(session.Snapshot, g.Row, g.Column, answer)
+	result, changed, err := engine.ApplyGuess(session, g, answer)
 	if err != nil {
 		return nil, err
 	}
-	result := &models.SessionGuessResult{Session: session}
-	if session.Won {
-		result.Reason = "finished"
+	if !changed {
 		return result, nil
-	}
-	if session.Matrix[g.Row][g.Column] != "" {
-		result.Reason = "occupied"
-		return result, nil
-	}
-	session.Attempts++
-	if session.Snapshot.Rules.UniqueAnswers {
-		for _, row := range session.Matrix {
-			for _, used := range row {
-				if used == answer {
-					correct = false
-					result.Reason = "repeated"
-				}
-			}
-		}
-	}
-	result.Correct = correct
-	if correct {
-		session.Matrix[g.Row][g.Column] = answer
-	} else if result.Reason == "" {
-		result.Reason = "incorrect"
-	}
-	session.Won = true
-	for _, row := range session.Matrix {
-		for _, cell := range row {
-			if cell == "" {
-				session.Won = false
-			}
-		}
 	}
 	matrix, err := json.Marshal(session.Matrix)
 	if err != nil {
