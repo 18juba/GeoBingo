@@ -17,6 +17,7 @@ import (
 	"GeoBingo/internal/handler"
 	"GeoBingo/internal/jobs"
 	"GeoBingo/internal/observability"
+	"GeoBingo/internal/repository"
 	appserver "GeoBingo/internal/server"
 	"GeoBingo/internal/service"
 
@@ -36,7 +37,7 @@ func main() {
 }
 
 func run() error {
-	seedFlag := flag.Bool("seed", false, "Roda o script para popular o banco de dados e sai")
+	seedFlag := flag.Bool("seed", false, "Importa países e Brasileirão para o banco de dados e sai")
 	generateNextFlag := flag.Bool("generate-next-board", false, "Gera o tabuleiro de amanhã e sai")
 	generateDateFlag := flag.String("generate-board", "", "Gera o tabuleiro da data informada (AAAA-MM-DD) e sai")
 	themeFlag := flag.String("theme", defaultGameMode, "Tema do tabuleiro")
@@ -61,6 +62,28 @@ func run() error {
 	}
 
 	ctx := context.Background()
+	if *seedFlag {
+		seedContext, cancel := context.WithTimeout(ctx, 2*time.Minute)
+		defer cancel()
+		pool, err := database.NewPostgresPool(seedContext)
+		if err != nil {
+			return err
+		}
+		defer pool.Close()
+		countriesPath := os.Getenv("COUNTRIES_JSON_PATH")
+		if countriesPath == "" {
+			countriesPath = "countries.json"
+		}
+		if err := database.RunSeeder(seedContext, repository.NewCountryRepository(pool), countriesPath); err != nil {
+			return fmt.Errorf("falha no seed de países: %w", err)
+		}
+		result, err := database.RunBrasileiraoSeeder(seedContext, pool, os.Getenv("BRASILEIRAO_JSON_PATH"))
+		if err != nil {
+			return fmt.Errorf("falha no seed do Brasileirão: %w", err)
+		}
+		fmt.Printf("Seed do Brasileirão concluído: %d clubes, %d temporadas, %d partidas.\n", result.Clubs, result.Seasons, result.Matches)
+		return nil
+	}
 	logger := slog.Default()
 	metrics := observability.NewMetrics("api")
 	dependencies, err := app.NewWithObservability(ctx, logger, metrics)
@@ -68,13 +91,6 @@ func run() error {
 		return fmt.Errorf("falha ao inicializar dependências: %w", err)
 	}
 	defer dependencies.Close()
-
-	if *seedFlag {
-		if err := database.RunSeeder(ctx, dependencies.CountryRepository, os.Getenv("COUNTRIES_JSON_PATH")); err != nil {
-			return fmt.Errorf("falha no Seeder: %w", err)
-		}
-		return nil
-	}
 
 	if *generateNextFlag {
 		dailyJob := jobs.NewDailyBoardJobWithObserver(

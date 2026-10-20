@@ -225,3 +225,72 @@ Os testes de Redis usam `TEST_REDIS_ADDR` e removem somente suas próprias chave
 não executam `FLUSHDB`. A execução com Compose já define essa variável e
 `TEST_DATABASE_URL`. Para um Redis de testes externo: defina
 `TEST_REDIS_ADDR=localhost:6379`. Use uma instância dedicada aos testes.
+
+## Seed do Brasileirão (somente catálogo de dados)
+
+Coloque o arquivo normalizado `brasileirao.json` na pasta backend. O comando
+abaixo importa países e o esquema 1 produzido por `brasileirao_data`. Não registra tema,
+não gera tabuleiros e não modifica Geografia ou suas partidas.
+
+Dentro de backend, com `DATABASE_URL` configurada no `.env`:
+
+```powershell
+go run ./cmd/migrate up
+go run . -seed
+```
+
+`BRASILEIRAO_JSON_PATH` permite escolher outro arquivo. Quando não definido,
+o caminho é `./brasileirao.json`. Esse seed só precisa de PostgreSQL; não
+inicializa Redis nem os serviços de jogo. O prazo total é de dois minutos.
+
+Com Docker, execute na raiz (o banco precisa estar disponível):
+
+```powershell
+docker compose build backend
+docker compose run --rm --no-deps backend ./geobingo-migrate up
+docker compose run --rm --no-deps backend ./geobingo-api -seed
+```
+
+A imagem inclui o JSON. Reconstrua-a após atualizar esse arquivo.
+O comando `-seed` importa primeiro países e depois Brasileirão, usando o mesmo
+pool PostgreSQL e sem inicializar Redis ou os serviços de jogo. Os caminhos são
+`COUNTRIES_JSON_PATH` (padrão `./countries.json`) e `BRASILEIRAO_JSON_PATH`
+(padrão `./brasileirao.json`). Há um único comando de seed para os dois catálogos.
+Se uma etapa falhar, o comando encerra com erro e não avança
+para a seguinte. Cada catálogo mantém sua própria importação: se o futebol
+falhar depois dos países, os países já importados permanecem no banco. Pode
+corrigir o problema e reexecutar `-seed`, sem duplicar os registros.
+As operações de linha de comando são mutuamente exclusivas.
+
+A migration 7 adiciona somente tabelas independentes:
+
+| Tabela | Conteúdo |
+|---|---|
+| `brasileirao_imports` | Hash do arquivo, metadata integral e data da primeira importação |
+| `brasileirao_clubs` | IDs estáveis, nomes e aliases |
+| `brasileirao_seasons` | Ano, divisão, cobertura e detalhes/contagens/avisos do último JSON recebido |
+| `brasileirao_matches` | Confrontos, rodada, data, horário local, status, placares, vencedor e origem |
+
+O catálogo inteiro é validado antes da primeira escrita. Clubes, temporadas,
+partidas e registro de importação são persistidos em uma única transação;
+uma falha desfaz a importação inteira. Um bloqueio transacional impede a
+mistura de duas importações simultâneas.
+
+Reexecutar faz upsert por ID: não duplica partidas e atualiza resultados,
+status e nomes. Registros que não vierem no arquivo **não são apagados**.
+As contagens em `brasileirao_seasons.details` descrevem o último JSON importado
+para a temporada; após uma importação parcial elas não necessariamente
+representam todos os registros históricos ainda presentes no banco. Cada linha
+referencia a revisão do arquivo que a atualizou. O hash é calculado sobre os
+bytes importados, não confiado apenas ao `dataset_version` fornecido no JSON.
+
+Partidas pendentes/adiadas/canceladas têm placares e vencedor nulos. Empates
+concluídos preservam o placar e não têm vencedor. Resultados administrativos
+mantêm `status=awarded`, separados dos jogos concluídos normalmente. O seed não
+decide se esses resultados serão aceitos no futuro Algozes.
+
+`season` preserva a edição do campeonato: 2020 pode ter `match_date` em 2021.
+O horário usa `TIME WITHOUT TIME ZONE`, sem conversão presumida para UTC.
+Temporadas ausentes como Série B de 2026 são gravadas como `coverage=missing`,
+sem criar partidas artificiais. Resultados finais e do intervalo ficam
+separados; a origem mantém arquivo, linha e texto original em JSONB.

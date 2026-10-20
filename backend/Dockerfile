@@ -27,6 +27,7 @@ COPY --from=builder /app/geobingo-worker .
 COPY --from=builder /app/geobingo-admin .
 
 COPY --from=builder /app/countries.json .
+COPY --from=builder /app/brasileirao.json .
 
 COPY --from=builder /app/db ./db
 
