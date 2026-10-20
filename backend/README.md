@@ -6,10 +6,35 @@ Para instalar e executar com Docker, siga o [guia da raiz](../README.md). Este d
 
 Endereço local: http://localhost:8080. A coleção [documentation.yaml](documentation.yaml) pode ser importada no Insomnia.
 
-O tema disponível é geography. Respostas usam códigos ISO3 de países ou territórios, como BRA. O jogo tem nove células; row e column são índices de 0 a 2.
+Os temas disponíveis são `geography` e `football`. Todas as rotas de jogo e os corpos JSON são iguais: altere apenas `{theme}`. Em geografia, `answer_id` é o ISO3 (ex.: `BRA`); no futebol, é o ID estável do clube retornado pelo catálogo (ex.: `flamengo-rj`). `row` e `column` vão de 0 a 2.
+
+### Futebol: Algozes
+
+Cada linha e coluna mostra "Venceu <clube>". Preencha a interseção com um clube
+que venceu **ambos** ao menos uma vez nas séries A ou B, temporadas 2018–2026
+importadas. Uma vitória pode ser de uma temporada/divisão e a outra de outra;
+mandante e visitante contam igualmente. Não há separação por liga.
+
+Somente partidas `finished` com vencedor contam. Empates, resultados
+administrativos (`awarded`) e partidas pendentes/adiadas/canceladas ficam fora.
+Uma temporada ausente não gera resultados presumidos. A edição 2020 inclui
+normalmente partidas realizadas em 2021. A base é histórica e precisa ser
+atualizada com novos arquivos; o worker não baixa resultados.
+
+As mesmas regras valem para ambos os temas: nove respostas distintas, no mínimo
+dois candidatos por célula, tabuleiro diário comum, treino, cronômetro,
+tentativas e ranking separado por tema. Snapshots preservam as respostas de
+tabuleiros publicados e sessões existentes após novas importações.
+
+### Catálogo para o seletor de respostas
+
+`GET /themes/{theme}/entities` retorna os nomes e IDs para o mesmo seletor no
+frontend. O frontend pesquisa `name`/`aliases` e envia sempre `id` como
+`answer_id`.
 
 | Método | Caminho | Uso |
 |---|---|---|
+| GET | /themes/{theme}/entities | Listar opções de resposta (id, name, aliases) |
 | GET | /themes/{theme}/daily/today | Consultar o tabuleiro de hoje |
 | GET | /themes/{theme}/daily/dates | Listar datas publicadas |
 | GET | /themes/{theme}/daily/{date} | Consultar um tabuleiro por data |
@@ -142,7 +167,7 @@ docker compose run --rm backend ./geobingo-api -generate-board=2026-09-01 -theme
 
 | Variável | Padrão do exemplo | Uso |
 |---|---|---|
-| GAME_THEME | geography | Tema gerado pelo worker |
+| GAME_THEMES | geography,football | Temas gerados pelo worker, separados por vírgula |
 | GAME_TIMEZONE | America/Sao_Paulo | Data do desafio diário e do ranking |
 | BOARD_GENERATION_SCHEDULE | 55 23 * * * | Horário diário de geração |
 | BOARD_DIFFICULTY | any | Dificuldade dos novos desafios diários |
@@ -226,11 +251,11 @@ não executam `FLUSHDB`. A execução com Compose já define essa variável e
 `TEST_DATABASE_URL`. Para um Redis de testes externo: defina
 `TEST_REDIS_ADDR=localhost:6379`. Use uma instância dedicada aos testes.
 
-## Seed do Brasileirão (somente catálogo de dados)
+## Seed e categorias do Brasileirão
 
 Coloque o arquivo normalizado `brasileirao.json` na pasta backend. O comando
-abaixo importa países e o esquema 1 produzido por `brasileirao_data`. Não registra tema,
-não gera tabuleiros e não modifica Geografia ou suas partidas.
+abaixo importa países e o esquema 1 produzido por `brasileirao_data`, criando
+também as categorias de futebol. A geração de tabuleiros é feita pelo worker.
 
 Dentro de backend, com `DATABASE_URL` configurada no `.env`:
 
@@ -272,7 +297,7 @@ A migration 7 adiciona somente tabelas independentes:
 | `brasileirao_matches` | Confrontos, rodada, data, horário local, status, placares, vencedor e origem |
 
 O catálogo inteiro é validado antes da primeira escrita. Clubes, temporadas,
-partidas e registro de importação são persistidos em uma única transação;
+partidas, categorias de futebol e registro de importação são persistidos em uma única transação;
 uma falha desfaz a importação inteira. Um bloqueio transacional impede a
 mistura de duas importações simultâneas.
 
@@ -286,8 +311,8 @@ bytes importados, não confiado apenas ao `dataset_version` fornecido no JSON.
 
 Partidas pendentes/adiadas/canceladas têm placares e vencedor nulos. Empates
 concluídos preservam o placar e não têm vencedor. Resultados administrativos
-mantêm `status=awarded`, separados dos jogos concluídos normalmente. O seed não
-decide se esses resultados serão aceitos no futuro Algozes.
+mantêm `status=awarded`, separados dos jogos concluídos normalmente. O modo
+Algozes considera somente vitórias com `status=finished`.
 
 `season` preserva a edição do campeonato: 2020 pode ter `match_date` em 2021.
 O horário usa `TIME WITHOUT TIME ZONE`, sem conversão presumida para UTC.

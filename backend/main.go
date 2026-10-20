@@ -141,7 +141,7 @@ func run() error {
 		if metricsAddress == "" {
 			metricsAddress = ":9090"
 		}
-		boardHandler := handler.NewBoardHandler(dependencies.BoardService)
+		boardHandler := handler.NewBoardHandler(dependencies.BoardService, dependencies.GameRepository)
 		healthHandler := handler.NewHealthHandlerWithMetrics(dependencies.DB, dependencies.Redis, metrics)
 		httpServer := appserver.NewWithObservability(address, boardHandler, healthHandler, metrics, logger, handler.NewSessionHandler(service.NewSessionService(dependencies.GameRepository, dependencies.BoardService)))
 		metricsServer := appserver.NewMetricsServer(metricsAddress, metrics)

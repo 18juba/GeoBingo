@@ -46,12 +46,14 @@ func brasileiraoTestPool(t *testing.T) *pgxpool.Pool {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
-	migration, err := os.ReadFile("../../db/migrations/000007_create_brasileirao_tables.up.sql")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := pool.Exec(ctx, string(migration)); err != nil {
-		t.Fatal(err)
+	for _, name := range []string{"000002_create_daily_boards", "000003_add_game_mode_to_daily_boards", "000007_create_brasileirao_tables", "000008_football_categories"} {
+		migration, err := os.ReadFile("../../db/migrations/" + name + ".up.sql")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := pool.Exec(ctx, string(migration)); err != nil {
+			t.Fatal(err)
+		}
 	}
 	return pool
 }
@@ -101,6 +103,12 @@ func TestBrasileiraoSeedIdempotenceUpdatesAndNulls(t *testing.T) {
 	if err := pool.QueryRow(ctx, `SELECT coverage FROM brasileirao_seasons WHERE year=2020 AND division='B'`).Scan(&missing); err != nil || missing != "missing" {
 		t.Fatal(missing, err)
 	}
+	var categoryID int64
+	if err := pool.QueryRow(ctx, `UPDATE categories SET is_active=false WHERE game_mode='football' AND rule_value='a' RETURNING id`).Scan(&categoryID); err != nil {
+		t.Fatal(err)
+	}
+	dataset.Clubs[0].Name = "A FC atualizado"
+
 	dataset.Matches[2].Status = "finished"
 	dataset.Matches[2].Score.FullTime = &models.BrasileiraoScore{Home: 2, Away: 0}
 	dataset.Matches[2].WinnerClubID = &dataset.Clubs[2].ID
@@ -108,6 +116,16 @@ func TestBrasileiraoSeedIdempotenceUpdatesAndNulls(t *testing.T) {
 	dataset.Seasons[0].Pending--
 	if _, err := RunBrasileiraoSeeder(ctx, pool, writeBrasileiraoFixture(t, dataset)); err != nil {
 		t.Fatal(err)
+	}
+	var id int64
+	var label string
+	var active bool
+	var categoryCount int
+	if err := pool.QueryRow(ctx, `SELECT id,label,is_active FROM categories WHERE game_mode='football' AND rule_value='a'`).Scan(&id, &label, &active); err != nil || id != categoryID || label != "Venceu A FC atualizado" || active {
+		t.Fatal(id, label, active, err)
+	}
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM categories WHERE game_mode='football'`).Scan(&categoryCount); err != nil || categoryCount != 4 {
+		t.Fatal(categoryCount, err)
 	}
 	var status, winner string
 	var score int
@@ -147,6 +165,16 @@ func TestBrasileiraoSeedCatalogAndMigrationDown(t *testing.T) {
 	}
 	var count int
 	if err := pool.QueryRow(ctx, "SELECT count(*) FROM brasileirao_matches").Scan(&count); err != nil || count != len(dataset.Matches) {
+		t.Fatal(count, err)
+	}
+	footballDown, err := os.ReadFile("../../db/migrations/000008_football_categories.down.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, string(footballDown)); err != nil {
+		t.Fatal(err)
+	}
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM categories WHERE game_mode='football'`).Scan(&count); err != nil || count != 0 {
 		t.Fatal(count, err)
 	}
 	down, err := os.ReadFile("../../db/migrations/000007_create_brasileirao_tables.down.sql")

@@ -36,6 +36,7 @@ func NewWithObservability(address string, boardHandler *handler.BoardHandler, he
 	}
 	mux.HandleFunc("GET /health/live", healthHandler.Live)
 	mux.HandleFunc("GET /health/ready", healthHandler.Ready)
+	mux.HandleFunc("GET /themes/{theme}/entities", boardHandler.Entities)
 	mux.HandleFunc("GET /themes/{theme}/daily/today", boardHandler.Today)
 	mux.HandleFunc("GET /themes/{theme}/daily/dates", boardHandler.AvailableDates)
 	mux.HandleFunc("GET /themes/{theme}/daily/{date}", boardHandler.ByDate)

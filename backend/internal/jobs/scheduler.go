@@ -7,19 +7,24 @@ import (
 	"strings"
 	"time"
 
+	"GeoBingo/internal/models"
 	"github.com/robfig/cron/v3"
 )
 
 const DefaultBoardGenerationSchedule = "55 23 * * *"
 
+type ScheduledBoardJob interface {
+	Run(context.Context) (*models.DailyBoard, error)
+}
+
 type Scheduler struct {
-	dailyJob *DailyBoardJob
+	dailyJob ScheduledBoardJob
 	schedule string
 	location *time.Location
 	logger   *slog.Logger
 }
 
-func NewScheduler(dailyJob *DailyBoardJob, schedule string, location *time.Location, logger *slog.Logger) (*Scheduler, error) {
+func NewScheduler(dailyJob ScheduledBoardJob, schedule string, location *time.Location, logger *slog.Logger) (*Scheduler, error) {
 	if dailyJob == nil {
 		return nil, fmt.Errorf("job diário não configurado")
 	}

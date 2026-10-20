@@ -153,7 +153,7 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 	request("POST", "/themes/geography/sessions", `{"modality":"practice","extra":true}`, 400)
 	request("POST", "/themes/geography/sessions", `{} {}`, 400)
 	request("POST", "/themes/geography/sessions", strings.Repeat(" ", 5000)+`{}`, 400)
-	request("POST", "/themes/football/sessions", `{"modality":"practice"}`, 400)
+	request("POST", "/themes/unsupported/sessions", `{"modality":"practice"}`, 400)
 	request("GET", "/sessions/not-a-session", "", 404)
 	request("POST", "/themes/geography/daily/"+date.Format("2006-01-02")+"/validate", `{"matrix":[]}`, 400)
 	if daily.DatasetVersion != snapshot.DatasetVersion {

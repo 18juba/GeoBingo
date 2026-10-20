@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -21,7 +22,7 @@ import (
 	"github.com/joho/godotenv"
 )
 
-const defaultGameMode = "geography"
+const defaultGameThemes = "geography,football"
 
 func main() {
 	_ = godotenv.Load()
@@ -52,22 +53,15 @@ func run() error {
 	}
 	defer dependencies.Close()
 
-	gameMode := os.Getenv("GAME_THEME")
-
-	if gameMode == "" {
-		gameMode = defaultGameMode
+	themes, err := parseGameThemes(os.Getenv("GAME_THEMES"))
+	if err != nil {
+		return err
 	}
 	schedule := os.Getenv("BOARD_GENERATION_SCHEDULE")
-
-	dailyJob := jobs.NewDailyBoardJobWithObserver(
-		dependencies.BoardService,
-		gameMode,
-		dependencies.Location,
-		jobs.DefaultRetryConfig(),
-		logger,
-		metrics,
-		jobs.TriggerCron,
-	)
+	dailyJob := &jobs.ThemeJobs{}
+	for _, theme := range themes {
+		dailyJob.Jobs = append(dailyJob.Jobs, jobs.NewDailyBoardJobWithObserver(dependencies.BoardService, theme, dependencies.Location, jobs.DefaultRetryConfig(), logger, metrics, jobs.TriggerCron))
+	}
 	recoveryErr := dailyJob.Recover(ctx)
 	if *onceFlag {
 		return recoveryErr
@@ -92,7 +86,7 @@ func run() error {
 	healthHandler := handler.NewWorkerHealthHandler(status)
 	adminServer := appserver.NewWorkerAdminServer(workerPort, healthHandler, metrics)
 
-	logger.Info("worker configurado", "game_mode", gameMode, "schedule", scheduleOrDefault(schedule), "admin_address", workerPort)
+	logger.Info("worker configurado", "themes", themes, "schedule", scheduleOrDefault(schedule), "admin_address", workerPort)
 	return runWorker(ctx, scheduler, adminServer, status, logger)
 }
 
@@ -161,4 +155,24 @@ func scheduleOrDefault(schedule string) string {
 		return jobs.DefaultBoardGenerationSchedule
 	}
 	return schedule
+}
+
+// Empty configuration enables both modes. Reject typos before starting jobs.
+func parseGameThemes(value string) ([]string, error) {
+	if strings.TrimSpace(value) == "" {
+		value = defaultGameThemes
+	}
+	themes := []string{}
+	seen := map[string]bool{}
+	for _, part := range strings.Split(value, ",") {
+		theme := strings.ToLower(strings.TrimSpace(part))
+		if theme != "geography" && theme != "football" {
+			return nil, fmt.Errorf("GAME_THEMES: tema inválido %q", part)
+		}
+		if !seen[theme] {
+			themes = append(themes, theme)
+			seen[theme] = true
+		}
+	}
+	return themes, nil
 }

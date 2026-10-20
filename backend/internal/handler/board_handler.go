@@ -26,8 +26,12 @@ type boardService interface {
 	CheckFullBoard(context.Context, string, string, models.BoardSubmission) (models.BoardValidationResult, error)
 }
 
+type entityRepository interface {
+	ListEntities(context.Context, string) ([]models.Entity, error)
+}
 type BoardHandler struct {
-	service boardService
+	service  boardService
+	entities entityRepository
 }
 
 type cellErrorResponse struct {
@@ -40,8 +44,32 @@ type invalidBoardAnswerResponse struct {
 	Cell  cellErrorResponse `json:"cell"`
 }
 
-func NewBoardHandler(boardService boardService) *BoardHandler {
-	return &BoardHandler{service: boardService}
+func NewBoardHandler(boardService boardService, entities ...entityRepository) *BoardHandler {
+	h := &BoardHandler{service: boardService}
+	if len(entities) > 0 {
+		h.entities = entities[0]
+	}
+	return h
+}
+
+func (h *BoardHandler) Entities(w http.ResponseWriter, r *http.Request) {
+	if h.entities == nil {
+		writeError(w, http.StatusServiceUnavailable, "catálogo não configurado")
+		return
+	}
+	theme := r.PathValue("theme")
+	entities, err := h.entities.ListEntities(r.Context(), theme)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	if entities == nil {
+		entities = []models.Entity{}
+	}
+	writeJSON(w, http.StatusOK, struct {
+		Theme    string          `json:"theme"`
+		Entities []models.Entity `json:"entities"`
+	}{theme, entities})
 }
 
 func (h *BoardHandler) Today(w http.ResponseWriter, r *http.Request) {

@@ -2,8 +2,6 @@
 
 Você precisa do Docker Desktop aberto. Execute os comandos abaixo no PowerShell, na pasta que contém docker-compose.yml.
 
-Este guia inicia a API e gera os tabuleiros. A interface de jogo ainda não está pronta; use os exemplos abaixo ou importe backend/documentation.yaml no Insomnia.
-
 ## 1. Configurar
 
 Copie o arquivo de exemplo. Faça isso apenas na primeira instalação:
@@ -25,6 +23,7 @@ Mantenha as demais configurações do exemplo, incluindo REDIS_ADDR=redis:6379 e
 
 ## 2. Iniciar pela primeira vez
 
+Coloque o `brasileirao.json` normalizado em `backend` (ele não é versionado).
 Execute na ordem:
 
 ```powershell
@@ -36,13 +35,12 @@ docker compose run --rm worker ./geobingo-worker -once
 docker compose up -d backend worker
 ```
 
-O comando com -once prepara os tabuleiros de hoje e amanhã. Depois disso, o worker mantém a geração diária.
-
 ## 3. Conferir se funcionou
 
 ```powershell
 Invoke-RestMethod http://localhost:8080/health/ready
 Invoke-RestMethod http://localhost:8080/themes/geography/daily/today | ConvertTo-Json -Depth 10
+Invoke-RestMethod http://localhost:8080/themes/football/daily/today | ConvertTo-Json -Depth 10
 ```
 
 A primeira consulta deve retornar status ready. A segunda deve mostrar as categorias do tabuleiro de hoje.

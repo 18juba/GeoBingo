@@ -7,6 +7,12 @@ meta:
   modified: 1787513725690
   description: ""
 collection:
+  - url: "{{ _.host }}/themes/{{ _.theme }}/entities"
+    name: Opções de resposta (países ou clubes)
+    method: GET
+    meta:
+      id: req_football_entities_catalog
+      description: "Altere theme para football; use um id retornado como answer_id."
   - url: "{{ _.host }}/health/live"
     name: Liveness
     meta:
@@ -51,7 +57,7 @@ collection:
       sortKey: -893756864952.5
       description: ""
     children:
-      - url: "{{ _.host }}/themes/geography/daily/dates"
+      - url: "{{ _.host }}/themes/{{ _.theme }}/daily/dates"
         name: Tabuleiros disponíveis
         meta:
           id: req_4e0c5a4f7d2a4e4d9b6f4c6e1a2b3c4d
@@ -69,7 +75,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.host }}/themes/geography/daily/2026-08-23"
+      - url: "{{ _.host }}/themes/{{ _.theme }}/daily/2026-08-23"
         name: Tabuleiro por data
         meta:
           id: req_ccf7860e251349c086bd1d6648951d92
@@ -87,7 +93,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.host }}/themes/geography/daily/today"
+      - url: "{{ _.host }}/themes/{{ _.theme }}/daily/today"
         name: Tabuleiro de hoje
         meta:
           id: req_f4d2e1e0de714964bdeb79f57fb03f38
@@ -127,9 +133,9 @@ collection:
           mimeType: application/json
           text: |-
             {
-            	"row":2,
-            	"column":2,
-            	"answer_id":"USA"
+              "row":2,
+              "column":2,
+              "answer_id":"{{ _.answer_id }}"
             }
         headers:
           - name: Content-Type
@@ -160,7 +166,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.host }}/themes/geography/sessions"
+      - url: "{{ _.host }}/themes/{{ _.theme }}/sessions"
         name: Criar sessão de treino
         meta:
           id: req_bf9ea63c12dd4492a0590b112d4f1b4c
@@ -174,8 +180,8 @@ collection:
           mimeType: application/json
           text: |-
             {
-            	"modality":"practice",
-            	"difficulty":"medium"
+              "modality":"practice",
+              "difficulty":"medium"
             }
         headers:
           - name: Content-Type
@@ -188,7 +194,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.host }}/themes/geography/sessions"
+      - url: "{{ _.host }}/themes/{{ _.theme }}/sessions"
         name: Criar sessão para tabuleiro de hoje
         meta:
           id: req_bfacf1bbd1924a4eb86ff74a5f8c02fd
@@ -202,7 +208,7 @@ collection:
           mimeType: application/json
           text: |-
             {
-            	"modality":"daily"
+              "modality":"daily"
             }
         headers:
           - name: Content-Type
@@ -215,7 +221,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.host }}/themes/geography/sessions"
+      - url: "{{ _.host }}/themes/{{ _.theme }}/sessions"
         name: Criar sessão para tabuleiro passado
         meta:
           id: req_ace509fb0db64b34aa9eac6b449d9eed
@@ -257,7 +263,7 @@ collection:
           mimeType: application/json
           text: |-
             {
-            	"player_name":"Lucas"
+              "player_name":"Lucas"
             }
         headers:
           - name: Content-Type
@@ -296,7 +302,7 @@ collection:
       sortKey: -1340635297428.75
       description: ""
     children:
-      - url: "{{ _.host }}/themes/geography/daily/today/leaderboard"
+      - url: "{{ _.host }}/themes/{{ _.theme }}/daily/today/leaderboard"
         name: Ranking do dia
         meta:
           id: req_aa07be133dbf4ce5b34f4a4185414d34
@@ -329,4 +335,6 @@ environments:
     isPrivate: false
   data:
     host: http://localhost:8080
+    theme: geography
+    answer_id: BRA
     session_id: 1cc91eba244ee173da914157a661abed6d86d876240bcfc9fc27ad65ebe34684
