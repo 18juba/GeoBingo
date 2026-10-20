@@ -134,18 +134,11 @@ func TestBrasileiraoSeedRollsBackDatabaseFailures(t *testing.T) {
 	}
 }
 
-func TestBrasileiraoSeedFullCatalogAndMigrationDown(t *testing.T) {
+func TestBrasileiraoSeedCatalogAndMigrationDown(t *testing.T) {
 	pool := brasileiraoTestPool(t)
 	ctx := context.Background()
-	result, err := RunBrasileiraoSeeder(ctx, pool, "../../brasileirao.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	raw, err := os.ReadFile("../../brasileirao.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	dataset, err := decodeBrasileirao(raw)
+	dataset := fixtureBrasileirao(t)
+	result, err := RunBrasileiraoSeeder(ctx, pool, writeBrasileiraoFixture(t, dataset))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -177,5 +170,31 @@ func TestBrasileiraoDatabaseRejectsPendingWinner(t *testing.T) {
 	}
 	if _, err := pool.Exec(ctx, `UPDATE brasileirao_matches SET winner_club_id='c' WHERE id='br-a-2020:c:d'`); err == nil {
 		t.Fatal("database accepted a winner without final score")
+	}
+}
+
+// Additional coverage against an explicit local catalog; never a CI prerequisite.
+func TestBrasileiraoSeedFullLocalCatalog(t *testing.T) {
+	path := localBrasileiraoFile(t)
+	pool := brasileiraoTestPool(t)
+	ctx := context.Background()
+	result, err := RunBrasileiraoSeeder(ctx, pool, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dataset, err := decodeBrasileirao(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Clubs != len(dataset.Clubs) || result.Seasons != len(dataset.Seasons) || result.Matches != len(dataset.Matches) {
+		t.Fatal(result)
+	}
+	var count int
+	if err := pool.QueryRow(ctx, "SELECT count(*) FROM brasileirao_matches").Scan(&count); err != nil || count != len(dataset.Matches) {
+		t.Fatal(count, err)
 	}
 }

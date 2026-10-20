@@ -82,8 +82,18 @@ func TestBrasileiraoScoreRequiresBothGoals(t *testing.T) {
 	}
 }
 
+// The full local catalog is intentionally not versioned. CI tests use fixtures.
+func localBrasileiraoFile(t *testing.T) string {
+	t.Helper()
+	path := os.Getenv("TEST_BRASILEIRAO_JSON_PATH")
+	if path == "" {
+		t.Skip("set TEST_BRASILEIRAO_JSON_PATH to validate the optional local catalog")
+	}
+	return path
+}
+
 func TestRealBrasileiraoDatasetValidates(t *testing.T) {
-	raw, err := os.ReadFile("../../brasileirao.json")
+	raw, err := os.ReadFile(localBrasileiraoFile(t))
 	if err != nil {
 		t.Fatal(err)
 	}
