@@ -93,6 +93,9 @@ func TestConmebolSeedIdempotenceAndUpdates(t *testing.T) {
 	if err := pool.QueryRow(ctx, `SELECT winner_club_id IS NULL AND penalty_winner_club_id='boca-juniors-arg' AND NOT counts_as_win FROM conmebol_matches WHERE stage_key='final' AND home_club_id='boca-juniors-arg'`).Scan(&nulls); err != nil || !nulls {
 		t.Fatal(nulls, err)
 	}
+	if _, err := pool.Exec(ctx, `UPDATE conmebol_clubs SET image_url='/images/flamengo.png' WHERE id='flamengo-rj'`); err != nil {
+		t.Fatal(err)
+	}
 	var category int64
 	if err := pool.QueryRow(ctx, `UPDATE categories SET is_active=false WHERE game_mode='football_conmebol' AND rule_value='flamengo-rj' RETURNING id`).Scan(&category); err != nil {
 		t.Fatal(err)
@@ -128,6 +131,10 @@ func TestConmebolSeedIdempotenceAndUpdates(t *testing.T) {
 	var active bool
 	if err := pool.QueryRow(ctx, `SELECT id,label,is_active FROM categories WHERE game_mode='football_conmebol' AND rule_value='flamengo-rj'`).Scan(&id, &label, &active); err != nil || id != category || label != "Venceu Flamengo atualizado (BRA)" || active {
 		t.Fatal(id, label, active, err)
+	}
+	var image string
+	if err := pool.QueryRow(ctx, `SELECT image_url FROM conmebol_clubs WHERE id='flamengo-rj'`).Scan(&image); err != nil || image != "/images/flamengo.png" {
+		t.Fatal(image, err)
 	}
 	var count int
 	if err := pool.QueryRow(ctx, `SELECT count(*) FROM conmebol_matches`).Scan(&count); err != nil || count != 13 {

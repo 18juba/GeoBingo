@@ -65,11 +65,17 @@ func footballFixtures(t *testing.T, pool *pgxpool.Pool) {
 func TestFootballAndGeographyShareHTTPContract(t *testing.T) {
 	pool := testPool(t)
 	fixtures(t, pool)
+	// Known entity with no qualifying facts: unlike LLL, it cannot accidentally
+	// become correct when the date-seeded board chooses different categories.
+	if _, err := pool.Exec(context.Background(), `INSERT INTO countries(id,name,continent) VALUES('ZZZ','Unknown facts','Africa')`); err != nil {
+		t.Fatal(err)
+	}
 	for _, n := range []int{4, 5, 6, 7} {
 		applyMigration(t, pool, n)
 	}
 	footballFixtures(t, pool)
 	applyMigration(t, pool, 10)
+	applyMigration(t, pool, 11)
 	conmebolFixtures(t, pool)
 	ctx := context.Background()
 	repo := repository.NewGameRepository(pool)
@@ -166,7 +172,7 @@ func TestFootballAndGeographyShareHTTPContract(t *testing.T) {
 			}
 			return result
 		}
-		incorrect := "LLL"
+		incorrect := "ZZZ"
 		if theme != "geography" {
 			incorrect = "draw-only"
 		}

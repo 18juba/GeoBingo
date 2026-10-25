@@ -22,6 +22,9 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 	applyMigration(t, pool, 4)
 	applyMigration(t, pool, 6)
 	applyMigration(t, pool, 5)
+	for _, n := range []int{7, 8, 9, 10, 11} {
+		applyMigration(t, pool, n)
+	}
 	ctx := context.Background()
 	if err := database.RunSeeder(ctx, repository.NewCountryRepository(pool), "../../countries.json"); err != nil {
 		t.Fatal(err)

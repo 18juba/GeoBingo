@@ -24,16 +24,16 @@ func (r *GameRepository) ListEntities(ctx context.Context, theme string) ([]mode
 	return source.Entities(ctx)
 }
 func (d *GeographyDomain) Entities(ctx context.Context) ([]models.Entity, error) {
-	rows, err := d.db.Query(ctx, `SELECT id,name,ARRAY[id,name,COALESCE(official_name,name)] FROM countries ORDER BY name,id`)
+	rows, err := d.db.Query(ctx, `SELECT id,name,ARRAY[id,name,COALESCE(official_name,name)],image_url FROM countries ORDER BY name,id`)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.Entity])
 }
 func (d *FootballDomain) Entities(ctx context.Context) ([]models.Entity, error) {
-	query := `SELECT id,name,aliases FROM ` + d.clubsTable + ` ORDER BY name,id`
+	query := `SELECT id,name,aliases,image_url FROM ` + d.clubsTable + ` ORDER BY name,id`
 	if d.theme == ThemeConmebol {
-		query = `SELECT id,name || ' (' || country || ')' AS name,aliases FROM conmebol_clubs ORDER BY name,id`
+		query = `SELECT id,name || ' (' || country || ')' AS name,aliases,image_url FROM conmebol_clubs ORDER BY name,id`
 	}
 	rows, err := d.db.Query(ctx, query)
 	if err != nil {

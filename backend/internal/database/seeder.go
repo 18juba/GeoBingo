@@ -70,6 +70,7 @@ type currInfo struct {
 type flagInfo struct {
 	Emoji          string `json:"emoji"`
 	SVG            string `json:"svg"`
+	PNG            string `json:"png"`
 	DominantColor  string `json:"dominant_color"`
 	ProminentColor string `json:"prominent_color"`
 }
@@ -111,11 +112,11 @@ func RunSeeder(ctx context.Context, repo *repository.CountryRepository, filePath
 			is_un_member, driving_side, government_type, flag_emoji, 
 			flag_svg, dominant_color, prominent_color,
 			borders, languages, currencies, timezones, tlds, 
-			calling_codes, memberships, latitude, longitude
+			calling_codes, memberships, latitude, longitude, image_url
 		) VALUES (
 			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 
 			$12, $13, $14, $15, $16, $17, $18, $19, $20,
-			$21, $22, $23, $24, $25, $26, $27
+			$21, $22, $23, $24, $25, $26, $27, $28
 		)
 		ON CONFLICT (id) DO NOTHING;
 	`
@@ -134,6 +135,7 @@ func RunSeeder(ctx context.Context, repo *repository.CountryRepository, filePath
 			c.FlagSVG, c.DominantColor, c.ProminentColor,
 			c.Borders, c.Languages, c.Currencies, c.Timezones, c.TLDs,
 			c.CallingCodes, c.Memberships, c.Latitude, c.Longitude,
+			countryFlagImageURL(rc.Flag.PNG, rc.Flag.SVG),
 		)
 	}
 

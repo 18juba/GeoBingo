@@ -46,7 +46,7 @@ func brasileiraoTestPool(t *testing.T) *pgxpool.Pool {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
-	for _, name := range []string{"000001_create_countries_table", "000002_create_daily_boards", "000003_add_game_mode_to_daily_boards", "000004_freeze_boards_and_sessions", "000005_add_independence_and_un_categories", "000006_add_results_and_timer", "000007_create_brasileirao_tables", "000008_football_categories", "000009_rename_football_theme", "000010_conmebol"} {
+	for _, name := range []string{"000001_create_countries_table", "000002_create_daily_boards", "000003_add_game_mode_to_daily_boards", "000004_freeze_boards_and_sessions", "000005_add_independence_and_un_categories", "000006_add_results_and_timer", "000007_create_brasileirao_tables", "000008_football_categories", "000009_rename_football_theme", "000010_conmebol", "000011_entity_images"} {
 		migration, err := os.ReadFile("../../db/migrations/" + name + ".up.sql")
 		if err != nil {
 			t.Fatal(err)
@@ -103,6 +103,9 @@ func TestBrasileiraoSeedIdempotenceUpdatesAndNulls(t *testing.T) {
 	if err := pool.QueryRow(ctx, `SELECT coverage FROM brasileirao_seasons WHERE year=2020 AND division='B'`).Scan(&missing); err != nil || missing != "missing" {
 		t.Fatal(missing, err)
 	}
+	if _, err := pool.Exec(ctx, `UPDATE brasileirao_clubs SET image_url='/images/a.png' WHERE id='a'`); err != nil {
+		t.Fatal(err)
+	}
 	var categoryID int64
 	if err := pool.QueryRow(ctx, `UPDATE categories SET is_active=false WHERE game_mode='football_brasileirao' AND rule_value='a' RETURNING id`).Scan(&categoryID); err != nil {
 		t.Fatal(err)
@@ -126,6 +129,10 @@ func TestBrasileiraoSeedIdempotenceUpdatesAndNulls(t *testing.T) {
 	}
 	if err := pool.QueryRow(ctx, `SELECT count(*) FROM categories WHERE game_mode='football_brasileirao'`).Scan(&categoryCount); err != nil || categoryCount != 4 {
 		t.Fatal(categoryCount, err)
+	}
+	var image string
+	if err := pool.QueryRow(ctx, `SELECT image_url FROM brasileirao_clubs WHERE id='a'`).Scan(&image); err != nil || image != "/images/a.png" {
+		t.Fatal(image, err)
 	}
 	var status, winner string
 	var score int

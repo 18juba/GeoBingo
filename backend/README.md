@@ -44,11 +44,11 @@ tabuleiros publicados e sessões existentes após novas importações.
 
 `GET /themes/{theme}/entities` retorna os nomes e IDs para o mesmo seletor no
 frontend. O frontend pesquisa `name`/`aliases` e envia sempre `id` como
-`answer_id`.
+`answer_id`. Cada opção inclui também `image_url` (string ou `null`).
 
 | Método | Caminho | Uso |
 |---|---|---|
-| GET | /themes/{theme}/entities | Listar opções de resposta (id, name, aliases) |
+| GET | /themes/{theme}/entities | Listar opções de resposta (id, name, aliases, image_url) |
 | GET | /themes/{theme}/daily/today | Consultar o tabuleiro de hoje |
 | GET | /themes/{theme}/daily/dates | Listar datas publicadas |
 | GET | /themes/{theme}/daily/{date} | Consultar um tabuleiro por data |

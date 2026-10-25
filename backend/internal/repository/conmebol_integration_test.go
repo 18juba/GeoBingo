@@ -79,7 +79,7 @@ func conmebolFixtures(t *testing.T, pool *pgxpool.Pool) {
 
 func TestConmebolCombinesCompetitionsAndKeepsMatchWins(t *testing.T) {
 	pool := testPool(t)
-	for _, n := range []int{4, 5, 6, 7, 8, 9, 10} {
+	for _, n := range []int{4, 5, 6, 7, 8, 9, 10, 11} {
 		applyMigration(t, pool, n)
 	}
 	ctx := context.Background()
@@ -226,7 +226,7 @@ func TestLocalConmebolCatalogGeneration(t *testing.T) {
 		t.Skip("set TEST_CONMEBOL_JSON_PATH for the optional full catalog")
 	}
 	pool := testPool(t)
-	for _, n := range []int{4, 5, 6, 7, 8, 9, 10} {
+	for _, n := range []int{4, 5, 6, 7, 8, 9, 10, 11} {
 		applyMigration(t, pool, n)
 	}
 	ctx := context.Background()

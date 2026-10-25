@@ -1,8 +1,6 @@
-# GeoBingo — executar com Docker
+# GeoBingo
 
 Temas: `geography`, `football_brasileirao` e `football_conmebol`.
-
-Você precisa do Docker Desktop aberto. Execute os comandos abaixo no PowerShell, na pasta que contém docker-compose.yml.
 
 ## 1. Configurar
 
@@ -33,17 +31,6 @@ docker compose run --rm backend ./geobingo-api -seed
 docker compose run --rm worker ./geobingo-worker -once
 docker compose up -d backend worker
 ```
-
-## 3. Conferir se funcionou
-
-```powershell
-Invoke-RestMethod http://localhost:8080/health/ready
-Invoke-RestMethod http://localhost:8080/themes/geography/daily/today | ConvertTo-Json -Depth 10
-Invoke-RestMethod http://localhost:8080/themes/football_brasileirao/daily/today | ConvertTo-Json -Depth 10
-Invoke-RestMethod http://localhost:8080/themes/football_conmebol/daily/today | ConvertTo-Json -Depth 10
-```
-
-A primeira consulta deve retornar status ready. A segunda deve mostrar as categorias do tabuleiro de hoje.
 
 ## Uso no dia a dia
 
