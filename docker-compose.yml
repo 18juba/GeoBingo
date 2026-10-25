@@ -57,7 +57,7 @@ services:
       - .env
     command: ["./geobingo-worker"]
     environment:
-      GAME_THEMES: ${GAME_THEMES:-geography,football}
+      GAME_THEMES: ${GAME_THEMES:-geography,football_brasileirao,football_conmebol}
       BOARD_DIFFICULTY: ${BOARD_DIFFICULTY:-any}
     expose:
       - "9091"

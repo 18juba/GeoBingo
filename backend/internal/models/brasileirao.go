@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-// Brasileirão is a data import only; it does not register a playable domain.
+// Imported history supplies the football_brasileirao domain.
 type BrasileiraoDataset struct {
 	Metadata json.RawMessage     `json:"metadata"`
 	Clubs    []BrasileiraoClub   `json:"clubs"`

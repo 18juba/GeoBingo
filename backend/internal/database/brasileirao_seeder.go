@@ -99,7 +99,7 @@ func RunBrasileiraoSeeder(ctx context.Context, pool *pgxpool.Pool, filePath stri
 		return nil, fmt.Errorf("fechar importação: %w", err)
 	}
 	if _, err := tx.Exec(ctx, `INSERT INTO categories(game_mode,slug,label,group_key,rule_type,rule_value)
- SELECT 'football','defeated-'||id,'Venceu '||name,'opponent:'||id,'defeated_club',id
+ SELECT 'football_brasileirao','defeated-'||id,'Venceu '||name,'opponent:'||id,'defeated_club',id
  FROM brasileirao_clubs ORDER BY id
  ON CONFLICT(game_mode,slug) DO UPDATE SET label=EXCLUDED.label,
  group_key=EXCLUDED.group_key,rule_type=EXCLUDED.rule_type,rule_value=EXCLUDED.rule_value`); err != nil {

@@ -59,6 +59,7 @@ func footballFixtures(t *testing.T, pool *pgxpool.Pool) {
 	}
 	// Migration backfills categories for an existing imported catalog.
 	applyMigration(t, pool, 8)
+	applyMigration(t, pool, 9)
 }
 
 func TestFootballAndGeographyShareHTTPContract(t *testing.T) {
@@ -68,9 +69,11 @@ func TestFootballAndGeographyShareHTTPContract(t *testing.T) {
 		applyMigration(t, pool, n)
 	}
 	footballFixtures(t, pool)
+	applyMigration(t, pool, 10)
+	conmebolFixtures(t, pool)
 	ctx := context.Background()
 	repo := repository.NewGameRepository(pool)
-	football, err := repo.LoadCatalog(ctx, "football")
+	football, err := repo.LoadCatalog(ctx, "football_brasileirao")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,6 +86,27 @@ func TestFootballAndGeographyShareHTTPContract(t *testing.T) {
 			for _, id := range candidates {
 				if !strings.HasPrefix(id, "club-") || id == "club-00" {
 					t.Fatal(id)
+				}
+			}
+		}
+	}
+	conmebol, err := repo.LoadCatalog(ctx, "football_conmebol")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, cat := range conmebol.Categories {
+		if cat.RuleValue == "club-00" {
+			values := conmebol.Candidates[cat.ID]
+			if len(values) != 13 {
+				t.Fatal("non-match wins leaked", values)
+			}
+			for _, id := range []string{"away-only", "extra-only"} {
+				found := false
+				for _, value := range values {
+					found = found || value == id
+				}
+				if !found {
+					t.Fatal("legitimate win missing", id)
 				}
 			}
 		}
@@ -108,7 +132,7 @@ func TestFootballAndGeographyShareHTTPContract(t *testing.T) {
 	now := time.Now().UTC()
 	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
 	var sessionKeys []string
-	for _, theme := range []string{"geography", "football"} {
+	for _, theme := range []string{"geography", "football_brasileirao", "football_conmebol"} {
 		board, err := boards.EnsureBoardForDate(ctx, theme, today)
 		if err != nil {
 			t.Fatal(err)
@@ -143,7 +167,7 @@ func TestFootballAndGeographyShareHTTPContract(t *testing.T) {
 			return result
 		}
 		incorrect := "LLL"
-		if theme == "football" {
+		if theme != "geography" {
 			incorrect = "draw-only"
 		}
 		if r := guess(0, 0, incorrect); r.Correct || r.Reason != "incorrect" || r.Session.Attempts != 1 {
@@ -181,24 +205,24 @@ func TestFootballAndGeographyShareHTTPContract(t *testing.T) {
 			request("POST", "/themes/"+theme+"/sessions", `{"modality":"practice","difficulty":"`+difficulty+`"}`, 201)
 		}
 	}
-	if sessionKeys[0] == sessionKeys[1] {
+	if sessionKeys[0] == sessionKeys[1] || sessionKeys[1] == sessionKeys[2] {
 		t.Fatal("sessions shared across themes")
 	}
 	request("GET", "/themes/unknown/entities", "", 400)
-	request("POST", "/themes/football/sessions", `{"modality":"daily","date":"9999-01-01"}`, 400)
+	request("POST", "/themes/football_brasileirao/sessions", `{"modality":"daily","date":"9999-01-01"}`, 400)
 	// Corrections affect new boards; published boards and sessions retain facts.
-	old, err := repo.GetDailyBoardByDate(ctx, "football", today)
+	old, err := repo.GetDailyBoardByDate(ctx, "football_brasileirao", today)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := pool.Exec(ctx, `UPDATE brasileirao_matches SET status='pending',full_time_home=NULL,full_time_away=NULL,winner_club_id=NULL WHERE status='finished'`); err != nil {
 		t.Fatal(err)
 	}
-	updated, err := repo.LoadCatalog(ctx, "football")
+	updated, err := repo.LoadCatalog(ctx, "football_brasileirao")
 	if err != nil || updated.Version == football.Version {
 		t.Fatal("dataset version unchanged", err)
 	}
-	result, err := boards.CheckGuess(ctx, "football", today.Format("2006-01-02"), models.Guess{Row: 0, Column: 0, AnswerID: old.Snapshot.Cells[0][0]})
+	result, err := boards.CheckGuess(ctx, "football_brasileirao", today.Format("2006-01-02"), models.Guess{Row: 0, Column: 0, AnswerID: old.Snapshot.Cells[0][0]})
 	if err != nil || !result.Correct {
 		t.Fatal("published facts changed", result, err)
 	}
@@ -211,7 +235,7 @@ func TestLocalFootballCatalogGeneration(t *testing.T) {
 		t.Skip("set TEST_BRASILEIRAO_JSON_PATH for the optional full catalog test")
 	}
 	pool := testPool(t)
-	for _, n := range []int{4, 5, 6, 7, 8} {
+	for _, n := range []int{4, 5, 6, 7, 8, 9} {
 		applyMigration(t, pool, n)
 	}
 	ctx := context.Background()
@@ -219,7 +243,7 @@ func TestLocalFootballCatalogGeneration(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo := repository.NewGameRepository(pool)
-	catalog, err := repo.LoadCatalog(ctx, "football")
+	catalog, err := repo.LoadCatalog(ctx, "football_brasileirao")
 	if err != nil {
 		t.Fatal(err)
 	}

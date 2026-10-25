@@ -18,7 +18,7 @@ func TestFootballNormalizationAndCategories(t *testing.T) {
 			t.Fatal("accepted invalid ID", value)
 		}
 	}
-	c := models.Category{GameMode: "football", Slug: "defeated-flamengo-rj", Label: "Venceu Flamengo", GroupKey: "opponent:flamengo-rj", RuleType: "defeated_club", RuleValue: "flamengo-rj"}
+	c := models.Category{GameMode: "football_brasileirao", Slug: "defeated-flamengo-rj", Label: "Venceu Flamengo", GroupKey: "opponent:flamengo-rj", RuleType: "defeated_club", RuleValue: "flamengo-rj"}
 	if err := d.ValidateCategory(c); err != nil {
 		t.Fatal(err)
 	}

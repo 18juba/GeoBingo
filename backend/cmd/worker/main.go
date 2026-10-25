@@ -22,7 +22,7 @@ import (
 	"github.com/joho/godotenv"
 )
 
-const defaultGameThemes = "geography,football"
+const defaultGameThemes = "geography,football_brasileirao,football_conmebol"
 
 func main() {
 	_ = godotenv.Load()
@@ -166,7 +166,7 @@ func parseGameThemes(value string) ([]string, error) {
 	seen := map[string]bool{}
 	for _, part := range strings.Split(value, ",") {
 		theme := strings.ToLower(strings.TrimSpace(part))
-		if theme != "geography" && theme != "football" {
+		if theme != "geography" && theme != "football_brasileirao" && theme != "football_conmebol" {
 			return nil, fmt.Errorf("GAME_THEMES: tema inválido %q", part)
 		}
 		if !seen[theme] {

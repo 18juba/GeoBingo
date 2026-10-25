@@ -191,7 +191,7 @@ func (m *Metrics) ObserveJobResult(event JobEvent) {
 
 func metricGameMode(value string) string {
 	value = strings.ToLower(strings.TrimSpace(value))
-	if value == "geography" || value == "history" || value == "geopolitics" || value == "football" {
+	if value == "geography" || value == "history" || value == "geopolitics" || value == "football_brasileirao" || value == "football_conmebol" {
 		return value
 	}
 	return "other"

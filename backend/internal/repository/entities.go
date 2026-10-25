@@ -31,7 +31,11 @@ func (d *GeographyDomain) Entities(ctx context.Context) ([]models.Entity, error)
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[models.Entity])
 }
 func (d *FootballDomain) Entities(ctx context.Context) ([]models.Entity, error) {
-	rows, err := d.db.Query(ctx, `SELECT id,name,aliases FROM brasileirao_clubs ORDER BY name,id`)
+	query := `SELECT id,name,aliases FROM ` + d.clubsTable + ` ORDER BY name,id`
+	if d.theme == ThemeConmebol {
+		query = `SELECT id,name || ' (' || country || ')' AS name,aliases FROM conmebol_clubs ORDER BY name,id`
+	}
+	rows, err := d.db.Query(ctx, query)
 	if err != nil {
 		return nil, err
 	}

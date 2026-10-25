@@ -27,7 +27,8 @@ type GameRepository struct {
 func NewGameRepository(db *pgxpool.Pool) *GameRepository {
 	r := &GameRepository{db: db, domains: engine.NewRegistry()}
 	_ = r.domains.Register("geography", NewGeographyDomain(db))
-	_ = r.domains.Register("football", NewFootballDomain(db))
+	_ = r.domains.Register(ThemeBrasileirao, NewFootballDomain(db))
+	_ = r.domains.Register(ThemeConmebol, NewConmebolDomain(db))
 	return r
 }
 

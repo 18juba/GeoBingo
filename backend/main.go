@@ -37,7 +37,7 @@ func main() {
 }
 
 func run() error {
-	seedFlag := flag.Bool("seed", false, "Importa países e Brasileirão para o banco de dados e sai")
+	seedFlag := flag.Bool("seed", false, "Importa países, Brasileirão e CONMEBOL para o banco de dados e sai")
 	generateNextFlag := flag.Bool("generate-next-board", false, "Gera o tabuleiro de amanhã e sai")
 	generateDateFlag := flag.String("generate-board", "", "Gera o tabuleiro da data informada (AAAA-MM-DD) e sai")
 	themeFlag := flag.String("theme", defaultGameMode, "Tema do tabuleiro")
@@ -82,6 +82,11 @@ func run() error {
 			return fmt.Errorf("falha no seed do Brasileirão: %w", err)
 		}
 		fmt.Printf("Seed do Brasileirão concluído: %d clubes, %d temporadas, %d partidas.\n", result.Clubs, result.Seasons, result.Matches)
+		continental, err := database.RunConmebolSeeder(seedContext, pool, os.Getenv("CONMEBOL_JSON_PATH"))
+		if err != nil {
+			return fmt.Errorf("falha no seed da CONMEBOL: %w", err)
+		}
+		fmt.Printf("Seed da CONMEBOL concluído: %d clubes, %d temporadas, %d partidas.\n", continental.Clubs, continental.Seasons, continental.Matches)
 		return nil
 	}
 	logger := slog.Default()

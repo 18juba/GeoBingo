@@ -6,14 +6,28 @@ Para instalar e executar com Docker, siga o [guia da raiz](../README.md). Este d
 
 Endereço local: http://localhost:8080. A coleção [documentation.yaml](documentation.yaml) pode ser importada no Insomnia.
 
-Os temas disponíveis são `geography` e `football`. Todas as rotas de jogo e os corpos JSON são iguais: altere apenas `{theme}`. Em geografia, `answer_id` é o ISO3 (ex.: `BRA`); no futebol, é o ID estável do clube retornado pelo catálogo (ex.: `flamengo-rj`). `row` e `column` vão de 0 a 2.
+Os temas disponíveis são `geography`, `football_brasileirao` e `football_conmebol`. Todas as rotas de jogo e os corpos JSON são iguais: altere apenas `{theme}`. Em geografia, `answer_id` é o ISO3 (ex.: `BRA`); no futebol, é o ID estável do clube retornado pelo catálogo (ex.: `flamengo-rj`). `row` e `column` vão de 0 a 2.
 
 ### Futebol: Algozes
 
 Cada linha e coluna mostra "Venceu <clube>". Preencha a interseção com um clube
-que venceu **ambos** ao menos uma vez nas séries A ou B, temporadas 2018–2026
-importadas. Uma vitória pode ser de uma temporada/divisão e a outra de outra;
-mandante e visitante contam igualmente. Não há separação por liga.
+que venceu **ambos** ao menos uma vez na base do tema:
+
+| Tema | Recorte histórico |
+|---|---|
+| `football_brasileirao` | Séries A e B, temporadas 2018–2026 |
+| `football_conmebol` | Libertadores e Sul-Americana, temporadas 2012–2026 |
+
+No continental, basta uma vitória em qualquer uma das duas competições para
+cada adversário. Mandante e visitante contam igualmente. Vencer uma partida
+de mata-mata conta mesmo que o clube seja eliminado no agregado. Não se usa
+classificação, agregado ou campeão como critério de vitória.
+
+O placar final inclui eventual prorrogação. A disputa de pênaltis é preservada
+separadamente: um empate decidido nos pênaltis continua empate na partida.
+Se um clube vence a partida mas perde a disputa de pênaltis devido ao agregado,
+a vitória na partida continua válida. No continental, `counts_as_win` é validado
+no seed e exclui também registros com `quality_issues`.
 
 Somente partidas `finished` com vencedor contam. Empates, resultados
 administrativos (`awarded`) e partidas pendentes/adiadas/canceladas ficam fora.
@@ -21,7 +35,7 @@ Uma temporada ausente não gera resultados presumidos. A edição 2020 inclui
 normalmente partidas realizadas em 2021. A base é histórica e precisa ser
 atualizada com novos arquivos; o worker não baixa resultados.
 
-As mesmas regras valem para ambos os temas: nove respostas distintas, no mínimo
+As mesmas regras valem para os três temas: nove respostas distintas, no mínimo
 dois candidatos por célula, tabuleiro diário comum, treino, cronômetro,
 tentativas e ranking separado por tema. Snapshots preservam as respostas de
 tabuleiros publicados e sessões existentes após novas importações.
@@ -167,7 +181,7 @@ docker compose run --rm backend ./geobingo-api -generate-board=2026-09-01 -theme
 
 | Variável | Padrão do exemplo | Uso |
 |---|---|---|
-| GAME_THEMES | geography,football | Temas gerados pelo worker, separados por vírgula |
+| GAME_THEMES | geography,football_brasileirao,football_conmebol | Temas gerados pelo worker, separados por vírgula |
 | GAME_TIMEZONE | America/Sao_Paulo | Data do desafio diário e do ranking |
 | BOARD_GENERATION_SCHEDULE | 55 23 * * * | Horário diário de geração |
 | BOARD_DIFFICULTY | any | Dificuldade dos novos desafios diários |
@@ -251,22 +265,12 @@ não executam `FLUSHDB`. A execução com Compose já define essa variável e
 `TEST_DATABASE_URL`. Para um Redis de testes externo: defina
 `TEST_REDIS_ADDR=localhost:6379`. Use uma instância dedicada aos testes.
 
-## Seed e categorias do Brasileirão
-
-Coloque o arquivo normalizado `brasileirao.json` na pasta backend. O comando
-abaixo importa países e o esquema 1 produzido por `brasileirao_data`, criando
-também as categorias de futebol. A geração de tabuleiros é feita pelo worker.
-
 Dentro de backend, com `DATABASE_URL` configurada no `.env`:
 
 ```powershell
 go run ./cmd/migrate up
 go run . -seed
 ```
-
-`BRASILEIRAO_JSON_PATH` permite escolher outro arquivo. Quando não definido,
-o caminho é `./brasileirao.json`. Esse seed só precisa de PostgreSQL; não
-inicializa Redis nem os serviços de jogo. O prazo total é de dois minutos.
 
 Com Docker, execute na raiz (o banco precisa estar disponível):
 
@@ -277,10 +281,11 @@ docker compose run --rm --no-deps backend ./geobingo-api -seed
 ```
 
 A imagem inclui o JSON. Reconstrua-a após atualizar esse arquivo.
-O comando `-seed` importa primeiro países e depois Brasileirão, usando o mesmo
+O comando `-seed` importa países, Brasileirão e CONMEBOL, usando o mesmo
 pool PostgreSQL e sem inicializar Redis ou os serviços de jogo. Os caminhos são
 `COUNTRIES_JSON_PATH` (padrão `./countries.json`) e `BRASILEIRAO_JSON_PATH`
-(padrão `./brasileirao.json`). Há um único comando de seed para os dois catálogos.
+(padrão `./brasileirao.json`), além de `CONMEBOL_JSON_PATH` (padrão
+`./conmebol.json`). Há um único comando para os três catálogos.
 Se uma etapa falhar, o comando encerra com erro e não avança
 para a seguinte. Cada catálogo mantém sua própria importação: se o futebol
 falhar depois dos países, os países já importados permanecem no banco. Pode

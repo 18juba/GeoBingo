@@ -12,7 +12,7 @@ collection:
     method: GET
     meta:
       id: req_football_entities_catalog
-      description: "Altere theme para football; use um id retornado como answer_id."
+      description: "Altere theme para football_brasileirao ou football_conmebol; use um id retornado como answer_id."
   - url: "{{ _.host }}/health/live"
     name: Liveness
     meta:
@@ -335,6 +335,7 @@ environments:
     isPrivate: false
   data:
     host: http://localhost:8080
+    # geography | football_brasileirao | football_conmebol
     theme: geography
     answer_id: BRA
     session_id: 1cc91eba244ee173da914157a661abed6d86d876240bcfc9fc27ad65ebe34684
