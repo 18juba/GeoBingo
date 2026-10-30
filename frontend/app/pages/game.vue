@@ -46,7 +46,6 @@ const paisesFiltrados = computed(() =>
 
 const bloqueado = computed(() => enviando.value || venceu.value)
 
-// ?. porque o Nuxt 4 liga o "noUncheckedIndexedAccess": array[i] pode ser undefined
 const podeRemover = computed(
   () => !bloqueado.value && selecionada.value !== null && celulas.value[selecionada.value]?.state === 'filled',
 )
@@ -117,7 +116,10 @@ function aoTerminarCelula() {
   }, PAUSA_ANTES_DO_MODAL)
 }
 
-onBeforeUnmount(() => clearTimeout(timerModal))
+onBeforeUnmount(() => {
+  clearTimeout(timerModal)
+  pararParallax()
+})
 
 function recomecar() {
   celulas.value = novaCartela()
@@ -128,75 +130,85 @@ function recomecar() {
 const irParaRodadas = () => navigateTo('/rodadas')
 const irParaInicio = () => navigateTo('/')
 
-// Textos longos (a dica da 1ª coluna) precisam de fonte menor que os curtos
-const tamanhoDaDica = (texto: string) =>
-  texto.length > 18 ? 'text-xs sm:text-sm lg:text-md' : 'text-sm sm:text-xl lg:text-md'
+// ---------- Parallax do fundo ----------
+// O globo (bg-game-globe) fica parado; só a camada de estrelas
+// (bg-game-stars) se move, seguindo o mouse com uma distância máxima
+// (PARALLAX_MAX) pra não "viajar" demais.
+const PARALLAX_MAX = 22 // px
+const parallax = reactive({ x: 0, y: 0 })
+
+function aoMoverMouse(evento: MouseEvent) {
+  const nx = (evento.clientX / window.innerWidth) * 2 - 1 // -1..1
+  const ny = (evento.clientY / window.innerHeight) * 2 - 1
+  parallax.x = -nx * PARALLAX_MAX
+  parallax.y = -ny * PARALLAX_MAX
+}
+
+function pararParallax() {
+  window.removeEventListener('mousemove', aoMoverMouse)
+}
+
+onMounted(() => window.addEventListener('mousemove', aoMoverMouse))
 </script>
 
 <template>
-  <main class="relative isolate flex min-h-dvh flex-col items-center justify-center gap-8 overflow-y-auto px-4 py-16">
-    <div
-      class="pointer-events-none absolute inset-0 z-0 bg-[url('/images/mapa-antigo.jpg')] bg-cover bg-center blur-sm scale-100"
-      aria-hidden="true" />
+  <main class="game-shell">
+    <!-- Fundo: estrelas (se move com o mouse) + globo (fixo, por cima) -->
+    <div class="game-bg" aria-hidden="true">
+      <div class="game-bg-stars" :style="{ transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0)` }" />
+      <div class="game-bg-globe" />
+    </div>
 
-    <!-- Ajuda (canto superior direito) -->
-    <UButton icon="i-lucide-circle-help" color="neutral" variant="ghost" size="xl" aria-label="Como jogar"
-      class="fixed right-4 top-4 z-10 text-white" @click="ajudaAberta = true" />
+    <!-- Voltar (canto superior esquerdo) -->
+    <UButton icon="i-lucide-undo-2" color="neutral" variant="solid" size="xl" aria-label="Voltar ao início"
+      class="game-back-button" @click="irParaInicio" />
 
-    <!-- Conteúdo (camada acima do fundo: relative z-10) -->
-    <div class="relative z-10 flex flex-col items-center gap-8">
-      <section
-        class="relative grid auto-rows-(--slot) grid-cols-[repeat(4,var(--slot))] gap-2 sm:gap-3 [--slot:4.5rem] sm:[--slot:6.5rem] lg:[--slot:9rem]"
-        aria-label="Cartela do dia">
-
-        <div />
+    <!-- Painel central com a cartela -->
+    <section class="game-panel" aria-label="Cartela do dia">
+      <div class="game-board">
+        <div class="game-board-corner" />
 
         <!-- Dicas das colunas -->
-        <div
-          class="col-span-3 -ml-1 -mr-4 sm:-mr-6 sm:mb-3 grid grid-cols-subgrid rounded-lg bg-geo-painel/85 backdrop-blur-sm">
-          <p v-for="dica in colunas" :key="dica"
-            class="flex items-center justify-center px-3 text-center font-normal text-white sm:px-3"
-            :class="tamanhoDaDica(dica)">
-            {{ dica }}
+        <p v-for="dica in colunas" :key="dica" class="game-hint-cell game-hint-cell--col">
+          {{ dica }}
+        </p>
+
+        <template v-for="(linha, l) in 3" :key="l">
+          <!-- Dica da linha -->
+          <p class="game-hint-cell game-hint-cell--row">
+            {{ linhas[l] }}
           </p>
-        </div>
 
-        <!-- Dicas das linhas -->
-        <div
-          class="row-span-3 -my-3 sm:-my-4 mr-2 sm:mr-3 grid grid-rows-subgrid rounded-lg bg-geo-painel/85 backdrop-blur-sm">
-          <p v-for="dica in linhas" :key="dica"
-            class="flex items-center justify-center break-all px-2 text-center font-normal text-white sm:px-3 lg:px-4"
-            :class="tamanhoDaDica(dica)">
-            {{ dica }}
-          </p>
-        </div>
+          <BingoCell v-for="c in 3" :key="c" :state="celulas[l * 3 + (c - 1)].state"
+            :country="celulas[l * 3 + (c - 1)].country" :selected="selecionada === l * 3 + (c - 1)"
+            :atraso="(l * 3 + (c - 1)) * ATRASO_ENTRE_CELULAS" :disabled="bloqueado"
+            @click="clicarCelula(l * 3 + (c - 1))" @terminou="aoTerminarCelula" />
+        </template>
+      </div>
 
-        <HeptagonCell v-for="(celula, i) in celulas" :key="i" :state="celula.state" :country="celula.country"
-          :selected="selecionada === i" :atraso="i * ATRASO_ENTRE_CELULAS" :disabled="bloqueado"
-          @click="clicarCelula(i)" @terminou="aoTerminarCelula" />
-      </section>
-
-      <p v-if="erroEnvio" class="text-sm text-white" role="alert">{{ erroEnvio }}</p>
+      <p v-if="erroEnvio" class="game-error" role="alert">{{ erroEnvio }}</p>
 
       <!-- Ações -->
-      <div class="flex w-full justify-end lg:ml-15 gap-6">
-        <UButton size="xl" :disabled="!podeRemover"
-          class="w-32 justify-center rounded-sm bg-geo-remover text-lg font-normal text-white shadow-md hover:bg-geo-remover/90 sm:w-44"
+      <div class="game-actions">
+        <UButton size="xl" :disabled="!podeRemover" class="game-action-button game-action-button--remover"
           @click="remover">
           Remover
         </UButton>
         <UButton size="xl" :disabled="!podeEnviar" :loading="enviando"
-          class="w-32 justify-center rounded-sm bg-geo-enviar text-lg font-normal text-white shadow-md hover:bg-geo-enviar/90 sm:w-44"
-          @click="enviar">
+          class="game-action-button game-action-button--enviar" @click="enviar">
           Enviar
         </UButton>
       </div>
-    </div>
+    </section>
 
-    <UButton color="neutral" variant="outline" size="sm"
-      class="fixed bottom-4 right-4 z-10 rounded-md text-white/80 ring-white/40">
-      Reportar
-    </UButton>
+    <!-- Ajuda + Reportar (canto inferior direito) -->
+    <div class="game-footer-actions">
+      <button type="button" class="game-report-button" @click="() => {}">
+        Reportar
+      </button>
+      <UButton icon="i-lucide-circle-help" color="neutral" variant="solid" size="xl" aria-label="Como jogar"
+        class="game-help-button" @click="ajudaAberta = true" />
+    </div>
 
     <UModal v-model:open="modalPaisAberto" title="Escolha um país" description="Digite para filtrar a lista.">
       <template #body>

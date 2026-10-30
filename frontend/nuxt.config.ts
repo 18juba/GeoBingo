@@ -4,5 +4,5 @@ export default defineNuxtConfig({
   css: ['@/assets/css/main.css'],
   colorMode: {preference: 'dark', fallback: 'dark'},
   compatibilityDate: '2025-07-15',
-  devtools: { enabled: true }
+  devtools: { enabled: false }
 })
