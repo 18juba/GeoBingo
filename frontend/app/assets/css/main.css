@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Jersey+15&display=swap');
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@font-face {
+  font-family: 'Daydream';
+  src: url('/fonts/Daydream.otf') format('opentype');
+  font-display: swap;
+}
+
+@theme static {
+  --font-sans: 'Jersey 15', sans-serif;
+
+  /* Home */
+  --color-geo-noite: #11141e;
+  --color-geo-azul: #0083bc;
+  --color-geo-azul-escuro: #1f475d;
+
+  /* Jogo */
+  --color-geo-painel: #2e332a;
+  --color-geo-remover: #ae5037;
+  --color-geo-enviar: #5f5b39;
+  --color-geo-certo: #1fa400;
+  --color-geo-errado: #e02020;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: 'Jersey 15', sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #080912;
+}
+
