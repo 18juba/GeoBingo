@@ -7,13 +7,13 @@ useSeoMeta({ title: 'Geobingo' })
     class="relative min-h-dvh overflow-hidden bg-[radial-gradient(ellipse_at_83%_40%,rgba(35,39,73,.48)_0%,rgba(16,18,32,.12)_38%,transparent_62%),linear-gradient(112deg,#080a12_0%,#10121e_48%,#17192c_100%)]"
   >
     <div
-      class="flex items-center justify-center gap-[95px] w-[min(1180px,calc(100%_-_80px))] min-h-dvh mx-auto pb-[13px]
+      class="flex items-center justify-between gap-[95px] w-[min(1180px,calc(100%_-_80px))] min-h-dvh mx-auto pb-[13px]
         max-[900px]:flex-col max-[900px]:justify-center max-[900px]:gap-[35px] max-[900px]:pb-[44px] max-[900px]:w-[min(620px,calc(100%_-_40px))]
         max-[480px]:w-[calc(100%_-_28px)] max-[480px]:gap-[22px]"
     >
       <section
         aria-label="Menu principal"
-        class="flex flex-col items-start w-[470px] -translate-y-[9px]
+        class="flex flex-col items-center justify-center w-[470px] -translate-y-[9px]
           max-[900px]:items-center max-[900px]:w-full max-[900px]:translate-y-0"
       >
         <img
@@ -28,7 +28,7 @@ useSeoMeta({ title: 'Geobingo' })
           class="flex flex-col w-[410px] gap-[15px] mt-[93px]
             max-[900px]:w-[min(410px,100%)] max-[900px]:mt-[42px]"
         >
-          <MenuButton to="/game" primary>Jogar</MenuButton>
+          <MenuButton to="/game">Jogar</MenuButton>
           <MenuButton to="/rodadas">Pesquisar cartelas</MenuButton>
           <MenuButton to="/ranking">Ranking</MenuButton>
         </nav>
