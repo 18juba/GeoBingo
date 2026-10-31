@@ -1,0 +1,62 @@
+package handler
+
+import (
+	"GeoBingo/internal/engine"
+	"GeoBingo/internal/modules/boards"
+	"GeoBingo/internal/modules/gameplay"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/jackc/pgx/v5/pgconn"
+	"io"
+	"log/slog"
+	"net/http"
+)
+
+const maxJSONBodyBytes = 4 << 10
+
+func ensureSingleJSONValue(decoder *json.Decoder) error {
+	var extra any
+	err := decoder.Decode(&extra)
+	if errors.Is(err, io.EOF) {
+		return nil
+	}
+	if err == nil {
+		return errors.New("valor JSON adicional")
+	}
+	return err
+}
+
+func requestBodyErrorMessage(err error, fallback string) string {
+	var maxBytesError *http.MaxBytesError
+	if errors.As(err, &maxBytesError) {
+		return fmt.Sprintf("o corpo da requisição excede o limite de %d bytes", maxJSONBodyBytes)
+	}
+	return fallback
+}
+
+func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
+	var postgresError *pgconn.PgError
+	switch {
+	case errors.Is(err, context.DeadlineExceeded):
+		writeError(w, http.StatusGatewayTimeout, "tempo limite da operação excedido")
+	case errors.As(err, &postgresError) && (postgresError.Code == "55P03" || postgresError.Code == "57014"):
+		writeError(w, http.StatusServiceUnavailable, "banco temporariamente ocupado; tente novamente")
+	case errors.Is(err, gameplay.ErrResultNotReady), errors.Is(err, gameplay.ErrResultPublished):
+		writeError(w, http.StatusConflict, err.Error())
+	case errors.Is(err, gameplay.ErrInvalidPlayerName):
+		writeError(w, http.StatusBadRequest, err.Error())
+	case errors.Is(err, engine.ErrNoValidBoard), errors.Is(err, engine.ErrInsufficientCategories):
+		writeError(w, http.StatusUnprocessableEntity, err.Error())
+	case errors.Is(err, engine.ErrInvalidAnswer), errors.Is(err, engine.ErrInvalidDifficulty), errors.Is(err, gameplay.ErrInvalidSessionRequest), errors.Is(err, engine.ErrUnsupportedTheme), errors.Is(err, boards.ErrInvalidDate),
+		errors.Is(err, boards.ErrInvalidCell), errors.Is(err, boards.ErrInvalidMatrix),
+		errors.Is(err, boards.ErrInvalidTheme):
+		writeError(w, http.StatusBadRequest, err.Error())
+	case errors.Is(err, engine.ErrUnknownEntity), errors.Is(err, gameplay.ErrSessionNotFound), errors.Is(err, boards.ErrBoardNotFound):
+		writeError(w, http.StatusNotFound, err.Error())
+	default:
+		slog.ErrorContext(r.Context(), "falha interna ao processar requisição", "route", r.Pattern, "error", err)
+		writeError(w, http.StatusInternalServerError, "erro interno do servidor")
+	}
+}

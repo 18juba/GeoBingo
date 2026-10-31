@@ -9,8 +9,6 @@ import (
 	"GeoBingo/internal/cache"
 	"GeoBingo/internal/database"
 	"GeoBingo/internal/observability"
-	"GeoBingo/internal/repository"
-	"GeoBingo/internal/service"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
@@ -19,14 +17,12 @@ import (
 const defaultGameTimezone = "America/Sao_Paulo"
 
 type Dependencies struct {
-	DB                *pgxpool.Pool
-	Redis             *redis.Client
-	Logger            *slog.Logger
-	Metrics           *observability.Metrics
-	CountryRepository *repository.CountryRepository
-	GameRepository    *repository.GameRepository
-	BoardService      *service.BoardService
-	Location          *time.Location
+	DB       *pgxpool.Pool
+	Redis    *redis.Client
+	Logger   *slog.Logger
+	Metrics  *observability.Metrics
+	Modules  *Modules
+	Location *time.Location
 }
 
 func New(ctx context.Context) (*Dependencies, error) {
@@ -67,9 +63,8 @@ func NewWithObservability(ctx context.Context, logger *slog.Logger, metrics *obs
 		return nil, err
 	}
 
-	gameRepository := repository.NewGameRepository(dbPool)
-	boardService := service.NewBoardServiceWithMetrics(gameRepository, redisClient, location, metrics)
-	if err := boardService.SetDifficulty(os.Getenv("BOARD_DIFFICULTY")); err != nil {
+	modules := NewModules(dbPool, redisClient, location, metrics)
+	if err := modules.Boards.SetDifficulty(os.Getenv("BOARD_DIFFICULTY")); err != nil {
 		dbPool.Close()
 		if redisClient != nil {
 			_ = redisClient.Close()
@@ -77,14 +72,12 @@ func NewWithObservability(ctx context.Context, logger *slog.Logger, metrics *obs
 		return nil, err
 	}
 	return &Dependencies{
-		DB:                dbPool,
-		Redis:             redisClient,
-		Logger:            logger,
-		Metrics:           metrics,
-		CountryRepository: repository.NewCountryRepository(dbPool),
-		GameRepository:    gameRepository,
-		BoardService:      boardService,
-		Location:          location,
+		DB:       dbPool,
+		Redis:    redisClient,
+		Logger:   logger,
+		Metrics:  metrics,
+		Modules:  modules,
+		Location: location,
 	}, nil
 }
 

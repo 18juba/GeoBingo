@@ -4,19 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
-	"io"
-	"log/slog"
 	"net/http"
 
-	"GeoBingo/internal/engine"
 	"GeoBingo/internal/models"
-	"GeoBingo/internal/repository"
-	"GeoBingo/internal/service"
-	"github.com/jackc/pgx/v5/pgconn"
+	"GeoBingo/internal/modules/boards"
 )
-
-const maxJSONBodyBytes = 4 << 10
 
 type boardService interface {
 	GetTodayBoard(context.Context, string) (*models.DailyBoard, error)
@@ -26,13 +18,7 @@ type boardService interface {
 	CheckFullBoard(context.Context, string, string, models.BoardSubmission) (models.BoardValidationResult, error)
 }
 
-type entityRepository interface {
-	ListEntities(context.Context, string) ([]models.Entity, error)
-}
-type BoardHandler struct {
-	service  boardService
-	entities entityRepository
-}
+type BoardHandler struct{ service boardService }
 
 type cellErrorResponse struct {
 	Row    int `json:"row"`
@@ -44,33 +30,7 @@ type invalidBoardAnswerResponse struct {
 	Cell  cellErrorResponse `json:"cell"`
 }
 
-func NewBoardHandler(boardService boardService, entities ...entityRepository) *BoardHandler {
-	h := &BoardHandler{service: boardService}
-	if len(entities) > 0 {
-		h.entities = entities[0]
-	}
-	return h
-}
-
-func (h *BoardHandler) Entities(w http.ResponseWriter, r *http.Request) {
-	if h.entities == nil {
-		writeError(w, http.StatusServiceUnavailable, "catálogo não configurado")
-		return
-	}
-	theme := r.PathValue("theme")
-	entities, err := h.entities.ListEntities(r.Context(), theme)
-	if err != nil {
-		writeServiceError(w, r, err)
-		return
-	}
-	if entities == nil {
-		entities = []models.Entity{}
-	}
-	writeJSON(w, http.StatusOK, struct {
-		Theme    string          `json:"theme"`
-		Entities []models.Entity `json:"entities"`
-	}{theme, entities})
-}
+func NewBoardHandler(service boardService) *BoardHandler { return &BoardHandler{service: service} }
 
 func (h *BoardHandler) Today(w http.ResponseWriter, r *http.Request) {
 	board, err := h.service.GetTodayBoard(r.Context(), r.PathValue("theme"))
@@ -122,51 +82,6 @@ func (h *BoardHandler) Guesses(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, result)
 }
 
-func ensureSingleJSONValue(decoder *json.Decoder) error {
-	var extra any
-	err := decoder.Decode(&extra)
-	if errors.Is(err, io.EOF) {
-		return nil
-	}
-	if err == nil {
-		return errors.New("valor JSON adicional")
-	}
-	return err
-}
-
-func requestBodyErrorMessage(err error, fallback string) string {
-	var maxBytesError *http.MaxBytesError
-	if errors.As(err, &maxBytesError) {
-		return fmt.Sprintf("o corpo da requisição excede o limite de %d bytes", maxJSONBodyBytes)
-	}
-	return fallback
-}
-
-func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
-	var postgresError *pgconn.PgError
-	switch {
-	case errors.Is(err, context.DeadlineExceeded):
-		writeError(w, http.StatusGatewayTimeout, "tempo limite da operação excedido")
-	case errors.As(err, &postgresError) && (postgresError.Code == "55P03" || postgresError.Code == "57014"):
-		writeError(w, http.StatusServiceUnavailable, "banco temporariamente ocupado; tente novamente")
-	case errors.Is(err, repository.ErrResultNotReady), errors.Is(err, repository.ErrResultPublished):
-		writeError(w, http.StatusConflict, err.Error())
-	case errors.Is(err, repository.ErrInvalidPlayerName):
-		writeError(w, http.StatusBadRequest, err.Error())
-	case errors.Is(err, engine.ErrNoValidBoard), errors.Is(err, engine.ErrInsufficientCategories):
-		writeError(w, http.StatusUnprocessableEntity, err.Error())
-	case errors.Is(err, engine.ErrInvalidAnswer), errors.Is(err, engine.ErrInvalidDifficulty), errors.Is(err, service.ErrInvalidSessionRequest), errors.Is(err, engine.ErrUnsupportedTheme), errors.Is(err, service.ErrInvalidDate),
-		errors.Is(err, service.ErrInvalidCell), errors.Is(err, service.ErrInvalidMatrix),
-		errors.Is(err, service.ErrInvalidTheme):
-		writeError(w, http.StatusBadRequest, err.Error())
-	case errors.Is(err, engine.ErrUnknownEntity), errors.Is(err, repository.ErrSessionNotFound), errors.Is(err, repository.ErrBoardNotFound):
-		writeError(w, http.StatusNotFound, err.Error())
-	default:
-		slog.ErrorContext(r.Context(), "falha interna ao processar requisição", "route", r.Pattern, "error", err)
-		writeError(w, http.StatusInternalServerError, "erro interno do servidor")
-	}
-}
-
 func (h *BoardHandler) ValidateBoard(w http.ResponseWriter, r *http.Request) {
 	date := r.PathValue("date")
 	r.Body = http.MaxBytesReader(w, r.Body, maxJSONBodyBytes)
@@ -186,7 +101,7 @@ func (h *BoardHandler) ValidateBoard(w http.ResponseWriter, r *http.Request) {
 
 	result, err := h.service.CheckFullBoard(r.Context(), r.PathValue("theme"), date, submission)
 	if err != nil {
-		var invalidAnswerError *service.InvalidBoardAnswerError
+		var invalidAnswerError *boards.InvalidBoardAnswerError
 		if errors.As(err, &invalidAnswerError) {
 			writeJSON(w, http.StatusBadRequest, invalidBoardAnswerResponse{
 				Error: invalidAnswerError.Error(),

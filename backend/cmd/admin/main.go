@@ -3,7 +3,8 @@ package main
 
 import (
 	"GeoBingo/internal/database"
-	"GeoBingo/internal/repository"
+	"GeoBingo/internal/modules/catalog"
+	"GeoBingo/internal/modules/gameplay"
 	"context"
 	"encoding/json"
 	"errors"
@@ -36,7 +37,7 @@ func run() error {
 		return err
 	}
 	defer db.Close()
-	repo := repository.NewGameRepository(db)
+	repo := catalog.NewService(db)
 	var output any
 	switch *command {
 	case "list":
@@ -44,7 +45,7 @@ func run() error {
 	case "audit":
 		output, err = repo.AuditCatalog(ctx, *theme)
 	case "prune-sessions":
-		output, err = repo.PruneSessions(ctx)
+		output, err = gameplay.NewPostgresRepository(db, repo).PruneSessions(ctx)
 	case "import":
 		if *file == "" {
 			return errors.New("informe -file")
@@ -56,7 +57,7 @@ func run() error {
 		defer input.Close()
 		decoder := json.NewDecoder(io.LimitReader(input, 10<<20))
 		decoder.DisallowUnknownFields()
-		var items []repository.CategoryDefinition
+		var items []catalog.CategoryDefinition
 		if err := decoder.Decode(&items); err != nil {
 			return err
 		}

@@ -11,7 +11,7 @@ import (
 )
 
 func TestHealthRoutesAreSeparated(t *testing.T) {
-	httpServer := New("127.0.0.1:8080", nil)
+	httpServer := New("127.0.0.1:8080", Handlers{})
 
 	tests := []struct {
 		name       string

@@ -28,7 +28,7 @@ func TestRequestDeadlineCancelsDownstreamWork(t *testing.T) {
 
 func TestRequestDeadlinePreservesRouteMetrics(t *testing.T) {
 	metrics := observability.NewMetrics("api")
-	server := NewWithObservability(":0", nil, nil, metrics, nil)
+	server := NewWithObservability(":0", Handlers{}, metrics, nil)
 	server.Handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("GET", "/health/live", nil))
 	response := httptest.NewRecorder()
 	metrics.Handler().ServeHTTP(response, httptest.NewRequest("GET", "/metrics", nil))

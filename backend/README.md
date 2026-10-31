@@ -203,17 +203,28 @@ Para manter a geração diária, execute go run ./cmd/worker em outro terminal.
 
 ### Organização do código
 
-- internal/engine: geração, dificuldade, interseção de categorias e validação das respostas.
-- internal/repository: banco de dados, catálogo geográfico, sessões e resultados.
-- internal/service: fluxo diário, treino e ranking.
-- internal/handler e internal/server: contratos HTTP e rotas.
-- cmd/worker, cmd/admin e cmd/migrate: geração agendada, administração e migrations.
+O backend é um monólito modular: uma base de código Go e um PostgreSQL, com API e worker executados separadamente. Uma única instância da API atende o jogo; a separação em módulos não adiciona serviços de rede.
+
+- `internal/modules/catalog`: temas, entidades, categorias e administração dos catálogos.
+- `internal/modules/catalog/importer`: seed dos países, Brasileirão e CONMEBOL.
+- `internal/modules/boards`: tabuleiros diários, snapshots, validação e cache público; `jobs` contém a geração agendada.
+- `internal/modules/gameplay`: sessões diárias/treino, respostas, tempos, conclusão e publicação dos resultados.
+- `internal/modules/ranking`: consulta dos resultados diários publicados.
+- `internal/app`: montagem dos módulos e injeção das interfaces entre eles.
+- `internal/engine`, `internal/models` e `internal/game`: mecânica compartilhada, contratos de dados, identificadores e calendário.
+- `internal/database`, `internal/cache` e `internal/observability`: conexões e infraestrutura compartilhada.
+- `internal/handler` e `internal/server`: adaptação HTTP e rotas.
+- `cmd/worker`, `cmd/admin` e `cmd/migrate`: geração agendada, administração e migrations.
+
+As sessões não dependem da memória de uma instância: matriz, tentativas, snapshot e tempos ficam no PostgreSQL. A mesma sessão pode ser atendida por outra instância ou retomada após reiniciar a API. O Redis guarda apenas cache reconstruível. Os módulos colaboram por interfaces e não importam implementações de outros módulos; um teste verifica esse limite.
+
+Veja [ARCHITECTURE.md](ARCHITECTURE.md) para responsabilidades, transações e condições para futuras réplicas. A refatoração modular preserva rotas, JSON, códigos HTTP, flags e configurações, sem novas migrations ou necessidade de repetir o seed.
 
 Cada tabuleiro guarda um snapshot das categorias e respostas aceitas. A validação usa esse conteúdo congelado; atualizar countries.json ou editar categorias afeta novos tabuleiros. Respostas aceitas e snapshots não são expostos pela API pública.
 
 A geografia importa países e territórios com identificadores de três caracteres. Os fatos de independência e participação na ONU vêm de classification.is_sovereign e classification.un_member; são regras separadas. Valores nulos não satisfazem categorias booleanas.
 
-Para adicionar um tema, implemente engine.Domain (Load, Normalize e ValidateCategory) e registre-o com GameRepository.RegisterDomain durante a inicialização. O catálogo precisa de seis grupos de categorias e candidatos suficientes para preencher nove células com respostas distintas. Veja internal/repository/theme_test.go para um exemplo de outro tema.
+Para adicionar um tema, implemente `catalog.Domain` (`Load`, `Normalize` e `ValidateCategory`) e registre-o com `catalog.Service.RegisterDomain` durante a inicialização, antes de servir requisições. O catálogo precisa de seis grupos de categorias e candidatos suficientes para preencher nove células com respostas distintas. Veja `internal/integration/theme_test.go` para um exemplo de outro tema.
 
 ### Testes
 
@@ -224,7 +235,7 @@ go test ./...
 go vet ./...
 ```
 
-Sem TEST_DATABASE_URL, os testes de integração são ignorados. Para executá-los com PostgreSQL temporário, use estes comandos na raiz:
+Sem TEST_DATABASE_URL, os testes que dependem do PostgreSQL são ignorados; sem TEST_REDIS_ADDR, os testes que dependem do Redis também são ignorados. Para executá-los com PostgreSQL e Redis temporários, use estes comandos na raiz:
 
 ```powershell
 docker compose -p geobingo-tests -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from tests

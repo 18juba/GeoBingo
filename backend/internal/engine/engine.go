@@ -21,33 +21,6 @@ var ErrNoValidBoard = errors.New("nenhum tabuleiro válido para as categorias e 
 var ErrInsufficientCategories = errors.New("são necessários ao menos 6 grupos de categorias ativos")
 var ErrInvalidDifficulty = errors.New("dificuldade deve ser any, easy, medium ou hard")
 
-// A theme supplies a consistent catalog; the engine never knows its entity schema.
-type Domain interface {
-	Load(context.Context) (*Catalog, error)
-	Normalize(string) (string, error)
-	ValidateCategory(models.Category) error
-}
-type Registry struct{ domains map[string]Domain }
-
-func NewRegistry() *Registry { return &Registry{domains: map[string]Domain{}} }
-func (r *Registry) Register(name string, d Domain) error {
-	if name == "" || d == nil {
-		return errors.New("tema e implementação são obrigatórios")
-	}
-	if _, ok := r.domains[name]; ok {
-		return fmt.Errorf("tema %s já registrado", name)
-	}
-	r.domains[name] = d
-	return nil
-}
-func (r *Registry) Domain(name string) (Domain, error) {
-	d, ok := r.domains[name]
-	if !ok {
-		return nil, ErrUnsupportedTheme
-	}
-	return d, nil
-}
-
 type Catalog struct {
 	Theme      string
 	Categories []models.Category

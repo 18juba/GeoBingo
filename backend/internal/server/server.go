@@ -9,39 +9,48 @@ import (
 	"GeoBingo/internal/observability"
 )
 
-func New(address string, boardHandler *handler.BoardHandler) *http.Server {
-	return NewWithHealth(address, boardHandler, handler.NewHealthHandler(nil, nil))
+type Handlers struct {
+	Boards   *handler.BoardHandler
+	Entities *handler.EntityHandler
+	Sessions *handler.SessionHandler
+	Ranking  *handler.RankingHandler
+	Health   *handler.HealthHandler
 }
 
-func NewWithHealth(address string, boardHandler *handler.BoardHandler, healthHandler *handler.HealthHandler) *http.Server {
-	return NewWithObservability(address, boardHandler, healthHandler, nil, nil)
+func New(address string, handlers Handlers) *http.Server {
+	return NewWithObservability(address, handlers, nil, nil)
 }
 
-func NewWithObservability(address string, boardHandler *handler.BoardHandler, healthHandler *handler.HealthHandler, metrics *observability.Metrics, logger *slog.Logger, sessions ...*handler.SessionHandler) *http.Server {
-	if healthHandler == nil {
-		healthHandler = handler.NewHealthHandler(nil, nil)
+func NewWithObservability(address string, handlers Handlers, metrics *observability.Metrics, logger *slog.Logger) *http.Server {
+	if handlers.Health == nil {
+		handlers.Health = handler.NewHealthHandler(nil, nil)
 	}
-	if boardHandler == nil {
-		boardHandler = handler.NewBoardHandler(nil)
+	if handlers.Boards == nil {
+		handlers.Boards = handler.NewBoardHandler(nil)
+	}
+	if handlers.Entities == nil {
+		handlers.Entities = handler.NewEntityHandler(nil)
 	}
 
 	mux := http.NewServeMux()
-	if len(sessions) > 0 && sessions[0] != nil {
-		mux.HandleFunc("POST /themes/{theme}/sessions", sessions[0].Create)
-		mux.HandleFunc("GET /sessions/{id}", sessions[0].Get)
-		mux.HandleFunc("POST /sessions/{id}/guesses", sessions[0].Guess)
-		mux.HandleFunc("GET /sessions/{id}/result", sessions[0].Result)
-		mux.HandleFunc("POST /sessions/{id}/result", sessions[0].PublishResult)
-		mux.HandleFunc("GET /themes/{theme}/daily/today/leaderboard", sessions[0].Leaderboard)
+	if handlers.Sessions != nil {
+		mux.HandleFunc("POST /themes/{theme}/sessions", handlers.Sessions.Create)
+		mux.HandleFunc("GET /sessions/{id}", handlers.Sessions.Get)
+		mux.HandleFunc("POST /sessions/{id}/guesses", handlers.Sessions.Guess)
+		mux.HandleFunc("GET /sessions/{id}/result", handlers.Sessions.Result)
+		mux.HandleFunc("POST /sessions/{id}/result", handlers.Sessions.PublishResult)
 	}
-	mux.HandleFunc("GET /health/live", healthHandler.Live)
-	mux.HandleFunc("GET /health/ready", healthHandler.Ready)
-	mux.HandleFunc("GET /themes/{theme}/entities", boardHandler.Entities)
-	mux.HandleFunc("GET /themes/{theme}/daily/today", boardHandler.Today)
-	mux.HandleFunc("GET /themes/{theme}/daily/dates", boardHandler.AvailableDates)
-	mux.HandleFunc("GET /themes/{theme}/daily/{date}", boardHandler.ByDate)
-	mux.HandleFunc("POST /themes/{theme}/daily/{date}/guesses", boardHandler.Guesses)
-	mux.HandleFunc("POST /themes/{theme}/daily/{date}/validate", boardHandler.ValidateBoard)
+	if handlers.Ranking != nil {
+		mux.HandleFunc("GET /themes/{theme}/daily/today/leaderboard", handlers.Ranking.Leaderboard)
+	}
+	mux.HandleFunc("GET /health/live", handlers.Health.Live)
+	mux.HandleFunc("GET /health/ready", handlers.Health.Ready)
+	mux.HandleFunc("GET /themes/{theme}/entities", handlers.Entities.Entities)
+	mux.HandleFunc("GET /themes/{theme}/daily/today", handlers.Boards.Today)
+	mux.HandleFunc("GET /themes/{theme}/daily/dates", handlers.Boards.AvailableDates)
+	mux.HandleFunc("GET /themes/{theme}/daily/{date}", handlers.Boards.ByDate)
+	mux.HandleFunc("POST /themes/{theme}/daily/{date}/guesses", handlers.Boards.Guesses)
+	mux.HandleFunc("POST /themes/{theme}/daily/{date}/validate", handlers.Boards.ValidateBoard)
 	return &http.Server{
 		Addr:              address,
 		Handler:           requestDeadline(requestTimeout, observability.HTTPMiddleware(metrics, logger)(securityHeaders(mux))),

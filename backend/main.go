@@ -15,11 +15,10 @@ import (
 	"GeoBingo/internal/app"
 	"GeoBingo/internal/database"
 	"GeoBingo/internal/handler"
-	"GeoBingo/internal/jobs"
+	"GeoBingo/internal/modules/boards/jobs"
+	"GeoBingo/internal/modules/catalog/importer"
 	"GeoBingo/internal/observability"
-	"GeoBingo/internal/repository"
 	appserver "GeoBingo/internal/server"
-	"GeoBingo/internal/service"
 
 	"github.com/joho/godotenv"
 )
@@ -74,15 +73,15 @@ func run() error {
 		if countriesPath == "" {
 			countriesPath = "countries.json"
 		}
-		if err := database.RunSeeder(seedContext, repository.NewCountryRepository(pool), countriesPath); err != nil {
+		if err := importer.RunSeeder(seedContext, pool, countriesPath); err != nil {
 			return fmt.Errorf("falha no seed de países: %w", err)
 		}
-		result, err := database.RunBrasileiraoSeeder(seedContext, pool, os.Getenv("BRASILEIRAO_JSON_PATH"))
+		result, err := importer.RunBrasileiraoSeeder(seedContext, pool, os.Getenv("BRASILEIRAO_JSON_PATH"))
 		if err != nil {
 			return fmt.Errorf("falha no seed do Brasileirão: %w", err)
 		}
 		fmt.Printf("Seed do Brasileirão concluído: %d clubes, %d temporadas, %d partidas.\n", result.Clubs, result.Seasons, result.Matches)
-		continental, err := database.RunConmebolSeeder(seedContext, pool, os.Getenv("CONMEBOL_JSON_PATH"))
+		continental, err := importer.RunConmebolSeeder(seedContext, pool, os.Getenv("CONMEBOL_JSON_PATH"))
 		if err != nil {
 			return fmt.Errorf("falha no seed da CONMEBOL: %w", err)
 		}
@@ -99,7 +98,7 @@ func run() error {
 
 	if *generateNextFlag {
 		dailyJob := jobs.NewDailyBoardJobWithObserver(
-			dependencies.BoardService,
+			dependencies.Modules.Boards,
 			*themeFlag,
 			dependencies.Location,
 			jobs.DefaultRetryConfig(),
@@ -121,7 +120,7 @@ func run() error {
 			return errors.New("a data deve estar no formato AAAA-MM-DD")
 		}
 		boardJob := jobs.NewBoardJobWithObserver(
-			dependencies.BoardService,
+			dependencies.Modules.Boards,
 			*themeFlag,
 			date,
 			jobs.DefaultRetryConfig(),
@@ -146,9 +145,8 @@ func run() error {
 		if metricsAddress == "" {
 			metricsAddress = ":9090"
 		}
-		boardHandler := handler.NewBoardHandler(dependencies.BoardService, dependencies.GameRepository)
 		healthHandler := handler.NewHealthHandlerWithMetrics(dependencies.DB, dependencies.Redis, metrics)
-		httpServer := appserver.NewWithObservability(address, boardHandler, healthHandler, metrics, logger, handler.NewSessionHandler(service.NewSessionService(dependencies.GameRepository, dependencies.BoardService)))
+		httpServer := dependencies.Modules.HTTPServer(address, healthHandler, metrics, logger)
 		metricsServer := appserver.NewMetricsServer(metricsAddress, metrics)
 		if err := runHTTPServers([]*http.Server{httpServer, metricsServer}, logger); err != nil {
 			return fmt.Errorf("falha no servidor HTTP: %w", err)

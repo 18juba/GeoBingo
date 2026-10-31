@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"GeoBingo/internal/models"
-	"GeoBingo/internal/repository"
+	"GeoBingo/internal/modules/boards"
 )
 
 type healthPingerStub struct {
@@ -106,7 +106,7 @@ func TestAvailableDatesReturnsDatesForRequestedMode(t *testing.T) {
 }
 
 func TestTodayReturnsNotFoundWhenBoardDoesNotExist(t *testing.T) {
-	service := &boardHandlerServiceStub{todayErr: repository.ErrBoardNotFound}
+	service := &boardHandlerServiceStub{todayErr: boards.ErrBoardNotFound}
 	handler := NewBoardHandler(service)
 	request := httptest.NewRequest(http.MethodGet, "/themes/geography/daily/today", nil)
 	request.SetPathValue("theme", "geography")

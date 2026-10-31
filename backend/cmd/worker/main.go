@@ -15,7 +15,7 @@ import (
 
 	"GeoBingo/internal/app"
 	"GeoBingo/internal/handler"
-	"GeoBingo/internal/jobs"
+	"GeoBingo/internal/modules/boards/jobs"
 	"GeoBingo/internal/observability"
 	appserver "GeoBingo/internal/server"
 
@@ -60,7 +60,7 @@ func run() error {
 	schedule := os.Getenv("BOARD_GENERATION_SCHEDULE")
 	dailyJob := &jobs.ThemeJobs{}
 	for _, theme := range themes {
-		dailyJob.Jobs = append(dailyJob.Jobs, jobs.NewDailyBoardJobWithObserver(dependencies.BoardService, theme, dependencies.Location, jobs.DefaultRetryConfig(), logger, metrics, jobs.TriggerCron))
+		dailyJob.Jobs = append(dailyJob.Jobs, jobs.NewDailyBoardJobWithObserver(dependencies.Modules.Boards, theme, dependencies.Location, jobs.DefaultRetryConfig(), logger, metrics, jobs.TriggerCron))
 	}
 	recoveryErr := dailyJob.Recover(ctx)
 	if *onceFlag {
