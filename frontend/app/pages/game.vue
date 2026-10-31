@@ -152,30 +152,59 @@ onMounted(() => window.addEventListener('mousemove', aoMoverMouse))
 </script>
 
 <template>
-  <main class="game-shell">
-    <!-- Fundo: estrelas (se move com o mouse) + globo (fixo, por cima) -->
-    <div class="game-bg" aria-hidden="true">
-      <div class="game-bg-stars" :style="{ transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0)` }" />
-      <div class="game-bg-globe" />
+  <main class="relative min-h-dvh overflow-x-hidden overflow-y-auto flex items-center justify-center bg-[#020204] py-20 max-[900px]:py-24">
+    <!-- Fundo: estrelas (se move com o mouse) + globo (fixo, por cima).
+         position fixed (não absolute) pra ficar grudado na janela mesmo
+         se a página rolar — igual a .game-back-button/.game-footer-actions. -->
+    <div class="fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <div
+        class="absolute -inset-[6%] w-[112%] h-[112%] bg-[url('/images/game-starfield.png')] bg-cover bg-center will-change-transform transition-transform duration-200 ease-out"
+        :style="{ transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0)` }"
+      />
+      <div
+        class="absolute -left-[10%] -bottom-[14%] w-[46%] aspect-square bg-[url('/images/globo-tile.png')] bg-contain bg-no-repeat [image-rendering:pixelated] blur-[1px] brightness-[.92]"
+      />
     </div>
 
     <!-- Voltar (canto superior esquerdo) -->
     <UButton icon="i-lucide-undo-2" color="neutral" variant="solid" size="xl" aria-label="Voltar ao início"
-      class="game-back-button" @click="irParaInicio" />
+      class="fixed top-6 left-6 z-20 w-14 h-14 rounded-full bg-[#d9d9d9] text-[#16172a] hover:bg-[#c7c7c7]
+        max-[900px]:w-12 max-[900px]:h-12 max-[900px]:top-4 max-[900px]:left-4"
+      @click="irParaInicio" />
 
     <!-- Painel central com a cartela -->
-    <section class="game-panel" aria-label="Cartela do dia">
-      <div class="game-board">
-        <div class="game-board-corner" />
+    <section
+      aria-label="Cartela do dia"
+      class="relative z-10 flex flex-col items-center w-fit max-w-[calc(100%_-_32px)] mb-16
+        pt-[87px] pb-[76px] px-[249px] bg-[rgba(22,23,42,.98)] border-2 border-[#383b5d] rounded-[9px]
+        max-[900px]:px-6 max-[900px]:py-14 max-[900px]:mb-20"
+    >
+      <div
+        class="grid grid-cols-[repeat(4,142px)] [grid-template-rows:71px_repeat(3,83px)] gap-x-5 gap-y-4
+          max-[900px]:grid-cols-[repeat(4,minmax(64px,1fr))] max-[900px]:[grid-template-rows:56px_repeat(3,64px)]
+          max-[900px]:gap-x-[10px] max-[900px]:gap-y-[10px] max-[900px]:w-[min(520px,100%)]
+          max-[480px]:grid-cols-4 max-[480px]:[grid-template-rows:44px_repeat(3,52px)]
+          max-[480px]:gap-x-[6px] max-[480px]:gap-y-[6px]"
+      >
+        <div />
 
         <!-- Dicas das colunas -->
-        <p v-for="dica in colunas" :key="dica" class="game-hint-cell game-hint-cell--col">
+        <p
+          v-for="dica in colunas" :key="dica"
+          class="flex items-center justify-center text-center px-3 py-2 rounded
+            bg-[rgba(238,238,238,.9)] border border-[rgba(233,233,233,.42)] text-[#1c1d2b] text-[0.85rem] leading-[1.15]
+            max-[900px]:text-[0.7rem] max-[900px]:p-[0.3rem] max-[480px]:text-[0.6rem]"
+        >
           {{ dica }}
         </p>
 
         <template v-for="(linha, l) in 3" :key="l">
           <!-- Dica da linha -->
-          <p class="game-hint-cell game-hint-cell--row">
+          <p
+            class="flex items-center justify-center text-center px-3 py-2 rounded
+              bg-[rgba(238,238,238,.9)] border border-[rgba(233,233,233,.42)] text-[#1c1d2b] text-[0.85rem] leading-[1.15]
+              max-[900px]:text-[0.7rem] max-[900px]:p-[0.3rem] max-[480px]:text-[0.6rem]"
+          >
             {{ linhas[l] }}
           </p>
 
@@ -186,28 +215,40 @@ onMounted(() => window.addEventListener('mousemove', aoMoverMouse))
         </template>
       </div>
 
-      <p v-if="erroEnvio" class="game-error" role="alert">{{ erroEnvio }}</p>
+      <p v-if="erroEnvio" class="mt-4 text-geo-errado text-[0.9rem]" role="alert">{{ erroEnvio }}</p>
 
       <!-- Ações -->
-      <div class="game-actions">
-        <UButton size="xl" :disabled="!podeRemover" class="game-action-button game-action-button--remover"
+      <div class="flex justify-end gap-3 w-[628px] max-w-full mt-[21px] max-[900px]:w-full">
+        <UButton size="xl" :disabled="!podeRemover"
+          class="min-h-7 px-[18px] py-1 rounded-md text-[0.95rem] text-white bg-geo-remover disabled:opacity-[.45]"
           @click="remover">
           Remover
         </UButton>
         <UButton size="xl" :disabled="!podeEnviar" :loading="enviando"
-          class="game-action-button game-action-button--enviar" @click="enviar">
+          class="min-h-7 px-[18px] py-1 rounded-md text-[0.95rem] text-white bg-geo-enviar disabled:opacity-[.45]"
+          @click="enviar">
           Enviar
         </UButton>
       </div>
     </section>
 
     <!-- Ajuda + Reportar (canto inferior direito) -->
-    <div class="game-footer-actions">
-      <button type="button" class="game-report-button" @click="() => {}">
+    <div
+      class="fixed right-[22px] bottom-[22px] z-20 flex items-center gap-3
+        max-[900px]:right-[14px] max-[900px]:bottom-[14px]"
+    >
+      <button
+        type="button"
+        class="h-[34px] px-5 rounded-[10px] bg-[rgba(217,217,217,.52)] text-[#1c1c20] font-sans text-base
+          tracking-[2px] cursor-pointer hover:bg-[rgba(217,217,217,.68)]
+          max-[480px]:px-3 max-[480px]:text-[13px]"
+        @click="() => {}"
+      >
         Reportar
       </button>
       <UButton icon="i-lucide-circle-help" color="neutral" variant="solid" size="xl" aria-label="Como jogar"
-        class="game-help-button" @click="ajudaAberta = true" />
+        class="w-11 h-11 rounded-full bg-[#d9d9d9] text-[#16172a] hover:bg-[#c7c7c7] max-[900px]:w-10 max-[900px]:h-10"
+        @click="ajudaAberta = true" />
     </div>
 
     <UModal v-model:open="modalPaisAberto" title="Escolha um país" description="Digite para filtrar a lista.">
