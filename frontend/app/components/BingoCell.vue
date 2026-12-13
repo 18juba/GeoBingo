@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 /**
  * Célula retangular da cartela (substitui o antigo HeptagonCell — o design
  * atual usa cards com cantos arredondados, não heptágonos).
@@ -54,7 +55,7 @@ function aoFimDaAnimacao(evento: AnimationEvent) {
     :style="{ '--atraso': `${atraso}s` }"
     :disabled="disabled"
     :aria-pressed="selected"
-    :aria-label="country ?? 'Célula vazia'"
+    :aria-label="country ?? t('Escolher país')"
     @click="emit('click')"
     @animationend="aoFimDaAnimacao"
   >

@@ -1,293 +1,265 @@
 <script setup lang="ts">
-import type { Cell } from '~/utils/input.ts'
+import { gsap } from 'gsap'
+import catalog from '~/utils/board-countries.json'
+import { reasoningHint } from '~/utils/game-rules'
+import { countryAliases } from '~/utils/countries'
+import type { GameBoard, GameResult } from '../../shared/game-contract'
 
-useSeoMeta({ title: 'Geobingo · Cartela de hoje' })
+definePageMeta({ key: route => route.path + '?date=' + String(route.query.date || '') })
 
-// ---------- Dados (mock) ----------
-// TODO: trocar por useFetch('/api/rodadas/hoje') quando o backend estiver pronto
-const colunas = ['Possui menos de 10 milhões de habitantes', 'lalalalalal', 'lalalalalal']
-const linhas = ['Localizado na Europa', 'lalalalalal', 'lalalalalallelelel']
-
-const novaCartela = () => Array.from({ length: 9 }, (): Cell => ({ country: null, state: 'empty' }))
-const celulas = ref<Cell[]>(novaCartela())
-
-const paises = [
-  'Alemanha', 'Argentina', 'Austrália', 'Brasil', 'Canadá', 'Chile', 'China',
-  'Egito', 'Espanha', 'França', 'Grécia', 'Índia', 'Islândia', 'Itália',
-  'Japão', 'Malta', 'México', 'Noruega', 'Portugal', 'Rússia', 'Suíça',
-]
-
-const selecionada = ref<number | null>(null)
-const modalPaisAberto = ref(false)
-const ajudaAberta = ref(false)
-const busca = ref('')
-
-const enviando = ref(false)
-const venceu = ref(false)
-const erroEnvio = ref('')
-const modalVitoriaAberto = ref(false)
-const modalDerrotaAberto = ref(false)
-
-// Intervalo (s) entre o início da revelação de uma célula e a seguinte
-const ATRASO_ENTRE_CELULAS = 0.2
-
-// Tempo (ms) com a cartela toda colorida antes de o modal abrir
-const PAUSA_ANTES_DO_MODAL = 800
-
-let pendentes = 0
-let ganhou = false
-
-// Remove acentos e maiúsculas para "india" encontrar "Índia"
-const normalizar = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-
-const paisesFiltrados = computed(() =>
-  paises.filter(p => normalizar(p).includes(normalizar(busca.value))),
-)
-
-const bloqueado = computed(() => enviando.value || venceu.value)
-
-const podeRemover = computed(
-  () => !bloqueado.value && selecionada.value !== null && celulas.value[selecionada.value]?.state === 'filled',
-)
-const podeEnviar = computed(() => !bloqueado.value && celulas.value.every(c => c.state === 'filled'))
-
-// ---------- Ações ----------
-function clicarCelula(i: number) {
-  if (bloqueado.value) return
-  selecionada.value = i
-  if (celulas.value[i]?.state === 'empty') {
-    busca.value = ''
-    modalPaisAberto.value = true
+const { t, locale, countryName } = useI18n()
+const api = useGameApi()
+const route = useRoute()
+const requestedDate = typeof route.query.date === 'string' ? route.query.date : undefined
+const board = shallowRef<GameBoard | null>(null)
+const loading = ref(true)
+const loadError = ref('')
+const submitError = ref('')
+const submitting = ref(false)
+let alive = true
+let request: AbortController | undefined
+useSeoMeta({ title: () => 'GeoBingo · ' + t('Cartela') })
+type Country = typeof catalog[number]
+const rows = computed(() => board.value?.rows.map(category => t(category.label)) || [])
+const columns = computed(() => board.value?.columns.map(category => t(category.label)) || [])
+const countries = computed(() => catalog.map(p => ({ ...p, name: countryName(p.code, p.name), continent: t(p.continent), aliases: countryAliases(p) })).sort((a,b) => a.name.localeCompare(b.name,locale.value)))
+const cells = ref<(Country | null)[]>(Array(9).fill(null))
+const current = ref(0)
+const count = computed(() => cells.value.filter(Boolean).length)
+const search = ref(false)
+const taken = (p: Country) => cells.value.some((v,i) => i !== current.value && v?.code === p.code)
+const usedCodes = computed(() => cells.value.filter((p,i) => p && i !== current.value).map(p => p!.code))
+const hint = ref(false)
+const hintAttempt = ref(-1)
+const feedback = ref('')
+const message = computed(() => {
+  if (results.value) return t('Cartela enviada. Confira os resultados nas casas.')
+  if (feedback.value) return t(feedback.value)
+  if (hint.value) {
+    const [key, clue] = reasoningHint(current.value, hintAttempt.value, rows.value, columns.value)
+    return t(key!, { clue: clue! })
   }
-}
-
-function escolherPais(pais: string) {
-  if (selecionada.value === null) return
-  celulas.value[selecionada.value] = { country: pais, state: 'filled' }
-  modalPaisAberto.value = false
-}
-
-function remover() {
-  if (selecionada.value === null || !podeRemover.value) return
-  celulas.value[selecionada.value] = { country: null, state: 'empty' }
-}
-
-// MOCK: simula a API. Qualquer cartela sem "Rússia" ganha; com "Rússia", essa célula erra.
-// TODO: trocar por
-//   $fetch<{ resultados: ('correct' | 'wrong')[] }>('/api/rodadas/hoje/validar', { method: 'POST', body: { respostas } })
-async function validarCartela(respostas: { posicao: number, pais: string }[]) {
-  await new Promise(resolve => setTimeout(resolve, 800))
-  return respostas.map(r => (r.pais === 'Rússia' ? 'wrong' : 'correct') as 'correct' | 'wrong')
-}
-
-async function enviar() {
-  if (!podeEnviar.value) return
-
-  enviando.value = true
-  erroEnvio.value = ''
-  selecionada.value = null
-
-  try {
-    const respostas = celulas.value.map((c, posicao) => ({ posicao, pais: c.country ?? '' }))
-    const resultados = await validarCartela(respostas)
-
-    ganhou = resultados.every(r => r === 'correct')
-    pendentes = celulas.value.length
-    celulas.value = celulas.value.map((c, i): Cell => ({ ...c, state: resultados[i] ?? 'wrong' }))
-  }
-  catch {
-    enviando.value = false
-    erroEnvio.value = 'Não foi possível enviar sua cartela. Tente novamente.'
-  }
-}
-
-let timerModal: ReturnType<typeof setTimeout> | undefined
-
-function aoTerminarCelula() {
-  pendentes -= 1
-  if (pendentes > 0) return
-
-  timerModal = setTimeout(() => {
-    enviando.value = false
-    venceu.value = ganhou
-
-    if (ganhou) modalVitoriaAberto.value = true
-    else modalDerrotaAberto.value = true
-  }, PAUSA_ANTES_DO_MODAL)
-}
-
-onBeforeUnmount(() => {
-  clearTimeout(timerModal)
-  pararParallax()
+  return t('Escolha uma casa. Posso ajudar você a cruzar as pistas, sem avaliar sua resposta.')
 })
-
-function recomecar() {
-  celulas.value = novaCartela()
-  selecionada.value = null
-  modalDerrotaAberto.value = false
+const phase = ref<'play'|'reveal'|'win'|'loss'>('play')
+const resultOpen = ref(false)
+const won = ref(false)
+const results = ref<boolean[] | null>(null)
+const correctCount = computed(() => results.value?.filter(Boolean).length || 0)
+const canSubmit = computed(() => board.value && count.value === 9 && phase.value === 'play' && !intro.value && !submitting.value)
+const nextPlayer = useState<string | null>('next-player', () => null)
+const intro = ref(!nextPlayer.value)
+const name = ref(nextPlayer.value || '')
+const elapsed = ref(0)
+const { save, storageError: historyStorageError } = useGameHistory()
+const exitOpen = ref(false)
+const allowLeave = ref(false)
+const leaveTarget = ref('/')
+const time = computed(() => [Math.floor(elapsed.value/60),elapsed.value%60].map(v => String(v).padStart(2,'0')).join(':'))
+let start = 0
+let clock: ReturnType<typeof setInterval> | undefined
+const root = ref<HTMLElement>()
+const stars = ref<HTMLElement>()
+const grid = ref<HTMLElement>()
+let motion: ReturnType<typeof gsap.matchMedia> | undefined
+let reveal: gsap.core.Tween | undefined
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+function startClock() {
+  if (intro.value || clock || !name.value || !board.value) return
+  start=Date.now()
+  resumeClock()
 }
-
-const irParaRodadas = () => navigateTo('/rodadas')
-const irParaInicio = () => navigateTo('/')
-
-// ---------- Parallax do fundo ----------
-// O globo (bg-game-globe) fica parado; só a camada de estrelas
-// (bg-game-stars) se move, seguindo o mouse com uma distância máxima
-// (PARALLAX_MAX) pra não "viajar" demais.
-const PARALLAX_MAX = 22 // px
-const parallax = reactive({ x: 0, y: 0 })
-
-function aoMoverMouse(evento: MouseEvent) {
-  const nx = (evento.clientX / window.innerWidth) * 2 - 1 // -1..1
-  const ny = (evento.clientY / window.innerHeight) * 2 - 1
-  parallax.x = -nx * PARALLAX_MAX
-  parallax.y = -ny * PARALLAX_MAX
+function updateClock() {
+  elapsed.value = Math.floor((Date.now() - start) / 1000)
 }
-
-function pararParallax() {
-  window.removeEventListener('mousemove', aoMoverMouse)
+function resumeClock() {
+  if (document.hidden || !start || intro.value || phase.value !== 'play') return
+  updateClock()
+  if (!clock) clock = setInterval(updateClock, 1000)
 }
-
-onMounted(() => window.addEventListener('mousemove', aoMoverMouse))
+function onVisibilityChange() {
+  if (document.hidden) {
+    clearInterval(clock)
+    clock = undefined
+  } else {
+    resumeClock()
+  }
+}
+function begin(player: string) {
+  name.value = player
+  intro.value = false
+  startClock()
+}
+function requestExit() {
+  leaveTarget.value = '/'
+  if (phase.value === 'play' && !intro.value) exitOpen.value = true
+  else navigateTo('/')
+}
+function leaveGame() {
+  allowLeave.value = true
+  navigateTo(leaveTarget.value)
+}
+onBeforeRouteLeave(to => {
+  if (phase.value === 'play' && !intro.value && !allowLeave.value) {
+    leaveTarget.value = to.fullPath
+    exitOpen.value = true
+    return false
+  }
+})
+onBeforeRouteUpdate(to => {
+  if (to.query.date !== route.query.date && phase.value === 'play' && !intro.value && !allowLeave.value) {
+    leaveTarget.value = to.fullPath
+    exitOpen.value = true
+    return false
+  }
+})
+const pageEntered = useState('page-entered', () => true)
+watch(pageEntered, ready => { if (ready) startClock() })
+function openCell(i: number) {
+  if (intro.value || submitting.value || !board.value) return
+  current.value=i
+  if (phase.value !== 'play') return
+  hint.value=false
+  hintAttempt.value=-1
+  feedback.value=''
+  search.value=true
+}
+function choose(p: Country) {
+  if (!search.value || phase.value !== 'play' || submitting.value || taken(p)) return
+  cells.value[current.value]=p
+  search.value=false
+  feedback.value='Resposta registrada. Você pode alterá-la até enviar a cartela.'
+}
+function confirmCountry(code: string) {
+  const country = catalog.find(p => p.code === code)
+  if (country) choose(country)
+}
+function requestHint() {
+  feedback.value = ''
+  hint.value = true
+  hintAttempt.value++
+}
+async function loadBoard() {
+  if (board.value) return
+  loading.value = true
+  loadError.value = ''
+  request = new AbortController()
+  try {
+    const data = await api.board(requestedDate, request.signal)
+    if (!alive) return
+    board.value = data
+    if (pageEntered.value) startClock()
+  } catch (error) {
+    if (alive) loadError.value = (error as { statusCode?: number }).statusCode === 404 ? 'Cartela indisponível para esta data.' : 'Não foi possível carregar a cartela. Tente novamente.'
+  } finally { if (alive) loading.value = false }
+}
+async function submit() {
+  if(!canSubmit.value || !board.value) return
+  submitting.value = true
+  submitError.value = ''
+  const matrix = [0, 1, 2].map(row => cells.value.slice(row * 3, row * 3 + 3).map(p => p!.id))
+  const finishedSeconds = Math.floor((Date.now() - start) / 1000)
+  request = new AbortController()
+  let validation: GameResult
+  try { validation = await api.submit(board.value.date, matrix, request.signal) }
+  catch {
+    if (alive) { submitError.value = 'Não foi possível conferir a cartela. Suas respostas foram mantidas.'; submitting.value = false }
+    return
+  }
+  if (!alive) return
+  results.value = validation.cells
+  won.value = validation.won
+  submitting.value = false
+  clearInterval(clock)
+  clock = undefined
+  elapsed.value=finishedSeconds
+  save({
+    id: globalThis.crypto?.randomUUID?.() || String(start)+'-'+Math.random().toString(36).slice(2),
+    date: board.value.date,
+    player: name.value,
+    seconds: elapsed.value,
+    won: won.value,
+    countries: cells.value.map(p => p!.code),
+  })
+  phase.value='reveal'
+  const finish=()=>{phase.value=won.value?'win':'loss';resultOpen.value=true}
+  if(reduced() || !grid.value) {finish();return}
+  reveal=gsap.fromTo(grid.value.querySelectorAll('button'),{scale:0.94},{scale:1,duration:.32,stagger:.055,ease:'back.out(1.5)',clearProps:'transform',onComplete:finish})
+}
+function retry() {
+  reveal?.kill()
+  resultOpen.value = false
+  cells.value = Array(9).fill(null)
+  current.value = 0
+  hint.value = false
+  hintAttempt.value = -1
+  results.value = null
+  feedback.value = ''
+  submitError.value = ''
+  elapsed.value = 0
+  phase.value = 'play'
+  startClock()
+}
+onMounted(()=>{
+  nextPlayer.value = null
+  loadBoard()
+  document.addEventListener('visibilitychange', onVisibilityChange)
+  motion=gsap.matchMedia()
+  motion.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)',()=>{
+    const area=root.value, sky=stars.value
+    if(!area || !sky) return
+    const x=gsap.quickTo(sky,'x',{duration:.45}), y=gsap.quickTo(sky,'y',{duration:.45})
+    const move=(e:PointerEvent)=>{if(document.hidden)return;x((.5-e.clientX/window.innerWidth)*16); y((.5-e.clientY/window.innerHeight)*12)}
+    const reset=()=>{x(0);y(0)}
+    area.addEventListener('pointermove',move);area.addEventListener('pointerleave',reset)
+    return ()=>{area.removeEventListener('pointermove',move);area.removeEventListener('pointerleave',reset)}
+  })
+})
+onBeforeUnmount(()=>{alive=false;request?.abort();if ('speechSynthesis' in window) window.speechSynthesis.cancel();document.removeEventListener('visibilitychange',onVisibilityChange);clearInterval(clock);reveal?.kill();motion?.revert()})
 </script>
-
 <template>
-  <main class="relative min-h-dvh overflow-x-hidden overflow-y-auto flex items-center justify-center bg-[#020204] py-20 max-[900px]:py-24">
-    <!-- Fundo: estrelas (se move com o mouse) + globo (fixo, por cima).
-         position fixed (não absolute) pra ficar grudado na janela mesmo
-         se a página rolar — igual a .game-back-button/.game-footer-actions. -->
-    <div class="fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-      <div
-        class="absolute -inset-[6%] w-[112%] h-[112%] bg-[url('/images/game-starfield.png')] bg-cover bg-center will-change-transform transition-transform duration-200 ease-out"
-        :style="{ transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0)` }"
-      />
-      <div
-        class="absolute -left-[10%] -bottom-[14%] w-[46%] aspect-square bg-[url('/images/globo-tile.png')] bg-contain bg-no-repeat [image-rendering:pixelated] blur-[1px] brightness-[.92]"
-      />
-    </div>
-
-    <!-- Voltar (canto superior esquerdo) -->
-    <UButton icon="i-lucide-undo-2" color="neutral" variant="solid" size="xl" aria-label="Voltar ao início"
-      class="fixed top-6 left-6 z-20 w-14 h-14 rounded-full bg-[#d9d9d9] text-[#16172a] hover:bg-[#c7c7c7]
-        max-[900px]:w-12 max-[900px]:h-12 max-[900px]:top-4 max-[900px]:left-4"
-      @click="irParaInicio" />
-
-    <!-- Painel central com a cartela -->
-    <section
-      aria-label="Cartela do dia"
-      class="relative z-10 flex flex-col items-center w-fit max-w-[calc(100%_-_32px)] mb-16
-        pt-[87px] pb-[76px] px-[249px] bg-[rgba(22,23,42,.98)] border-2 border-[#383b5d] rounded-[9px]
-        max-[900px]:px-6 max-[900px]:py-14 max-[900px]:mb-20"
-    >
-      <div
-        class="grid grid-cols-[repeat(4,142px)] [grid-template-rows:71px_repeat(3,83px)] gap-x-5 gap-y-4
-          max-[900px]:grid-cols-[repeat(4,minmax(64px,1fr))] max-[900px]:[grid-template-rows:56px_repeat(3,64px)]
-          max-[900px]:gap-x-[10px] max-[900px]:gap-y-[10px] max-[900px]:w-[min(520px,100%)]
-          max-[480px]:grid-cols-4 max-[480px]:[grid-template-rows:44px_repeat(3,52px)]
-          max-[480px]:gap-x-[6px] max-[480px]:gap-y-[6px]"
-      >
-        <div />
-
-        <!-- Dicas das colunas -->
-        <p
-          v-for="dica in colunas" :key="dica"
-          class="flex items-center justify-center text-center px-3 py-2 rounded
-            bg-[rgba(238,238,238,.9)] border border-[rgba(233,233,233,.42)] text-[#1c1d2b] text-[0.85rem] leading-[1.15]
-            max-[900px]:text-[0.7rem] max-[900px]:p-[0.3rem] max-[480px]:text-[0.6rem]"
-        >
-          {{ dica }}
-        </p>
-
-        <template v-for="(linha, l) in 3" :key="l">
-          <!-- Dica da linha -->
-          <p
-            class="flex items-center justify-center text-center px-3 py-2 rounded
-              bg-[rgba(238,238,238,.9)] border border-[rgba(233,233,233,.42)] text-[#1c1d2b] text-[0.85rem] leading-[1.15]
-              max-[900px]:text-[0.7rem] max-[900px]:p-[0.3rem] max-[480px]:text-[0.6rem]"
-          >
-            {{ linhas[l] }}
-          </p>
-
-          <BingoCell v-for="c in 3" :key="c" :state="celulas[l * 3 + (c - 1)].state"
-            :country="celulas[l * 3 + (c - 1)].country" :selected="selecionada === l * 3 + (c - 1)"
-            :atraso="(l * 3 + (c - 1)) * ATRASO_ENTRE_CELULAS" :disabled="bloqueado"
-            @click="clicarCelula(l * 3 + (c - 1))" @terminou="aoTerminarCelula" />
-        </template>
-      </div>
-
-      <p v-if="erroEnvio" class="mt-4 text-geo-errado text-[0.9rem]" role="alert">{{ erroEnvio }}</p>
-
-      <!-- Ações -->
-      <div class="flex justify-end gap-3 w-[628px] max-w-full mt-[21px] max-[900px]:w-full">
-        <UButton size="xl" :disabled="!podeRemover"
-          class="min-h-7 px-[18px] py-1 rounded-md text-[0.95rem] text-white bg-geo-remover disabled:opacity-[.45]"
-          @click="remover">
-          Remover
-        </UButton>
-        <UButton size="xl" :disabled="!podeEnviar" :loading="enviando"
-          class="min-h-7 px-[18px] py-1 rounded-md text-[0.95rem] text-white bg-geo-enviar disabled:opacity-[.45]"
-          @click="enviar">
-          Enviar
-        </UButton>
-      </div>
+  <main ref="root" class="game">
+    <div class="sky" aria-hidden="true"><div ref="stars" class="stars"/><div class="earth"/></div>
+    <button type="button" class="back" @click="requestExit">‹ {{ t('Voltar') }}</button>
+    <section class="panel" :aria-label="t('Cartela do GeoBingo')">
+      <header><img src="/images/group-6.svg" alt="GeoBingo"><h1>{{ t(requestedDate ? 'Cartela' : 'Cartela do dia') }}<small v-if="requestedDate"> · {{ board?.date || requestedDate }}</small></h1><span>{{ name || t('Jogador') }} · {{ time }}</span><LanguageSelector class="game-language" /></header>
+      <p v-if="loading" role="status" class="board-notice">{{ t('Carregando cartela…') }}</p>
+      <div v-else-if="loadError" class="board-notice"><p role="alert">{{ t(loadError) }}</p><button type="button" class="action" @click="loadBoard">{{ t('Tentar novamente') }}</button></div>
+      <div v-else-if="board" class="layout"><div>
+        <div ref="grid" class="board"><div/>
+          <strong v-for="c in columns" :key="c">{{ c }}</strong>
+          <template v-for="(r,l) in rows" :key="l"><strong>{{ r }}</strong>
+            <button v-for="(p,k) in cells.slice(l*3,l*3+3)" :key="k" type="button" class="cell"
+              :class="{active:current===l*3+k, correct:results?.[l*3+k] === true, wrong:results?.[l*3+k] === false}"
+              :disabled="phase==='reveal' || submitting" :aria-pressed="current===l*3+k"
+              :aria-label="[r,columns[k],p ? countryName(p.code,p.name) : t('Escolher país'),results ? t(results[l*3+k] ? 'Correto' : 'Incorreto') : ''].filter(Boolean).join('. ')"
+              @click="openCell(l*3+k)">
+              <img v-if="p?.flag" :src="'/images/board/'+p.code+'.png'" alt="">
+              {{ p ? countryName(p.code,p.name) : (current===l*3+k?t('Escolher país'):'+') }}
+              <small v-if="results">{{ results[l*3+k] ? '✓ ' + t('Correto') : '✕ ' + t('Incorreto') }}</small>
+            </button></template>
+        </div><footer><span role="status">{{ t('{count} de 9 casas preenchidas',{count}) }}</span><button type="button" class="action submit-board" :class="{ready:canSubmit}" :disabled="!canSubmit" :aria-busy="submitting || phase==='reveal'" @click="submit">{{ t(submitting || phase==='reveal'?'Conferindo…':'Enviar cartela') }}</button></footer>
+        <p v-if="submitError" role="alert">{{ t(submitError) }}</p>
+        <p v-if="results" role="status">{{ t('{count} de 9 respostas corretas.', {count:correctCount}) }}</p>
+        <button v-if="phase==='win' || phase==='loss'" type="button" class="action" @click="retry">{{ t('Jogar novamente') }}</button>
+        <p v-if="historyStorageError" role="status">{{ t('Não foi possível salvar esta partida no histórico do navegador.') }}</p>
+      </div><aside>
+        <div class="bird"><img src="/images/board/assistant.png" alt=""><h2>{{ t('Assistente') }}</h2></div>
+        <div class="bubble" aria-live="polite"><h3>{{ t(results?'Resultados':hint?'Uma pista…':'Quer uma dica?') }}</h3><p>{{ message }}</p></div>
+        <button type="button" class="action" :disabled="phase!=='play'" @click="requestHint">{{ t(hint?'Outra dica':'Pedir uma dica') }} ▸</button>
+        <AccessibilityTools class="assistant-reading" />
+      </aside></div>
+      <div class="game-report"><ReportProblem /></div>
     </section>
-
-    <!-- Ajuda + Reportar (canto inferior direito) -->
-    <div
-      class="fixed right-[22px] bottom-[22px] z-20 flex items-center gap-3
-        max-[900px]:right-[14px] max-[900px]:bottom-[14px]"
-    >
-      <button
-        type="button"
-        class="h-[34px] px-5 rounded-[10px] bg-[rgba(217,217,217,.52)] text-[#1c1c20] font-sans text-base
-          tracking-[2px] cursor-pointer hover:bg-[rgba(217,217,217,.68)]
-          max-[480px]:px-3 max-[480px]:text-[13px]"
-        @click="() => {}"
-      >
-        Reportar
-      </button>
-      <UButton icon="i-lucide-circle-help" color="neutral" variant="solid" size="xl" aria-label="Como jogar"
-        class="w-11 h-11 rounded-full bg-[#d9d9d9] text-[#16172a] hover:bg-[#c7c7c7] max-[900px]:w-10 max-[900px]:h-10"
-        @click="ajudaAberta = true" />
-    </div>
-
-    <UModal v-model:open="modalPaisAberto" title="Escolha um país" description="Digite para filtrar a lista.">
-      <template #body>
-        <UInput v-model="busca" icon="i-lucide-search" placeholder="Buscar país" autofocus class="w-full" />
-        <ul class="mt-4 grid max-h-64 grid-cols-2 gap-2 overflow-y-auto">
-          <li v-for="pais in paisesFiltrados" :key="pais">
-            <UButton color="neutral" variant="soft" block class="justify-start" @click="escolherPais(pais)">
-              {{ pais }}
-            </UButton>
-          </li>
-          <li v-if="!paisesFiltrados.length" class="col-span-2 text-sm text-muted">
-            Nenhum país encontrado.
-          </li>
-        </ul>
-      </template>
-    </UModal>
-
-    <UModal v-model:open="ajudaAberta" title="Como jogar">
-      <template #body>
-        <!-- TODO: escrever as regras reais -->
-        <p class="text-sm text-muted">
-          Preencha cada célula com um país que atenda às duas dicas: a da linha e a da coluna.
-        </p>
-      </template>
-    </UModal>
-
-    <WinOrLose v-model:open="modalDerrotaAberto" variante="derrota"
-      titulo="Ah, poxa… não foi dessa vez"
-      texto="O importante é continuar aprendendo coisas novas. Que tal tentar de novo?"
-      imagem="/images/derrota.svg" alt="Ilustração de uma pessoa descansando entre livros"
-      primario="Bora de novo!" secundario="Explorar outros geobingos"
-      @primario="recomecar" @secundario="irParaRodadas" />
-
-    <WinOrLose v-model:open="modalVitoriaAberto" variante="vitoria"
-      titulo="Você completou a cartela!"
-      texto="Cada país que você descobriu hoje é uma nova história sobre o mundo. Volte amanhã para outra descoberta."
-      imagem="/images/vitoria.svg" alt="Ilustração de comemoração"
-      primario="Jogar outro geobingo" secundario="Voltar ao início"
-      @primario="irParaRodadas" @secundario="irParaInicio" />
+    <GameIntro v-model:open="intro" :cancellable="false" @start="begin" />
+    <CountrySearch v-model:open="search" :countries="countries" :used-codes="usedCodes" @select="confirmCountry" />
+    <ExitGame v-model:open="exitOpen" @leave="leaveGame" />
+    <WinOrLose v-model:open="resultOpen" :variante="won?'vitoria':'derrota'"
+      :titulo="t(won?'Bingo!':'Quase lá!')"
+      :texto="won ? t('{name}, você completou a cartela em {time}.',{name,time}) : t('Você não completou a cartela em {time}.',{time})"
+      imagem="/images/globo.gif" :alt="t('Globo terrestre em pixel art')"
+      :primario="t(won?'Jogar novamente':'Tentar novamente')" :secundario="t('Voltar ao menu')"
+      @primario="retry" @secundario="navigateTo('/')" />
   </main>
 </template>
+<style scoped src="../assets/css/game.css"></style>

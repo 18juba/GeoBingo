@@ -1,0 +1,38 @@
+export interface SavedGame {
+  id: string
+  date: string
+  player: string
+  seconds: number
+  won: boolean
+  countries: string[]
+}
+export function useGameHistory() {
+  const games = useState<SavedGame[]>('saved-games', () => [])
+  const loaded = useState('history-loaded', () => false)
+  const storageError = useState('history-storage-error', () => false)
+  function load() {
+    if (loaded.value) return
+    loaded.value = true
+    try {
+      const raw: unknown = JSON.parse(localStorage.getItem('geobingo-history') || '[]')
+      if (!Array.isArray(raw)) return
+      games.value = raw.filter((v): v is SavedGame => Boolean(v)
+        && typeof v.id === 'string' && v.id.length <= 80
+        && typeof v.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.date)
+        && typeof v.player === 'string' && v.player.length <= 32
+        && Number.isSafeInteger(v.seconds) && v.seconds >= 0
+        && typeof v.won === 'boolean'
+        && Array.isArray(v.countries) && v.countries.length === 9
+        && v.countries.every((c: unknown) => typeof c === 'string' && /^[a-z]{2}$/.test(c))).slice(-100)
+    } catch { storageError.value = true }
+  }
+  function save(game: SavedGame) {
+    load()
+    if (games.value.some(v => v.id === game.id)) return
+    games.value = [...games.value, game].slice(-100)
+    try { localStorage.setItem('geobingo-history', JSON.stringify(games.value)) }
+    catch { storageError.value = true }
+  }
+  onMounted(load)
+  return { games, loaded, storageError, save }
+}

@@ -1,0 +1,2002 @@
+[
+  {
+    "id": "AFG",
+    "code": "af",
+    "name": "Afeganistão",
+    "flag": true,
+    "capital": "Kabul",
+    "continent": "Ásia"
+  },
+  {
+    "id": "ALB",
+    "code": "al",
+    "name": "Albânia",
+    "flag": true,
+    "capital": "Tirana",
+    "continent": "Europa"
+  },
+  {
+    "id": "DZA",
+    "code": "dz",
+    "name": "Argélia",
+    "flag": true,
+    "capital": "Algiers",
+    "continent": "África"
+  },
+  {
+    "id": "ASM",
+    "code": "as",
+    "name": "Samoa Americana",
+    "flag": true,
+    "capital": "Pago Pago",
+    "continent": "Oceania"
+  },
+  {
+    "id": "AND",
+    "code": "ad",
+    "name": "Andorra",
+    "flag": true,
+    "capital": "Andorra la Vella",
+    "continent": "Europa"
+  },
+  {
+    "id": "AGO",
+    "code": "ao",
+    "name": "Angola",
+    "flag": true,
+    "capital": "Luanda",
+    "continent": "África"
+  },
+  {
+    "id": "AIA",
+    "code": "ai",
+    "name": "Anguilla",
+    "flag": true,
+    "capital": "The Valley",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "ATA",
+    "code": "aq",
+    "name": "Antártida",
+    "flag": true,
+    "capital": "",
+    "continent": "Antártida"
+  },
+  {
+    "id": "ATG",
+    "code": "ag",
+    "name": "Antígua e Barbuda",
+    "flag": true,
+    "capital": "Saint John's",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "ARG",
+    "code": "ar",
+    "name": "Argentina",
+    "flag": true,
+    "capital": "Buenos Aires",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "ARM",
+    "code": "am",
+    "name": "Arménia",
+    "flag": true,
+    "capital": "Yerevan",
+    "continent": "Ásia"
+  },
+  {
+    "id": "ABW",
+    "code": "aw",
+    "name": "Aruba",
+    "flag": true,
+    "capital": "Oranjestad",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "AUS",
+    "code": "au",
+    "name": "Austrália",
+    "flag": true,
+    "capital": "Canberra",
+    "continent": "Oceania"
+  },
+  {
+    "id": "AUT",
+    "code": "at",
+    "name": "Áustria",
+    "flag": true,
+    "capital": "Vienna",
+    "continent": "Europa"
+  },
+  {
+    "id": "AZE",
+    "code": "az",
+    "name": "Azerbeijão",
+    "flag": true,
+    "capital": "Baku",
+    "continent": "Europa"
+  },
+  {
+    "id": "BHS",
+    "code": "bs",
+    "name": "Bahamas",
+    "flag": true,
+    "capital": "Nassau",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "BHR",
+    "code": "bh",
+    "name": "Bahrein",
+    "flag": true,
+    "capital": "Manama",
+    "continent": "Ásia"
+  },
+  {
+    "id": "BGD",
+    "code": "bd",
+    "name": "Bangladesh",
+    "flag": true,
+    "capital": "Dhaka",
+    "continent": "Ásia"
+  },
+  {
+    "id": "BRB",
+    "code": "bb",
+    "name": "Barbados",
+    "flag": true,
+    "capital": "Bridgetown",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "BLR",
+    "code": "by",
+    "name": "Bielorússia",
+    "flag": true,
+    "capital": "Minsk",
+    "continent": "Europa"
+  },
+  {
+    "id": "BEL",
+    "code": "be",
+    "name": "Bélgica",
+    "flag": true,
+    "capital": "Brussels",
+    "continent": "Europa"
+  },
+  {
+    "id": "BLZ",
+    "code": "bz",
+    "name": "Belize",
+    "flag": true,
+    "capital": "Belmopan",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "BEN",
+    "code": "bj",
+    "name": "Benin",
+    "flag": true,
+    "capital": "Porto-Novo",
+    "continent": "África"
+  },
+  {
+    "id": "BMU",
+    "code": "bm",
+    "name": "Bermudas",
+    "flag": true,
+    "capital": "Hamilton",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "BTN",
+    "code": "bt",
+    "name": "Butão",
+    "flag": true,
+    "capital": "Thimphu",
+    "continent": "Ásia"
+  },
+  {
+    "id": "BOL",
+    "code": "bo",
+    "name": "Bolívia",
+    "flag": true,
+    "capital": "Sucre",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "BIH",
+    "code": "ba",
+    "name": "Bósnia e Herzegovina",
+    "flag": true,
+    "capital": "Sarajevo",
+    "continent": "Europa"
+  },
+  {
+    "id": "BWA",
+    "code": "bw",
+    "name": "Botswana",
+    "flag": true,
+    "capital": "Gaborone",
+    "continent": "África"
+  },
+  {
+    "id": "BVT",
+    "code": "bv",
+    "name": "Ilha Bouvet",
+    "flag": false,
+    "capital": "",
+    "continent": "Antártida"
+  },
+  {
+    "id": "BRA",
+    "code": "br",
+    "name": "Brasil",
+    "flag": true,
+    "capital": "Brasília",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "IOT",
+    "code": "io",
+    "name": "Território Britânico do Oceano Índico",
+    "flag": true,
+    "capital": "Diego Garcia",
+    "continent": "Ásia"
+  },
+  {
+    "id": "VGB",
+    "code": "vg",
+    "name": "Ilhas Virgens",
+    "flag": true,
+    "capital": "Road Town",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "BRN",
+    "code": "bn",
+    "name": "Brunei",
+    "flag": true,
+    "capital": "Bandar Seri Begawan",
+    "continent": "Ásia"
+  },
+  {
+    "id": "BGR",
+    "code": "bg",
+    "name": "Bulgária",
+    "flag": true,
+    "capital": "Sofia",
+    "continent": "Europa"
+  },
+  {
+    "id": "BFA",
+    "code": "bf",
+    "name": "Burkina Faso",
+    "flag": true,
+    "capital": "Ouagadougou",
+    "continent": "África"
+  },
+  {
+    "id": "BDI",
+    "code": "bi",
+    "name": "Burundi",
+    "flag": true,
+    "capital": "Gitega",
+    "continent": "África"
+  },
+  {
+    "id": "CPV",
+    "code": "cv",
+    "name": "Cabo Verde",
+    "flag": true,
+    "capital": "Praia",
+    "continent": "África"
+  },
+  {
+    "id": "KHM",
+    "code": "kh",
+    "name": "Camboja",
+    "flag": true,
+    "capital": "Phnom Penh",
+    "continent": "Ásia"
+  },
+  {
+    "id": "CMR",
+    "code": "cm",
+    "name": "Camarões",
+    "flag": true,
+    "capital": "Yaoundé",
+    "continent": "África"
+  },
+  {
+    "id": "CAN",
+    "code": "ca",
+    "name": "Canadá",
+    "flag": true,
+    "capital": "Ottawa",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "BES",
+    "code": "bq",
+    "name": "Países Baixos Caribenhos",
+    "flag": true,
+    "capital": "Kralendijk",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "CYM",
+    "code": "ky",
+    "name": "Ilhas Caimão",
+    "flag": true,
+    "capital": "George Town",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "CAF",
+    "code": "cf",
+    "name": "República Centro-Africana",
+    "flag": true,
+    "capital": "Bangui",
+    "continent": "África"
+  },
+  {
+    "id": "TCD",
+    "code": "td",
+    "name": "Chade",
+    "flag": true,
+    "capital": "N'Djamena",
+    "continent": "África"
+  },
+  {
+    "id": "CHL",
+    "code": "cl",
+    "name": "Chile",
+    "flag": true,
+    "capital": "Santiago",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "CHN",
+    "code": "cn",
+    "name": "China",
+    "flag": true,
+    "capital": "Beijing",
+    "continent": "Ásia"
+  },
+  {
+    "id": "CXR",
+    "code": "cx",
+    "name": "Ilha do Natal",
+    "flag": true,
+    "capital": "Flying Fish Cove",
+    "continent": "Ásia"
+  },
+  {
+    "id": "CCK",
+    "code": "cc",
+    "name": "Ilhas Cocos (Keeling)",
+    "flag": true,
+    "capital": "West Island",
+    "continent": "Ásia"
+  },
+  {
+    "id": "COL",
+    "code": "co",
+    "name": "Colômbia",
+    "flag": true,
+    "capital": "Bogotá",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "COM",
+    "code": "km",
+    "name": "Comores",
+    "flag": true,
+    "capital": "Moroni",
+    "continent": "África"
+  },
+  {
+    "id": "COG",
+    "code": "cg",
+    "name": "Congo",
+    "flag": true,
+    "capital": "Brazzaville",
+    "continent": "África"
+  },
+  {
+    "id": "COK",
+    "code": "ck",
+    "name": "Ilhas Cook",
+    "flag": true,
+    "capital": "Avarua",
+    "continent": "Oceania"
+  },
+  {
+    "id": "CRI",
+    "code": "cr",
+    "name": "Costa Rica",
+    "flag": true,
+    "capital": "San José",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "HRV",
+    "code": "hr",
+    "name": "Croácia",
+    "flag": true,
+    "capital": "Zagreb",
+    "continent": "Europa"
+  },
+  {
+    "id": "CUB",
+    "code": "cu",
+    "name": "Cuba",
+    "flag": true,
+    "capital": "Havana",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "CUW",
+    "code": "cw",
+    "name": "ilha da Curação",
+    "flag": true,
+    "capital": "Willemstad",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "CYP",
+    "code": "cy",
+    "name": "Chipre",
+    "flag": true,
+    "capital": "Nicosia",
+    "continent": "Europa"
+  },
+  {
+    "id": "CZE",
+    "code": "cz",
+    "name": "Chéquia",
+    "flag": true,
+    "capital": "Prague",
+    "continent": "Europa"
+  },
+  {
+    "id": "DNK",
+    "code": "dk",
+    "name": "Dinamarca",
+    "flag": true,
+    "capital": "Copenhagen",
+    "continent": "Europa"
+  },
+  {
+    "id": "DJI",
+    "code": "dj",
+    "name": "Djibouti",
+    "flag": true,
+    "capital": "Djibouti",
+    "continent": "África"
+  },
+  {
+    "id": "DMA",
+    "code": "dm",
+    "name": "Dominica",
+    "flag": true,
+    "capital": "Roseau",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "DOM",
+    "code": "do",
+    "name": "República Dominicana",
+    "flag": true,
+    "capital": "Santo Domingo",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "COD",
+    "code": "cd",
+    "name": "República Democrática do Congo",
+    "flag": true,
+    "capital": "Kinshasa",
+    "continent": "África"
+  },
+  {
+    "id": "ECU",
+    "code": "ec",
+    "name": "Equador",
+    "flag": true,
+    "capital": "Quito",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "EGY",
+    "code": "eg",
+    "name": "Egito",
+    "flag": true,
+    "capital": "Cairo",
+    "continent": "África"
+  },
+  {
+    "id": "SLV",
+    "code": "sv",
+    "name": "El Salvador",
+    "flag": true,
+    "capital": "San Salvador",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "GNQ",
+    "code": "gq",
+    "name": "Guiné Equatorial",
+    "flag": true,
+    "capital": "Malabo",
+    "continent": "África"
+  },
+  {
+    "id": "ERI",
+    "code": "er",
+    "name": "Eritreia",
+    "flag": true,
+    "capital": "Asmara",
+    "continent": "África"
+  },
+  {
+    "id": "EST",
+    "code": "ee",
+    "name": "Estónia",
+    "flag": true,
+    "capital": "Tallinn",
+    "continent": "Europa"
+  },
+  {
+    "id": "SWZ",
+    "code": "sz",
+    "name": "Suazilândia",
+    "flag": true,
+    "capital": "Mbabane",
+    "continent": "África"
+  },
+  {
+    "id": "ETH",
+    "code": "et",
+    "name": "Etiópia",
+    "flag": true,
+    "capital": "Addis Ababa",
+    "continent": "África"
+  },
+  {
+    "id": "FLK",
+    "code": "fk",
+    "name": "Ilhas Malvinas",
+    "flag": true,
+    "capital": "Stanley",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "FRO",
+    "code": "fo",
+    "name": "Ilhas Faroé",
+    "flag": true,
+    "capital": "Tórshavn",
+    "continent": "Europa"
+  },
+  {
+    "id": "FJI",
+    "code": "fj",
+    "name": "Fiji",
+    "flag": true,
+    "capital": "Suva",
+    "continent": "Oceania"
+  },
+  {
+    "id": "FIN",
+    "code": "fi",
+    "name": "Finlândia",
+    "flag": true,
+    "capital": "Helsinki",
+    "continent": "Europa"
+  },
+  {
+    "id": "FRA",
+    "code": "fr",
+    "name": "França",
+    "flag": true,
+    "capital": "Paris",
+    "continent": "Europa"
+  },
+  {
+    "id": "GUF",
+    "code": "gf",
+    "name": "Guiana Francesa",
+    "flag": true,
+    "capital": "Cayenne",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "PYF",
+    "code": "pf",
+    "name": "Polinésia Francesa",
+    "flag": true,
+    "capital": "Papeetē",
+    "continent": "Oceania"
+  },
+  {
+    "id": "ATF",
+    "code": "tf",
+    "name": "Terras Austrais e Antárticas Francesas",
+    "flag": true,
+    "capital": "Port-aux-Français",
+    "continent": "Antártida"
+  },
+  {
+    "id": "GAB",
+    "code": "ga",
+    "name": "Gabão",
+    "flag": true,
+    "capital": "Libreville",
+    "continent": "África"
+  },
+  {
+    "id": "GMB",
+    "code": "gm",
+    "name": "Gâmbia",
+    "flag": true,
+    "capital": "Banjul",
+    "continent": "África"
+  },
+  {
+    "id": "GEO",
+    "code": "ge",
+    "name": "Geórgia",
+    "flag": true,
+    "capital": "Tbilisi",
+    "continent": "Ásia"
+  },
+  {
+    "id": "DEU",
+    "code": "de",
+    "name": "Alemanha",
+    "flag": true,
+    "capital": "Berlin",
+    "continent": "Europa"
+  },
+  {
+    "id": "GHA",
+    "code": "gh",
+    "name": "Gana",
+    "flag": true,
+    "capital": "Accra",
+    "continent": "África"
+  },
+  {
+    "id": "GIB",
+    "code": "gi",
+    "name": "Gibraltar",
+    "flag": true,
+    "capital": "Gibraltar",
+    "continent": "Europa"
+  },
+  {
+    "id": "GRC",
+    "code": "gr",
+    "name": "Grécia",
+    "flag": true,
+    "capital": "Athens",
+    "continent": "Europa"
+  },
+  {
+    "id": "GRL",
+    "code": "gl",
+    "name": "Gronelândia",
+    "flag": true,
+    "capital": "Nuuk",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "GRD",
+    "code": "gd",
+    "name": "Granada",
+    "flag": true,
+    "capital": "St. George's",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "GLP",
+    "code": "gp",
+    "name": "Guadalupe",
+    "flag": true,
+    "capital": "Basse-Terre",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "GUM",
+    "code": "gu",
+    "name": "Guam",
+    "flag": true,
+    "capital": "Hagåtña",
+    "continent": "Oceania"
+  },
+  {
+    "id": "GTM",
+    "code": "gt",
+    "name": "Guatemala",
+    "flag": true,
+    "capital": "Guatemala City",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "GGY",
+    "code": "gg",
+    "name": "Guernsey",
+    "flag": true,
+    "capital": "St. Peter Port",
+    "continent": "Europa"
+  },
+  {
+    "id": "GIN",
+    "code": "gn",
+    "name": "Guiné",
+    "flag": true,
+    "capital": "Conakry",
+    "continent": "África"
+  },
+  {
+    "id": "GNB",
+    "code": "gw",
+    "name": "Guiné-Bissau",
+    "flag": true,
+    "capital": "Bissau",
+    "continent": "África"
+  },
+  {
+    "id": "GUY",
+    "code": "gy",
+    "name": "Guiana",
+    "flag": true,
+    "capital": "Georgetown",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "HTI",
+    "code": "ht",
+    "name": "Haiti",
+    "flag": true,
+    "capital": "Port-au-Prince",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "HMD",
+    "code": "hm",
+    "name": "Ilha Heard e Ilhas McDonald",
+    "flag": false,
+    "capital": "",
+    "continent": "Antártida"
+  },
+  {
+    "id": "HND",
+    "code": "hn",
+    "name": "Honduras",
+    "flag": true,
+    "capital": "Tegucigalpa",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "HKG",
+    "code": "hk",
+    "name": "Hong Kong",
+    "flag": true,
+    "capital": "City of Victoria",
+    "continent": "Ásia"
+  },
+  {
+    "id": "HUN",
+    "code": "hu",
+    "name": "Hungria",
+    "flag": true,
+    "capital": "Budapest",
+    "continent": "Europa"
+  },
+  {
+    "id": "ISL",
+    "code": "is",
+    "name": "Islândia",
+    "flag": true,
+    "capital": "Reykjavik",
+    "continent": "Europa"
+  },
+  {
+    "id": "IND",
+    "code": "in",
+    "name": "Índia",
+    "flag": true,
+    "capital": "New Delhi",
+    "continent": "Ásia"
+  },
+  {
+    "id": "IDN",
+    "code": "id",
+    "name": "Indonésia",
+    "flag": true,
+    "capital": "Jakarta",
+    "continent": "Ásia"
+  },
+  {
+    "id": "IRN",
+    "code": "ir",
+    "name": "Irão",
+    "flag": true,
+    "capital": "Tehran",
+    "continent": "Ásia"
+  },
+  {
+    "id": "IRQ",
+    "code": "iq",
+    "name": "Iraque",
+    "flag": true,
+    "capital": "Baghdad",
+    "continent": "Ásia"
+  },
+  {
+    "id": "IRL",
+    "code": "ie",
+    "name": "Irlanda",
+    "flag": true,
+    "capital": "Dublin",
+    "continent": "Europa"
+  },
+  {
+    "id": "IMN",
+    "code": "im",
+    "name": "Ilha de Man",
+    "flag": true,
+    "capital": "Douglas",
+    "continent": "Europa"
+  },
+  {
+    "id": "ISR",
+    "code": "il",
+    "name": "Israel",
+    "flag": true,
+    "capital": "Jerusalem",
+    "continent": "Ásia"
+  },
+  {
+    "id": "ITA",
+    "code": "it",
+    "name": "Itália",
+    "flag": true,
+    "capital": "Rome",
+    "continent": "Europa"
+  },
+  {
+    "id": "CIV",
+    "code": "ci",
+    "name": "Costa do Marfim",
+    "flag": true,
+    "capital": "Yamoussoukro",
+    "continent": "África"
+  },
+  {
+    "id": "JAM",
+    "code": "jm",
+    "name": "Jamaica",
+    "flag": true,
+    "capital": "Kingston",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "JPN",
+    "code": "jp",
+    "name": "Japão",
+    "flag": true,
+    "capital": "Tokyo",
+    "continent": "Ásia"
+  },
+  {
+    "id": "JEY",
+    "code": "je",
+    "name": "Jersey",
+    "flag": true,
+    "capital": "Saint Helier",
+    "continent": "Europa"
+  },
+  {
+    "id": "JOR",
+    "code": "jo",
+    "name": "Jordânia",
+    "flag": true,
+    "capital": "Amman",
+    "continent": "Ásia"
+  },
+  {
+    "id": "KAZ",
+    "code": "kz",
+    "name": "Cazaquistão",
+    "flag": true,
+    "capital": "Astana",
+    "continent": "Ásia"
+  },
+  {
+    "id": "KEN",
+    "code": "ke",
+    "name": "Quénia",
+    "flag": true,
+    "capital": "Nairobi",
+    "continent": "África"
+  },
+  {
+    "id": "KIR",
+    "code": "ki",
+    "name": "Kiribati",
+    "flag": true,
+    "capital": "South Tarawa",
+    "continent": "Oceania"
+  },
+  {
+    "id": "UNK",
+    "code": "xk",
+    "name": "Kosovo",
+    "flag": true,
+    "capital": "Pristina",
+    "continent": "Europa"
+  },
+  {
+    "id": "KWT",
+    "code": "kw",
+    "name": "Kuwait",
+    "flag": true,
+    "capital": "Kuwait City",
+    "continent": "Ásia"
+  },
+  {
+    "id": "KGZ",
+    "code": "kg",
+    "name": "Quirguistão",
+    "flag": true,
+    "capital": "Bishkek",
+    "continent": "Ásia"
+  },
+  {
+    "id": "LAO",
+    "code": "la",
+    "name": "Laos",
+    "flag": true,
+    "capital": "Vientiane",
+    "continent": "Ásia"
+  },
+  {
+    "id": "LVA",
+    "code": "lv",
+    "name": "Letónia",
+    "flag": true,
+    "capital": "Riga",
+    "continent": "Europa"
+  },
+  {
+    "id": "LBN",
+    "code": "lb",
+    "name": "Líbano",
+    "flag": true,
+    "capital": "Beirut",
+    "continent": "Ásia"
+  },
+  {
+    "id": "LSO",
+    "code": "ls",
+    "name": "Lesoto",
+    "flag": true,
+    "capital": "Maseru",
+    "continent": "África"
+  },
+  {
+    "id": "LBR",
+    "code": "lr",
+    "name": "Libéria",
+    "flag": true,
+    "capital": "Monrovia",
+    "continent": "África"
+  },
+  {
+    "id": "LBY",
+    "code": "ly",
+    "name": "Líbia",
+    "flag": true,
+    "capital": "Tripoli",
+    "continent": "África"
+  },
+  {
+    "id": "LIE",
+    "code": "li",
+    "name": "Liechtenstein",
+    "flag": true,
+    "capital": "Vaduz",
+    "continent": "Europa"
+  },
+  {
+    "id": "LTU",
+    "code": "lt",
+    "name": "Lituânia",
+    "flag": true,
+    "capital": "Vilnius",
+    "continent": "Europa"
+  },
+  {
+    "id": "LUX",
+    "code": "lu",
+    "name": "Luxemburgo",
+    "flag": true,
+    "capital": "Luxembourg",
+    "continent": "Europa"
+  },
+  {
+    "id": "MAC",
+    "code": "mo",
+    "name": "Macau",
+    "flag": true,
+    "capital": "",
+    "continent": "Ásia"
+  },
+  {
+    "id": "MDG",
+    "code": "mg",
+    "name": "Madagáscar",
+    "flag": true,
+    "capital": "Antananarivo",
+    "continent": "África"
+  },
+  {
+    "id": "MWI",
+    "code": "mw",
+    "name": "Malawi",
+    "flag": true,
+    "capital": "Lilongwe",
+    "continent": "África"
+  },
+  {
+    "id": "MYS",
+    "code": "my",
+    "name": "Malásia",
+    "flag": true,
+    "capital": "Kuala Lumpur",
+    "continent": "Ásia"
+  },
+  {
+    "id": "MDV",
+    "code": "mv",
+    "name": "Maldivas",
+    "flag": true,
+    "capital": "Malé",
+    "continent": "Ásia"
+  },
+  {
+    "id": "MLI",
+    "code": "ml",
+    "name": "Mali",
+    "flag": true,
+    "capital": "Bamako",
+    "continent": "África"
+  },
+  {
+    "id": "MLT",
+    "code": "mt",
+    "name": "Malta",
+    "flag": true,
+    "capital": "Valletta",
+    "continent": "Europa"
+  },
+  {
+    "id": "MHL",
+    "code": "mh",
+    "name": "Ilhas Marshall",
+    "flag": true,
+    "capital": "Majuro",
+    "continent": "Oceania"
+  },
+  {
+    "id": "MTQ",
+    "code": "mq",
+    "name": "Martinica",
+    "flag": true,
+    "capital": "Fort-de-France",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "MRT",
+    "code": "mr",
+    "name": "Mauritânia",
+    "flag": true,
+    "capital": "Nouakchott",
+    "continent": "África"
+  },
+  {
+    "id": "MUS",
+    "code": "mu",
+    "name": "Maurício",
+    "flag": true,
+    "capital": "Port Louis",
+    "continent": "África"
+  },
+  {
+    "id": "MYT",
+    "code": "yt",
+    "name": "Mayotte",
+    "flag": true,
+    "capital": "Mamoudzou",
+    "continent": "África"
+  },
+  {
+    "id": "MEX",
+    "code": "mx",
+    "name": "México",
+    "flag": true,
+    "capital": "Mexico City",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "FSM",
+    "code": "fm",
+    "name": "Micronésia",
+    "flag": true,
+    "capital": "Palikir",
+    "continent": "Oceania"
+  },
+  {
+    "id": "MDA",
+    "code": "md",
+    "name": "Moldávia",
+    "flag": true,
+    "capital": "Chișinău",
+    "continent": "Europa"
+  },
+  {
+    "id": "MCO",
+    "code": "mc",
+    "name": "Mónaco",
+    "flag": true,
+    "capital": "Monaco",
+    "continent": "Europa"
+  },
+  {
+    "id": "MNG",
+    "code": "mn",
+    "name": "Mongólia",
+    "flag": true,
+    "capital": "Ulan Bator",
+    "continent": "Ásia"
+  },
+  {
+    "id": "MNE",
+    "code": "me",
+    "name": "Montenegro",
+    "flag": true,
+    "capital": "Podgorica",
+    "continent": "Europa"
+  },
+  {
+    "id": "MSR",
+    "code": "ms",
+    "name": "Montserrat",
+    "flag": true,
+    "capital": "Plymouth",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "MAR",
+    "code": "ma",
+    "name": "Marrocos",
+    "flag": true,
+    "capital": "Rabat",
+    "continent": "África"
+  },
+  {
+    "id": "MOZ",
+    "code": "mz",
+    "name": "Moçambique",
+    "flag": true,
+    "capital": "Maputo",
+    "continent": "África"
+  },
+  {
+    "id": "MMR",
+    "code": "mm",
+    "name": "Myanmar",
+    "flag": true,
+    "capital": "Naypyidaw",
+    "continent": "Ásia"
+  },
+  {
+    "id": "NAM",
+    "code": "na",
+    "name": "Namíbia",
+    "flag": true,
+    "capital": "Windhoek",
+    "continent": "África"
+  },
+  {
+    "id": "NRU",
+    "code": "nr",
+    "name": "Nauru",
+    "flag": true,
+    "capital": "Yaren",
+    "continent": "Oceania"
+  },
+  {
+    "id": "NPL",
+    "code": "np",
+    "name": "Nepal",
+    "flag": true,
+    "capital": "Kathmandu",
+    "continent": "Ásia"
+  },
+  {
+    "id": "NLD",
+    "code": "nl",
+    "name": "Holanda",
+    "flag": true,
+    "capital": "Amsterdam",
+    "continent": "Europa"
+  },
+  {
+    "id": "NCL",
+    "code": "nc",
+    "name": "Nova Caledónia",
+    "flag": true,
+    "capital": "Nouméa",
+    "continent": "Oceania"
+  },
+  {
+    "id": "NZL",
+    "code": "nz",
+    "name": "Nova Zelândia",
+    "flag": true,
+    "capital": "Wellington",
+    "continent": "Oceania"
+  },
+  {
+    "id": "NIC",
+    "code": "ni",
+    "name": "Nicarágua",
+    "flag": true,
+    "capital": "Managua",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "NER",
+    "code": "ne",
+    "name": "Níger",
+    "flag": true,
+    "capital": "Niamey",
+    "continent": "África"
+  },
+  {
+    "id": "NGA",
+    "code": "ng",
+    "name": "Nigéria",
+    "flag": true,
+    "capital": "Abuja",
+    "continent": "África"
+  },
+  {
+    "id": "NIU",
+    "code": "nu",
+    "name": "Niue",
+    "flag": true,
+    "capital": "Alofi",
+    "continent": "Oceania"
+  },
+  {
+    "id": "NFK",
+    "code": "nf",
+    "name": "Ilha Norfolk",
+    "flag": true,
+    "capital": "Kingston",
+    "continent": "Oceania"
+  },
+  {
+    "id": "PRK",
+    "code": "kp",
+    "name": "Coreia do Norte",
+    "flag": true,
+    "capital": "Pyongyang",
+    "continent": "Ásia"
+  },
+  {
+    "id": "MKD",
+    "code": "mk",
+    "name": "Macedónia do Norte",
+    "flag": true,
+    "capital": "Skopje",
+    "continent": "Europa"
+  },
+  {
+    "id": "MNP",
+    "code": "mp",
+    "name": "Marianas Setentrionais",
+    "flag": true,
+    "capital": "Saipan",
+    "continent": "Oceania"
+  },
+  {
+    "id": "NOR",
+    "code": "no",
+    "name": "Noruega",
+    "flag": true,
+    "capital": "Oslo",
+    "continent": "Europa"
+  },
+  {
+    "id": "OMN",
+    "code": "om",
+    "name": "Omã",
+    "flag": true,
+    "capital": "Muscat",
+    "continent": "Ásia"
+  },
+  {
+    "id": "PAK",
+    "code": "pk",
+    "name": "Paquistão",
+    "flag": true,
+    "capital": "Islamabad",
+    "continent": "Ásia"
+  },
+  {
+    "id": "PLW",
+    "code": "pw",
+    "name": "Palau",
+    "flag": true,
+    "capital": "Ngerulmud",
+    "continent": "Oceania"
+  },
+  {
+    "id": "PSE",
+    "code": "ps",
+    "name": "Palestina",
+    "flag": true,
+    "capital": "Ramallah",
+    "continent": "Ásia"
+  },
+  {
+    "id": "PAN",
+    "code": "pa",
+    "name": "Panamá",
+    "flag": true,
+    "capital": "Panama City",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "PNG",
+    "code": "pg",
+    "name": "Papua Nova Guiné",
+    "flag": true,
+    "capital": "Port Moresby",
+    "continent": "Oceania"
+  },
+  {
+    "id": "PRY",
+    "code": "py",
+    "name": "Paraguai",
+    "flag": true,
+    "capital": "Asunción",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "PER",
+    "code": "pe",
+    "name": "Perú",
+    "flag": true,
+    "capital": "Lima",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "PHL",
+    "code": "ph",
+    "name": "Filipinas",
+    "flag": true,
+    "capital": "Manila",
+    "continent": "Ásia"
+  },
+  {
+    "id": "PCN",
+    "code": "pn",
+    "name": "Ilhas Pitcairn",
+    "flag": true,
+    "capital": "Adamstown",
+    "continent": "Oceania"
+  },
+  {
+    "id": "POL",
+    "code": "pl",
+    "name": "Polónia",
+    "flag": true,
+    "capital": "Warsaw",
+    "continent": "Europa"
+  },
+  {
+    "id": "PRT",
+    "code": "pt",
+    "name": "Portugal",
+    "flag": true,
+    "capital": "Lisbon",
+    "continent": "Europa"
+  },
+  {
+    "id": "PRI",
+    "code": "pr",
+    "name": "Porto Rico",
+    "flag": true,
+    "capital": "San Juan",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "QAT",
+    "code": "qa",
+    "name": "Catar",
+    "flag": true,
+    "capital": "Doha",
+    "continent": "Ásia"
+  },
+  {
+    "id": "ROU",
+    "code": "ro",
+    "name": "Roménia",
+    "flag": true,
+    "capital": "Bucharest",
+    "continent": "Europa"
+  },
+  {
+    "id": "RUS",
+    "code": "ru",
+    "name": "Rússia",
+    "flag": true,
+    "capital": "Moscow",
+    "continent": "Europa"
+  },
+  {
+    "id": "RWA",
+    "code": "rw",
+    "name": "Ruanda",
+    "flag": true,
+    "capital": "Kigali",
+    "continent": "África"
+  },
+  {
+    "id": "REU",
+    "code": "re",
+    "name": "Reunião",
+    "flag": true,
+    "capital": "Saint-Denis",
+    "continent": "África"
+  },
+  {
+    "id": "BLM",
+    "code": "bl",
+    "name": "São Bartolomeu",
+    "flag": true,
+    "capital": "Gustavia",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "SHN",
+    "code": "sh",
+    "name": "Santa Helena, Ascensão e Tristão da Cunha",
+    "flag": true,
+    "capital": "Jamestown",
+    "continent": "África"
+  },
+  {
+    "id": "KNA",
+    "code": "kn",
+    "name": "São Cristóvão e Nevis",
+    "flag": true,
+    "capital": "Basseterre",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "LCA",
+    "code": "lc",
+    "name": "Santa Lúcia",
+    "flag": true,
+    "capital": "Castries",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "MAF",
+    "code": "mf",
+    "name": "São Martinho",
+    "flag": true,
+    "capital": "Marigot",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "SPM",
+    "code": "pm",
+    "name": "Saint-Pierre e Miquelon",
+    "flag": true,
+    "capital": "Saint-Pierre",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "VCT",
+    "code": "vc",
+    "name": "São Vincente e Granadinas",
+    "flag": true,
+    "capital": "Kingstown",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "WSM",
+    "code": "ws",
+    "name": "Samoa",
+    "flag": true,
+    "capital": "Apia",
+    "continent": "Oceania"
+  },
+  {
+    "id": "SMR",
+    "code": "sm",
+    "name": "San Marino",
+    "flag": true,
+    "capital": "City of San Marino",
+    "continent": "Europa"
+  },
+  {
+    "id": "SAU",
+    "code": "sa",
+    "name": "Arábia Saudita",
+    "flag": true,
+    "capital": "Riyadh",
+    "continent": "Ásia"
+  },
+  {
+    "id": "SEN",
+    "code": "sn",
+    "name": "Senegal",
+    "flag": true,
+    "capital": "Dakar",
+    "continent": "África"
+  },
+  {
+    "id": "SRB",
+    "code": "rs",
+    "name": "Sérvia",
+    "flag": true,
+    "capital": "Belgrade",
+    "continent": "Europa"
+  },
+  {
+    "id": "SYC",
+    "code": "sc",
+    "name": "Seicheles",
+    "flag": true,
+    "capital": "Victoria",
+    "continent": "África"
+  },
+  {
+    "id": "SLE",
+    "code": "sl",
+    "name": "Serra Leoa",
+    "flag": true,
+    "capital": "Freetown",
+    "continent": "África"
+  },
+  {
+    "id": "SGP",
+    "code": "sg",
+    "name": "Singapura",
+    "flag": true,
+    "capital": "Singapore",
+    "continent": "Ásia"
+  },
+  {
+    "id": "SXM",
+    "code": "sx",
+    "name": "São Martinho",
+    "flag": true,
+    "capital": "Philipsburg",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "SVK",
+    "code": "sk",
+    "name": "Eslováquia",
+    "flag": true,
+    "capital": "Bratislava",
+    "continent": "Europa"
+  },
+  {
+    "id": "SVN",
+    "code": "si",
+    "name": "Eslovénia",
+    "flag": true,
+    "capital": "Ljubljana",
+    "continent": "Europa"
+  },
+  {
+    "id": "SLB",
+    "code": "sb",
+    "name": "Ilhas Salomão",
+    "flag": true,
+    "capital": "Honiara",
+    "continent": "Oceania"
+  },
+  {
+    "id": "SOM",
+    "code": "so",
+    "name": "Somália",
+    "flag": true,
+    "capital": "Mogadishu",
+    "continent": "África"
+  },
+  {
+    "id": "ZAF",
+    "code": "za",
+    "name": "África do Sul",
+    "flag": true,
+    "capital": "Pretoria",
+    "continent": "África"
+  },
+  {
+    "id": "SGS",
+    "code": "gs",
+    "name": "Ilhas Geórgia do Sul e Sandwich do Sul",
+    "flag": true,
+    "capital": "King Edward Point",
+    "continent": "Antártida"
+  },
+  {
+    "id": "KOR",
+    "code": "kr",
+    "name": "Coreia do Sul",
+    "flag": true,
+    "capital": "Seoul",
+    "continent": "Ásia"
+  },
+  {
+    "id": "SSD",
+    "code": "ss",
+    "name": "Sudão do Sul",
+    "flag": true,
+    "capital": "Juba",
+    "continent": "África"
+  },
+  {
+    "id": "ESP",
+    "code": "es",
+    "name": "Espanha",
+    "flag": true,
+    "capital": "Madrid",
+    "continent": "Europa"
+  },
+  {
+    "id": "LKA",
+    "code": "lk",
+    "name": "Sri Lanka",
+    "flag": true,
+    "capital": "Sri Jayawardenepura Kotte",
+    "continent": "Ásia"
+  },
+  {
+    "id": "SDN",
+    "code": "sd",
+    "name": "Sudão",
+    "flag": true,
+    "capital": "Khartoum",
+    "continent": "África"
+  },
+  {
+    "id": "SUR",
+    "code": "sr",
+    "name": "Suriname",
+    "flag": true,
+    "capital": "Paramaribo",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "SJM",
+    "code": "sj",
+    "name": "Ilhas Svalbard e Jan Mayen",
+    "flag": false,
+    "capital": "Longyearbyen",
+    "continent": "Europa"
+  },
+  {
+    "id": "SWE",
+    "code": "se",
+    "name": "Suécia",
+    "flag": true,
+    "capital": "Stockholm",
+    "continent": "Europa"
+  },
+  {
+    "id": "CHE",
+    "code": "ch",
+    "name": "Suíça",
+    "flag": true,
+    "capital": "Bern",
+    "continent": "Europa"
+  },
+  {
+    "id": "SYR",
+    "code": "sy",
+    "name": "Síria",
+    "flag": true,
+    "capital": "Damascus",
+    "continent": "Ásia"
+  },
+  {
+    "id": "STP",
+    "code": "st",
+    "name": "São Tomé e Príncipe",
+    "flag": true,
+    "capital": "São Tomé",
+    "continent": "África"
+  },
+  {
+    "id": "TWN",
+    "code": "tw",
+    "name": "Ilha Formosa",
+    "flag": true,
+    "capital": "Taipei",
+    "continent": "Ásia"
+  },
+  {
+    "id": "TJK",
+    "code": "tj",
+    "name": "Tajiquistão",
+    "flag": true,
+    "capital": "Dushanbe",
+    "continent": "Ásia"
+  },
+  {
+    "id": "TZA",
+    "code": "tz",
+    "name": "Tanzânia",
+    "flag": true,
+    "capital": "Dodoma",
+    "continent": "África"
+  },
+  {
+    "id": "THA",
+    "code": "th",
+    "name": "Tailândia",
+    "flag": true,
+    "capital": "Bangkok",
+    "continent": "Ásia"
+  },
+  {
+    "id": "TLS",
+    "code": "tl",
+    "name": "Timor-Leste",
+    "flag": true,
+    "capital": "Dili",
+    "continent": "Oceania"
+  },
+  {
+    "id": "TGO",
+    "code": "tg",
+    "name": "Togo",
+    "flag": true,
+    "capital": "Lomé",
+    "continent": "África"
+  },
+  {
+    "id": "TKL",
+    "code": "tk",
+    "name": "Tokelau",
+    "flag": true,
+    "capital": "Fakaofo",
+    "continent": "Oceania"
+  },
+  {
+    "id": "TON",
+    "code": "to",
+    "name": "Tonga",
+    "flag": true,
+    "capital": "Nuku'alofa",
+    "continent": "Oceania"
+  },
+  {
+    "id": "TTO",
+    "code": "tt",
+    "name": "Trinidade e Tobago",
+    "flag": true,
+    "capital": "Port of Spain",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "TUN",
+    "code": "tn",
+    "name": "Tunísia",
+    "flag": true,
+    "capital": "Tunis",
+    "continent": "África"
+  },
+  {
+    "id": "TUR",
+    "code": "tr",
+    "name": "Turquia",
+    "flag": true,
+    "capital": "Ankara",
+    "continent": "Europa"
+  },
+  {
+    "id": "TKM",
+    "code": "tm",
+    "name": "Turquemenistão",
+    "flag": true,
+    "capital": "Ashgabat",
+    "continent": "Ásia"
+  },
+  {
+    "id": "TCA",
+    "code": "tc",
+    "name": "Ilhas Turks e Caicos",
+    "flag": true,
+    "capital": "Cockburn Town",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "TUV",
+    "code": "tv",
+    "name": "Tuvalu",
+    "flag": true,
+    "capital": "Funafuti",
+    "continent": "Oceania"
+  },
+  {
+    "id": "UGA",
+    "code": "ug",
+    "name": "Uganda",
+    "flag": true,
+    "capital": "Kampala",
+    "continent": "África"
+  },
+  {
+    "id": "UKR",
+    "code": "ua",
+    "name": "Ucrânia",
+    "flag": true,
+    "capital": "Kyiv",
+    "continent": "Europa"
+  },
+  {
+    "id": "ARE",
+    "code": "ae",
+    "name": "Emirados Árabes Unidos",
+    "flag": true,
+    "capital": "Abu Dhabi",
+    "continent": "Ásia"
+  },
+  {
+    "id": "GBR",
+    "code": "gb",
+    "name": "Reino Unido",
+    "flag": true,
+    "capital": "London",
+    "continent": "Europa"
+  },
+  {
+    "id": "USA",
+    "code": "us",
+    "name": "Estados Unidos",
+    "flag": true,
+    "capital": "Washington, D.C.",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "UMI",
+    "code": "um",
+    "name": "Ilhas Menores Distantes dos Estados Unidos",
+    "flag": false,
+    "capital": "",
+    "continent": "Oceania"
+  },
+  {
+    "id": "VIR",
+    "code": "vi",
+    "name": "Ilhas Virgens dos Estados Unidos",
+    "flag": true,
+    "capital": "Charlotte Amalie",
+    "continent": "América do Norte"
+  },
+  {
+    "id": "URY",
+    "code": "uy",
+    "name": "Uruguai",
+    "flag": true,
+    "capital": "Montevideo",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "UZB",
+    "code": "uz",
+    "name": "Uzbequistão",
+    "flag": true,
+    "capital": "Tashkent",
+    "continent": "Ásia"
+  },
+  {
+    "id": "VUT",
+    "code": "vu",
+    "name": "Vanuatu",
+    "flag": true,
+    "capital": "Port Vila",
+    "continent": "Oceania"
+  },
+  {
+    "id": "VAT",
+    "code": "va",
+    "name": "Cidade do Vaticano",
+    "flag": true,
+    "capital": "Vatican City",
+    "continent": "Europa"
+  },
+  {
+    "id": "VEN",
+    "code": "ve",
+    "name": "Venezuela",
+    "flag": true,
+    "capital": "Caracas",
+    "continent": "América do Sul"
+  },
+  {
+    "id": "VNM",
+    "code": "vn",
+    "name": "Vietname",
+    "flag": true,
+    "capital": "Hanoi",
+    "continent": "Ásia"
+  },
+  {
+    "id": "WLF",
+    "code": "wf",
+    "name": "Wallis e Futuna",
+    "flag": true,
+    "capital": "Mata-Utu",
+    "continent": "Oceania"
+  },
+  {
+    "id": "ESH",
+    "code": "eh",
+    "name": "Saara Ocidental",
+    "flag": true,
+    "capital": "El Aaiún",
+    "continent": "África"
+  },
+  {
+    "id": "YEM",
+    "code": "ye",
+    "name": "Iémen",
+    "flag": true,
+    "capital": "Sana'a",
+    "continent": "Ásia"
+  },
+  {
+    "id": "ZMB",
+    "code": "zm",
+    "name": "Zâmbia",
+    "flag": true,
+    "capital": "Lusaka",
+    "continent": "África"
+  },
+  {
+    "id": "ZWE",
+    "code": "zw",
+    "name": "Zimbabwe",
+    "flag": true,
+    "capital": "Harare",
+    "continent": "África"
+  },
+  {
+    "id": "ALA",
+    "code": "ax",
+    "name": "Alândia",
+    "flag": true,
+    "capital": "Mariehamn",
+    "continent": "Europa"
+  }
+]
