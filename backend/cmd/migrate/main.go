@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"log"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -202,7 +201,7 @@ func (mm *MigrationManager) Close() {
 
 func loadDSN() (string, error) {
 	if err := godotenv.Load(); err != nil {
-		log.Println("Aviso: .env não encontrado, usando variáveis de ambiente")
+		fmt.Fprintln(os.Stderr, "Aviso: .env não encontrado, usando variáveis de ambiente")
 	}
 
 	if dsn := strings.TrimSpace(os.Getenv("DATABASE_URL")); dsn != "" {
@@ -253,7 +252,7 @@ func printUsage() {
 
 func main() {
 	if err := run(); err != nil {
-		log.Printf("Erro: %v", err)
+		fmt.Fprintf(os.Stderr, "Erro: %v\n", err)
 		os.Exit(1)
 	}
 }

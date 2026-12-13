@@ -1,0 +1,36 @@
+# Isolated, disposable database and cache; no game data or public ports.
+services:
+  test-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: geobingo_test
+      POSTGRES_PASSWORD: geobingo_test
+      POSTGRES_DB: geobingo_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U geobingo_test -d geobingo_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+  test-redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+  tests:
+    build:
+      context: ./backend
+      target: builder
+    command: ["go", "test", "-count=1", "./..."]
+    environment:
+      TEST_DATABASE_URL: postgres://geobingo_test:geobingo_test@test-db:5432/geobingo_test?sslmode=disable
+      TEST_REDIS_ADDR: test-redis:6379
+    depends_on:
+      test-db:
+        condition: service_healthy
+      test-redis:
+        condition: service_healthy

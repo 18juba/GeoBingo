@@ -31,8 +31,12 @@ services:
     restart: always
     env_file:
       - .env
+    environment:
+      BOARD_DIFFICULTY: ${BOARD_DIFFICULTY:-any}
     ports:
       - "8080:8080"
+    expose:
+      - "9090"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/health/ready"]
       interval: 30s
@@ -52,11 +56,34 @@ services:
     env_file:
       - .env
     command: ["./geobingo-worker"]
+    environment:
+      GAME_THEMES: ${GAME_THEMES:-geography,football_brasileirao,football_conmebol}
+      BOARD_DIFFICULTY: ${BOARD_DIFFICULTY:-any}
+    expose:
+      - "9091"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9091/health/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_started
+
+  admin:
+    build: ./backend
+    profiles: ["tools"]
+    env_file:
+      - .env
+    command: ["./geobingo-admin", "-command=audit", "-theme=geography"]
+    volumes:
+      - ./backend/examples:/app/examples:ro
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   postgres_data:

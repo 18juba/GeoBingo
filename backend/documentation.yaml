@@ -7,12 +7,18 @@ meta:
   modified: 1787513725690
   description: ""
 collection:
+  - url: "{{ _.host }}/themes/{{ _.theme }}/entities"
+    name: Opções de resposta (países ou clubes)
+    method: GET
+    meta:
+      id: req_football_entities_catalog
+      description: "Altere theme para football_brasileirao ou football_conmebol; use um id retornado como answer_id."
   - url: "{{ _.host }}/health/live"
-    name: Health live
+    name: Liveness
     meta:
       id: req_fc79aa44d8214301a06489e4677cdd2a
       created: 1787513729905
-      modified: 1787513780713
+      modified: 1791063711143
       isPrivate: false
       description: ""
       sortKey: -1787513729905
@@ -26,11 +32,11 @@ collection:
         store: true
       rebuildPath: true
   - url: "{{ _.host }}/health/ready"
-    name: Health ready
+    name: Readiness
     meta:
       id: req_fc79aa44d8214301a06489e4677cdd2b
       created: 1787513730000
-      modified: 1787513780713
+      modified: 1791063714410
       isPrivate: false
       description: ""
       sortKey: -1787513730000
@@ -43,38 +49,20 @@ collection:
         send: true
         store: true
       rebuildPath: true
-  - name: Board
+  - name: Tabuleiros
     meta:
       id: fld_4bc3513a466649399b3c9d1a38d4c04a
       created: 1787513783837
-      modified: 1787513783837
-      sortKey: -1787513783837
+      modified: 1791063718063
+      sortKey: -893756864952.5
       description: ""
     children:
-      - url: "{{ _.host }}/boards/geography/today"
-        name: Today
-        meta:
-          id: req_42ede0cb627348bab98b761d9ca8ba47
-          created: 1787513788086
-          modified: 1787513802644
-          isPrivate: false
-          description: ""
-          sortKey: -1787513788086
-        method: GET
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{ _.host }}/boards/geography/dates"
-        name: Available dates
+      - url: "{{ _.host }}/themes/{{ _.theme }}/daily/dates"
+        name: Tabuleiros disponíveis
         meta:
           id: req_4e0c5a4f7d2a4e4d9b6f4c6e1a2b3c4d
           created: 1787513789000
-          modified: 1787513789000
+          modified: 1791063729198
           isPrivate: false
           description: ""
           sortKey: -1787513789000
@@ -87,12 +75,12 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.host }}/boards/geography/2026-08-23"
-        name: By date
+      - url: "{{ _.host }}/themes/{{ _.theme }}/daily/2026-08-23"
+        name: Tabuleiro por data
         meta:
           id: req_ccf7860e251349c086bd1d6648951d92
           created: 1787513805392
-          modified: 1787514104558
+          modified: 1791063687888
           isPrivate: false
           description: ""
           sortKey: -1787513805392
@@ -105,23 +93,49 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.host }}/boards/geography/2026-08-23/guesses"
-        name: Guess
+      - url: "{{ _.host }}/themes/{{ _.theme }}/daily/today"
+        name: Tabuleiro de hoje
         meta:
-          id: req_b33f50959629408db693fa786e56def7
-          created: 1787513848639
-          modified: 1787514061643
+          id: req_f4d2e1e0de714964bdeb79f57fb03f38
+          created: 1791063303029
+          modified: 1791063699322
           isPrivate: false
           description: ""
-          sortKey: -1787513848639
+          sortKey: -1787513788900
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Sessões de jogo
+    meta:
+      id: fld_f3a54f257664429d829fc9e091a67185
+      created: 1791063303029
+      modified: 1791063738449
+      sortKey: 0
+      description: ""
+    children:
+      - url: "{{ _.host }}/sessions/{{ _.session_id }}/guesses"
+        name: Palpite da sessão
+        meta:
+          id: req_8dc15b72006c404e9a755032a1734ef1
+          created: 1791063303029
+          modified: 1791065154522
+          isPrivate: false
+          description: ""
+          sortKey: -726567999174.4688
         method: POST
         body:
           mimeType: application/json
           text: |-
             {
-              "row": 2,
-              "column": 2,
-              "country_id": "BRA"
+              "row":2,
+              "column":2,
+              "answer_id":"{{ _.answer_id }}"
             }
         headers:
           - name: Content-Type
@@ -134,29 +148,170 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.host }}/boards/geography/2026-08-23/validate"
-        name: Validate board
+      - url: "{{ _.host }}/sessions/{{ _.session_id }}"
+        name: Progresso da sessão
         meta:
-          id: req_5f1d7a3b9c2e4f6a8b0d1e3c5a7f9b2d
-          created: 1787513850000
-          modified: 1787513850000
+          id: req_a0d46ec8b3ee40ce80b919d4abfd958d
+          created: 1791063303029
+          modified: 1791064937126
           isPrivate: false
           description: ""
-          sortKey: -1787513850000
+          sortKey: -670678153084.125
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.host }}/themes/{{ _.theme }}/sessions"
+        name: Criar sessão de treino
+        meta:
+          id: req_bf9ea63c12dd4492a0590b112d4f1b4c
+          created: 1791063303029
+          modified: 1791065061515
+          isPrivate: false
+          description: ""
+          sortKey: -782457845264.8125
         method: POST
         body:
           mimeType: application/json
           text: |-
             {
-              "matrix": [
-                ["BRA", "FRA", "JPN"],
-                ["ARG", "DEU", "AUS"],
-                ["CHL", "CAN", "EGY"]
-              ]
+              "modality":"practice",
+              "difficulty":"medium"
             }
         headers:
           - name: Content-Type
             value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.host }}/themes/{{ _.theme }}/sessions"
+        name: Criar sessão para tabuleiro de hoje
+        meta:
+          id: req_bfacf1bbd1924a4eb86ff74a5f8c02fd
+          created: 1791063303029
+          modified: 1791065068019
+          isPrivate: false
+          description: ""
+          sortKey: -1341356306168.25
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "modality":"daily"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.host }}/themes/{{ _.theme }}/sessions"
+        name: Criar sessão para tabuleiro passado
+        meta:
+          id: req_ace509fb0db64b34aa9eac6b449d9eed
+          created: 1791063540214
+          modified: 1791064922407
+          isPrivate: false
+          description: ""
+          sortKey: -894237537445.5
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "modality": "daily",
+              "date": "2026-10-03"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.host }}/sessions/{{ _.session_id }}/result"
+        name: Declarar nome em uma sessão
+        meta:
+          id: req_ff41fa84629647aa8cce507a690291a2
+          created: 1791064626171
+          modified: 1791065072481
+          isPrivate: false
+          description: ""
+          sortKey: -1791064626171
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "player_name":"Lucas"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.host }}/sessions/{{ _.session_id }}/result"
+        name: Sessão
+        meta:
+          id: req_b36a6e2b4dde445f9f092ee8ed5959f1
+          created: 1791064680307
+          modified: 1791064943811
+          isPrivate: false
+          description: ""
+          sortKey: -698623076129.2969
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Jogos
+    meta:
+      id: fld_380c9b3ccda74409ad14f55e200a4b57
+      created: 1791064970882
+      modified: 1791064972791
+      sortKey: -1340635297428.75
+      description: ""
+    children:
+      - url: "{{ _.host }}/themes/{{ _.theme }}/daily/today/leaderboard"
+        name: Ranking do dia
+        meta:
+          id: req_aa07be133dbf4ce5b34f4a4185414d34
+          created: 1791064714867
+          modified: 1791064975518
+          isPrivate: false
+          description: ""
+          sortKey: -1791064975454
+        method: GET
         settings:
           renderRequestBody: true
           encodeUrl: true
@@ -176,7 +331,11 @@ environments:
   meta:
     id: env_71c44d102b70a207761fdb611982356a333899da
     created: 1787513673794
-    modified: 1787513740950
+    modified: 1791063978360
     isPrivate: false
   data:
     host: http://localhost:8080
+    # geography | football_brasileirao | football_conmebol
+    theme: geography
+    answer_id: BRA
+    session_id: 1cc91eba244ee173da914157a661abed6d86d876240bcfc9fc27ad65ebe34684

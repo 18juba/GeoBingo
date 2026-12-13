@@ -16,13 +16,18 @@ async function startGame(name: string) {
   >
     <h1 class="sr-only">GeoBingo</h1>
     <div
-      class="flex items-center justify-center gap-[95px] w-[min(1180px,calc(100%_-_80px))] min-h-dvh mx-auto pb-[13px]
+      class="flex items-center justify-between gap-[95px] w-[min(1180px,calc(100%_-_80px))] min-h-dvh mx-auto pb-[13px]
         max-[900px]:flex-col max-[900px]:justify-center max-[900px]:gap-[35px] max-[900px]:pb-[44px] max-[900px]:w-[min(620px,calc(100%_-_40px))]
         max-[480px]:w-[calc(100%_-_28px)] max-[480px]:gap-[22px]"
     >
       <section
+<<<<<<< HEAD
         :aria-label="t('Menu principal')"
         class="flex flex-col items-start w-[470px] -translate-y-[9px]
+=======
+        aria-label="Menu principal"
+        class="flex flex-col items-center justify-center w-[470px] -translate-y-[9px]
+>>>>>>> 8fc581c4ee68cdc4f75de0de370b5c5520226504
           max-[900px]:items-center max-[900px]:w-full max-[900px]:translate-y-0"
       >
         <img

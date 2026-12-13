@@ -5,7 +5,6 @@ withDefaults(defineProps<{
   /** Variação de destaque, mantendo o mesmo hover dos demais itens. */
   primary?: boolean
 }>(), {
-  primary: false,
 })
 </script>
 
@@ -22,10 +21,7 @@ withDefaults(defineProps<{
       before:bg-[linear-gradient(90deg,transparent_0%,transparent_45%,rgba(255,255,255,.05)_70%,rgba(255,255,255,.12)_100%)]
       before:origin-right before:scale-x-0 before:transition-transform before:duration-500 before:ease-out
       hover:before:scale-x-100 focus-visible:before:scale-x-100
-      max-[480px]:min-h-[54px] max-[480px]:text-[24px]"
-    :class="primary
-      ? 'justify-start pl-[150px] text-[#efedf2] max-[480px]:pl-[70px]'
-      : 'justify-center px-6 text-[#c5c4c9]'"
+      max-[480px]:min-h-[54px] max-[480px]:text-[24px] justify-center px-6 text-[#c5c4c9]"
   >
     <span class="relative z-10"><slot /></span>
 

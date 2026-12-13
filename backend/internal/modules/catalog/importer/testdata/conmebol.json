@@ -1,0 +1,701 @@
+{
+  "metadata": {
+    "schema_version": 1,
+    "source": "OpenFootball / south-america",
+    "source_license": "CC0-1.0",
+    "start_year": 2020,
+    "end_year": 2021,
+    "victory_rule": "finished_match_score_including_extra_time_excluding_shootout",
+    "administrative_results_count_as_win": false,
+    "time_basis": "Horários locais como informados na fonte; sem conversão de fuso",
+    "sources": [
+      {
+        "file": "2020_copal.txt",
+        "sha256": "af794a19f688c78a9c16be00848bf8d6b39fcf03947457ef35367aa8b6721eb6",
+        "url": "https://github.com/openfootball/south-america/blob/master/copa-libertadores/2020_copal.txt",
+        "declared_teams": 4,
+        "declared_matches": 10
+      },
+      {
+        "file": "2020_copas.txt",
+        "sha256": "49dde8148587d30294363f8af27d38d57ebb0de563b576f1b5ca5d1206d2e96b",
+        "url": "https://github.com/openfootball/south-america/blob/master/copa-libertadores/2020_copas.txt",
+        "declared_teams": 4,
+        "declared_matches": 3
+      }
+    ],
+    "dataset_version": "f39d337e8661db4a0c3173c9744ff9027875490fbb12ef9f346c9e4e8875426c"
+  },
+  "clubs": [
+    {
+      "id": "boca-juniors-arg",
+      "name": "Boca Juniors",
+      "country": "ARG",
+      "aliases": [
+        "Boca Juniors",
+        "CA Boca Juniors"
+      ]
+    },
+    {
+      "id": "flamengo-rj",
+      "name": "Flamengo",
+      "aliases": [
+        "Flamengo RJ",
+        "CR Flamengo"
+      ],
+      "country": "BRA"
+    },
+    {
+      "id": "palmeiras-sp",
+      "name": "Palmeiras",
+      "aliases": [
+        "Palmeiras",
+        "SE Palmeiras"
+      ],
+      "country": "BRA"
+    },
+    {
+      "id": "river-plate-arg",
+      "name": "River Plate",
+      "country": "ARG",
+      "aliases": [
+        "CA River Plate",
+        "River Plate"
+      ]
+    }
+  ],
+  "seasons": [
+    {
+      "year": 2020,
+      "competition": "libertadores",
+      "coverage": "partial",
+      "source_file": "2020_copal.txt",
+      "matches": 10,
+      "teams": 4,
+      "unknown_participant_matches": 1,
+      "review_matches": 0,
+      "finished": 7,
+      "awarded": 1,
+      "pending": 2,
+      "postponed": 0,
+      "cancelled": 0,
+      "schedule_complete": false,
+      "results_complete": false,
+      "warnings": [
+        "Resultados/participantes incompletos na fonte; não indica campeonato em andamento",
+        "Resultados administrativos preservados e excluídos das vitórias do jogo"
+      ]
+    },
+    {
+      "year": 2020,
+      "competition": "sudamericana",
+      "coverage": "partial",
+      "source_file": "2020_copas.txt",
+      "matches": 3,
+      "teams": 4,
+      "unknown_participant_matches": 0,
+      "review_matches": 1,
+      "finished": 2,
+      "awarded": 0,
+      "pending": 0,
+      "postponed": 0,
+      "cancelled": 1,
+      "schedule_complete": true,
+      "results_complete": false,
+      "warnings": [
+        "Partidas canceladas preservadas; não implicam vitória ou campeão",
+        "1 partidas exigem revisão; excluídas das vitórias do jogo"
+      ]
+    },
+    {
+      "year": 2021,
+      "competition": "libertadores",
+      "coverage": "missing",
+      "source_file": null,
+      "matches": 0,
+      "teams": 0,
+      "unknown_participant_matches": 0,
+      "review_matches": 0,
+      "finished": 0,
+      "awarded": 0,
+      "pending": 0,
+      "postponed": 0,
+      "cancelled": 0,
+      "schedule_complete": false,
+      "results_complete": false,
+      "warnings": [
+        "Arquivo não fornecido"
+      ]
+    },
+    {
+      "year": 2021,
+      "competition": "sudamericana",
+      "coverage": "missing",
+      "source_file": null,
+      "matches": 0,
+      "teams": 0,
+      "unknown_participant_matches": 0,
+      "review_matches": 0,
+      "finished": 0,
+      "awarded": 0,
+      "pending": 0,
+      "postponed": 0,
+      "cancelled": 0,
+      "schedule_complete": false,
+      "results_complete": false,
+      "warnings": [
+        "Arquivo não fornecido"
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "season": 2020,
+      "competition": "libertadores",
+      "stage": {
+        "key": "final",
+        "kind": "knockout",
+        "label": "Final",
+        "group": null,
+        "round": null,
+        "matchday": null
+      },
+      "date": "2021-01-30",
+      "time": null,
+      "status": "finished",
+      "score": {
+        "full_time": {
+          "home": 1,
+          "away": 1
+        },
+        "half_time": null,
+        "regulation_time": {
+          "home": 1,
+          "away": 1
+        },
+        "after_extra_time": null,
+        "penalties": {
+          "home": 5,
+          "away": 4
+        }
+      },
+      "source": {
+        "file": "2020_copal.txt",
+        "line": 23,
+        "text": " Boca Juniors (ARG) v Palmeiras (BRA) 5-4 pen. (1-1)"
+      },
+      "home_club_id": "boca-juniors-arg",
+      "home_placeholder": null,
+      "away_club_id": "palmeiras-sp",
+      "away_placeholder": null,
+      "id": "conmebol-libertadores-2020:final:boca-juniors-arg:palmeiras-sp",
+      "winner_club_id": null,
+      "penalty_winner_club_id": "boca-juniors-arg",
+      "quality_issues": [],
+      "counts_as_win": false
+    },
+    {
+      "season": 2020,
+      "competition": "libertadores",
+      "stage": {
+        "key": "final",
+        "kind": "knockout",
+        "label": "Final",
+        "group": null,
+        "round": null,
+        "matchday": null
+      },
+      "date": "2021-01-30",
+      "time": null,
+      "status": "pending",
+      "score": {
+        "full_time": null,
+        "half_time": null,
+        "regulation_time": null,
+        "after_extra_time": null,
+        "penalties": null
+      },
+      "source": {
+        "file": "2020_copal.txt",
+        "line": 24,
+        "text": " N.N. v N.N."
+      },
+      "home_club_id": null,
+      "home_placeholder": "N.N.",
+      "away_club_id": null,
+      "away_placeholder": "N.N.",
+      "id": "conmebol-libertadores-2020:final:unresolved-001",
+      "winner_club_id": null,
+      "penalty_winner_club_id": null,
+      "quality_issues": [],
+      "counts_as_win": false
+    },
+    {
+      "season": 2020,
+      "competition": "libertadores",
+      "stage": {
+        "key": "group-a",
+        "kind": "group",
+        "label": "Group A",
+        "group": "A",
+        "round": null,
+        "matchday": null
+      },
+      "date": "2020-03-03",
+      "time": null,
+      "status": "finished",
+      "score": {
+        "full_time": {
+          "home": 0,
+          "away": 0
+        },
+        "half_time": null,
+        "regulation_time": {
+          "home": 0,
+          "away": 0
+        },
+        "after_extra_time": null,
+        "penalties": null
+      },
+      "source": {
+        "file": "2020_copal.txt",
+        "line": 8,
+        "text": " Boca Juniors (ARG) v Palmeiras (BRA) 0-0"
+      },
+      "home_club_id": "boca-juniors-arg",
+      "home_placeholder": null,
+      "away_club_id": "palmeiras-sp",
+      "away_placeholder": null,
+      "id": "conmebol-libertadores-2020:group-a:boca-juniors-arg:palmeiras-sp",
+      "winner_club_id": null,
+      "penalty_winner_club_id": null,
+      "quality_issues": [],
+      "counts_as_win": false
+    },
+    {
+      "season": 2020,
+      "competition": "libertadores",
+      "stage": {
+        "key": "group-a",
+        "kind": "group",
+        "label": "Group A",
+        "group": "A",
+        "round": null,
+        "matchday": null
+      },
+      "date": "2020-03-03",
+      "time": null,
+      "status": "finished",
+      "score": {
+        "full_time": {
+          "home": 1,
+          "away": 0
+        },
+        "half_time": null,
+        "regulation_time": {
+          "home": 1,
+          "away": 0
+        },
+        "after_extra_time": null,
+        "penalties": null
+      },
+      "source": {
+        "file": "2020_copal.txt",
+        "line": 6,
+        "text": " Flamengo RJ (BRA) v River Plate (ARG) 1-0"
+      },
+      "home_club_id": "flamengo-rj",
+      "home_placeholder": null,
+      "away_club_id": "river-plate-arg",
+      "away_placeholder": null,
+      "id": "conmebol-libertadores-2020:group-a:flamengo-rj:river-plate-arg",
+      "winner_club_id": "flamengo-rj",
+      "penalty_winner_club_id": null,
+      "quality_issues": [],
+      "counts_as_win": true
+    },
+    {
+      "season": 2020,
+      "competition": "libertadores",
+      "stage": {
+        "key": "group-a",
+        "kind": "group",
+        "label": "Group A",
+        "group": "A",
+        "round": null,
+        "matchday": null
+      },
+      "date": "2020-03-03",
+      "time": null,
+      "status": "pending",
+      "score": {
+        "full_time": null,
+        "half_time": null,
+        "regulation_time": null,
+        "after_extra_time": null,
+        "penalties": null
+      },
+      "source": {
+        "file": "2020_copal.txt",
+        "line": 9,
+        "text": " Palmeiras (BRA) v Boca Juniors (ARG)"
+      },
+      "home_club_id": "palmeiras-sp",
+      "home_placeholder": null,
+      "away_club_id": "boca-juniors-arg",
+      "away_placeholder": null,
+      "id": "conmebol-libertadores-2020:group-a:palmeiras-sp:boca-juniors-arg",
+      "winner_club_id": null,
+      "penalty_winner_club_id": null,
+      "quality_issues": [],
+      "counts_as_win": false
+    },
+    {
+      "season": 2020,
+      "competition": "libertadores",
+      "stage": {
+        "key": "group-a",
+        "kind": "group",
+        "label": "Group A",
+        "group": "A",
+        "round": null,
+        "matchday": null
+      },
+      "date": "2020-03-03",
+      "time": null,
+      "status": "finished",
+      "score": {
+        "full_time": {
+          "home": 0,
+          "away": 2
+        },
+        "half_time": null,
+        "regulation_time": {
+          "home": 0,
+          "away": 2
+        },
+        "after_extra_time": null,
+        "penalties": null
+      },
+      "source": {
+        "file": "2020_copal.txt",
+        "line": 7,
+        "text": " River Plate (ARG) v Flamengo RJ (BRA) 0-2"
+      },
+      "home_club_id": "river-plate-arg",
+      "home_placeholder": null,
+      "away_club_id": "flamengo-rj",
+      "away_placeholder": null,
+      "id": "conmebol-libertadores-2020:group-a:river-plate-arg:flamengo-rj",
+      "winner_club_id": "flamengo-rj",
+      "penalty_winner_club_id": null,
+      "quality_issues": [],
+      "counts_as_win": true
+    },
+    {
+      "season": 2020,
+      "competition": "libertadores",
+      "stage": {
+        "key": "quarterfinals",
+        "kind": "knockout",
+        "label": "Quarterfinals",
+        "group": null,
+        "round": null,
+        "matchday": null
+      },
+      "date": "2020-12-01",
+      "time": null,
+      "status": "finished",
+      "score": {
+        "full_time": {
+          "home": 2,
+          "away": 0
+        },
+        "half_time": null,
+        "regulation_time": {
+          "home": 2,
+          "away": 0
+        },
+        "after_extra_time": null,
+        "penalties": null
+      },
+      "source": {
+        "file": "2020_copal.txt",
+        "line": 12,
+        "text": " Flamengo RJ (BRA) v River Plate (ARG) 2-0"
+      },
+      "home_club_id": "flamengo-rj",
+      "home_placeholder": null,
+      "away_club_id": "river-plate-arg",
+      "away_placeholder": null,
+      "id": "conmebol-libertadores-2020:quarterfinals:flamengo-rj:river-plate-arg",
+      "winner_club_id": "flamengo-rj",
+      "penalty_winner_club_id": null,
+      "quality_issues": [],
+      "counts_as_win": true
+    },
+    {
+      "season": 2020,
+      "competition": "libertadores",
+      "stage": {
+        "key": "quarterfinals",
+        "kind": "knockout",
+        "label": "Quarterfinals",
+        "group": null,
+        "round": null,
+        "matchday": null
+      },
+      "date": "2020-12-08",
+      "time": null,
+      "status": "finished",
+      "score": {
+        "full_time": {
+          "home": 3,
+          "away": 0
+        },
+        "half_time": null,
+        "regulation_time": {
+          "home": 3,
+          "away": 0
+        },
+        "after_extra_time": null,
+        "penalties": null
+      },
+      "source": {
+        "file": "2020_copal.txt",
+        "line": 14,
+        "text": " River Plate (ARG) v Flamengo RJ (BRA) 3-0"
+      },
+      "home_club_id": "river-plate-arg",
+      "home_placeholder": null,
+      "away_club_id": "flamengo-rj",
+      "away_placeholder": null,
+      "id": "conmebol-libertadores-2020:quarterfinals:river-plate-arg:flamengo-rj",
+      "winner_club_id": "river-plate-arg",
+      "penalty_winner_club_id": null,
+      "quality_issues": [],
+      "counts_as_win": true
+    },
+    {
+      "season": 2020,
+      "competition": "libertadores",
+      "stage": {
+        "key": "round-of-16",
+        "kind": "knockout",
+        "label": "Round of 16",
+        "group": null,
+        "round": null,
+        "matchday": null
+      },
+      "date": "2020-12-09",
+      "time": null,
+      "status": "awarded",
+      "score": {
+        "full_time": {
+          "home": 3,
+          "away": 0
+        },
+        "half_time": null,
+        "regulation_time": {
+          "home": 3,
+          "away": 0
+        },
+        "after_extra_time": null,
+        "penalties": null
+      },
+      "source": {
+        "file": "2020_copal.txt",
+        "line": 17,
+        "text": " Boca Juniors (ARG) v River Plate (ARG) 3-0 [awarded]"
+      },
+      "home_club_id": "boca-juniors-arg",
+      "home_placeholder": null,
+      "away_club_id": "river-plate-arg",
+      "away_placeholder": null,
+      "id": "conmebol-libertadores-2020:round-of-16:boca-juniors-arg:river-plate-arg",
+      "winner_club_id": "boca-juniors-arg",
+      "penalty_winner_club_id": null,
+      "quality_issues": [],
+      "counts_as_win": false
+    },
+    {
+      "season": 2020,
+      "competition": "libertadores",
+      "stage": {
+        "key": "semifinals",
+        "kind": "knockout",
+        "label": "Semifinals",
+        "group": null,
+        "round": null,
+        "matchday": null
+      },
+      "date": "2021-01-05",
+      "time": null,
+      "status": "finished",
+      "score": {
+        "full_time": {
+          "home": 2,
+          "away": 1
+        },
+        "half_time": {
+          "home": 0,
+          "away": 0
+        },
+        "regulation_time": {
+          "home": 1,
+          "away": 1
+        },
+        "after_extra_time": {
+          "home": 2,
+          "away": 1
+        },
+        "penalties": null
+      },
+      "source": {
+        "file": "2020_copal.txt",
+        "line": 20,
+        "text": " Palmeiras (BRA) v Boca Juniors (ARG) 2-1 a.e.t. (1-1, 0-0)"
+      },
+      "home_club_id": "palmeiras-sp",
+      "home_placeholder": null,
+      "away_club_id": "boca-juniors-arg",
+      "away_placeholder": null,
+      "id": "conmebol-libertadores-2020:semifinals:palmeiras-sp:boca-juniors-arg",
+      "winner_club_id": "palmeiras-sp",
+      "penalty_winner_club_id": null,
+      "quality_issues": [],
+      "counts_as_win": true
+    },
+    {
+      "season": 2020,
+      "competition": "sudamericana",
+      "stage": {
+        "key": "group-a",
+        "kind": "group",
+        "label": "Group A",
+        "group": "A",
+        "round": null,
+        "matchday": null
+      },
+      "date": "2020-03-03",
+      "time": null,
+      "status": "finished",
+      "score": {
+        "full_time": {
+          "home": 0,
+          "away": 1
+        },
+        "half_time": null,
+        "regulation_time": {
+          "home": 0,
+          "away": 1
+        },
+        "after_extra_time": null,
+        "penalties": null
+      },
+      "source": {
+        "file": "2020_copas.txt",
+        "line": 6,
+        "text": " Boca Juniors (ARG) v Flamengo RJ (BRA) 0-1"
+      },
+      "home_club_id": "boca-juniors-arg",
+      "home_placeholder": null,
+      "away_club_id": "flamengo-rj",
+      "away_placeholder": null,
+      "id": "conmebol-sudamericana-2020:group-a:boca-juniors-arg:flamengo-rj",
+      "winner_club_id": "flamengo-rj",
+      "penalty_winner_club_id": null,
+      "quality_issues": [],
+      "counts_as_win": true
+    },
+    {
+      "season": 2020,
+      "competition": "sudamericana",
+      "stage": {
+        "key": "round-of-16",
+        "kind": "knockout",
+        "label": "Round of 16",
+        "group": null,
+        "round": null,
+        "matchday": null
+      },
+      "date": "2020-11-24",
+      "time": null,
+      "status": "finished",
+      "score": {
+        "full_time": {
+          "home": 5,
+          "away": 4
+        },
+        "half_time": {
+          "home": 2,
+          "away": 1
+        },
+        "regulation_time": {
+          "home": 2,
+          "away": 1
+        },
+        "after_extra_time": {
+          "home": 5,
+          "away": 4
+        },
+        "penalties": {
+          "home": 5,
+          "away": 4
+        }
+      },
+      "source": {
+        "file": "2020_copas.txt",
+        "line": 9,
+        "text": " Flamengo RJ (BRA) v Boca Juniors (ARG) 5-4 pen. 5-4 a.e.t. (2-1, 2-1)"
+      },
+      "home_club_id": "flamengo-rj",
+      "home_placeholder": null,
+      "away_club_id": "boca-juniors-arg",
+      "away_placeholder": null,
+      "id": "conmebol-sudamericana-2020:round-of-16:flamengo-rj:boca-juniors-arg",
+      "winner_club_id": "flamengo-rj",
+      "penalty_winner_club_id": "flamengo-rj",
+      "quality_issues": [
+        "Prorrogação repete o placar dos pênaltis; confirmar na fonte"
+      ],
+      "counts_as_win": false
+    },
+    {
+      "season": 2020,
+      "competition": "sudamericana",
+      "stage": {
+        "key": "semifinals",
+        "kind": "knockout",
+        "label": "Semifinals",
+        "group": null,
+        "round": null,
+        "matchday": null
+      },
+      "date": "2021-01-05",
+      "time": null,
+      "status": "cancelled",
+      "score": {
+        "full_time": null,
+        "half_time": null,
+        "regulation_time": null,
+        "after_extra_time": null,
+        "penalties": null
+      },
+      "source": {
+        "file": "2020_copas.txt",
+        "line": 12,
+        "text": " River Plate (ARG) v Palmeiras (BRA) [cancelled]"
+      },
+      "home_club_id": "river-plate-arg",
+      "home_placeholder": null,
+      "away_club_id": "palmeiras-sp",
+      "away_placeholder": null,
+      "id": "conmebol-sudamericana-2020:semifinals:river-plate-arg:palmeiras-sp",
+      "winner_club_id": null,
+      "penalty_winner_club_id": null,
+      "quality_issues": [],
+      "counts_as_win": false
+    }
+  ]
+}

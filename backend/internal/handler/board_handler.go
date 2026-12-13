@@ -4,16 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
-	"io"
 	"net/http"
 
 	"GeoBingo/internal/models"
-	"GeoBingo/internal/repository"
-	"GeoBingo/internal/service"
+	"GeoBingo/internal/modules/boards"
 )
-
-const maxJSONBodyBytes = 4 << 10
 
 type boardService interface {
 	GetTodayBoard(context.Context, string) (*models.DailyBoard, error)
@@ -23,46 +18,42 @@ type boardService interface {
 	CheckFullBoard(context.Context, string, string, models.BoardSubmission) (models.BoardValidationResult, error)
 }
 
-type BoardHandler struct {
-	service boardService
-}
+type BoardHandler struct{ service boardService }
 
 type cellErrorResponse struct {
 	Row    int `json:"row"`
 	Column int `json:"column"`
 }
 
-type invalidBoardCountryResponse struct {
+type invalidBoardAnswerResponse struct {
 	Error string            `json:"error"`
 	Cell  cellErrorResponse `json:"cell"`
 }
 
-func NewBoardHandler(boardService boardService) *BoardHandler {
-	return &BoardHandler{service: boardService}
-}
+func NewBoardHandler(service boardService) *BoardHandler { return &BoardHandler{service: service} }
 
 func (h *BoardHandler) Today(w http.ResponseWriter, r *http.Request) {
-	board, err := h.service.GetTodayBoard(r.Context(), r.PathValue("game_mode"))
+	board, err := h.service.GetTodayBoard(r.Context(), r.PathValue("theme"))
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, board)
 }
 
 func (h *BoardHandler) ByDate(w http.ResponseWriter, r *http.Request) {
-	board, err := h.service.GetBoardByDate(r.Context(), r.PathValue("game_mode"), r.PathValue("date"))
+	board, err := h.service.GetBoardByDate(r.Context(), r.PathValue("theme"), r.PathValue("date"))
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, board)
 }
 
 func (h *BoardHandler) AvailableDates(w http.ResponseWriter, r *http.Request) {
-	dates, err := h.service.GetAvailableBoardDates(r.Context(), r.PathValue("game_mode"))
+	dates, err := h.service.GetAvailableBoardDates(r.Context(), r.PathValue("theme"))
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, dates)
@@ -83,47 +74,12 @@ func (h *BoardHandler) Guesses(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := h.service.CheckGuess(r.Context(), r.PathValue("game_mode"), r.PathValue("date"), guess)
+	result, err := h.service.CheckGuess(r.Context(), r.PathValue("theme"), r.PathValue("date"), guess)
 	if err != nil {
-		writeServiceError(w, err)
+		writeServiceError(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, result)
-}
-
-func ensureSingleJSONValue(decoder *json.Decoder) error {
-	var extra any
-	err := decoder.Decode(&extra)
-	if errors.Is(err, io.EOF) {
-		return nil
-	}
-	if err == nil {
-		return errors.New("valor JSON adicional")
-	}
-	return err
-}
-
-func requestBodyErrorMessage(err error, fallback string) string {
-	var maxBytesError *http.MaxBytesError
-	if errors.As(err, &maxBytesError) {
-		return fmt.Sprintf("o corpo da requisição excede o limite de %d bytes", maxJSONBodyBytes)
-	}
-	return fallback
-}
-
-func writeServiceError(w http.ResponseWriter, err error) {
-	switch {
-	case errors.Is(err, service.ErrInvalidDate),
-		errors.Is(err, service.ErrInvalidCell),
-		errors.Is(err, service.ErrInvalidCountry),
-		errors.Is(err, service.ErrInvalidGameMode):
-		writeError(w, http.StatusBadRequest, err.Error())
-	case errors.Is(err, repository.ErrBoardNotFound),
-		errors.Is(err, repository.ErrCountryNotFound):
-		writeError(w, http.StatusNotFound, err.Error())
-	default:
-		writeError(w, http.StatusInternalServerError, "erro interno do servidor")
-	}
 }
 
 func (h *BoardHandler) ValidateBoard(w http.ResponseWriter, r *http.Request) {
@@ -143,38 +99,21 @@ func (h *BoardHandler) ValidateBoard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := h.service.CheckFullBoard(r.Context(), r.PathValue("game_mode"), date, submission)
+	result, err := h.service.CheckFullBoard(r.Context(), r.PathValue("theme"), date, submission)
 	if err != nil {
-		var invalidCountryError *service.InvalidBoardCountryError
-		if errors.As(err, &invalidCountryError) {
-			writeJSON(w, http.StatusBadRequest, invalidBoardCountryResponse{
-				Error: invalidCountryError.Error(),
+		var invalidAnswerError *boards.InvalidBoardAnswerError
+		if errors.As(err, &invalidAnswerError) {
+			writeJSON(w, http.StatusBadRequest, invalidBoardAnswerResponse{
+				Error: invalidAnswerError.Error(),
 				Cell: cellErrorResponse{
-					Row: invalidCountryError.Row, Column: invalidCountryError.Column,
+					Row: invalidAnswerError.Row, Column: invalidAnswerError.Column,
 				},
 			})
 			return
 		}
 
-		if errors.Is(err, repository.ErrBoardNotFound) {
-			http.Error(w, `{"error": "tabuleiro não encontrado para esta data"}`, http.StatusNotFound)
-			return
-		}
-
-		if errors.Is(err, service.ErrInvalidDate) ||
-			errors.Is(err, service.ErrInvalidCountry) ||
-			errors.Is(err, service.ErrInvalidMatrix) ||
-			errors.Is(err, service.ErrInvalidGameMode) {
-			http.Error(w, fmt.Sprintf(`{"error": "%s"}`, err.Error()), http.StatusBadRequest)
-			return
-		}
-
-		http.Error(w, `{"error": "erro interno no servidor"}`, http.StatusInternalServerError)
+		writeServiceError(w, r, err)
 		return
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(result); err != nil {
-		http.Error(w, `{"error": "erro interno no servidor"}`, http.StatusInternalServerError)
-	}
+	writeJSON(w, http.StatusOK, result)
 }

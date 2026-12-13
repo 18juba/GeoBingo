@@ -1,0 +1,2188 @@
+[
+  {
+    "id": "12-de-octubre-de-itaugua-par",
+    "name": "12 de Octubre de Itauguá",
+    "country": "PAR",
+    "aliases": [
+      "12 de Octubre de Itauguá"
+    ]
+  },
+  {
+    "id": "2-de-mayo-par",
+    "name": "2 de Mayo",
+    "country": "PAR",
+    "aliases": [
+      "2 de Mayo"
+    ]
+  },
+  {
+    "id": "9-de-octubre-ecu",
+    "name": "9 de Octubre",
+    "country": "ECU",
+    "aliases": [
+      "9 de Octubre"
+    ]
+  },
+  {
+    "id": "abc-rn",
+    "name": "ABC",
+    "aliases": [
+      "ABC RN"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "academia-puerto-cabello-ven",
+    "name": "Academia Puerto Cabello",
+    "country": "VEN",
+    "aliases": [
+      "Academia Puerto Cabello"
+    ]
+  },
+  {
+    "id": "ad-tarma-per",
+    "name": "AD Tarma",
+    "country": "PER",
+    "aliases": [
+      "AD Tarma"
+    ]
+  },
+  {
+    "id": "aguilas-doradas-col",
+    "name": "Águilas Doradas",
+    "country": "COL",
+    "aliases": [
+      "Itagüi Ditaires",
+      "Rionegro Águilas",
+      "Águilas Doradas",
+      "Águilas Pereira"
+    ]
+  },
+  {
+    "id": "alianza-fc-col",
+    "name": "Alianza FC",
+    "country": "COL",
+    "aliases": [
+      "Alianza FC"
+    ]
+  },
+  {
+    "id": "alianza-lima-per",
+    "name": "Alianza Lima",
+    "country": "PER",
+    "aliases": [
+      "Alianza Lima",
+      "Club Alianza Lima"
+    ]
+  },
+  {
+    "id": "always-ready-bol",
+    "name": "Always Ready",
+    "country": "BOL",
+    "aliases": [
+      "Always Ready",
+      "Club Always Ready"
+    ]
+  },
+  {
+    "id": "amazonas-am",
+    "name": "Amazonas",
+    "aliases": [
+      "Amazonas FC AM"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "america-de-cali-col",
+    "name": "América de Cali",
+    "country": "COL",
+    "aliases": [
+      "América de Cali"
+    ]
+  },
+  {
+    "id": "america-mg",
+    "name": "América-MG",
+    "aliases": [
+      "América MG",
+      "América Mineiro"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "antofagasta-chi",
+    "name": "Antofagasta",
+    "country": "CHI",
+    "aliases": [
+      "Antofagasta"
+    ]
+  },
+  {
+    "id": "aragua-fc-ven",
+    "name": "Aragua FC",
+    "country": "VEN",
+    "aliases": [
+      "Aragua FC"
+    ]
+  },
+  {
+    "id": "argentinos-juniors-arg",
+    "name": "Argentinos Juniors",
+    "country": "ARG",
+    "aliases": [
+      "AA Argentinos Juniors",
+      "Argentinos Juniors"
+    ]
+  },
+  {
+    "id": "arsenal-de-sarandi-arg",
+    "name": "Arsenal de Sarandí",
+    "country": "ARG",
+    "aliases": [
+      "Arsenal de Sarandí"
+    ]
+  },
+  {
+    "id": "athletic-mg",
+    "name": "Athletic",
+    "aliases": [
+      "Athletic MG"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "athletico-pr",
+    "name": "Athletico-PR",
+    "aliases": [
+      "Athletico Paranaense",
+      "CA Paranaense"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "atlas-guadalajara-mex",
+    "name": "Atlas Guadalajara",
+    "country": "MEX",
+    "aliases": [
+      "Atlas Guadalajara"
+    ]
+  },
+  {
+    "id": "atletico-go",
+    "name": "Atlético-GO",
+    "aliases": [
+      "Atlético Goianiense",
+      "AC Goianiense"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "atletico-grau-per",
+    "name": "Atlético Grau",
+    "country": "PER",
+    "aliases": [
+      "Atlético Grau"
+    ]
+  },
+  {
+    "id": "atletico-junior-col",
+    "name": "Atlético Junior",
+    "country": "COL",
+    "aliases": [
+      "Atlético Junior",
+      "CDP Junior FC"
+    ]
+  },
+  {
+    "id": "atletico-mg",
+    "name": "Atlético-MG",
+    "aliases": [
+      "Atlético Mineiro",
+      "CA Mineiro"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "atletico-nacional-col",
+    "name": "Atlético Nacional",
+    "country": "COL",
+    "aliases": [
+      "Atlético Nacional",
+      "CDC Atlético Nacional"
+    ]
+  },
+  {
+    "id": "atletico-palmaflor-bol",
+    "name": "Atlético Palmaflor",
+    "country": "BOL",
+    "aliases": [
+      "Atlético Palmaflor"
+    ]
+  },
+  {
+    "id": "atletico-tucuman-arg",
+    "name": "Atlético Tucumán",
+    "country": "ARG",
+    "aliases": [
+      "Atlético Tucumán"
+    ]
+  },
+  {
+    "id": "atletico-venezuela-ven",
+    "name": "Atlético Venezuela",
+    "country": "VEN",
+    "aliases": [
+      "Atlético Venezuela"
+    ]
+  },
+  {
+    "id": "aucas-ecu",
+    "name": "Aucas",
+    "country": "ECU",
+    "aliases": [
+      "Aucas",
+      "SD Aucas"
+    ]
+  },
+  {
+    "id": "audax-italiano-chi",
+    "name": "Audax Italiano",
+    "country": "CHI",
+    "aliases": [
+      "Audax Italiano"
+    ]
+  },
+  {
+    "id": "avai-sc",
+    "name": "Avaí",
+    "aliases": [
+      "Avaí SC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "ayacucho-fc-per",
+    "name": "Ayacucho FC",
+    "country": "PER",
+    "aliases": [
+      "Ayacucho FC",
+      "Inti Gas"
+    ]
+  },
+  {
+    "id": "bahia-ba",
+    "name": "Bahia",
+    "aliases": [
+      "Bahia BA",
+      "EC Bahia"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "banfield-arg",
+    "name": "Banfield",
+    "country": "ARG",
+    "aliases": [
+      "Banfield"
+    ]
+  },
+  {
+    "id": "barcelona-ecu",
+    "name": "Barcelona",
+    "country": "ECU",
+    "aliases": [
+      "Barcelona",
+      "Barcelona SC"
+    ]
+  },
+  {
+    "id": "belgrano-de-cordoba-arg",
+    "name": "Belgrano de Córdoba",
+    "country": "ARG",
+    "aliases": [
+      "Belgrano de Córdoba"
+    ]
+  },
+  {
+    "id": "blooming-bol",
+    "name": "Blooming",
+    "country": "BOL",
+    "aliases": [
+      "Blooming",
+      "CD Blooming"
+    ]
+  },
+  {
+    "id": "boa-esporte-mg",
+    "name": "Boa Esporte",
+    "aliases": [
+      "Boa Esporte MG"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "boca-juniors-arg",
+    "name": "Boca Juniors",
+    "country": "ARG",
+    "aliases": [
+      "Boca Juniors",
+      "CA Boca Juniors"
+    ]
+  },
+  {
+    "id": "bolivar-bol",
+    "name": "Bolívar",
+    "country": "BOL",
+    "aliases": [
+      "Bolívar",
+      "Club Bolívar"
+    ]
+  },
+  {
+    "id": "boston-river-uru",
+    "name": "Boston River",
+    "country": "URU",
+    "aliases": [
+      "Boston River",
+      "CA Boston River"
+    ]
+  },
+  {
+    "id": "botafogo-rj",
+    "name": "Botafogo-RJ",
+    "aliases": [
+      "Botafogo RJ",
+      "Botafogo FR"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "botafogo-sp",
+    "name": "Botafogo-SP",
+    "aliases": [
+      "Botafogo SP"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "bragantino-sp",
+    "name": "Red Bull Bragantino",
+    "aliases": [
+      "CA Bragantino",
+      "RB Bragantino",
+      "Red Bull Bragantino"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "brasil-pelotas-rs",
+    "name": "Brasil de Pelotas",
+    "aliases": [
+      "Brasil de Pelotas RS"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "brasilia-df",
+    "name": "Brasília",
+    "country": "BRA",
+    "aliases": [
+      "Brasília FC DF"
+    ]
+  },
+  {
+    "id": "brusque-sc",
+    "name": "Brusque",
+    "aliases": [
+      "Brusque SC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "bucaramanga-col",
+    "name": "Bucaramanga",
+    "country": "COL",
+    "aliases": [
+      "Bucaramanga",
+      "CA Bucaramanga"
+    ]
+  },
+  {
+    "id": "carabobo-fc-ven",
+    "name": "Carabobo FC",
+    "country": "VEN",
+    "aliases": [
+      "Carabobo FC"
+    ]
+  },
+  {
+    "id": "caracas-fc-ven",
+    "name": "Caracas FC",
+    "country": "VEN",
+    "aliases": [
+      "Caracas FC"
+    ]
+  },
+  {
+    "id": "ceara-ce",
+    "name": "Ceará",
+    "aliases": [
+      "Ceará CE",
+      "Ceará SC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "central-cordoba-arg",
+    "name": "Central Córdoba",
+    "country": "ARG",
+    "aliases": [
+      "CA Central Córdoba",
+      "Central Córdoba"
+    ]
+  },
+  {
+    "id": "cerro-largo-uru",
+    "name": "Cerro Largo",
+    "country": "URU",
+    "aliases": [
+      "Cerro Largo"
+    ]
+  },
+  {
+    "id": "cerro-porteno-par",
+    "name": "Cerro Porteño",
+    "country": "PAR",
+    "aliases": [
+      "Cerro Porteño",
+      "Club Cerro Porteño"
+    ]
+  },
+  {
+    "id": "cerro-uru",
+    "name": "Cerro",
+    "country": "URU",
+    "aliases": [
+      "CA Cerro",
+      "Cerro"
+    ]
+  },
+  {
+    "id": "chapecoense-sc",
+    "name": "Chapecoense",
+    "aliases": [
+      "Chapecoense",
+      "Chapecoense AF"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "cienciano-per",
+    "name": "Cienciano",
+    "country": "PER",
+    "aliases": [
+      "Cienciano"
+    ]
+  },
+  {
+    "id": "club-aurora-bol",
+    "name": "Club Aurora",
+    "country": "BOL",
+    "aliases": [
+      "Club Aurora"
+    ]
+  },
+  {
+    "id": "club-leon-mex",
+    "name": "Club León",
+    "country": "MEX",
+    "aliases": [
+      "Club León"
+    ]
+  },
+  {
+    "id": "club-nacional-par",
+    "name": "Club Nacional",
+    "country": "PAR",
+    "aliases": [
+      "Club Nacional"
+    ]
+  },
+  {
+    "id": "club-san-jose-bol",
+    "name": "Club San José",
+    "country": "BOL",
+    "aliases": [
+      "Club San José"
+    ]
+  },
+  {
+    "id": "club-tijuana-mex",
+    "name": "Club Tijuana",
+    "country": "MEX",
+    "aliases": [
+      "Club Tijuana"
+    ]
+  },
+  {
+    "id": "cobreloa-chi",
+    "name": "Cobreloa",
+    "country": "CHI",
+    "aliases": [
+      "Cobreloa"
+    ]
+  },
+  {
+    "id": "cobresal-chi",
+    "name": "Cobresal",
+    "country": "CHI",
+    "aliases": [
+      "CD Cobresal",
+      "Cobresal"
+    ]
+  },
+  {
+    "id": "colo-colo-chi",
+    "name": "Colo-Colo",
+    "country": "CHI",
+    "aliases": [
+      "CSD Colo-Colo",
+      "Colo-Colo"
+    ]
+  },
+  {
+    "id": "colon-de-santa-fe-arg",
+    "name": "Colón de Santa Fe",
+    "country": "ARG",
+    "aliases": [
+      "Colón de Santa Fe"
+    ]
+  },
+  {
+    "id": "comerciantes-unidos-per",
+    "name": "Comerciantes Unidos",
+    "country": "PER",
+    "aliases": [
+      "Comerciantes Unidos"
+    ]
+  },
+  {
+    "id": "confianca-se",
+    "name": "Confiança",
+    "aliases": [
+      "Confiança SE"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "coquimbo-unido-chi",
+    "name": "Coquimbo Unido",
+    "country": "CHI",
+    "aliases": [
+      "CD Coquimbo Unido",
+      "Coquimbo Unido"
+    ]
+  },
+  {
+    "id": "corinthians-sp",
+    "name": "Corinthians",
+    "aliases": [
+      "Corinthians SP",
+      "SC Corinthians Paulista"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "coritiba-pr",
+    "name": "Coritiba",
+    "aliases": [
+      "Coritiba PR",
+      "Coritiba FBC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "crb-al",
+    "name": "CRB",
+    "aliases": [
+      "CR Brasil AL"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "criciuma-sc",
+    "name": "Criciúma",
+    "aliases": [
+      "Criciúma SC",
+      "Criciúma EC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "cruz-azul-mex",
+    "name": "Cruz Azul",
+    "country": "MEX",
+    "aliases": [
+      "Cruz Azul"
+    ]
+  },
+  {
+    "id": "cruzeiro-mg",
+    "name": "Cruzeiro",
+    "aliases": [
+      "Cruzeiro",
+      "Cruzeiro EC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "csa-al",
+    "name": "CSA",
+    "aliases": [
+      "CSA AL"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "cuiaba-mt",
+    "name": "Cuiabá",
+    "aliases": [
+      "Cuiabá MT",
+      "Cuiabá EC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "curico-unido-chi",
+    "name": "Curicó Unido",
+    "country": "CHI",
+    "aliases": [
+      "CDP Curicó Unido",
+      "Curicó Unido"
+    ]
+  },
+  {
+    "id": "cusco-fc-per",
+    "name": "Cusco FC",
+    "country": "PER",
+    "aliases": [
+      "Cusco FC",
+      "Real Garcilaso"
+    ]
+  },
+  {
+    "id": "danubio-uru",
+    "name": "Danubio",
+    "country": "URU",
+    "aliases": [
+      "Danubio"
+    ]
+  },
+  {
+    "id": "defensa-y-justicia-arg",
+    "name": "Defensa y Justicia",
+    "country": "ARG",
+    "aliases": [
+      "Defensa y Justicia"
+    ]
+  },
+  {
+    "id": "defensor-sporting-uru",
+    "name": "Defensor Sporting",
+    "country": "URU",
+    "aliases": [
+      "Defensor SC",
+      "Defensor Sporting"
+    ]
+  },
+  {
+    "id": "delfin-sc-ecu",
+    "name": "Delfín SC",
+    "country": "ECU",
+    "aliases": [
+      "Delfín SC"
+    ]
+  },
+  {
+    "id": "deportes-iquique-chi",
+    "name": "Deportes Iquique",
+    "country": "CHI",
+    "aliases": [
+      "CD Iquique",
+      "Deportes Iquique"
+    ]
+  },
+  {
+    "id": "deportes-temuco-chi",
+    "name": "Deportes Temuco",
+    "country": "CHI",
+    "aliases": [
+      "Deportes Temuco"
+    ]
+  },
+  {
+    "id": "deportes-tolima-col",
+    "name": "Deportes Tolima",
+    "country": "COL",
+    "aliases": [
+      "CD Tolima",
+      "Deportes Tolima"
+    ]
+  },
+  {
+    "id": "deportivo-anzoategui-ven",
+    "name": "Deportivo Anzoátegui",
+    "country": "VEN",
+    "aliases": [
+      "Deportivo Anzoátegui"
+    ]
+  },
+  {
+    "id": "deportivo-binacional-per",
+    "name": "Deportivo Binacional",
+    "country": "PER",
+    "aliases": [
+      "Deportivo Binacional"
+    ]
+  },
+  {
+    "id": "deportivo-cali-col",
+    "name": "Deportivo Cali",
+    "country": "COL",
+    "aliases": [
+      "Deportivo Cali"
+    ]
+  },
+  {
+    "id": "deportivo-capiata-par",
+    "name": "Deportivo Capiatá",
+    "country": "PAR",
+    "aliases": [
+      "Deportivo Capiatá"
+    ]
+  },
+  {
+    "id": "deportivo-cuenca-ecu",
+    "name": "Deportivo Cuenca",
+    "country": "ECU",
+    "aliases": [
+      "Deportivo Cuenca"
+    ]
+  },
+  {
+    "id": "deportivo-garcilaso-per",
+    "name": "Deportivo Garcilaso",
+    "country": "PER",
+    "aliases": [
+      "Deportivo Garcilaso"
+    ]
+  },
+  {
+    "id": "deportivo-guadalajara-mex",
+    "name": "Deportivo Guadalajara",
+    "country": "MEX",
+    "aliases": [
+      "Deportivo Guadalajara"
+    ]
+  },
+  {
+    "id": "deportivo-la-guaira-ven",
+    "name": "Deportivo La Guaira",
+    "country": "VEN",
+    "aliases": [
+      "Deportivo La Guaira",
+      "Deportivo La Guaira FC"
+    ]
+  },
+  {
+    "id": "deportivo-lara-ven",
+    "name": "Deportivo Lara",
+    "country": "VEN",
+    "aliases": [
+      "Deportivo Lara"
+    ]
+  },
+  {
+    "id": "deportivo-maldonado-uru",
+    "name": "Deportivo Maldonado",
+    "country": "URU",
+    "aliases": [
+      "CD Maldonado",
+      "Deportivo Maldonado"
+    ]
+  },
+  {
+    "id": "deportivo-municipal-per",
+    "name": "Deportivo Municipal",
+    "country": "PER",
+    "aliases": [
+      "Deportivo Municipal"
+    ]
+  },
+  {
+    "id": "deportivo-pasto-col",
+    "name": "Deportivo Pasto",
+    "country": "COL",
+    "aliases": [
+      "Deportivo Pasto"
+    ]
+  },
+  {
+    "id": "deportivo-pereira-col",
+    "name": "Deportivo Pereira",
+    "country": "COL",
+    "aliases": [
+      "Deportivo Pereira"
+    ]
+  },
+  {
+    "id": "deportivo-quito-ecu",
+    "name": "Deportivo Quito",
+    "country": "ECU",
+    "aliases": [
+      "Deportivo Quito"
+    ]
+  },
+  {
+    "id": "deportivo-santani-par",
+    "name": "Deportivo Santaní",
+    "country": "PAR",
+    "aliases": [
+      "Deportivo Santaní"
+    ]
+  },
+  {
+    "id": "deportivo-tachira-ven",
+    "name": "Deportivo Táchira",
+    "country": "VEN",
+    "aliases": [
+      "Deportivo Táchira",
+      "Deportivo Táchira FC"
+    ]
+  },
+  {
+    "id": "deportivo-toluca-mex",
+    "name": "Deportivo Toluca",
+    "country": "MEX",
+    "aliases": [
+      "Deportivo Toluca"
+    ]
+  },
+  {
+    "id": "el-nacional-ecu",
+    "name": "El Nacional",
+    "country": "ECU",
+    "aliases": [
+      "CSCyD El Nacional",
+      "El Nacional"
+    ]
+  },
+  {
+    "id": "el-tanque-sisley-uru",
+    "name": "El Tanque Sisley",
+    "country": "URU",
+    "aliases": [
+      "El Tanque Sisley"
+    ]
+  },
+  {
+    "id": "emelec-ecu",
+    "name": "Emelec",
+    "country": "ECU",
+    "aliases": [
+      "Emelec"
+    ]
+  },
+  {
+    "id": "envigado-fc-col",
+    "name": "Envigado FC",
+    "country": "COL",
+    "aliases": [
+      "Envigado FC"
+    ]
+  },
+  {
+    "id": "estudiantes-de-caracas-ven",
+    "name": "Estudiantes de Caracas",
+    "country": "VEN",
+    "aliases": [
+      "Estudiantes de Caracas"
+    ]
+  },
+  {
+    "id": "estudiantes-de-la-plata-arg",
+    "name": "Estudiantes de La Plata",
+    "country": "ARG",
+    "aliases": [
+      "Estudiantes",
+      "Estudiantes de La Plata"
+    ]
+  },
+  {
+    "id": "estudiantes-de-merida-ven",
+    "name": "Estudiantes de Mérida",
+    "country": "VEN",
+    "aliases": [
+      "Estudiantes de Mérida"
+    ]
+  },
+  {
+    "id": "everton-chi",
+    "name": "Everton",
+    "country": "CHI",
+    "aliases": [
+      "Everton"
+    ]
+  },
+  {
+    "id": "fbc-melgar-per",
+    "name": "FBC Melgar",
+    "country": "PER",
+    "aliases": [
+      "FBC Melgar"
+    ]
+  },
+  {
+    "id": "fenix-uru",
+    "name": "Fénix",
+    "country": "URU",
+    "aliases": [
+      "Fénix"
+    ]
+  },
+  {
+    "id": "ferroviaria-sp",
+    "name": "Ferroviária",
+    "aliases": [
+      "Ferroviária SP"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "figueirense-sc",
+    "name": "Figueirense",
+    "aliases": [
+      "Figueirense SC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "flamengo-rj",
+    "name": "Flamengo",
+    "aliases": [
+      "Flamengo RJ",
+      "CR Flamengo"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "fluminense-rj",
+    "name": "Fluminense",
+    "aliases": [
+      "Fluminense RJ",
+      "Fluminense FC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "fortaleza-ce",
+    "name": "Fortaleza",
+    "aliases": [
+      "Fortaleza CE",
+      "Fortaleza EC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "fuerza-amarilla-ecu",
+    "name": "Fuerza Amarilla",
+    "country": "ECU",
+    "aliases": [
+      "Fuerza Amarilla"
+    ]
+  },
+  {
+    "id": "general-caballero-djlm-par",
+    "name": "General Caballero DJLM",
+    "country": "PAR",
+    "aliases": [
+      "General Caballero DJLM"
+    ]
+  },
+  {
+    "id": "general-diaz-par",
+    "name": "General Díaz",
+    "country": "PAR",
+    "aliases": [
+      "General Díaz"
+    ]
+  },
+  {
+    "id": "gimnasia-de-la-plata-arg",
+    "name": "Gimnasia de La Plata",
+    "country": "ARG",
+    "aliases": [
+      "Gimnasia de La Plata"
+    ]
+  },
+  {
+    "id": "godoy-cruz-arg",
+    "name": "Godoy Cruz",
+    "country": "ARG",
+    "aliases": [
+      "CD Godoy Cruz Antonio Tomba",
+      "Godoy Cruz"
+    ]
+  },
+  {
+    "id": "goias-go",
+    "name": "Goiás",
+    "aliases": [
+      "Goiás GO",
+      "Goiás EC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "gremio-rs",
+    "name": "Grêmio",
+    "aliases": [
+      "Grêmio Porto Alegre",
+      "Grêmio FBPA"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "guabira-bol",
+    "name": "Guabirá",
+    "country": "BOL",
+    "aliases": [
+      "CD Guabirá",
+      "Guabirá"
+    ]
+  },
+  {
+    "id": "guairena-fc-par",
+    "name": "Guaireña FC",
+    "country": "PAR",
+    "aliases": [
+      "Guaireña FC"
+    ]
+  },
+  {
+    "id": "guarani-par",
+    "name": "Guaraní",
+    "country": "PAR",
+    "aliases": [
+      "Club Guaraní",
+      "Guaraní"
+    ]
+  },
+  {
+    "id": "guarani-sp",
+    "name": "Guarani",
+    "aliases": [
+      "Guarani SP"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "guayaquil-city-ecu",
+    "name": "Guayaquil City",
+    "country": "ECU",
+    "aliases": [
+      "Guayaquil City"
+    ]
+  },
+  {
+    "id": "gv-san-jose-bol",
+    "name": "GV San José",
+    "country": "BOL",
+    "aliases": [
+      "GV San José"
+    ]
+  },
+  {
+    "id": "hermanos-colmenarez-ven",
+    "name": "Hermanos Colmenarez",
+    "country": "VEN",
+    "aliases": [
+      "Hermanos Colmenarez"
+    ]
+  },
+  {
+    "id": "huachipato-chi",
+    "name": "Huachipato",
+    "country": "CHI",
+    "aliases": [
+      "CD Huachipato",
+      "Huachipato"
+    ]
+  },
+  {
+    "id": "huracan-arg",
+    "name": "Huracán",
+    "country": "ARG",
+    "aliases": [
+      "CA Huracán",
+      "Huracán"
+    ]
+  },
+  {
+    "id": "independiente-arg",
+    "name": "Independiente",
+    "country": "ARG",
+    "aliases": [
+      "Independiente"
+    ]
+  },
+  {
+    "id": "independiente-cg-par",
+    "name": "Independiente CG",
+    "country": "PAR",
+    "aliases": [
+      "Independiente CG"
+    ]
+  },
+  {
+    "id": "independiente-del-valle-ecu",
+    "name": "Independiente del Valle",
+    "country": "ECU",
+    "aliases": [
+      "CAR Independiente del Valle",
+      "Club Social y Deportivo Independiente José Terán",
+      "Independiente del Valle"
+    ]
+  },
+  {
+    "id": "independiente-medellin-col",
+    "name": "Independiente Medellín",
+    "country": "COL",
+    "aliases": [
+      "CD Independiente Medellín",
+      "Independiente Medellín"
+    ]
+  },
+  {
+    "id": "independiente-petrolero-bol",
+    "name": "Independiente Petrolero",
+    "country": "BOL",
+    "aliases": [
+      "Independiente Petrolero"
+    ]
+  },
+  {
+    "id": "independiente-rivadavia-arg",
+    "name": "Independiente Rivadavia",
+    "country": "ARG",
+    "aliases": [
+      "CS Independiente Rivadavia",
+      "Independiente Rivadavia"
+    ]
+  },
+  {
+    "id": "internacional-rs",
+    "name": "Internacional",
+    "aliases": [
+      "Internacional",
+      "SC Internacional"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "ituano-sp",
+    "name": "Ituano",
+    "aliases": [
+      "Ituano SP"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "jaguares-de-cordoba-col",
+    "name": "Jaguares de Córdoba",
+    "country": "COL",
+    "aliases": [
+      "Jaguares de Córdoba"
+    ]
+  },
+  {
+    "id": "joinville-sc",
+    "name": "Joinville",
+    "country": "BRA",
+    "aliases": [
+      "Joinville SC"
+    ]
+  },
+  {
+    "id": "jorge-wilstermann-bol",
+    "name": "Jorge Wilstermann",
+    "country": "BOL",
+    "aliases": [
+      "Jorge Wilstermann"
+    ]
+  },
+  {
+    "id": "juan-aurich-per",
+    "name": "Juan Aurich",
+    "country": "PER",
+    "aliases": [
+      "Juan Aurich"
+    ]
+  },
+  {
+    "id": "juventud-de-las-piedras-uru",
+    "name": "Juventud de Las Piedras",
+    "country": "URU",
+    "aliases": [
+      "Juventud de Las Piedras"
+    ]
+  },
+  {
+    "id": "juventude-rs",
+    "name": "Juventude",
+    "aliases": [
+      "Juventude RS",
+      "EC Juventude"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "la-equidad-col",
+    "name": "La Equidad",
+    "country": "COL",
+    "aliases": [
+      "La Equidad"
+    ]
+  },
+  {
+    "id": "lanus-arg",
+    "name": "Lanús",
+    "country": "ARG",
+    "aliases": [
+      "CA Lanús",
+      "Lanús"
+    ]
+  },
+  {
+    "id": "ldu-quito-ecu",
+    "name": "LDU Quito",
+    "country": "ECU",
+    "aliases": [
+      "LDU Quito",
+      "LDU de Quito"
+    ]
+  },
+  {
+    "id": "leon-de-huanuco-per",
+    "name": "León de Huánuco",
+    "country": "PER",
+    "aliases": [
+      "León de Huánuco"
+    ]
+  },
+  {
+    "id": "libertad-par",
+    "name": "Libertad",
+    "country": "PAR",
+    "aliases": [
+      "Club Libertad Asuncion",
+      "Libertad"
+    ]
+  },
+  {
+    "id": "liga-de-loja-ecu",
+    "name": "Liga de Loja",
+    "country": "ECU",
+    "aliases": [
+      "Liga de Loja"
+    ]
+  },
+  {
+    "id": "liverpool-uru",
+    "name": "Liverpool",
+    "country": "URU",
+    "aliases": [
+      "Liverpool",
+      "Liverpool FC"
+    ]
+  },
+  {
+    "id": "llaneros-de-guanare-ven",
+    "name": "Llaneros de Guanare",
+    "country": "VEN",
+    "aliases": [
+      "Llaneros de Guanare"
+    ]
+  },
+  {
+    "id": "londrina-pr",
+    "name": "Londrina",
+    "aliases": [
+      "Londrina PR"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "macara-ecu",
+    "name": "Macará",
+    "country": "ECU",
+    "aliases": [
+      "Macará"
+    ]
+  },
+  {
+    "id": "magallanes-chi",
+    "name": "Magallanes",
+    "country": "CHI",
+    "aliases": [
+      "CD Magallanes",
+      "Magallanes"
+    ]
+  },
+  {
+    "id": "mannucci-per",
+    "name": "Mannucci",
+    "country": "PER",
+    "aliases": [
+      "Mannucci"
+    ]
+  },
+  {
+    "id": "metropolitanos-fc-ven",
+    "name": "Metropolitanos FC",
+    "country": "VEN",
+    "aliases": [
+      "Metropolitanos FC"
+    ]
+  },
+  {
+    "id": "millonarios-col",
+    "name": "Millonarios",
+    "country": "COL",
+    "aliases": [
+      "Millonarios",
+      "Millonarios FC"
+    ]
+  },
+  {
+    "id": "mineros-de-guayana-ven",
+    "name": "Mineros de Guayana",
+    "country": "VEN",
+    "aliases": [
+      "Mineros de Guayana"
+    ]
+  },
+  {
+    "id": "mirassol-sp",
+    "name": "Mirassol",
+    "aliases": [
+      "Mirassol SP",
+      "Mirassol FC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "monagas-ven",
+    "name": "Monagas",
+    "country": "VEN",
+    "aliases": [
+      "Monagas",
+      "Monagas SC"
+    ]
+  },
+  {
+    "id": "monarcas-morelia-mex",
+    "name": "Monarcas Morelia",
+    "country": "MEX",
+    "aliases": [
+      "Monarcas Morelia"
+    ]
+  },
+  {
+    "id": "montevideo-city-torque-uru",
+    "name": "Montevideo City Torque",
+    "country": "URU",
+    "aliases": [
+      "Montevideo City Torque"
+    ]
+  },
+  {
+    "id": "montevideo-wanderers-uru",
+    "name": "Montevideo Wanderers",
+    "country": "URU",
+    "aliases": [
+      "Montevideo Wanderers"
+    ]
+  },
+  {
+    "id": "mushuc-runa-ecu",
+    "name": "Mushuc Runa",
+    "country": "ECU",
+    "aliases": [
+      "Mushuc Runa"
+    ]
+  },
+  {
+    "id": "nacional-potosi-bol",
+    "name": "Nacional Potosí",
+    "country": "BOL",
+    "aliases": [
+      "Club Nacional Potosí",
+      "Nacional Potosí"
+    ]
+  },
+  {
+    "id": "nacional-uru",
+    "name": "Nacional",
+    "country": "URU",
+    "aliases": [
+      "Club Nacional de Football",
+      "Nacional"
+    ]
+  },
+  {
+    "id": "nautico-pe",
+    "name": "Náutico",
+    "aliases": [
+      "Náutico PE"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "newell-s-old-boys-arg",
+    "name": "Newell's Old Boys",
+    "country": "ARG",
+    "aliases": [
+      "Newell's Old Boys"
+    ]
+  },
+  {
+    "id": "novorizontino-sp",
+    "name": "Novorizontino",
+    "aliases": [
+      "Grêmio Novorizontino SP"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "nublense-chi",
+    "name": "Ñublense",
+    "country": "CHI",
+    "aliases": [
+      "CD Nublense",
+      "Ñublense"
+    ]
+  },
+  {
+    "id": "o-higgins-chi",
+    "name": "O'Higgins",
+    "country": "CHI",
+    "aliases": [
+      "O'Higgins",
+      "O'Higgins FC"
+    ]
+  },
+  {
+    "id": "oeste-sp",
+    "name": "Oeste",
+    "aliases": [
+      "Oeste SP"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "olimpia-par",
+    "name": "Olimpia",
+    "country": "PAR",
+    "aliases": [
+      "Club Olimpia",
+      "Olimpia",
+      "Olimpia Asuncion"
+    ]
+  },
+  {
+    "id": "once-caldas-col",
+    "name": "Once Caldas",
+    "country": "COL",
+    "aliases": [
+      "Once Caldas"
+    ]
+  },
+  {
+    "id": "operario-pr",
+    "name": "Operário-PR",
+    "aliases": [
+      "Operário Ferroviário PR"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "orense-sc-ecu",
+    "name": "Orense SC",
+    "country": "ECU",
+    "aliases": [
+      "Orense SC"
+    ]
+  },
+  {
+    "id": "oriente-petrolero-bol",
+    "name": "Oriente Petrolero",
+    "country": "BOL",
+    "aliases": [
+      "Oriente Petrolero"
+    ]
+  },
+  {
+    "id": "palestino-chi",
+    "name": "Palestino",
+    "country": "CHI",
+    "aliases": [
+      "CD Palestino",
+      "Palestino"
+    ]
+  },
+  {
+    "id": "palmeiras-sp",
+    "name": "Palmeiras",
+    "aliases": [
+      "Palmeiras",
+      "SE Palmeiras"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "parana-pr",
+    "name": "Paraná",
+    "aliases": [
+      "Paraná Clube"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "patriotas-fc-col",
+    "name": "Patriotas FC",
+    "country": "COL",
+    "aliases": [
+      "Patriotas FC"
+    ]
+  },
+  {
+    "id": "patronato-de-parana-arg",
+    "name": "Patronato de Paraná",
+    "country": "ARG",
+    "aliases": [
+      "CA Patronato",
+      "Patronato de Paraná"
+    ]
+  },
+  {
+    "id": "paysandu-pa",
+    "name": "Paysandu",
+    "aliases": [
+      "Paysandu PA"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "penarol-uru",
+    "name": "Peñarol",
+    "country": "URU",
+    "aliases": [
+      "CA Peñarol",
+      "Peñarol"
+    ]
+  },
+  {
+    "id": "petrolero-de-yacuiba-bol",
+    "name": "Petrolero de Yacuiba",
+    "country": "BOL",
+    "aliases": [
+      "Petrolero de Yacuiba"
+    ]
+  },
+  {
+    "id": "platense-arg",
+    "name": "Platense",
+    "country": "ARG",
+    "aliases": [
+      "CA Platense",
+      "Platense"
+    ]
+  },
+  {
+    "id": "plaza-colonia-uru",
+    "name": "Plaza Colonia",
+    "country": "URU",
+    "aliases": [
+      "Plaza Colonia"
+    ]
+  },
+  {
+    "id": "ponte-preta-sp",
+    "name": "Ponte Preta",
+    "aliases": [
+      "Ponte Preta"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "portuguesa-fc-ven",
+    "name": "Portuguesa FC",
+    "country": "VEN",
+    "aliases": [
+      "Portuguesa FC"
+    ]
+  },
+  {
+    "id": "portuguesa-sp",
+    "name": "Portuguesa",
+    "country": "BRA",
+    "aliases": [
+      "Portuguesa SP"
+    ]
+  },
+  {
+    "id": "progreso-uru",
+    "name": "Progreso",
+    "country": "URU",
+    "aliases": [
+      "Progreso"
+    ]
+  },
+  {
+    "id": "puebla-fc-mex",
+    "name": "Puebla FC",
+    "country": "MEX",
+    "aliases": [
+      "Puebla FC"
+    ]
+  },
+  {
+    "id": "pumas-unam-mex",
+    "name": "Pumas UNAM",
+    "country": "MEX",
+    "aliases": [
+      "Pumas UNAM"
+    ]
+  },
+  {
+    "id": "racing-club-arg",
+    "name": "Racing Club",
+    "country": "ARG",
+    "aliases": [
+      "Racing Club"
+    ]
+  },
+  {
+    "id": "racing-uru",
+    "name": "Racing",
+    "country": "URU",
+    "aliases": [
+      "Racing"
+    ]
+  },
+  {
+    "id": "rampla-juniors-uru",
+    "name": "Rampla Juniors",
+    "country": "URU",
+    "aliases": [
+      "Rampla Juniors"
+    ]
+  },
+  {
+    "id": "rayo-zuliano-ven",
+    "name": "Rayo Zuliano",
+    "country": "VEN",
+    "aliases": [
+      "Rayo Zuliano"
+    ]
+  },
+  {
+    "id": "real-potosi-bol",
+    "name": "Real Potosí",
+    "country": "BOL",
+    "aliases": [
+      "Real Potosí"
+    ]
+  },
+  {
+    "id": "real-tomayapo-bol",
+    "name": "Real Tomayapo",
+    "country": "BOL",
+    "aliases": [
+      "Real Tomayapo"
+    ]
+  },
+  {
+    "id": "remo-pa",
+    "name": "Remo",
+    "aliases": [
+      "Remo PA",
+      "Clube do Remo"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "rentistas-uru",
+    "name": "Rentistas",
+    "country": "URU",
+    "aliases": [
+      "Rentistas"
+    ]
+  },
+  {
+    "id": "river-plate-arg",
+    "name": "River Plate",
+    "country": "ARG",
+    "aliases": [
+      "CA River Plate",
+      "River Plate"
+    ]
+  },
+  {
+    "id": "river-plate-par",
+    "name": "River Plate",
+    "country": "PAR",
+    "aliases": [
+      "River Plate"
+    ]
+  },
+  {
+    "id": "river-plate-uru",
+    "name": "River Plate",
+    "country": "URU",
+    "aliases": [
+      "River Plate"
+    ]
+  },
+  {
+    "id": "rosario-central-arg",
+    "name": "Rosario Central",
+    "country": "ARG",
+    "aliases": [
+      "CA Rosario Central",
+      "Rosario Central"
+    ]
+  },
+  {
+    "id": "royal-pari-bol",
+    "name": "Royal Pari",
+    "country": "BOL",
+    "aliases": [
+      "Royal Pari"
+    ]
+  },
+  {
+    "id": "sampaio-correa-ma",
+    "name": "Sampaio Corrêa",
+    "aliases": [
+      "Sampaio Corrêa MA"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "san-antonio-bulo-bulo-bol",
+    "name": "San Antonio Bulo Bulo",
+    "country": "BOL",
+    "aliases": [
+      "San Antonio Bulo Bulo"
+    ]
+  },
+  {
+    "id": "san-lorenzo-arg",
+    "name": "San Lorenzo",
+    "country": "ARG",
+    "aliases": [
+      "CA San Lorenzo de Almagro",
+      "San Lorenzo"
+    ]
+  },
+  {
+    "id": "santa-cruz-pe",
+    "name": "Santa Cruz",
+    "country": "BRA",
+    "aliases": [
+      "Santa Cruz PE"
+    ]
+  },
+  {
+    "id": "santa-fe-col",
+    "name": "Santa Fe",
+    "country": "COL",
+    "aliases": [
+      "Independiente Santa Fe",
+      "Santa Fe"
+    ]
+  },
+  {
+    "id": "santiago-wanderers-chi",
+    "name": "Santiago Wanderers",
+    "country": "CHI",
+    "aliases": [
+      "Santiago Wanderers"
+    ]
+  },
+  {
+    "id": "santos-laguna-mex",
+    "name": "Santos Laguna",
+    "country": "MEX",
+    "aliases": [
+      "Santos Laguna"
+    ]
+  },
+  {
+    "id": "santos-sp",
+    "name": "Santos",
+    "aliases": [
+      "Santos FC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "sao-bento-sp",
+    "name": "São Bento",
+    "aliases": [
+      "São Bento SP"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "sao-paulo-sp",
+    "name": "São Paulo",
+    "aliases": [
+      "São Paulo FC"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "sol-de-america-par",
+    "name": "Sol de América",
+    "country": "PAR",
+    "aliases": [
+      "Sol de América"
+    ]
+  },
+  {
+    "id": "sport-boys-per",
+    "name": "Sport Boys",
+    "country": "PER",
+    "aliases": [
+      "Sport Boys"
+    ]
+  },
+  {
+    "id": "sport-boys-warnes-bol",
+    "name": "Sport Boys Warnes",
+    "country": "BOL",
+    "aliases": [
+      "Sport Boys Warnes"
+    ]
+  },
+  {
+    "id": "sport-huancayo-per",
+    "name": "Sport Huancayo",
+    "country": "PER",
+    "aliases": [
+      "CSD Sport Huancayo",
+      "Sport Huancayo"
+    ]
+  },
+  {
+    "id": "sport-pe",
+    "name": "Sport",
+    "aliases": [
+      "Sport Recife PE",
+      "SC Recife"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "sport-rosario-per",
+    "name": "Sport Rosario",
+    "country": "PER",
+    "aliases": [
+      "Sport Rosario"
+    ]
+  },
+  {
+    "id": "sporting-cristal-per",
+    "name": "Sporting Cristal",
+    "country": "PER",
+    "aliases": [
+      "CS Cristal",
+      "Sporting Cristal"
+    ]
+  },
+  {
+    "id": "sportivo-ameliano-par",
+    "name": "Sportivo Ameliano",
+    "country": "PAR",
+    "aliases": [
+      "Sportivo Ameliano"
+    ]
+  },
+  {
+    "id": "sportivo-luqueno-par",
+    "name": "Sportivo Luqueño",
+    "country": "PAR",
+    "aliases": [
+      "Sportivo Luqueño"
+    ]
+  },
+  {
+    "id": "sportivo-trinidense-par",
+    "name": "Sportivo Trinidense",
+    "country": "PAR",
+    "aliases": [
+      "Sportivo Trinidense"
+    ]
+  },
+  {
+    "id": "tacuary-par",
+    "name": "Tacuary",
+    "country": "PAR",
+    "aliases": [
+      "Tacuary"
+    ]
+  },
+  {
+    "id": "talleres-de-cordoba-arg",
+    "name": "Talleres de Córdoba",
+    "country": "ARG",
+    "aliases": [
+      "CA Talleres",
+      "Talleres de Córdoba"
+    ]
+  },
+  {
+    "id": "tecnico-universitario-ecu",
+    "name": "Técnico Universitario",
+    "country": "ECU",
+    "aliases": [
+      "Técnico Universitario"
+    ]
+  },
+  {
+    "id": "the-strongest-bol",
+    "name": "The Strongest",
+    "country": "BOL",
+    "aliases": [
+      "Club The Strongest",
+      "The Strongest"
+    ]
+  },
+  {
+    "id": "tigre-arg",
+    "name": "Tigre",
+    "country": "ARG",
+    "aliases": [
+      "Tigre"
+    ]
+  },
+  {
+    "id": "tombense-mg",
+    "name": "Tombense",
+    "aliases": [
+      "Tombense MG"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "trujillanos-fc-ven",
+    "name": "Trujillanos FC",
+    "country": "VEN",
+    "aliases": [
+      "Trujillanos FC"
+    ]
+  },
+  {
+    "id": "uanl-tigres-mex",
+    "name": "UANL Tigres",
+    "country": "MEX",
+    "aliases": [
+      "UANL Tigres"
+    ]
+  },
+  {
+    "id": "union-comercio-per",
+    "name": "Unión Comercio",
+    "country": "PER",
+    "aliases": [
+      "Unión Comercio"
+    ]
+  },
+  {
+    "id": "union-de-santa-fe-arg",
+    "name": "Unión de Santa Fe",
+    "country": "ARG",
+    "aliases": [
+      "Unión de Santa Fe"
+    ]
+  },
+  {
+    "id": "union-espanola-chi",
+    "name": "Unión Española",
+    "country": "CHI",
+    "aliases": [
+      "Unión Española"
+    ]
+  },
+  {
+    "id": "union-la-calera-chi",
+    "name": "Unión La Calera",
+    "country": "CHI",
+    "aliases": [
+      "Unión La Calera"
+    ]
+  },
+  {
+    "id": "universidad-catolica-chi",
+    "name": "Universidad Católica",
+    "country": "CHI",
+    "aliases": [
+      "CD Universidad Católica",
+      "Universidad Católica"
+    ]
+  },
+  {
+    "id": "universidad-catolica-ecu",
+    "name": "Universidad Catolica",
+    "country": "ECU",
+    "aliases": [
+      "Universidad Catolica"
+    ]
+  },
+  {
+    "id": "universidad-central-de-venezuela-fc-ven",
+    "name": "Universidad Central de Venezuela FC",
+    "country": "VEN",
+    "aliases": [
+      "Universidad Central de Venezuela FC"
+    ]
+  },
+  {
+    "id": "universidad-cesar-vallejo-per",
+    "name": "Universidad Cesar Vallejo",
+    "country": "PER",
+    "aliases": [
+      "Universidad Cesar Vallejo"
+    ]
+  },
+  {
+    "id": "universidad-de-chile-chi",
+    "name": "Universidad de Chile",
+    "country": "CHI",
+    "aliases": [
+      "CF Universidad de Chile",
+      "Universidad de Chile"
+    ]
+  },
+  {
+    "id": "universidad-de-concepcion-chi",
+    "name": "Universidad de Concepción",
+    "country": "CHI",
+    "aliases": [
+      "Universidad de Concepción"
+    ]
+  },
+  {
+    "id": "universidad-san-martin-per",
+    "name": "Universidad San Martín",
+    "country": "PER",
+    "aliases": [
+      "Universidad San Martín"
+    ]
+  },
+  {
+    "id": "universidad-tecnica-per",
+    "name": "Universidad Técnica",
+    "country": "PER",
+    "aliases": [
+      "Universidad Técnica"
+    ]
+  },
+  {
+    "id": "universitario-de-deportes-per",
+    "name": "Universitario de Deportes",
+    "country": "PER",
+    "aliases": [
+      "Club Universitario de Deportes",
+      "Universitario de Deportes"
+    ]
+  },
+  {
+    "id": "universitario-de-sucre-bol",
+    "name": "Universitario de Sucre",
+    "country": "BOL",
+    "aliases": [
+      "Universitario de Sucre"
+    ]
+  },
+  {
+    "id": "universitario-de-vinto-bol",
+    "name": "Universitario de Vinto",
+    "country": "BOL",
+    "aliases": [
+      "Universitario de Vinto"
+    ]
+  },
+  {
+    "id": "vasco-rj",
+    "name": "Vasco da Gama",
+    "aliases": [
+      "Vasco da Gama RJ",
+      "CR Vasco da Gama"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "velez-sarsfield-arg",
+    "name": "Vélez Sarsfield",
+    "country": "ARG",
+    "aliases": [
+      "CA Vélez Sarsfield",
+      "Vélez Sarsfield"
+    ]
+  },
+  {
+    "id": "vila-nova-go",
+    "name": "Vila Nova",
+    "aliases": [
+      "Vila Nova GO"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "vitoria-ba",
+    "name": "Vitória",
+    "aliases": [
+      "Vitória BA",
+      "EC Vitória"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "volta-redonda-rj",
+    "name": "Volta Redonda",
+    "aliases": [
+      "Volta Redonda RJ"
+    ],
+    "country": "BRA"
+  },
+  {
+    "id": "zamora-fc-ven",
+    "name": "Zamora FC",
+    "country": "VEN",
+    "aliases": [
+      "Zamora FC"
+    ]
+  },
+  {
+    "id": "zulia-fc-ven",
+    "name": "Zulia FC",
+    "country": "VEN",
+    "aliases": [
+      "Zulia FC"
+    ]
+  }
+]

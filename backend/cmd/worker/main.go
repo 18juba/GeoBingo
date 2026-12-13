@@ -2,22 +2,34 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
-	"log"
+	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
+	"time"
 
 	"GeoBingo/internal/app"
-	"GeoBingo/internal/jobs"
+	"GeoBingo/internal/handler"
+	"GeoBingo/internal/modules/boards/jobs"
+	"GeoBingo/internal/observability"
+	appserver "GeoBingo/internal/server"
+
+	"github.com/joho/godotenv"
 )
 
-const defaultGameMode = "geography"
+const defaultGameThemes = "geography,football_brasileirao,football_conmebol"
 
 func main() {
+	_ = godotenv.Load()
+	logger := observability.NewLogger("worker")
+	slog.SetDefault(logger)
 	if err := run(); err != nil {
-		log.Printf("%v", err)
+		logger.Error("worker encerrado com erro", "error", err)
 		os.Exit(1)
 	}
 }
@@ -33,25 +45,23 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	dependencies, err := app.New(ctx)
+	logger := slog.Default()
+	metrics := observability.NewMetrics("worker")
+	dependencies, err := app.NewWithObservability(ctx, logger, metrics)
 	if err != nil {
 		return fmt.Errorf("falha ao inicializar dependências: %w", err)
 	}
 	defer dependencies.Close()
 
-	gameMode := os.Getenv("GAME_MODE")
-	if gameMode == "" {
-		gameMode = defaultGameMode
+	themes, err := parseGameThemes(os.Getenv("GAME_THEMES"))
+	if err != nil {
+		return err
 	}
 	schedule := os.Getenv("BOARD_GENERATION_SCHEDULE")
-
-	dailyJob := jobs.NewDailyBoardJob(
-		dependencies.BoardService,
-		gameMode,
-		dependencies.Location,
-		jobs.DefaultRetryConfig(),
-		log.Default(),
-	)
+	dailyJob := &jobs.ThemeJobs{}
+	for _, theme := range themes {
+		dailyJob.Jobs = append(dailyJob.Jobs, jobs.NewDailyBoardJobWithObserver(dependencies.Modules.Boards, theme, dependencies.Location, jobs.DefaultRetryConfig(), logger, metrics, jobs.TriggerCron))
+	}
 	recoveryErr := dailyJob.Recover(ctx)
 	if *onceFlag {
 		return recoveryErr
@@ -60,15 +70,84 @@ func run() error {
 		return ctx.Err()
 	}
 	if recoveryErr != nil {
-		log.Printf("a recuperação inicial terminou com erro; o worker continuará ativo: %v", recoveryErr)
+		logger.Error("a recuperação inicial terminou com erro; o worker continuará ativo", "error", recoveryErr)
 	}
 
-	scheduler, err := jobs.NewScheduler(dailyJob, schedule, dependencies.Location, log.Default())
+	scheduler, err := jobs.NewScheduler(dailyJob, schedule, dependencies.Location, logger)
 	if err != nil {
 		return err
 	}
-	log.Printf("Worker ativo para o modo %q com agendamento %q", gameMode, scheduleOrDefault(schedule))
-	return scheduler.Run(ctx)
+
+	workerPort := os.Getenv("WORKER_HTTP_PORT")
+	if workerPort == "" {
+		workerPort = ":9091"
+	}
+	status := observability.NewWorkerStatus()
+	healthHandler := handler.NewWorkerHealthHandler(status)
+	adminServer := appserver.NewWorkerAdminServer(workerPort, healthHandler, metrics)
+
+	logger.Info("worker configurado", "themes", themes, "schedule", scheduleOrDefault(schedule), "admin_address", workerPort)
+	return runWorker(ctx, scheduler, adminServer, status, logger)
+}
+
+func runWorker(ctx context.Context, scheduler *jobs.Scheduler, adminServer *http.Server, status *observability.WorkerStatus, logger *slog.Logger) error {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if scheduler == nil || adminServer == nil || status == nil {
+		return errors.New("worker não configurado")
+	}
+	if logger == nil {
+		logger = slog.Default()
+	}
+
+	workerContext, cancel := context.WithCancel(ctx)
+	defer cancel()
+
+	serverErrors := make(chan error, 1)
+	go func() {
+		logger.Info("servidor administrativo do worker ouvindo", "address", adminServer.Addr)
+		err := adminServer.ListenAndServe()
+		if errors.Is(err, http.ErrServerClosed) {
+			serverErrors <- nil
+			return
+		}
+		serverErrors <- err
+	}()
+
+	schedulerErrors := make(chan error, 1)
+	go func() {
+		schedulerErrors <- scheduler.RunWithStarted(workerContext, status.MarkReady)
+	}()
+
+	select {
+	case err := <-serverErrors:
+		cancel()
+		shutdownErr := shutdownWorkerServer(adminServer)
+		<-schedulerErrors
+		if err != nil {
+			return fmt.Errorf("servidor administrativo do worker: %w", err)
+		}
+		return shutdownErr
+	case err := <-schedulerErrors:
+		if ctx.Err() != nil {
+			return nil
+		}
+		cancel()
+		_ = shutdownWorkerServer(adminServer)
+		return err
+	case <-ctx.Done():
+		cancel()
+		shutdownErr := shutdownWorkerServer(adminServer)
+		<-schedulerErrors
+		return shutdownErr
+	}
+}
+
+func shutdownWorkerServer(server *http.Server) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	return server.Shutdown(ctx)
 }
 
 func scheduleOrDefault(schedule string) string {
@@ -76,4 +155,24 @@ func scheduleOrDefault(schedule string) string {
 		return jobs.DefaultBoardGenerationSchedule
 	}
 	return schedule
+}
+
+// Empty configuration enables both modes. Reject typos before starting jobs.
+func parseGameThemes(value string) ([]string, error) {
+	if strings.TrimSpace(value) == "" {
+		value = defaultGameThemes
+	}
+	themes := []string{}
+	seen := map[string]bool{}
+	for _, part := range strings.Split(value, ",") {
+		theme := strings.ToLower(strings.TrimSpace(part))
+		if theme != "geography" && theme != "football_brasileirao" && theme != "football_conmebol" {
+			return nil, fmt.Errorf("GAME_THEMES: tema inválido %q", part)
+		}
+		if !seen[theme] {
+			themes = append(themes, theme)
+			seen[theme] = true
+		}
+	}
+	return themes, nil
 }

@@ -2,42 +2,43 @@ package app
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"os"
 	"time"
 
 	"GeoBingo/internal/cache"
 	"GeoBingo/internal/database"
-	"GeoBingo/internal/repository"
-	"GeoBingo/internal/service"
+	"GeoBingo/internal/observability"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/joho/godotenv"
 	"github.com/redis/go-redis/v9"
 )
 
 const defaultGameTimezone = "America/Sao_Paulo"
 
 type Dependencies struct {
-	DB                *pgxpool.Pool
-	Redis             *redis.Client
-	CountryRepository *repository.CountryRepository
-	GameRepository    *repository.GameRepository
-	BoardService      *service.BoardService
-	Location          *time.Location
+	DB       *pgxpool.Pool
+	Redis    *redis.Client
+	Logger   *slog.Logger
+	Metrics  *observability.Metrics
+	Modules  *Modules
+	Location *time.Location
 }
 
 func New(ctx context.Context) (*Dependencies, error) {
-	if err := godotenv.Load(); err != nil {
-		log.Println(".env não encontrado, usando variáveis do sistema.")
+	return NewWithObservability(ctx, slog.Default(), nil)
+}
+
+func NewWithObservability(ctx context.Context, logger *slog.Logger, metrics *observability.Metrics) (*Dependencies, error) {
+	if logger == nil {
+		logger = slog.Default()
 	}
 
 	redisClient, err := cache.NewRedisClient(ctx)
 	if err != nil {
-		log.Printf("Redis indisponível; seguindo sem cache: %v", err)
-		redisClient = nil
+		logger.Warn("redis indisponível na inicialização; seguindo em modo degradado", "error", err)
 	} else {
-		log.Println("Redis conectado")
+		logger.Info("redis conectado")
 	}
 
 	dbPool, err := database.NewPostgresPool(ctx)
@@ -47,7 +48,7 @@ func New(ctx context.Context) (*Dependencies, error) {
 		}
 		return nil, err
 	}
-	log.Println("PostgreSQL conectado")
+	logger.Info("postgresql conectado")
 
 	locationName := os.Getenv("GAME_TIMEZONE")
 	if locationName == "" {
@@ -62,14 +63,21 @@ func New(ctx context.Context) (*Dependencies, error) {
 		return nil, err
 	}
 
-	gameRepository := repository.NewGameRepository(dbPool)
+	modules := NewModules(dbPool, redisClient, location, metrics)
+	if err := modules.Boards.SetDifficulty(os.Getenv("BOARD_DIFFICULTY")); err != nil {
+		dbPool.Close()
+		if redisClient != nil {
+			_ = redisClient.Close()
+		}
+		return nil, err
+	}
 	return &Dependencies{
-		DB:                dbPool,
-		Redis:             redisClient,
-		CountryRepository: repository.NewCountryRepository(dbPool),
-		GameRepository:    gameRepository,
-		BoardService:      service.NewBoardService(gameRepository, redisClient, location),
-		Location:          location,
+		DB:       dbPool,
+		Redis:    redisClient,
+		Logger:   logger,
+		Metrics:  metrics,
+		Modules:  modules,
+		Location: location,
 	}, nil
 }
 

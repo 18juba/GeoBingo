@@ -1,30 +1,90 @@
 package server
 
 import (
+	"log/slog"
 	"net/http"
 	"time"
 
 	"GeoBingo/internal/handler"
+	"GeoBingo/internal/observability"
 )
 
-func New(address string, boardHandler *handler.BoardHandler) *http.Server {
-	return NewWithHealth(address, boardHandler, handler.NewHealthHandler(nil, nil))
+type Handlers struct {
+	Boards   *handler.BoardHandler
+	Entities *handler.EntityHandler
+	Sessions *handler.SessionHandler
+	Ranking  *handler.RankingHandler
+	Health   *handler.HealthHandler
 }
 
-func NewWithHealth(address string, boardHandler *handler.BoardHandler, healthHandler *handler.HealthHandler) *http.Server {
-	if healthHandler == nil {
-		healthHandler = handler.NewHealthHandler(nil, nil)
+func New(address string, handlers Handlers) *http.Server {
+	return NewWithObservability(address, handlers, nil, nil)
+}
+
+func NewWithObservability(address string, handlers Handlers, metrics *observability.Metrics, logger *slog.Logger) *http.Server {
+	if handlers.Health == nil {
+		handlers.Health = handler.NewHealthHandler(nil, nil)
+	}
+	if handlers.Boards == nil {
+		handlers.Boards = handler.NewBoardHandler(nil)
+	}
+	if handlers.Entities == nil {
+		handlers.Entities = handler.NewEntityHandler(nil)
 	}
 
 	mux := http.NewServeMux()
+	if handlers.Sessions != nil {
+		mux.HandleFunc("POST /themes/{theme}/sessions", handlers.Sessions.Create)
+		mux.HandleFunc("GET /sessions/{id}", handlers.Sessions.Get)
+		mux.HandleFunc("POST /sessions/{id}/guesses", handlers.Sessions.Guess)
+		mux.HandleFunc("GET /sessions/{id}/result", handlers.Sessions.Result)
+		mux.HandleFunc("POST /sessions/{id}/result", handlers.Sessions.PublishResult)
+	}
+	if handlers.Ranking != nil {
+		mux.HandleFunc("GET /themes/{theme}/daily/today/leaderboard", handlers.Ranking.Leaderboard)
+	}
+	mux.HandleFunc("GET /health/live", handlers.Health.Live)
+	mux.HandleFunc("GET /health/ready", handlers.Health.Ready)
+	mux.HandleFunc("GET /themes/{theme}/entities", handlers.Entities.Entities)
+	mux.HandleFunc("GET /themes/{theme}/daily/today", handlers.Boards.Today)
+	mux.HandleFunc("GET /themes/{theme}/daily/dates", handlers.Boards.AvailableDates)
+	mux.HandleFunc("GET /themes/{theme}/daily/{date}", handlers.Boards.ByDate)
+	mux.HandleFunc("POST /themes/{theme}/daily/{date}/guesses", handlers.Boards.Guesses)
+	mux.HandleFunc("POST /themes/{theme}/daily/{date}/validate", handlers.Boards.ValidateBoard)
+	return &http.Server{
+		Addr:              address,
+		Handler:           requestDeadline(requestTimeout, observability.HTTPMiddleware(metrics, logger)(securityHeaders(mux))),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+}
+
+func NewMetricsServer(address string, metrics *observability.Metrics) *http.Server {
+	mux := http.NewServeMux()
+	if metrics == nil {
+		metrics = observability.NewMetrics("unknown")
+	}
+	mux.Handle("GET /metrics", metrics.Handler())
+	return operationalServer(address, mux)
+}
+
+func NewWorkerAdminServer(address string, healthHandler *handler.WorkerHealthHandler, metrics *observability.Metrics) *http.Server {
+	mux := http.NewServeMux()
+	if healthHandler == nil {
+		healthHandler = handler.NewWorkerHealthHandler(nil)
+	}
+	if metrics == nil {
+		metrics = observability.NewMetrics("unknown")
+	}
 	mux.HandleFunc("GET /health/live", healthHandler.Live)
 	mux.HandleFunc("GET /health/ready", healthHandler.Ready)
-	mux.HandleFunc("GET /boards/{game_mode}/today", boardHandler.Today)
-	mux.HandleFunc("GET /boards/{game_mode}/dates", boardHandler.AvailableDates)
-	mux.HandleFunc("GET /boards/{game_mode}/{date}", boardHandler.ByDate)
-	mux.HandleFunc("POST /boards/{game_mode}/{date}/guesses", boardHandler.Guesses)
-	mux.HandleFunc("POST /boards/{game_mode}/{date}/validate", boardHandler.ValidateBoard)
+	mux.Handle("GET /metrics", metrics.Handler())
+	return operationalServer(address, mux)
+}
 
+func operationalServer(address string, mux http.Handler) *http.Server {
 	return &http.Server{
 		Addr:              address,
 		Handler:           securityHeaders(mux),
