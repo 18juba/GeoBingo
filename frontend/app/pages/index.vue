@@ -21,13 +21,8 @@ async function startGame(name: string) {
         max-[480px]:w-[calc(100%_-_28px)] max-[480px]:gap-[22px]"
     >
       <section
-<<<<<<< HEAD
         :aria-label="t('Menu principal')"
         class="flex flex-col items-start w-[470px] -translate-y-[9px]
-=======
-        aria-label="Menu principal"
-        class="flex flex-col items-center justify-center w-[470px] -translate-y-[9px]
->>>>>>> 8fc581c4ee68cdc4f75de0de370b5c5520226504
           max-[900px]:items-center max-[900px]:w-full max-[900px]:translate-y-0"
       >
         <img
