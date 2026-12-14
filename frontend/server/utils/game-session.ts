@@ -3,10 +3,18 @@ import type { H3Event } from 'h3'
 import { publicBoard, publicResult, record } from '../../shared/game-contract'
 import type { GameSession } from '../../shared/game-contract'
 import type { GameTheme } from '../../shared/game-themes'
-import { gameAPI } from './game-api'
+import { gameAPI, isSecureRequest } from './game-api'
 
 const validToken = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 const validCount = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+const safeLocalImage = (value: unknown): string | undefined => {
+  if (typeof value !== 'string') return undefined
+  const trimmed = value.trim()
+  if (!/^\/images\/[a-z0-9/_-]+\.(?:png|webp|svg|jpe?g)$/i.test(trimmed) || trimmed.includes('..') || trimmed.includes('//')) {
+    return undefined
+  }
+  return trimmed
+}
 export const validAnswer = (value: unknown, theme: GameTheme): value is string =>
   typeof value === 'string' && (theme === 'geography' ? /^[A-Z]{3}$/ : /^(?=.{1,60}$)[a-z0-9]+(?:-[a-z0-9]+)*$/).test(value)
 
@@ -14,7 +22,7 @@ const cookieName = (theme: GameTheme) => `geobingo-session-${theme}`
 export const matchForToken = (token: string) => createHash('sha256').update(token).digest('hex')
 
 interface CachedCatalog {
-  entities: { id: string; name: string; aliases: string[] }[]
+  entities: { id: string; name: string; aliases: string[]; imageUrl?: string }[]
   expiresAt: number
 }
 const CATALOG_TTL_MS = 60_000
@@ -78,7 +86,7 @@ export async function startSession(event: H3Event, theme: GameTheme, body: Recor
   const session = projectSession(data, theme)
   if (!record(data) || !validToken(data.id)) throw createError({ statusCode: 502 })
   setCookie(event, cookieName(theme), data.id, {
-    httpOnly: true, sameSite: 'strict', secure: getRequestURL(event).protocol === 'https:', path: '/api/game/session', maxAge: 86400,
+    httpOnly: true, sameSite: 'strict', secure: isSecureRequest(event), path: '/api/game/session', maxAge: 86400,
   })
   return session
 }
@@ -98,7 +106,8 @@ export async function answerCatalog(event: H3Event, theme: GameTheme) {
     if (!record(value) || !validAnswer(value.id, theme) || typeof value.name !== 'string'
       || !value.name.trim() || value.name.length > 150 || !Array.isArray(value.aliases)) throw createError({ statusCode: 502 })
     const aliases = value.aliases.filter((alias): alias is string => typeof alias === 'string' && alias.length <= 150).slice(0, 35)
-    return { id: value.id, name: value.name, aliases }
+    const imageUrl = safeLocalImage(value.image_url)
+    return { id: value.id, name: value.name, aliases, ...(imageUrl ? { imageUrl } : {}) }
   })
   catalogCache.set(cacheKey, { entities, expiresAt: now + CATALOG_TTL_MS })
   return entities

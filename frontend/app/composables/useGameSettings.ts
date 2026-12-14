@@ -22,12 +22,12 @@ export function useGameSettings(initialize = false) {
     })
     watch(settings, value => {
       if (!import.meta.client || !loaded.value) return
-      try { localStorage.setItem('geobingo-settings', JSON.stringify(value)) }
+      try {
+        localStorage.setItem('geobingo-settings', JSON.stringify(value))
+        storageError.value = false
+      }
       catch { storageError.value = true }
       if (!value.voice && 'speechSynthesis' in window) window.speechSynthesis.cancel()
-      document.querySelectorAll<HTMLAudioElement>('audio[data-audio]').forEach(audio => {
-        audio.volume = (audio.dataset.audio === 'music' ? value.music : value.effects) / 100
-      })
     }, { deep: true })
   }
   return { settings, storageError, voiceSupported }

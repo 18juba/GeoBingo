@@ -18,6 +18,7 @@ export interface GameOption {
   name: string
   code: string
   flag: boolean
+  imageUrl?: string
   continent: string
   aliases: string[]
 }

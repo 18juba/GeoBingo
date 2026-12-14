@@ -2,27 +2,43 @@
 const { t } = useI18n()
 import offlineGlobe from '~/assets/offline-globe.webp?inline'
 const offline = ref(false)
+const { restoreFocus } = useDialogFocus(offline)
 const message = ref('')
 const checking = ref(false)
 let probe: AbortController | undefined
+let timer: number | undefined
+function clearProbe() {
+  if (timer !== undefined) {
+    window.clearTimeout(timer)
+    timer = undefined
+  }
+  probe?.abort()
+  probe = undefined
+}
 function updateNetwork() {
-  offline.value = !navigator.onLine
+  const isOffline = !navigator.onLine
+  if (!isOffline) clearProbe()
+  offline.value = isOffline
   message.value = ''
 }
 async function retry() {
   if (checking.value) return
   checking.value = true
-  probe = new AbortController()
-  const timer = window.setTimeout(() => probe?.abort(), 5000)
+  clearProbe()
+  const controller = new AbortController()
+  probe = controller
+  timer = window.setTimeout(() => controller.abort(), 5000)
   try {
-    const response = await $fetch<{available:boolean}>('/api/game/status', { signal:probe.signal, retry:0, timeout:5000 })
-    offline.value = !response.available || !navigator.onLine
+    const response = await $fetch<{available:boolean}>('/api/game/status', { signal: controller.signal, retry: 0, timeout: 5000 })
+    if (!controller.signal.aborted) offline.value = !response.available || !navigator.onLine
   } catch {
-    offline.value = true
+    if (!controller.signal.aborted || !navigator.onLine) offline.value = true
   } finally {
-    window.clearTimeout(timer)
-    checking.value = false
-    if (offline.value) message.value = 'Ainda sem conexão. Verifique sua rede.'
+    if (probe === controller) {
+      clearProbe()
+      checking.value = false
+      if (offline.value) message.value = 'Ainda sem conexão. Verifique sua rede.'
+    }
   }
 }
 onMounted(() => {
@@ -31,13 +47,13 @@ onMounted(() => {
   window.addEventListener('online', updateNetwork)
 })
 onBeforeUnmount(() => {
-  probe?.abort()
+  clearProbe()
   window.removeEventListener('offline', updateNetwork)
   window.removeEventListener('online', updateNetwork)
 })
 </script>
 <template>
-  <UModal :open="offline" :title="t('Sem conexão')" :description="t('Verifique sua internet e tente novamente.')" :dismissible="false" :close="false"
+  <UModal :open="offline" :content="{ onCloseAutoFocus: restoreFocus }" :title="t('Sem conexão')" :description="t('Verifique sua internet e tente novamente.')" :dismissible="false" :close="false"
     :ui="{content:'offline-dialog',overlay:'offline-overlay'}">
     <template #content><section class="offline-body">
       <h2>{{ t('Sem conexão') }}</h2>

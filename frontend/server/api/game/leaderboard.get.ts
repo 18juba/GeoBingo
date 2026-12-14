@@ -4,7 +4,8 @@ import { isGameDate, record } from '../../../shared/game-contract'
 export default gameHandler(async event => {
   const theme = requestTheme(event)
   const data = await gameAPI(event, `/themes/${theme}/daily/today/leaderboard`)
-  if (!record(data) || data.theme !== theme || !isGameDate(data.date) || data.date > gameDay(event)
+  // Allow 1-day clock skew around midnight while still rejecting arbitrary future dates.
+  if (!record(data) || data.theme !== theme || !isGameDate(data.date) || data.date > gameDay(event, 1)
     || (data.entries !== null && !Array.isArray(data.entries))) throw createError({ statusCode: 502 })
 
   const entries = (data.entries ?? []).slice(0, 100).map((entry, index) => {

@@ -1,9 +1,24 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+const securityHeaders = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+}
+
 export default defineNuxtConfig({
-  runtimeConfig: { reportsDirectory: '.data/reports', gameApiBase: 'http://127.0.0.1:8080', gameTimezone: 'America/Sao_Paulo' },
+  runtimeConfig: {
+    reportsDirectory: '.data/reports',
+    gameApiBase: 'http://127.0.0.1:8080',
+    gameTimezone: 'America/Sao_Paulo',
+    appOrigin: '',
+    cookieSecure: '',
+    trustProxy: false,
+  },
   modules: ['@nuxt/ui'],
   css: ['@/assets/css/main.css', '@/assets/css/game-intro.css'],
-  colorMode: {preference: 'dark', fallback: 'dark'},
+  colorMode: { preference: 'dark', fallback: 'dark' },
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
   app: {
@@ -12,9 +27,9 @@ export default defineNuxtConfig({
     },
   },
   routeRules: {
+    '/**': { headers: securityHeaders },
     '/': { prerender: true },
     '/reportar': { prerender: true },
-    '/game': { prerender: true },
     '/ranking': { prerender: true },
     '/rodadas': { prerender: true },
     '/configuracoes': { prerender: true },
@@ -23,7 +38,7 @@ export default defineNuxtConfig({
     compressPublicAssets: true,
     prerender: {
       crawlLinks: false,
-      routes: ['/', '/reportar', '/game', '/ranking', '/rodadas', '/configuracoes'],
+      routes: ['/', '/reportar', '/ranking', '/rodadas', '/configuracoes'],
     },
   },
 })

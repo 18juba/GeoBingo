@@ -1,4 +1,5 @@
 import type { H3Event } from 'h3'
+import { isTrustedProxy } from './game-api'
 
 interface Bucket {
   tokens: number
@@ -10,8 +11,7 @@ const IDLE_TTL_MS = 10 * 60 * 1000
 const buckets = new Map<string, Bucket>()
 
 function clientIP(event: H3Event): string {
-  const trustProxy = process.env.NUXT_TRUST_PROXY === 'true'
-  if (trustProxy) {
+  if (isTrustedProxy(event)) {
     const xff = getHeader(event, 'x-forwarded-for')
     if (xff) {
       const first = xff.split(',')[0]?.trim()

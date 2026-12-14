@@ -41,6 +41,9 @@ watch([open, results], () => {
 watch(open, value => {
   if (value) {
     query.value = ''
+    scrollTop.value = 0
+    if (list.value) list.value.scrollTop = 0
+    if (import.meta.client) rowHeight.value = window.innerWidth <= 600 ? 70 : 66
     chosen.value = results.value.find(p => !used.value.has(p.code))?.code || ''
   }
 })
@@ -49,7 +52,10 @@ async function move(direction: number) {
   const available = results.value.filter(p => !used.value.has(p.code))
   if (!available.length) return
   const index = available.findIndex(p => p.code === chosen.value)
-  chosen.value = available[(index + direction + available.length) % available.length]!.code
+  const nextIndex = index === -1
+    ? (direction < 0 ? available.length - 1 : 0)
+    : (index + direction + available.length) % available.length
+  chosen.value = available[nextIndex]!.code
   const resultIndex = results.value.findIndex(p => p.code === chosen.value)
   if (list.value) {
     const top = resultIndex * rowHeight.value
@@ -90,7 +96,7 @@ function confirm() {
               role="option" :aria-selected="selected?.code === country.code" :aria-disabled="used.has(country.code)"
               class="country-option" :class="{ chosen:selected?.code === country.code, used:used.has(country.code) }"
               @mousedown.prevent @click="!used.has(country.code) && (chosen = country.code)">
-              <img v-if="country.flag" :src="'/images/board/'+country.code+'.png'" alt="" width="45" height="30" loading="lazy">
+              <img v-if="country.flag || country.imageUrl" :src="country.imageUrl || ('/images/board/' + country.code + '.png')" alt="" width="45" height="30" loading="lazy">
               <span v-else-if="!football" class="country-code">{{ country.code.toUpperCase() }}</span>
               <span class="country-name" :title="country.name">{{ country.name }}<small v-if="used.has(country.code)">{{ t('Já usado') }}</small></span>
               <span class="country-region">{{ country.continent }}</span>

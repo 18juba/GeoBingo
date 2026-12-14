@@ -2,10 +2,44 @@ import type { H3Event } from 'h3'
 import { Buffer } from 'node:buffer'
 import { isGameTheme } from '../../shared/game-themes'
 
-export function gameDay(event: H3Event) {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: useRuntimeConfig(event).gameTimezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
+export function gameDay(event: H3Event, offsetDays = 0) {
+  const date = new Date(Date.now() + offsetDays * 86_400_000)
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: useRuntimeConfig(event).gameTimezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date)
   const part = (name: string) => parts.find(p => p.type === name)!.value
   return `${part('year')}-${part('month')}-${part('day')}`
+}
+export function isTrustedProxy(event: H3Event): boolean {
+  const value = useRuntimeConfig(event).trustProxy
+  return value === true || String(value).toLowerCase() === 'true'
+}
+export function isSecureRequest(event: H3Event): boolean {
+  const config = useRuntimeConfig(event)
+  const explicit = String(config.cookieSecure ?? '').trim().toLowerCase()
+  if (explicit === 'true') return true
+  if (explicit === 'false') return false
+  if (isTrustedProxy(event)) {
+    const forwardedProto = getHeader(event, 'x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase()
+    if (forwardedProto === 'https') return true
+    if (forwardedProto === 'http') return false
+  }
+  return getRequestURL(event).protocol === 'https:'
+}
+export function expectedOrigin(event: H3Event): string {
+  const config = useRuntimeConfig(event)
+  const configured = String(config.appOrigin ?? '').trim()
+  if (configured) {
+    try { return new URL(configured).origin } catch { /* fall through */ }
+  }
+  const trustProxy = isTrustedProxy(event)
+  if (trustProxy) {
+    const host = getHeader(event, 'x-forwarded-host')?.split(',')[0]?.trim() || getHeader(event, 'host')
+    const proto = getHeader(event, 'x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase()
+      || getRequestURL(event).protocol.replace(':', '')
+    if (host && (proto === 'http' || proto === 'https')) {
+      try { return new URL(`${proto}://${host}`).origin } catch { /* fall through */ }
+    }
+  }
+  return getRequestURL(event).origin
 }
 export function privateResponse(event: H3Event) {
   setResponseHeaders(event, { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
@@ -38,7 +72,7 @@ export function gameHandler(handler: (event: H3Event) => Promise<unknown>) {
 export function sameOrigin(event: H3Event) {
   const origin = getHeader(event, 'origin')
   const fetchSite = getHeader(event, 'sec-fetch-site')
-  if ((origin && origin !== getRequestURL(event).origin) || fetchSite === 'cross-site' || fetchSite === 'same-site') {
+  if ((origin && origin !== expectedOrigin(event)) || fetchSite === 'cross-site' || fetchSite === 'same-site') {
     throw createError({ statusCode: 403, statusMessage: 'Cross-site submission denied' })
   }
 }

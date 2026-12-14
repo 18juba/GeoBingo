@@ -12,6 +12,8 @@ const rows = [category('south-america', 'América do Sul', 'continent'), categor
 const columns = [category('has-coast', 'Possui litoral', 'coast'), category('right-driving', 'Dirige pela direita', 'driving-side'), category('population-under-10m', 'Menos de 10 milhões de habitantes', 'population')]
 const themes = ['geography', 'football_brasileirao', 'football_conmebol']
 const clubs = ['palmeiras-sp', 'santos-sp', 'sao-paulo-sp', 'flamengo-rj', 'cruzeiro-mg', 'gremio-rs', 'vasco-rj', 'corinthians-sp', 'fluminense-rj']
+const footballRows = [category('defeated-flamengo-rj', 'Venceu Flamengo', 'opponent:flamengo-rj'), category('defeated-palmeiras-sp', 'Venceu Palmeiras', 'opponent:palmeiras-sp'), category('defeated-santos-sp', 'Venceu Santos', 'opponent:santos-sp')]
+const footballColumns = [category('defeated-gremio-rs', 'Venceu Grêmio', 'opponent:gremio-rs'), category('defeated-cruzeiro-mg', 'Venceu Cruzeiro', 'opponent:cruzeiro-mg'), category('defeated-vasco-rj', 'Venceu Vasco', 'opponent:vasco-rj')]
 const sessionState = new Map()
 const leaderboardState = new Map()
 let calls = [], config = {}
@@ -36,15 +38,17 @@ const server = createServer(async (req, res) => {
     }
     if (req.method === 'GET' && path.endsWith('/entities')) return reply(200, { theme, entities: theme === 'geography'
       ? countries.map(({ id, name }) => ({ id, name, aliases: [] }))
-      : clubs.map(id => ({ id, name: id, aliases: [id], image_url: 'https://untrusted.invalid/fixture.png' })) })
+      : clubs.map((id, i) => ({ id, name: id, aliases: [id], image_url: i === 0 ? '/images/clubs/palmeiras.png' : 'https://untrusted.invalid/fixture.png' })) })
     if (req.method === 'POST' && path.endsWith('/sessions')) {
       const practice = body?.modality === 'practice'
       const date = body?.date ?? today
       if (config.noBoard || (!practice && ![today, '2000-01-01'].includes(date))) return reply(404, { error: 'fixture-only-secret' })
-      const rowClues = date === '2000-01-01' ? [category('europe', 'Europa', 'continent'), ...rows.slice(1)] : rows
+      const isFootball = theme !== 'geography'
+      const rowClues = isFootball ? footballRows : (date === '2000-01-01' ? [category('europe', 'Europa', 'continent'), ...rows.slice(1)] : rows)
+      const colClues = isFootball ? footballColumns : columns
       const id = randomBytes(32).toString('hex')
       const session = { id, theme, modality: practice ? 'practice' : 'daily', attempts: 0, duration_ms: 2500, won: false, finished: false,
-        board: { id: 12, theme, ...(practice ? {} : { play_date: date + 'T00:00:00Z' }), rows: rowClues, columns, candidates: ['fixture-only-answer'] },
+        board: { id: 12, theme, ...(practice ? {} : { play_date: date + 'T00:00:00Z' }), rows: rowClues, columns: colClues, candidates: ['fixture-only-answer'] },
         matrix: Array.from({ length: 3 }, () => ['', '', '']),
       }
       sessionState.set(id, { session, playerName: null })

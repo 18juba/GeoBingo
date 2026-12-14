@@ -33,7 +33,19 @@ test('sessions isolate credentials and project only game data; archives only loa
   const calls = await fixture('calls')
   assert.ok(calls.every(call => !call.cookie && !call.authorization))
   assert.equal((await fetch(base + '/api/game/boards/2000-01-01')).status, 404)
-  assert.doesNotMatch(await (await fetch(base)).text(), /gameApiBase|reportsDirectory|DATABASE_URL/)
+  const entitiesRes = await fetch(base + '/api/game/entities?theme=football_brasileirao')
+  assert.equal(entitiesRes.status, 200)
+  const entitiesPayload = await entitiesRes.json()
+  assert.equal(entitiesPayload.entities[0].imageUrl, '/images/clubs/palmeiras.png')
+  assert.doesNotMatch(JSON.stringify(entitiesPayload), /untrusted\.invalid/)
+  const homeRes = await fetch(base)
+  assert.equal(homeRes.headers.get('x-frame-options'), 'DENY')
+  assert.equal(homeRes.headers.get('x-content-type-options'), 'nosniff')
+  assert.match(homeRes.headers.get('content-security-policy') || '', /frame-ancestors 'none'/)
+  assert.doesNotMatch(await homeRes.text(), /gameApiBase|reportsDirectory|DATABASE_URL|appOrigin/)
+  // /game renders dynamically with query params (no prerendered hydration mismatch).
+  const gameHtml = await (await fetch(base + '/game?theme=football_brasileirao&session=resume')).text()
+  assert.match(gameHtml, /Brasileirão/)
 })
 
 test('only full submissions bound to the current session return verdicts', async () => {
@@ -112,7 +124,7 @@ test('archive switches themes without revealing clues before starting a game', a
     await page.getByRole('button', { name: 'Entendi, vamos jogar' }).click()
     await page.getByLabel('Nome ou apelido').fill('Archive QA')
     await page.getByRole('button', { name: 'Começar partida' }).click()
-    await page.locator('.board strong').filter({ hasText: 'Europa' }).waitFor()
+    await page.locator('.board strong').filter({ hasText: 'Venceu Flamengo' }).waitFor()
     await page.locator('.board .cell').first().click()
     await page.getByRole('combobox', { name: 'Buscar clube' }).waitFor()
   } finally { await browser.close() }

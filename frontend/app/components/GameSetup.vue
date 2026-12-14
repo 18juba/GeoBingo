@@ -35,11 +35,12 @@ async function enter(resume = false) {
   pending.value = true
   message.value = ''
   try {
-    if (resume) await api.session(theme.value)
+    const existing = resume ? await api.session(theme.value) : null
+    const targetModality = existing?.modality ?? modality.value
     open.value = false
     await navigateTo({ path: '/game', query: {
-      theme: theme.value, session: resume ? 'resume' : 'new', modality: modality.value,
-      ...(modality.value === 'practice' ? { difficulty: difficulty.value } : {}),
+      theme: theme.value, session: resume ? 'resume' : 'new', modality: targetModality,
+      ...(targetModality === 'practice' && !resume ? { difficulty: difficulty.value } : {}),
     } })
   } catch {
     message.value = 'Não foi possível retomar a partida.'

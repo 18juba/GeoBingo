@@ -39,17 +39,20 @@ const creditsOpen = ref(false)
         </nav>
       </section>
 
-      <img
-        src="/images/globo.gif"
-        :alt="t('Globo terrestre pixelado girando')"
-        class="home-globe w-[440px] h-[440px] object-contain [image-rendering:pixelated] translate-x-[16px] translate-y-[3px]
-          max-[900px]:w-[min(300px,65vw)] max-[900px]:h-[min(300px,65vw)] max-[900px]:translate-x-0 max-[900px]:translate-y-0"
-      >
+      <picture>
+        <source srcset="/images/report-globe.webp" media="(prefers-reduced-motion: reduce)">
+        <img
+          src="/images/globo.gif"
+          :alt="t('Globo terrestre pixelado girando')"
+          class="home-globe w-[440px] h-[440px] object-contain [image-rendering:pixelated] translate-x-[16px] translate-y-[3px]
+            max-[900px]:w-[min(300px,65vw)] max-[900px]:h-[min(300px,65vw)] max-[900px]:translate-x-0 max-[900px]:translate-y-0"
+        >
+      </picture>
     </div>
 
     <button
       type="button"
-      class="home-credits absolute right-[22px] bottom-4 w-[192px] h-[37px] border-0 rounded-[10px]
+      class="home-credits absolute right-[22px] bottom-4 w-[192px] min-h-[44px] border-0 rounded-[10px]
         text-[#b9b9c5] bg-[#232641]
         font-sans text-[17px] tracking-[3px] cursor-pointer
         hover:bg-[#2d3154]
@@ -59,7 +62,6 @@ const creditsOpen = ref(false)
       {{ t('Créditos') }}
     </button>
     <div class="home-report"><ReportProblem /></div>
-    <OfflineNotice />
     <GameSetup v-model:open="introOpen" />
     <GameCredits v-model:open="creditsOpen" />
   </main>

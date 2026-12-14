@@ -3,7 +3,7 @@ import type { GameTheme, GameDifficulty } from '#shared/game-themes'
 
 export function useGameApi() {
   const dates = (theme: GameTheme = 'geography', signal?: AbortSignal) => $fetch<{ dates: string[] }>('/api/game/boards/dates', { query: { theme }, signal, retry: 0, timeout: 10000 })
-  const entities = (theme: GameTheme, signal?: AbortSignal) => $fetch<{ entities: { id: string; name: string; aliases: string[] }[] }>('/api/game/entities', { query: { theme }, signal, retry: 0, timeout: 10000 })
+  const entities = (theme: GameTheme, signal?: AbortSignal) => $fetch<{ entities: { id: string; name: string; aliases: string[]; imageUrl?: string }[] }>('/api/game/entities', { query: { theme }, signal, retry: 0, timeout: 10000 })
   const leaderboard = (theme: GameTheme, signal?: AbortSignal) => $fetch<Leaderboard>('/api/game/leaderboard', { query: { theme }, signal, retry: 0, timeout: 10000 })
   const session = (theme: GameTheme, signal?: AbortSignal) => $fetch<GameSession>('/api/game/session', { query: { theme }, signal, retry: 0, timeout: 10000 })
   const startSession = (theme: GameTheme, options: { modality: 'daily' | 'practice'; date?: string; difficulty?: GameDifficulty }, signal?: AbortSignal) =>

@@ -8,3 +8,12 @@ export function dayLabel(day: string) {
 export function durationLabel(seconds: number) {
   return [Math.floor(seconds/60),seconds%60].map(v => String(v).padStart(2,'0')).join(':')
 }
+export function translateCategoryLabel(
+  category: { slug: string; label: string },
+  t: (key: string, values?: Record<string, string | number>) => string,
+) {
+  if (category.slug.startsWith('defeated-') && category.label.startsWith('Venceu ')) {
+    return t('Venceu {club}', { club: category.label.slice('Venceu '.length) })
+  }
+  return t(category.label)
+}

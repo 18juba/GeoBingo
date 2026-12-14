@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import catalog from '../app/utils/board-countries.json'
 import { reasoningHint } from '../app/utils/game-rules'
+import { translateCategoryLabel } from '../app/utils/game-display'
 import { countryAliases, countryName, normalizeCountry } from '../app/utils/countries'
 import { locales, messages, translate } from '../app/i18n/messages'
 
@@ -19,6 +20,7 @@ describe('public game data', () => {
       expect(reasoningHint(cell,0,rows,columns)[1]).toBe(rows[Math.floor(cell/3)])
       expect(reasoningHint(cell,1,rows,columns)[1]).toBe(columns[cell%3])
       expect(reasoningHint(cell,2,rows,columns)[1]).toBe('')
+      expect(reasoningHint(cell,-1,rows,columns)[1]).toBe('')
     }
   })
 })
@@ -29,6 +31,12 @@ describe('languages and country identity', () => {
       expect(text.match(/\{\w+\}/g)?.sort() || []).toEqual(key.match(/\{\w+\}/g)?.sort() || [])
     }
     expect(translate('en-US', '{count} de 9 respostas corretas.', { count: 7 })).toBe('7 of 9 answers correct.')
+    for (const cat of ['País independente', 'Território não independente', 'Membro da ONU', 'Não é membro da ONU']) {
+      expect(translate('en-US', cat)).not.toBe(cat)
+      expect(translate('es-ES', cat)).not.toBe(cat)
+    }
+    expect(translateCategoryLabel({ slug: 'defeated-flamengo-rj', label: 'Venceu Flamengo' }, (k, v) => translate('en-US', k, v))).toBe('Defeated Flamengo')
+    expect(translateCategoryLabel({ slug: 'defeated-river-plate-arg', label: 'Venceu River Plate (ARG)' }, (k, v) => translate('es-ES', k, v))).toBe('Venció a River Plate (ARG)')
   })
   test('search accepts all supported languages, aliases and accents', () => {
     const brazil = catalog.find(p => p.code === 'br')!

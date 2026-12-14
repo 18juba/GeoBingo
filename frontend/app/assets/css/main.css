@@ -19,26 +19,8 @@
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 
-@font-face {
-  font-family: 'Daydream';
-  src: url('/fonts/Daydream.otf') format('opentype');
-  font-display: swap;
-}
-
 @theme static {
   --font-sans: 'Jersey 15', sans-serif;
-
-  /* Home */
-  --color-geo-noite: #11141e;
-  --color-geo-azul: #0083bc;
-  --color-geo-azul-escuro: #1f475d;
-
-  /* Jogo */
-  --color-geo-painel: #2e332a;
-  --color-geo-remover: #ae5037;
-  --color-geo-enviar: #5f5b39;
-  --color-geo-certo: #1fa400;
-  --color-geo-errado: #e02020;
 }
 
 :root {

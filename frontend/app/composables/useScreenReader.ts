@@ -31,12 +31,11 @@ export function useScreenReader() {
     next(0)
   }
   function visible(element: Element, includeTools = false) {
-    return !element.closest('[hidden],[inert],[aria-hidden="true"],.sr-only,script,style')
-      && (includeTools || !element.closest('[data-reader-tools]'))
-      && element instanceof HTMLElement && element.getClientRects().length > 0
-      && getComputedStyle(element).visibility !== 'hidden'
-      && getComputedStyle(element).clipPath !== 'inset(50%)'
-      && !getComputedStyle(element).clip.startsWith('rect(0px')
+    if (element.closest('[hidden],[inert],[aria-hidden="true"],.sr-only,script,style')) return false
+    if (!includeTools && element.closest('[data-reader-tools]')) return false
+    if (!(element instanceof HTMLElement) || element.getClientRects().length === 0) return false
+    const style = getComputedStyle(element)
+    return style.visibility !== 'hidden' && style.clipPath !== 'inset(50%)' && !style.clip.startsWith('rect(0px')
   }
   function label(element: Element) {
     const ids = element.getAttribute('aria-labelledby')?.split(/\s+/)
@@ -70,7 +69,7 @@ export function useScreenReader() {
     if (!root) return
     const texts: string[] = []
     function visit(element: Element) {
-      if (!visible(element, true)) return
+      if (!visible(element, false)) return
       if (element.matches('button,a,input,textarea,select,img,[role="button"],[role="switch"],[role="option"]')) {
         const text = describe(element)
         if (text) texts.push(text)
@@ -85,7 +84,7 @@ export function useScreenReader() {
     read(texts)
   }
   function togglePause() {
-    if (!active.value) return
+    if (!active.value || !import.meta.client || !('speechSynthesis' in window)) return
     if (paused.value) window.speechSynthesis.resume()
     else window.speechSynthesis.pause()
     paused.value = !paused.value
