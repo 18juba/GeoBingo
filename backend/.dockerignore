@@ -1,0 +1,12 @@
+.env
+.env.*
+.git
+.gitignore
+geobingo-*
+*.exe
+*.test
+coverage.*
+README.md
+ARCHITECTURE.md
+documentation.yaml
+check.ps1

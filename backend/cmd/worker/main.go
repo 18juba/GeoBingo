@@ -130,11 +130,11 @@ func runWorker(ctx context.Context, scheduler *jobs.Scheduler, adminServer *http
 		}
 		return shutdownErr
 	case err := <-schedulerErrors:
-		if ctx.Err() != nil {
-			return nil
-		}
 		cancel()
-		_ = shutdownWorkerServer(adminServer)
+		shutdownErr := shutdownWorkerServer(adminServer)
+		if ctx.Err() != nil {
+			return shutdownErr
+		}
 		return err
 	case <-ctx.Done():
 		cancel()

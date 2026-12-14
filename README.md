@@ -2,34 +2,51 @@
 
 Temas: `geography`, `football_brasileirao` e `football_conmebol`.
 
-## 1. Configurar
+## 1. Configurar (opcional em desenvolvimento)
 
-Copie o arquivo de exemplo. Faça isso apenas na primeira instalação:
+O `docker-compose.yml` já possui padrões seguros para desenvolvimento local. Se quiser personalizar credenciais, portas ou temas, copie o arquivo de exemplo:
 
 ```powershell
 Copy-Item .env.docker.example .env
 ```
 
-Abra o .env e substitua estas quatro linhas pelos valores abaixo. São credenciais para desenvolvimento local:
+> Em produção, altere obrigatoriamente `POSTGRES_PASSWORD`, `DATABASE_URL` e `GRAFANA_ADMIN_PASSWORD`.
 
-```dotenv
-POSTGRES_USER=geobingo
-POSTGRES_PASSWORD=geobingo_local
-POSTGRES_DB=geobingo
-DATABASE_URL=postgres://geobingo:geobingo_local@db:5432/geobingo?sslmode=disable
-```
+## 2. Iniciar a aplicação completa
 
-## 2. Iniciar pela primeira vez
-
-Execute na ordem:
+Um único comando constrói os catálogos de futebol (`brasileirao.json` e `conmebol.json` offline durante o build), compila backend e frontend, aplica as migrations, executa o seed, gera os tabuleiros iniciais e sobe toda a stack:
 
 ```powershell
-docker compose up -d db redis
-docker compose build backend worker
-docker compose run --rm backend ./geobingo-migrate up
-docker compose run --rm backend ./geobingo-api -seed
-docker compose run --rm worker ./geobingo-worker -once
-docker compose up -d backend worker
+docker compose up -d --build
+```
+
+Serviços disponíveis após a inicialização:
+
+| Serviço | URL padrão | Descrição |
+| --- | --- | --- |
+| Frontend (Nuxt) | http://localhost:3000 | Interface web do GeoBingo |
+| Backend (Go API) | http://localhost:8080 | API REST (`/health/live`, `/health/ready`, `/themes/...`) |
+| PostgreSQL | `localhost:5432` | Banco de dados principal |
+| Redis | `localhost:6379` | Cache de tabuleiros públicos |
+
+## 3. Observabilidade (opcional)
+
+Para subir Prometheus, Loki, Alloy e Grafana junto com a aplicação:
+
+```powershell
+docker compose -f docker-compose.yml -f observability/docker-compose.yml up -d
+```
+
+- Grafana: http://localhost:3001 (configurável via `GRAFANA_PORT`, sem conflito com o frontend na porta `3000`)
+- Prometheus: http://localhost:9090
+
+## 4. Testes isolados com Docker
+
+Para executar toda a suíte de testes do backend (incluindo integração com PostgreSQL, Redis e catálogos reais do Brasileirão e CONMEBOL):
+
+```powershell
+docker compose -p geobingo-tests -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from tests
+docker compose -p geobingo-tests -f docker-compose.test.yml down
 ```
 
 ## Uso no dia a dia
@@ -43,30 +60,32 @@ docker compose stop
 **Iniciar novamente**:
 
 ```powershell
-docker compose up -d backend worker
+docker compose up -d
 ```
 
 **Atualizar depois de alterar ou baixar código novo**:
 
 ```powershell
-docker compose stop backend worker
-docker compose build backend worker
-docker compose run --rm backend ./geobingo-migrate up
-docker compose up -d backend worker
+docker compose up -d --build
 ```
 
-**Ver logs**; pressione Ctrl+C para sair:
+**Ver logs** (`Ctrl+C` para sair):
 
 ```powershell
-docker compose logs -f --tail 100 backend worker
+docker compose logs -f --tail 100 frontend backend worker
+```
+
+**Ferramentas administrativas**:
+
+```powershell
+docker compose --profile tools run --rm admin ./geobingo-admin -command=audit -theme=geography
 ```
 
 ## Apagar os dados e começar de novo
 
-Este procedimento apaga países, tabuleiros, sessões e resultados salvos.
+Este procedimento apaga países, clubes, tabuleiros, sessões, resultados e reportes salvos:
 
 ```powershell
 docker compose down -v
+docker compose up -d --build
 ```
-
-Depois, repita o passo 2.

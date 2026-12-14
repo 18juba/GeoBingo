@@ -32,7 +32,18 @@ type invalidBoardAnswerResponse struct {
 
 func NewBoardHandler(service boardService) *BoardHandler { return &BoardHandler{service: service} }
 
+func (h *BoardHandler) unavailable(w http.ResponseWriter) bool {
+	if h == nil || h.service == nil {
+		writeError(w, http.StatusServiceUnavailable, "serviço de tabuleiros não configurado")
+		return true
+	}
+	return false
+}
+
 func (h *BoardHandler) Today(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
 	board, err := h.service.GetTodayBoard(r.Context(), r.PathValue("theme"))
 	if err != nil {
 		writeServiceError(w, r, err)
@@ -42,6 +53,9 @@ func (h *BoardHandler) Today(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *BoardHandler) ByDate(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
 	board, err := h.service.GetBoardByDate(r.Context(), r.PathValue("theme"), r.PathValue("date"))
 	if err != nil {
 		writeServiceError(w, r, err)
@@ -51,6 +65,9 @@ func (h *BoardHandler) ByDate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *BoardHandler) AvailableDates(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
 	dates, err := h.service.GetAvailableBoardDates(r.Context(), r.PathValue("theme"))
 	if err != nil {
 		writeServiceError(w, r, err)
@@ -60,6 +77,9 @@ func (h *BoardHandler) AvailableDates(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *BoardHandler) Guesses(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxJSONBodyBytes)
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
@@ -83,6 +103,9 @@ func (h *BoardHandler) Guesses(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *BoardHandler) ValidateBoard(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
 	date := r.PathValue("date")
 	r.Body = http.MaxBytesReader(w, r.Body, maxJSONBodyBytes)
 

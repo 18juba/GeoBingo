@@ -8,7 +8,7 @@ Opcional: siga primeiro o [guia de instalação](../README.md). Execute os coman
 docker compose -f docker-compose.yml -f observability/docker-compose.yml up -d prometheus grafana loki alloy
 ```
 
-Abra http://localhost:3000 e entre com GRAFANA_ADMIN_USER e GRAFANA_ADMIN_PASSWORD do .env. No arquivo de exemplo, os valores são admin e change-me. Se essas variáveis não forem definidas, o Compose usa admin para ambos.
+Abra http://localhost:3001 (ou a porta configurada em `GRAFANA_PORT`) e entre com `GRAFANA_ADMIN_USER` e `GRAFANA_ADMIN_PASSWORD` do `.env`. No arquivo de exemplo, os valores são `admin` e `change-me`. Se essas variáveis não forem definidas, o Compose usa `admin` para ambos.
 
 Abra o dashboard **GeoBingo - Overview** para acompanhar requisições, erros, geração de tabuleiros e logs. A senha inicial só é aplicada ao criar os dados do Grafana; editar o .env não troca a senha de uma instalação existente.
 

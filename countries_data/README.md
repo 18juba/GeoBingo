@@ -6,14 +6,14 @@ O pipeline baixa dados da REST Countries e gera um novo arquivo. Você precisa d
 
 ## Preparar
 
-Execute na pasta pipeline:
+Execute na pasta `countries_data`:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Crie pipeline/.env com sua chave:
+Crie `countries_data/.env` com sua chave:
 
 ```dotenv
 REST_COUNTRIES_API_KEY=sua_api_key
@@ -21,7 +21,7 @@ REST_COUNTRIES_API_KEY=sua_api_key
 
 ## Gerar os arquivos
 
-Ainda dentro de pipeline:
+Ainda dentro de `countries_data`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.main
@@ -42,7 +42,7 @@ O relatório fica em data/inspect.json.
 
 ## Usar no GeoBingo
 
-Confira o arquivo processado e, dentro de pipeline, copie-o para o backend:
+Confira o arquivo processado e, dentro de `countries_data`, copie-o para o backend:
 
 ```powershell
 Copy-Item data/processed/countries.json ../backend/countries.json

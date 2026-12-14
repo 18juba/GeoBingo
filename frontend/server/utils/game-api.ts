@@ -31,8 +31,7 @@ export function sameOrigin(event: H3Event) {
     throw createError({ statusCode: 403, statusMessage: 'Cross-site submission denied' })
   }
 }
-export async function gameBody(event: H3Event): Promise<unknown> {
-  const limit = 4096
+export async function gameBody(event: H3Event, limit = 4096): Promise<unknown> {
   const request = event.node.req
   if (Number(getHeader(event, 'content-length')) > limit) {
     request.resume()

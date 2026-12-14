@@ -23,7 +23,7 @@ export default defineNuxtConfig({
     compressPublicAssets: true,
     prerender: {
       crawlLinks: false,
-      routes: ['/', '/game', '/ranking', '/rodadas', '/configuracoes'],
+      routes: ['/', '/reportar', '/game', '/ranking', '/rodadas', '/configuracoes'],
     },
   },
 })

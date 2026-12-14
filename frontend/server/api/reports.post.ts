@@ -1,10 +1,17 @@
 import { appendFile, mkdir } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { gameBody, privateResponse, sameOrigin } from '../utils/game-api'
+import { record } from '../../shared/game-contract'
 
 export default defineEventHandler(async event => {
-  const body = await readBody<{ title?: unknown; description?: unknown }>(event)
-  if (!body || typeof body.title !== 'string' || typeof body.description !== 'string'
+  privateResponse(event)
+  sameOrigin(event)
+  if (getHeader(event, 'content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
+    throw createError({ statusCode: 415, statusMessage: 'JSON required' })
+  }
+  const body = await gameBody(event, 8192)
+  if (!record(body) || typeof body.title !== 'string' || typeof body.description !== 'string'
     || !body.title.trim() || !body.description.trim() || body.title.length > 100 || body.description.length > 1500) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid report' })
   }

@@ -1,0 +1,43 @@
+# Git & VCS
+.git
+.gitignore
+.gitattributes
+
+# Environment & secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Non-backend directories not needed for backend/data builds
+frontend
+observability
+countries_data
+
+# Python build/cache & generated artifacts (rebuilt cleanly inside Docker)
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.egg-info
+brasileirao_data/data/processed/*.json
+conmebol_data/data/processed/*.json
+
+# Local backend build/generated outputs
+backend/brasileirao.json
+backend/conmebol.json
+backend/geobingo-*
+backend/*.exe
+backend/*.test
+backend/coverage.*
+
+# Docs & IDE files
+README.md
+**/README.md
+backend/ARCHITECTURE.md
+backend/documentation.yaml
+backend/check.ps1
+.vscode
+.idea
+*.log

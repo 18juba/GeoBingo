@@ -26,7 +26,7 @@ func decodeSessionBody(w http.ResponseWriter, r *http.Request, target any) bool 
 		return false
 	}
 	if err := ensureSingleJSONValue(decoder); err != nil {
-		writeError(w, 400, "o corpo deve conter um único objeto JSON")
+		writeError(w, 400, requestBodyErrorMessage(err, "o corpo deve conter um único objeto JSON"))
 		return false
 	}
 	return true

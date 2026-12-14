@@ -238,7 +238,7 @@ func TestLocalFootballCatalogGeneration(t *testing.T) {
 		t.Skip("set TEST_BRASILEIRAO_JSON_PATH for the optional full catalog test")
 	}
 	pool := testPool(t)
-	for _, n := range []int{4, 5, 6, 7, 8, 9} {
+	for _, n := range []int{4, 5, 6, 7, 8, 9, 10, 11} {
 		applyMigration(t, pool, n)
 	}
 	ctx := context.Background()

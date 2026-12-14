@@ -2,6 +2,7 @@ services:
   prometheus:
     image: prom/prometheus:${PROMETHEUS_IMAGE_TAG:-v3.5.0}
     container_name: geobingo_prometheus
+    restart: unless-stopped
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
@@ -10,7 +11,7 @@ services:
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
     ports:
-      - "9090:9090"
+      - "${PROMETHEUS_PORT:-9090}:9090"
     depends_on:
       backend:
         condition: service_started
@@ -20,6 +21,7 @@ services:
   loki:
     image: grafana/loki:${LOKI_IMAGE_TAG:-3.7.0}
     container_name: geobingo_loki
+    restart: unless-stopped
     command: --config.file=/etc/loki/config.yml
     volumes:
       - ./observability/loki/config.yml:/etc/loki/config.yml:ro
@@ -28,6 +30,7 @@ services:
   alloy:
     image: grafana/alloy:${ALLOY_IMAGE_TAG:-v1.10.2}
     container_name: geobingo_alloy
+    restart: unless-stopped
     command:
       - run
       - --server.http.listen-addr=0.0.0.0:12345
@@ -44,6 +47,7 @@ services:
   grafana:
     image: grafana/grafana:${GRAFANA_IMAGE_TAG:-12.1.0}
     container_name: geobingo_grafana
+    restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
@@ -53,7 +57,7 @@ services:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
-      - "3000:3000"
+      - "${GRAFANA_PORT:-3001}:3000"
     depends_on:
       prometheus:
         condition: service_started
