@@ -1,6 +1,31 @@
 import type { H3Event } from 'h3'
 import { Buffer } from 'node:buffer'
+import { randomUUID } from 'node:crypto'
 import { isGameTheme } from '../../shared/game-themes'
+
+const VALID_REQUEST_ID = /^[A-Za-z0-9_.-]{1,64}$/
+export function requestIdFor(event: H3Event): string {
+  const existing = event.context.requestId
+  if (typeof existing === 'string' && VALID_REQUEST_ID.test(existing)) return existing
+  const incoming = getHeader(event, 'x-request-id')
+  const id = incoming && VALID_REQUEST_ID.test(incoming) ? incoming : randomUUID()
+  event.context.requestId = id
+  setResponseHeader(event, 'X-Request-ID', id)
+  return id
+}
+function logBffError(event: H3Event, status: number, reason: string) {
+  const entry = {
+    level: 'error',
+    service: 'frontend',
+    request_id: requestIdFor(event),
+    method: event.method,
+    path: getRequestURL(event).pathname,
+    status,
+    reason,
+    time: new Date().toISOString(),
+  }
+  console.error(JSON.stringify(entry))
+}
 
 export function gameDay(event: H3Event, offsetDays = 0) {
   const date = new Date(Date.now() + offsetDays * 86_400_000)
@@ -47,6 +72,7 @@ export function privateResponse(event: H3Event) {
 export function gameHandler(handler: (event: H3Event) => Promise<unknown>) {
   return defineEventHandler(async event => {
     privateResponse(event)
+    requestIdFor(event)
     try { return await handler(event) }
     catch (error) {
       const requested = (error as { statusCode?: number })?.statusCode
@@ -62,6 +88,9 @@ export function gameHandler(handler: (event: H3Event) => Promise<unknown>) {
         429: 'Too many requests',
         502: 'Invalid game response',
         503: 'Game service unavailable',
+      }
+      if (status >= 500) {
+        logBffError(event, status, messages[status] || 'internal_error')
       }
       setResponseStatus(event, status)
       // Return a small JSON error even in development: no stack, cause or request URL.
@@ -133,7 +162,7 @@ export async function gameAPI(event: H3Event, path: string, body?: Record<string
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error()
   } catch { throw createError({ statusCode: 503, statusMessage: 'Game service unavailable' }) }
   try {
-    const headers: Record<string, string> = { accept: 'application/json' }
+    const headers: Record<string, string> = { accept: 'application/json', 'x-request-id': requestIdFor(event) }
     if (body !== undefined) headers['content-type'] = 'application/json'
     return await $fetch(new URL(path, url).href, { method: body === undefined ? 'GET' : 'POST', body, timeout: 10000, retry: 0, redirect: 'error',
       headers, credentials: 'omit',

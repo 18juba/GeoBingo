@@ -5,14 +5,14 @@
   "panels": [
     {
       "id": 1,
-      "title": "Requisições por segundo",
+      "title": "Requisições por segundo (sem health)",
       "type": "timeseries",
       "datasource": {"type": "prometheus", "uid": "geobingo-prometheus"},
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
       "targets": [
         {
-          "expr": "sum by (service) (rate(geobingo_http_requests_total[5m]))",
-          "legendFormat": "{{service}}",
+          "expr": "sum by (route) (rate(geobingo_http_requests_total{service=\"api\",route!~\"GET /health/.*\"}[5m]))",
+          "legendFormat": "{{route}}",
           "refId": "A"
         }
       ],
@@ -21,14 +21,14 @@
     },
     {
       "id": 2,
-      "title": "Taxa de erros 5xx",
+      "title": "Taxa de erros 5xx (sem health)",
       "type": "timeseries",
       "datasource": {"type": "prometheus", "uid": "geobingo-prometheus"},
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
       "targets": [
         {
-          "expr": "sum by (service) (rate(geobingo_http_requests_total{status=~\"5..\"}[5m]))",
-          "legendFormat": "{{service}}",
+          "expr": "sum by (route) (rate(geobingo_http_requests_total{service=\"api\",route!~\"GET /health/.*\",status=~\"5..\"}[5m]))",
+          "legendFormat": "{{route}}",
           "refId": "A"
         }
       ],
@@ -37,13 +37,13 @@
     },
     {
       "id": 3,
-      "title": "Latência p95 da API",
+      "title": "Latência p95 da API (sem health)",
       "type": "timeseries",
       "datasource": {"type": "prometheus", "uid": "geobingo-prometheus"},
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(geobingo_http_request_duration_seconds_bucket{service=\"api\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(geobingo_http_request_duration_seconds_bucket{service=\"api\",route!~\"GET /health/.*\"}[5m])))",
           "legendFormat": "p95",
           "refId": "A"
         }
@@ -53,18 +53,18 @@
     },
     {
       "id": 4,
-      "title": "Geração de tabuleiros",
+      "title": "Geração de tabuleiros (últimas 24h)",
       "type": "timeseries",
       "datasource": {"type": "prometheus", "uid": "geobingo-prometheus"},
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
       "targets": [
         {
-          "expr": "sum by (trigger, result) (rate(geobingo_board_generation_total{service=\"worker\"}[15m]))",
-          "legendFormat": "{{trigger}} / {{result}}",
+          "expr": "sum by (game_mode, trigger, result) (increase(geobingo_board_generation_total{service=\"worker\"}[24h]))",
+          "legendFormat": "{{game_mode}} / {{trigger}} / {{result}}",
           "refId": "A"
         }
       ],
-      "fieldConfig": {"defaults": {"unit": "ops"}, "overrides": []},
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
       "options": {"legend": {"displayMode": "table", "placement": "bottom"}, "tooltip": {"mode": "multi"}}
     },
     {
@@ -85,7 +85,7 @@
     },
     {
       "id": 6,
-      "title": "Estado das dependências",
+      "title": "Estado das dependências e alvos",
       "type": "stat",
       "datasource": {"type": "prometheus", "uid": "geobingo-prometheus"},
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
@@ -94,6 +94,11 @@
           "expr": "geobingo_dependency_status",
           "legendFormat": "{{service}} / {{dependency}}",
           "refId": "A"
+        },
+        {
+          "expr": "up{job=~\"geobingo-api|geobingo-worker\"}",
+          "legendFormat": "scrape / {{job}}",
+          "refId": "B"
         }
       ],
       "fieldConfig": {
@@ -108,14 +113,52 @@
       "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"}
     },
     {
+      "id": 8,
+      "title": "Partidas concluídas (vitórias e derrotas)",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "geobingo-prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24},
+      "targets": [
+        {
+          "expr": "sum by (game_mode, result) (increase(geobingo_board_validations_total{service=\"api\"}[1h]))",
+          "legendFormat": "{{game_mode}} / {{result}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "options": {"legend": {"displayMode": "table", "placement": "bottom"}, "tooltip": {"mode": "multi"}}
+    },
+    {
+      "id": 9,
+      "title": "Tempo desde última geração bem-sucedida",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "geobingo-prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 24},
+      "targets": [
+        {
+          "expr": "time() - geobingo_job_last_success_unixtime{service=\"worker\",job=\"board_generation\"}",
+          "legendFormat": "{{game_mode}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 86400}, {"color": "red", "value": 93600}]}
+        },
+        "overrides": []
+      },
+      "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"}
+    },
+    {
       "id": 7,
       "title": "Logs recentes",
       "type": "logs",
       "datasource": {"type": "loki", "uid": "geobingo-loki"},
-      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 24},
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 32},
       "targets": [
         {
-          "expr": "{job=\"geobingo\", compose_service=~\"backend|worker\"}",
+          "expr": "{job=\"geobingo\", compose_service=~\"backend|worker|frontend|init\"}",
           "refId": "A"
         }
       ],
@@ -123,11 +166,11 @@
     }
   ],
   "schemaVersion": 39,
-  "tags": ["geobingo", "api", "worker"],
+  "tags": ["geobingo", "api", "worker", "frontend"],
   "templating": {"list": []},
   "time": {"from": "now-6h", "to": "now"},
   "timezone": "browser",
   "title": "GeoBingo - Overview",
   "uid": "geobingo-overview",
-  "version": 1
+  "version": 2
 }

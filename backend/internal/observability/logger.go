@@ -13,6 +13,35 @@ type contextKey string
 
 const requestIDKey contextKey = "request_id"
 
+type requestIDHandler struct {
+	slog.Handler
+}
+
+func (h requestIDHandler) Handle(ctx context.Context, record slog.Record) error {
+	if id := RequestID(ctx); id != "" {
+		hasID := false
+		record.Attrs(func(attr slog.Attr) bool {
+			if attr.Key == "request_id" {
+				hasID = true
+				return false
+			}
+			return true
+		})
+		if !hasID {
+			record.AddAttrs(slog.String("request_id", id))
+		}
+	}
+	return h.Handler.Handle(ctx, record)
+}
+
+func (h requestIDHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
+	return requestIDHandler{Handler: h.Handler.WithAttrs(attrs)}
+}
+
+func (h requestIDHandler) WithGroup(name string) slog.Handler {
+	return requestIDHandler{Handler: h.Handler.WithGroup(name)}
+}
+
 // NewLogger creates the JSON logger shared by the API and the worker.
 func NewLogger(service string) *slog.Logger {
 	if strings.TrimSpace(service) == "" {
@@ -38,9 +67,10 @@ func NewLogger(service string) *slog.Logger {
 		version = "dev"
 	}
 
-	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+	base := slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
 		Level: level,
-	})).With(
+	})
+	return slog.New(requestIDHandler{Handler: base}).With(
 		slog.String("service", service),
 		slog.String("environment", environment),
 		slog.String("version", version),

@@ -225,7 +225,7 @@ class PipelineTests(unittest.TestCase):
     def test_match_id_survives_score_and_date_changes(self):
         path = self.basic('')
         first = self.dataset()
-        path.write_text(path.read_text(encoding='utf-8').replace('Apr 1', 'Apr 2').replace('River Plate (ARG) ', 'River Plate (ARG) 2-0'), encoding='utf-8')
+        path.write_text(path.read_text(encoding='utf-8').replace('Tue Apr 1', 'Wed Apr 2').replace('River Plate (ARG) ', 'River Plate (ARG) 2-0'), encoding='utf-8')
         second = self.dataset()
         self.assertEqual(first['matches'][0]['id'], second['matches'][0]['id'])
         self.assertNotEqual(first['metadata']['dataset_version'], second['metadata']['dataset_version'])
@@ -416,9 +416,18 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaises(DataError):
             build_dataset(self.raw)
         self.basic()
-        for start, end in ((2011, 2025), (2025, 2024), (2025, 2027)):
+        for start, end in ((2011, 2025), (2025, 2024), (2025, 2101)):
             with self.subTest(start=start, end=end), self.assertRaises(DataError):
                 build_dataset(self.raw, start, end)
+
+    def test_weekday_mismatch_fails_and_future_year_succeeds(self):
+        bad = self.source('▪ Group A\n Wed Apr 1 2025\n Flamengo RJ (BRA) v River Plate (ARG) 1-0\n')
+        with self.assertRaisesRegex(DataError, 'dia da semana incompatível'):
+            parse_file(bad)
+        bad.unlink()
+        self.source('▪ Group A\n Thu Apr 1 2027\n Flamengo RJ (BRA) v River Plate (ARG) 1-0\n', year=2027)
+        future = self.dataset(2027, 2027)
+        self.assertEqual(future['matches'][0]['season'], 2027)
 
     def test_full_local_catalog_when_requested(self):
         directory = os.environ.get('TEST_CONMEBOL_RAW_DIR')

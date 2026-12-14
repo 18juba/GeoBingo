@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
@@ -49,6 +50,10 @@ func NewMetrics(service string) *Metrics {
 
 	registry := prometheus.NewRegistry()
 	registerer := prometheus.WrapRegistererWith(prometheus.Labels{"service": service}, registry)
+	registerer.MustRegister(
+		collectors.NewGoCollector(),
+		collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
+	)
 	m := &Metrics{
 		registry: registry,
 		HTTPRequests: prometheus.NewCounterVec(prometheus.CounterOpts{
@@ -191,7 +196,7 @@ func (m *Metrics) ObserveJobResult(event JobEvent) {
 
 func metricGameMode(value string) string {
 	value = strings.ToLower(strings.TrimSpace(value))
-	if value == "geography" || value == "history" || value == "geopolitics" || value == "football_brasileirao" || value == "football_conmebol" {
+	if value == "geography" || value == "football_brasileirao" || value == "football_conmebol" {
 		return value
 	}
 	return "other"

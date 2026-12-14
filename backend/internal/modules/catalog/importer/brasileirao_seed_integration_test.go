@@ -46,7 +46,7 @@ func brasileiraoTestPool(t *testing.T) *pgxpool.Pool {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
-	for _, name := range []string{"000001_create_countries_table", "000002_create_daily_boards", "000003_add_game_mode_to_daily_boards", "000004_freeze_boards_and_sessions", "000005_add_independence_and_un_categories", "000006_add_results_and_timer", "000007_create_brasileirao_tables", "000008_football_categories", "000009_rename_football_theme", "000010_conmebol", "000011_entity_images"} {
+	for _, name := range []string{"000001_create_countries_table", "000002_create_daily_boards", "000003_add_game_mode_to_daily_boards", "000004_freeze_boards_and_sessions", "000005_add_independence_and_un_categories", "000006_add_results_and_timer", "000007_create_brasileirao_tables", "000008_football_categories", "000009_rename_football_theme", "000010_conmebol", "000011_entity_images", "000012_relax_football_season_upper_bound"} {
 		migration, err := os.ReadFile("../../../../db/migrations/" + name + ".up.sql")
 		if err != nil {
 			t.Fatal(err)

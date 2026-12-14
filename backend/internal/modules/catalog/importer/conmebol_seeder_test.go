@@ -4,6 +4,7 @@ import (
 	"GeoBingo/internal/models"
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -165,6 +166,94 @@ func TestConmebolSeedRollsBackOnFailure(t *testing.T) {
 	var count int
 	if err := pool.QueryRow(ctx, `SELECT count(*) FROM categories WHERE game_mode='football_conmebol'`).Scan(&count); err != nil || count != 0 {
 		t.Fatal(count, err)
+	}
+}
+
+func TestConmebolSeedRemovesSupersededUnresolvedPlaceholders(t *testing.T) {
+	pool := brasileiraoTestPool(t)
+	ctx := context.Background()
+	d := fixtureConmebol(t)
+	if _, err := RunConmebolSeeder(ctx, pool, writeConmebol(t, d)); err != nil {
+		t.Fatal(err)
+	}
+	var unresolvedBefore int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM conmebol_matches WHERE home_club_id IS NULL OR away_club_id IS NULL`).Scan(&unresolvedBefore); err != nil || unresolvedBefore == 0 {
+		t.Fatalf("esperava ao menos uma partida unresolved no fixture, recebeu %d (err=%v)", unresolvedBefore, err)
+	}
+
+	resolved := fixtureConmebol(t)
+	replaced := false
+	for i := range resolved.Matches {
+		m := &resolved.Matches[i]
+		if m.HomeClubID == nil || m.AwayClubID == nil {
+			home := "flamengo-rj"
+			away := "river-plate-arg"
+			m.HomeClubID = &home
+			m.AwayClubID = &away
+			m.HomePlaceholder = nil
+			m.AwayPlaceholder = nil
+			m.ID = fmt.Sprintf("conmebol-%s-%d:%s:%s:%s", m.Competition, m.Season, m.Stage.Key, home, away)
+			for j := range resolved.Seasons {
+				if resolved.Seasons[j].Year == m.Season && resolved.Seasons[j].Competition == m.Competition {
+					resolved.Seasons[j].UnknownParticipantMatches--
+					resolved.Seasons[j].ScheduleComplete = true
+				}
+			}
+			replaced = true
+			break
+		}
+	}
+	if !replaced {
+		t.Fatal("nenhuma partida unresolved encontrada para substituir")
+	}
+	if _, err := RunConmebolSeeder(ctx, pool, writeConmebol(t, resolved)); err != nil {
+		t.Fatal(err)
+	}
+	var unresolvedAfter int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM conmebol_matches WHERE home_club_id IS NULL OR away_club_id IS NULL`).Scan(&unresolvedAfter); err != nil {
+		t.Fatal(err)
+	}
+	if unresolvedAfter != unresolvedBefore-1 {
+		t.Fatalf("esperava %d partidas unresolved após re-seed, recebeu %d", unresolvedBefore-1, unresolvedAfter)
+	}
+}
+
+func TestMigration12AllowsFutureSeasonsAndRollsBack(t *testing.T) {
+	pool := brasileiraoTestPool(t)
+	ctx := context.Background()
+	raw := `{
+ "metadata":{"schema_version":1,"start_year":2027,"end_year":2027,"dataset_version":"future"},
+ "clubs":[
+  {"id":"a","name":"A","aliases":["A FC"]},
+  {"id":"b","name":"B","aliases":["B FC"]}],
+ "seasons":[
+  {"year":2027,"division":"A","coverage":"partial","source_file":"2027_br1.txt","matches":1,"teams":2,"finished":1},
+  {"year":2027,"division":"B","coverage":"missing","source_file":null,"matches":0,"teams":0}],
+ "matches":[
+  {"id":"br-a-2027:a:b","season":2027,"division":"A","round":1,"date":"2027-04-10","time":"18:00",
+   "home_club_id":"a","away_club_id":"b","status":"finished","winner_club_id":"a",
+   "score":{"full_time":{"home":1,"away":0},"half_time":null},
+   "source":{"file":"2027_br1.txt","line":6,"text":"A FC v B FC 1-0"}}]}`
+	d, err := decodeBrasileirao([]byte(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RunBrasileiraoSeeder(ctx, pool, writeBrasileiraoFixture(t, d)); err != nil {
+		t.Fatalf("temporada 2027 deveria ser aceita após migration 12: %v", err)
+	}
+	if _, err := pool.Exec(ctx, `DELETE FROM brasileirao_matches; DELETE FROM brasileirao_seasons;`); err != nil {
+		t.Fatal(err)
+	}
+	down, err := os.ReadFile("../../../../db/migrations/000012_relax_football_season_upper_bound.down.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, string(down)); err != nil {
+		t.Fatalf("rollback da migration 12 falhou: %v", err)
+	}
+	var idxExists bool
+	if err := pool.QueryRow(ctx, `SELECT to_regclass('idx_categories_mode_active') IS NOT NULL`).Scan(&idxExists); err != nil || idxExists {
+		t.Fatalf("índice idx_categories_mode_active deveria ter sido removido no rollback (exists=%v err=%v)", idxExists, err)
 	}
 }
 func TestConmebolLocalDataset(t *testing.T) {

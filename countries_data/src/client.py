@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 import time
 from typing import Any
 
@@ -7,7 +9,7 @@ import requests
 from requests import Response
 from requests.exceptions import RequestException
 
-from .config import REST_COUNTRIES_API_KEY, REST_COUNTRIES_BASE_URL
+from .config import load_config
 
 
 class RestCountriesClient:
@@ -16,6 +18,10 @@ class RestCountriesClient:
     REQUEST_DELAY_SECONDS = 1.0
 
     MAX_RETRIES = 3
+
+    MAX_RETRY_AFTER_SECONDS = 60.0
+
+    MAX_PAGES = 500
 
     REQUEST_TIMEOUT_SECONDS = 30
 
@@ -28,14 +34,28 @@ class RestCountriesClient:
         504,  # Gateway Timeout
     }
 
-    def __init__(self) -> None:
-        self.base_url = REST_COUNTRIES_BASE_URL
+    def __init__(
+        self,
+        api_key: str | None = None,
+        base_url: str | None = None,
+    ) -> None:
+        if api_key is None or base_url is None:
+            loaded_key, loaded_url = load_config()
+            api_key = api_key if api_key is not None else loaded_key
+            base_url = base_url if base_url is not None else loaded_url
+
+        if not api_key.strip():
+            raise RuntimeError("REST_COUNTRIES_API_KEY não foi definida.")
+        if not base_url.strip():
+            raise RuntimeError("REST_COUNTRIES_BASE_URL não foi definida.")
+
+        self.base_url = base_url.strip()
 
         self.session = requests.Session()
 
         self.session.headers.update(
             {
-                "Authorization": f"Bearer {REST_COUNTRIES_API_KEY}",
+                "Authorization": f"Bearer {api_key.strip()}",
                 "Accept": "application/json",
                 "User-Agent": "GeoBingo-DataPipeline/1.0",
             }
@@ -92,11 +112,11 @@ class RestCountriesClient:
                 if attempt >= self.MAX_RETRIES:
                     self._raise_api_error(response)
 
-                delay = 2**attempt
+                delay = self._retry_delay(response, attempt)
 
                 print(
                     f"HTTP {response.status_code}. "
-                    f"Nova tentativa em {delay}s..."
+                    f"Nova tentativa em {delay:.1f}s..."
                 )
 
                 time.sleep(delay)
@@ -108,6 +128,29 @@ class RestCountriesClient:
             "A requisição terminou sem uma resposta válida."
         )
 
+    @classmethod
+    def _retry_delay(cls, response: Response, attempt: int) -> float:
+        fallback = float(2**attempt)
+        header = (response.headers or {}).get("Retry-After")
+        if not header:
+            return fallback
+
+        raw = str(header).strip()
+        try:
+            seconds = float(raw)
+        except ValueError:
+            try:
+                target = parsedate_to_datetime(raw)
+                if target.tzinfo is None:
+                    target = target.replace(tzinfo=timezone.utc)
+                seconds = (target - datetime.now(timezone.utc)).total_seconds()
+            except (TypeError, ValueError, OverflowError):
+                return fallback
+
+        if seconds <= 0:
+            return fallback
+        return min(seconds, cls.MAX_RETRY_AFTER_SECONDS)
+
     @staticmethod
     def _raise_api_error(response: Response) -> None:
         message = (
@@ -118,16 +161,17 @@ class RestCountriesClient:
         try:
             payload = response.json()
 
-            errors = payload.get("errors")
+            if isinstance(payload, dict):
+                errors = payload.get("errors")
 
-            if isinstance(errors, list) and errors:
-                first_error = errors[0]
+                if isinstance(errors, list) and errors:
+                    first_error = errors[0]
 
-                if isinstance(first_error, dict):
-                    api_message = first_error.get("message")
+                    if isinstance(first_error, dict):
+                        api_message = first_error.get("message")
 
-                    if api_message:
-                        message += f" {api_message}"
+                        if api_message:
+                            message += f" {api_message}"
 
         except ValueError:
             pass
@@ -186,7 +230,7 @@ class RestCountriesClient:
             if total is None:
                 total = meta.get("total")
 
-                if not isinstance(total, int):
+                if type(total) is not int or total < 0:
                     raise RuntimeError(
                         "data.meta.total não está disponível "
                         "ou possui tipo inválido."
@@ -212,6 +256,14 @@ class RestCountriesClient:
 
             if not page_countries:
                 break
+
+            if len(countries) >= total:
+                break
+
+            if page_number >= self.MAX_PAGES:
+                raise RuntimeError(
+                    "Limite máximo de páginas excedido na paginação da API."
+                )
 
             offset += count
             page_number += 1

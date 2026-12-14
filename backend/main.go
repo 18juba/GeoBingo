@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 	"time"
 
@@ -55,6 +56,9 @@ func run() error {
 	}
 	if *serveFlag {
 		operations++
+	}
+	if operations == 0 {
+		return errors.New("informe uma operação: -serve, -seed, -generate-next-board ou -generate-board")
 	}
 	if operations > 1 {
 		return errors.New("apenas uma operação pode ser executada por vez")
@@ -145,6 +149,8 @@ func run() error {
 		if metricsAddress == "" {
 			metricsAddress = ":9090"
 		}
+		metrics.SetDependency("postgres", true)
+		metrics.SetDependency("redis", dependencies.Redis != nil)
 		healthHandler := handler.NewHealthHandlerWithMetrics(dependencies.DB, dependencies.Redis, metrics)
 		httpServer := dependencies.Modules.HTTPServer(address, healthHandler, metrics, logger)
 		metricsServer := appserver.NewMetricsServer(metricsAddress, metrics)
@@ -177,10 +183,8 @@ func runHTTPServers(servers []*http.Server, logger *slog.Logger) error {
 	select {
 	case err := <-serverError:
 		stop()
-		if shutdownErr := shutdownHTTPServers(servers); err == nil {
-			return shutdownErr
-		}
-		return err
+		shutdownErr := shutdownHTTPServers(servers)
+		return errors.Join(err, shutdownErr)
 	case <-shutdownSignal.Done():
 		return shutdownHTTPServers(servers)
 	}
@@ -190,10 +194,18 @@ func shutdownHTTPServers(servers []*http.Server) error {
 	shutdownContext, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	for _, server := range servers {
-		if err := server.Shutdown(shutdownContext); err != nil {
-			return err
+	errs := make([]error, len(servers))
+	var wg sync.WaitGroup
+	for i, srv := range servers {
+		if srv == nil {
+			continue
 		}
+		wg.Add(1)
+		go func(idx int, server *http.Server) {
+			defer wg.Done()
+			errs[idx] = server.Shutdown(shutdownContext)
+		}(i, srv)
 	}
-	return nil
+	wg.Wait()
+	return errors.Join(errs...)
 }

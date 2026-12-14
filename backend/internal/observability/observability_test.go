@@ -1,6 +1,9 @@
 package observability
 
 import (
+	"bytes"
+	"context"
+	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
@@ -118,5 +121,49 @@ func TestHTTPMiddlewareNormalizesArbitraryMethodsAndRecoversPanics(t *testing.T)
 	}
 	if !strings.Contains(body, `status="500"`) {
 		t.Fatalf("pânico recuperado deveria contabilizar status 500:\n%s", body)
+	}
+}
+
+func TestRequestIDHandlerAutomaticallyAttachesContextRequestID(t *testing.T) {
+	var buf bytes.Buffer
+	base := slog.NewJSONHandler(&buf, &slog.HandlerOptions{Level: slog.LevelInfo})
+	logger := slog.New(requestIDHandler{Handler: base}).With(slog.String("service", "api"))
+
+	ctx := WithRequestID(context.Background(), "req-abc-123")
+	logger.InfoContext(ctx, "evento teste")
+
+	var entry map[string]any
+	if err := json.Unmarshal(buf.Bytes(), &entry); err != nil {
+		t.Fatalf("log JSON inválido: %v (%s)", err, buf.String())
+	}
+	if entry["request_id"] != "req-abc-123" {
+		t.Fatalf("esperava request_id='req-abc-123', recebeu %v", entry["request_id"])
+	}
+
+	buf.Reset()
+	logger.InfoContext(ctx, "evento com override", "request_id", "explicit-id")
+	if strings.Count(buf.String(), `"request_id"`) != 1 {
+		t.Fatalf("request_id duplicado no log: %s", buf.String())
+	}
+}
+
+func TestMetricsExposeGoRuntimeAndNormalizeModes(t *testing.T) {
+	metrics := NewMetrics("api")
+	metrics.ObserveGuess("history", "correct")
+	metrics.ObserveGuess("football_brasileirao", "correct")
+	metrics.ObserveValidation("football_conmebol", "win")
+
+	rec := httptest.NewRecorder()
+	metrics.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	body := rec.Body.String()
+	for _, expected := range []string{
+		"go_goroutines",
+		`geobingo_guesses_total{game_mode="other",result="correct",service="api"} 1`,
+		`geobingo_guesses_total{game_mode="football_brasileirao",result="correct",service="api"} 1`,
+		`geobingo_board_validations_total{game_mode="football_conmebol",result="win",service="api"} 1`,
+	} {
+		if !strings.Contains(body, expected) {
+			t.Fatalf("esperava %q nas métricas:\n%s", expected, body)
+		}
 	}
 }

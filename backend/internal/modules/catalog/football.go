@@ -33,13 +33,13 @@ func NewFootballDomain(db *pgxpool.Pool) *FootballDomain {
 	return &FootballDomain{db: db, theme: ThemeBrasileirao, clubsTable: "brasileirao_clubs", eligibleEntities: "brazilian_football_clubs",
 		winsSQL: `SELECT DISTINCT CASE WHEN winner_club_id=home_club_id THEN away_club_id ELSE home_club_id END AS opponent,winner_club_id
  FROM brasileirao_matches WHERE status='finished' AND winner_club_id IS NOT NULL
- AND season BETWEEN 2018 AND 2026 AND division IN ('A','B') ORDER BY opponent,winner_club_id`}
+ AND season >= 2018 AND division IN ('A','B') ORDER BY opponent,winner_club_id`}
 }
 func NewConmebolDomain(db *pgxpool.Pool) *FootballDomain {
 	return &FootballDomain{db: db, theme: ThemeConmebol, clubsTable: "conmebol_clubs", eligibleEntities: "conmebol_football_clubs",
 		winsSQL: `SELECT DISTINCT CASE WHEN winner_club_id=home_club_id THEN away_club_id ELSE home_club_id END AS opponent,winner_club_id
  FROM conmebol_matches WHERE status='finished' AND counts_as_win AND winner_club_id IS NOT NULL
- AND season BETWEEN 2012 AND 2026 AND competition IN ('libertadores','sudamericana') ORDER BY opponent,winner_club_id`}
+ AND season >= 2012 AND competition IN ('libertadores','sudamericana') ORDER BY opponent,winner_club_id`}
 }
 func (*FootballDomain) Normalize(value string) (string, error) {
 	value = strings.ToLower(strings.TrimSpace(value))

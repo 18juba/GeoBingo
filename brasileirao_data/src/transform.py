@@ -39,8 +39,8 @@ def load_clubs(path: Path) -> tuple[dict, dict]:
 
 def build_dataset(raw_dir: Path, start_year: int = 2018, end_year: int = 2026,
                   clubs_file: Path = CLUBS_FILE) -> dict:
-    if not 2018 <= start_year <= end_year <= 2026:
-        raise DataError('O intervalo deve estar entre 2018 e 2026, com início <= fim')
+    if not 2018 <= start_year <= end_year <= 2100:
+        raise DataError('O intervalo deve estar entre 2018 e 2100, com início <= fim')
     if not raw_dir.is_dir():
         raise DataError(f'Diretório de entrada não encontrado: {raw_dir}')
     files = sorted(raw_dir.rglob('*.txt'))
@@ -100,9 +100,14 @@ def build_dataset(raw_dir: Path, start_year: int = 2018, end_year: int = 2026,
         'seasons': coverage,
         'matches': sorted(matches, key=lambda item: item['id']),
     }
-    canonical = json.dumps(dataset, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
-    dataset['metadata']['dataset_version'] = hashlib.sha256(canonical.encode('utf-8')).hexdigest()
+    dataset['metadata']['dataset_version'] = dataset_hash(dataset)
     return dataset
+
+
+def dataset_hash(dataset: dict) -> str:
+    body = {**dataset, 'metadata': {k: v for k, v in dataset['metadata'].items() if k != 'dataset_version'}}
+    canonical = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False)
+    return hashlib.sha256(canonical.encode('utf-8')).hexdigest()
 
 
 def summarize_season(year: int, division: str, matches: list, source: dict) -> dict:

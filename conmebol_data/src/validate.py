@@ -10,7 +10,7 @@ from .transform import (COMPETITIONS, COUNTRIES, SCORE_FIELDS, dataset_hash,
 
 def validate_dataset(dataset: dict) -> None:
     meta = dataset['metadata']
-    if (meta['schema_version'] != 1 or not 2012 <= meta['start_year'] <= meta['end_year'] <= 2026
+    if (meta['schema_version'] != 1 or not 2012 <= meta['start_year'] <= meta['end_year'] <= 2100
             or meta['victory_rule'] != 'finished_match_score_including_extra_time_excluding_shootout'
             or meta['administrative_results_count_as_win'] is not False):
         raise DataError('Metadata ou regra de vitória inválidos')

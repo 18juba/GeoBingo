@@ -72,7 +72,7 @@ func TestEntityImagesMigrationSeedAndHTTP(t *testing.T) {
 	if geo["XXX"].ImageURL != nil {
 		t.Fatal("unknown source received an invented URL")
 	}
-	if _, err := pool.Exec(ctx, `UPDATE countries SET image_url='https://my-cdn.example/brazil.png' WHERE id='BRA'; UPDATE countries SET image_url=NULL WHERE id='NPL'`); err != nil {
+	if _, err := pool.Exec(ctx, `UPDATE countries SET image_url='https://my-cdn.example/brazil.png', population=1 WHERE id='BRA'; UPDATE countries SET image_url=NULL WHERE id='NPL'`); err != nil {
 		t.Fatal(err)
 	}
 	for i := 0; i < 2; i++ {
@@ -85,6 +85,10 @@ func TestEntityImagesMigrationSeedAndHTTP(t *testing.T) {
 	assertImage(geo["ARG"], "https://flags.restcountries.com/v5/w160/ar.png")
 	if geo["NPL"].ImageURL != nil {
 		t.Fatal("seed replaced an intentionally empty image")
+	}
+	var braPop int64
+	if err := pool.QueryRow(ctx, `SELECT population FROM countries WHERE id='BRA'`).Scan(&braPop); err != nil || braPop <= 1 {
+		t.Fatalf("seed deveria atualizar fatos de país existente (population=%d, err=%v)", braPop, err)
 	}
 	hash := strings.Repeat("a", 64)
 	if _, err := pool.Exec(ctx, `INSERT INTO brasileirao_imports(content_sha256,metadata) VALUES($1,'{}');`, hash); err != nil {

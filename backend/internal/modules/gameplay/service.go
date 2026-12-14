@@ -30,16 +30,25 @@ type Catalog interface {
 type DailyBoards interface {
 	GetDailyBoardByDate(context.Context, string, time.Time) (*models.DailyBoard, error)
 }
+type Metrics interface {
+	ObserveGuess(gameMode, result string)
+	ObserveValidation(gameMode, result string)
+}
 
 type Service struct {
 	repo    sessionRepository
 	catalog Catalog
 	boards  DailyBoards
 	clock   game.Clock
+	metrics Metrics
 }
 
 func NewService(repo sessionRepository, catalog Catalog, boards DailyBoards, clock game.Clock) *Service {
-	return &Service{repo: repo, catalog: catalog, boards: boards, clock: clock}
+	return NewServiceWithMetrics(repo, catalog, boards, clock, nil)
+}
+
+func NewServiceWithMetrics(repo sessionRepository, catalog Catalog, boards DailyBoards, clock game.Clock, metrics Metrics) *Service {
+	return &Service{repo: repo, catalog: catalog, boards: boards, clock: clock, metrics: metrics}
 }
 func (s *Service) Create(ctx context.Context, theme string, request models.SessionRequest) (*models.Session, error) {
 	mode, err := game.ParseTheme(theme)
@@ -100,7 +109,21 @@ func (s *Service) Guess(ctx context.Context, id string, g models.Guess) (*models
 	if g.Row < 0 || g.Row >= 3 || g.Column < 0 || g.Column >= 3 {
 		return nil, game.ErrInvalidCell
 	}
-	return s.repo.SessionGuess(ctx, id, g)
+	res, err := s.repo.SessionGuess(ctx, id, g)
+	if s.metrics != nil {
+		if err != nil {
+			s.metrics.ObserveGuess("other", "error")
+		} else if res != nil && res.Session != nil {
+			outcome := res.Reason
+			if res.Correct {
+				outcome = "correct"
+			} else if outcome == "" {
+				outcome = "incorrect"
+			}
+			s.metrics.ObserveGuess(res.Session.Theme, outcome)
+		}
+	}
+	return res, err
 }
 func (s *Service) Submit(ctx context.Context, id string, submission models.BoardSubmission) (*models.SessionSubmitResult, error) {
 	if len(submission.Matrix) != models.BoardSize {
@@ -111,7 +134,19 @@ func (s *Service) Submit(ctx context.Context, id string, submission models.Board
 			return nil, game.ErrInvalidMatrix
 		}
 	}
-	return s.repo.SessionSubmit(ctx, id, submission.Matrix)
+	res, err := s.repo.SessionSubmit(ctx, id, submission.Matrix)
+	if s.metrics != nil {
+		if err != nil {
+			s.metrics.ObserveValidation("other", "error")
+		} else if res != nil && res.Session != nil {
+			outcome := "lost"
+			if res.Won {
+				outcome = "won"
+			}
+			s.metrics.ObserveValidation(res.Session.Theme, outcome)
+		}
+	}
+	return res, err
 }
 func (s *Service) PruneSessions(ctx context.Context) (int64, error) {
 	return s.repo.PruneSessions(ctx)

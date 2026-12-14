@@ -16,6 +16,12 @@ func (s *WorkerStatus) MarkReady() {
 	}
 }
 
+func (s *WorkerStatus) MarkUnready() {
+	if s != nil {
+		s.ready.Store(false)
+	}
+}
+
 func (s *WorkerStatus) Ready() bool {
 	return s != nil && s.ready.Load()
 }

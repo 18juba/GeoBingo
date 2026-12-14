@@ -97,8 +97,8 @@ def summarize_season(year: int, competition: str, matches: list, source: dict | 
 
 def build_dataset(raw_dir: Path, start_year: int = 2012, end_year: int = 2026,
                   clubs_file: Path = CLUBS_FILE) -> dict:
-    if not 2012 <= start_year <= end_year <= 2026:
-        raise DataError('O intervalo deve estar entre 2012 e 2026, com início <= fim')
+    if not 2012 <= start_year <= end_year <= 2100:
+        raise DataError('O intervalo deve estar entre 2012 e 2100, com início <= fim')
     if not raw_dir.is_dir():
         raise DataError(f'Diretório de entrada não encontrado: {raw_dir}')
     files = sorted(raw_dir.rglob('*.txt'))

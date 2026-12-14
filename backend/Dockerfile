@@ -13,10 +13,8 @@ RUN cd /data/brasileirao_data \
     && cd /data/conmebol_data \
     && python -m src.main --output /data/conmebol.json
 
-# Stage 2: Build Go binaries (also used as target for docker-compose.test.yml).
-FROM golang:1.26-alpine AS builder
-
-RUN apk add --no-cache git
+# Stage 2: Go toolchain + downloaded dependencies + data catalogs (target for docker-compose.test.yml).
+FROM golang:1.26-alpine AS test
 
 WORKDIR /app
 
@@ -26,15 +24,18 @@ RUN go mod download
 COPY backend/ ./
 COPY --from=data-builder /data/brasileirao.json /data/conmebol.json ./
 
+# Stage 3: Compile stripped static binaries with embedded tzdata.
+FROM test AS builder
+
 RUN CGO_ENABLED=0 GOOS=linux go build -tags timetzdata -ldflags="-s -w" -o geobingo-api . \
     && CGO_ENABLED=0 GOOS=linux go build -tags timetzdata -ldflags="-s -w" -o geobingo-migrate ./cmd/migrate \
     && CGO_ENABLED=0 GOOS=linux go build -tags timetzdata -ldflags="-s -w" -o geobingo-worker ./cmd/worker \
     && CGO_ENABLED=0 GOOS=linux go build -tags timetzdata -ldflags="-s -w" -o geobingo-admin ./cmd/admin
 
-# Stage 3: Minimal non-root runtime image.
-FROM alpine:3.20 AS runtime
+# Stage 4: Minimal supported non-root runtime image.
+FROM alpine:3.22 AS runtime
 
-RUN apk add --no-cache tzdata ca-certificates \
+RUN apk add --no-cache ca-certificates \
     && addgroup -S geobingo \
     && adduser -S -G geobingo geobingo
 

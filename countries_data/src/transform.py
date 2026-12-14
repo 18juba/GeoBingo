@@ -38,7 +38,8 @@ def get_primary_capital(
 def normalize_capital(
     capital: dict[str, Any],
 ) -> dict[str, Any]:
-    coordinates = capital.get("coordinates") or {}
+    raw_coordinates = capital.get("coordinates")
+    coordinates = raw_coordinates if isinstance(raw_coordinates, dict) else {}
 
     return {
         "name": capital.get("name"),
@@ -142,7 +143,8 @@ def normalize_flag(
             "prominent_color": None,
         }
 
-    colors = flag.get("colors") or {}
+    raw_colors = flag.get("colors")
+    colors = raw_colors if isinstance(raw_colors, dict) else {}
 
     return {
         "emoji": flag.get("emoji"),
@@ -329,9 +331,20 @@ def normalize_country(
         country.get("names")
     )
 
-    codes = country.get("codes") or {}
+    raw_codes = country.get("codes")
+    codes = raw_codes if isinstance(raw_codes, dict) else {}
 
     continents = country.get("continents")
+    borders = country.get("borders")
+    economy = country.get("economy")
+    gini_coefficient = (
+        economy.get("gini_coefficient")
+        if isinstance(economy, dict)
+        else None
+    )
+    timezones = country.get("timezones")
+    calling_codes = country.get("calling_codes")
+    tlds = country.get("tlds")
 
     country_id = (
         codes.get("alpha_3")
@@ -386,7 +399,7 @@ def normalize_country(
                 country.get("coordinates")
             ),
             "landlocked": country.get("landlocked"),
-            "borders": country.get("borders") or [],
+            "borders": borders if isinstance(borders, list) else [],
             "parent": normalize_parent(
                 country.get("parent")
             ),
@@ -424,12 +437,8 @@ def normalize_country(
 
         "economy": {
             "gini_coefficient": (
-                country.get("economy", {})
-                .get("gini_coefficient", {})
-                if isinstance(
-                    country.get("economy"),
-                    dict,
-                )
+                gini_coefficient
+                if isinstance(gini_coefficient, dict)
                 else {}
             ),
         },
@@ -471,13 +480,13 @@ def normalize_country(
             country.get("cars")
         ),
 
-        "timezones": country.get("timezones") or [],
+        "timezones": timezones if isinstance(timezones, list) else [],
 
         "calling_codes": (
-            country.get("calling_codes") or []
+            calling_codes if isinstance(calling_codes, list) else []
         ),
 
-        "tlds": country.get("tlds") or [],
+        "tlds": tlds if isinstance(tlds, list) else [],
 
         # --------------------------------------------------------------
         # Informações auxiliares

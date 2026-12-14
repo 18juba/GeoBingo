@@ -1,13 +1,13 @@
 discovery.docker "containers" {
-  host = "unix:///var/run/docker.sock"
+  host = "http://docker-proxy:2375"
 }
 
 discovery.relabel "containers" {
   targets = discovery.docker.containers.targets
 
   rule {
-    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
-    regex         = "backend|worker|frontend|init"
+    source_labels = ["__meta_docker_container_label_com_geobingo_logging"]
+    regex         = "true"
     action        = "keep"
   }
 
@@ -24,7 +24,7 @@ discovery.relabel "containers" {
 }
 
 loki.source.docker "containers" {
-  host       = "unix:///var/run/docker.sock"
+  host       = "http://docker-proxy:2375"
   targets    = discovery.relabel.containers.output
   labels     = {job = "geobingo"}
   forward_to = [loki.process.containers.receiver]
@@ -33,8 +33,11 @@ loki.source.docker "containers" {
 loki.process "containers" {
   stage.json {
     expressions = {
-      level   = "level",
-      service = "service",
+      level       = "level",
+      service     = "service",
+      request_id  = "request_id",
+      environment = "environment",
+      version     = "version",
     }
   }
 
@@ -42,6 +45,14 @@ loki.process "containers" {
     values = {
       level   = "level",
       service = "service",
+    }
+  }
+
+  stage.structured_metadata {
+    values = {
+      request_id  = "request_id",
+      environment = "environment",
+      version     = "version",
     }
   }
 

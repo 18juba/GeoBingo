@@ -40,6 +40,7 @@ var conmebolGroup = regexp.MustCompile(`^(Group|Gruppe) ([A-H1-8])$`)
 var conmebolRound = regexp.MustCompile(`^(Qualifying, )?Round ([1-3])$`)
 var conmebolMatchday = regexp.MustCompile(`^Group, Matchday ([1-6])$`)
 var sha256Pattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
+var unresolvedSuffixPattern = regexp.MustCompile(`^unresolved-[0-9]{3,}$`)
 
 // RunConmebolSeeder validates before writing, then atomically upserts the catalog
 // and its categories. Stable match IDs do not duplicate on subsequent imports.
@@ -137,6 +138,28 @@ func RunConmebolSeeder(ctx context.Context, pool *pgxpool.Pool, path string) (*C
 	if err := results.Close(); err != nil {
 		return nil, err
 	}
+	// Remove obsolete provisional unresolved-* fixtures for re-imported seasons so resolved clubs don't leave ghost rows.
+	unresolvedBySeason := map[string][]string{}
+	for _, m := range dataset.Matches {
+		if m.HomeClubID == nil || m.AwayClubID == nil {
+			seasonKey := fmt.Sprintf("%d/%s", m.Season, m.Competition)
+			unresolvedBySeason[seasonKey] = append(unresolvedBySeason[seasonKey], m.ID)
+		}
+	}
+	for _, season := range dataset.Seasons {
+		if season.Coverage == "missing" {
+			continue
+		}
+		keepIDs := unresolvedBySeason[fmt.Sprintf("%d/%s", season.Year, season.Competition)]
+		if keepIDs == nil {
+			keepIDs = []string{}
+		}
+		if _, err := tx.Exec(ctx, `DELETE FROM conmebol_matches
+ WHERE season=$1 AND competition=$2 AND (home_club_id IS NULL OR away_club_id IS NULL) AND NOT (id = ANY($3))`,
+			season.Year, season.Competition, keepIDs); err != nil {
+			return nil, fmt.Errorf("limpar partidas provisórias CONMEBOL (%d/%s): %w", season.Year, season.Competition, err)
+		}
+	}
 	if _, err := tx.Exec(ctx, `INSERT INTO categories(game_mode,slug,label,group_key,rule_type,rule_value)
  SELECT 'football_conmebol','defeated-'||id,left('Venceu '||name,114)||' ('||country||')','opponent:'||id,'defeated_club',id
  FROM conmebol_clubs ORDER BY id
@@ -216,7 +239,7 @@ func validateConmebol(d *models.ConmebolDataset) error {
 	if err := json.Unmarshal(d.Metadata, &meta); err != nil {
 		return err
 	}
-	if meta.SchemaVersion != 1 || meta.StartYear < 2012 || meta.EndYear > 2026 || meta.EndYear < meta.StartYear ||
+	if meta.SchemaVersion != 1 || meta.StartYear < 2012 || meta.EndYear > 2100 || meta.EndYear < meta.StartYear ||
 		meta.VictoryRule != "finished_match_score_including_extra_time_excluding_shootout" || meta.AdministrativeResultsCountAsWin == nil || *meta.AdministrativeResultsCountAsWin {
 		return errors.New("metadata/regra de vitória inválidos")
 	}
@@ -294,7 +317,7 @@ func validateConmebol(d *models.ConmebolDataset) error {
 			if *m.HomeClubID == *m.AwayClubID || m.ID != prefix+*m.HomeClubID+":"+*m.AwayClubID {
 				return fail("identidade inválida")
 			}
-		} else if !regexp.MustCompile(`^` + regexp.QuoteMeta(prefix) + `unresolved-[0-9]{3,}$`).MatchString(m.ID) {
+		} else if !strings.HasPrefix(m.ID, prefix) || !unresolvedSuffixPattern.MatchString(strings.TrimPrefix(m.ID, prefix)) {
 			return fail("ID provisório inválido")
 		}
 		if ids[m.ID] {

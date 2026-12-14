@@ -42,7 +42,7 @@ def main() -> None:
     try:
         if args.output.suffix.lower() != '.json':
             raise DataError('A saída deve ter extensão .json')
-        if args.output.resolve() == args.clubs.resolve():
+        if args.output.resolve() in (args.clubs.resolve(), CLUBS_FILE.resolve()):
             raise DataError('A saída não pode sobrescrever o cadastro de clubes')
         dataset = build_dataset(args.input, args.start_year, args.end_year, args.clubs)
         validate_dataset(dataset)

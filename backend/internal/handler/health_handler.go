@@ -92,6 +92,9 @@ func (h *HealthHandler) Ready(w http.ResponseWriter, r *http.Request) {
 
 	if h == nil || h.redis == nil {
 		checks["redis"] = "disabled"
+		if h != nil && h.metrics != nil {
+			h.metrics.SetDependency("redis", false)
+		}
 	} else {
 		ctx, cancel := context.WithTimeout(r.Context(), optionalRedisTimeout)
 		err := h.redis.Ping(ctx)

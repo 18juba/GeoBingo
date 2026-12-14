@@ -15,8 +15,9 @@ class DataError(ValueError):
 COMPETITIONS = {'copal': ('libertadores', 'Copa Libertadores'),
                 'copas': ('sudamericana', 'Copa Sudamericana')}
 MONTHS = dict(zip('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(), range(1, 13)))
+WEEKDAYS = dict(zip('Mon Tue Wed Thu Fri Sat Sun'.split(), range(7)))
 FILENAME = re.compile(r'(?P<year>\d{4})_(?P<code>copal|copas)\.txt')
-DATE = re.compile(r'(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([A-Z][a-z]{2}) (\d{1,2})(?: (\d{4}))?')
+DATE = re.compile(r'(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([A-Z][a-z]{2}) (\d{1,2})(?: (\d{4}))?')
 TEAM = re.compile(r'(?P<name>.+?)\s+\((?P<country>[A-Z]{3})\)')
 RIGHT = re.compile(r'(?P<team>.+?\([A-Z]{3}\)|N\.N\.)(?:\s+(?P<score>.*))?')
 PAIR = r'\d+-\d+'
@@ -108,8 +109,8 @@ def parse_file(path: Path) -> dict:
     if not identity:
         raise DataError(f'{path.name}: nome esperado AAAA_copal.txt ou AAAA_copas.txt')
     year = int(identity['year'])
-    if not 2012 <= year <= 2026:
-        raise DataError(f'{path.name}: ano fora do intervalo 2012–2026')
+    if not 2012 <= year <= 2100:
+        raise DataError(f'{path.name}: ano fora do intervalo 2012–2100')
     competition, title = COMPETITIONS[identity['code']]
     raw = path.read_bytes()
     try:
@@ -154,15 +155,18 @@ def parse_file(path: Path) -> dict:
                 date_ready = False
                 continue
             if match := DATE.fullmatch(line):
-                month = MONTHS.get(match[1])
+                weekday = WEEKDAYS[match[1]]
+                month = MONTHS.get(match[2])
                 if month is None:
                     raise DataError('mês desconhecido')
-                actual_year = int(match[3]) if match[3] else (current_date.year if current_date else year)
-                if not match[3] and current_date and current_date.month >= 10 and month <= 3:
+                actual_year = int(match[4]) if match[4] else (current_date.year if current_date else year)
+                if not match[4] and current_date and current_date.month >= 10 and month <= 3:
                     actual_year += 1
-                current_date = date(actual_year, month, int(match[2]))
+                current_date = date(actual_year, month, int(match[3]))
                 if current_date.year not in (year, year + 1):
                     raise DataError('data incompatível com a edição')
+                if current_date.weekday() != weekday:
+                    raise DataError('dia da semana incompatível com a data')
                 current_time = None
                 date_ready = True
                 continue

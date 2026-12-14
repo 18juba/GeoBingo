@@ -99,7 +99,7 @@ func RunBrasileiraoSeeder(ctx context.Context, pool *pgxpool.Pool, filePath stri
 		return nil, fmt.Errorf("fechar importação: %w", err)
 	}
 	if _, err := tx.Exec(ctx, `INSERT INTO categories(game_mode,slug,label,group_key,rule_type,rule_value)
- SELECT 'football_brasileirao','defeated-'||id,'Venceu '||name,'opponent:'||id,'defeated_club',id
+ SELECT 'football_brasileirao','defeated-'||id,left('Venceu '||name,120),'opponent:'||id,'defeated_club',id
  FROM brasileirao_clubs ORDER BY id
  ON CONFLICT(game_mode,slug) DO UPDATE SET label=EXCLUDED.label,
  group_key=EXCLUDED.group_key,rule_type=EXCLUDED.rule_type,rule_value=EXCLUDED.rule_value`); err != nil {
@@ -131,7 +131,7 @@ func validateBrasileirao(dataset *models.BrasileiraoDataset) error {
 	if err := json.Unmarshal(dataset.Metadata, &metadata); err != nil {
 		return fmt.Errorf("metadata inválido: %w", err)
 	}
-	if metadata.SchemaVersion != 1 || metadata.StartYear < 2018 || metadata.EndYear > 2026 || metadata.EndYear < metadata.StartYear {
+	if metadata.SchemaVersion != 1 || metadata.StartYear < 2018 || metadata.EndYear > 2100 || metadata.EndYear < metadata.StartYear {
 		return fmt.Errorf("schema_version ou intervalo de anos não suportado")
 	}
 	if len(dataset.Clubs) == 0 || len(dataset.Seasons) == 0 || len(dataset.Matches) == 0 {
@@ -139,7 +139,7 @@ func validateBrasileirao(dataset *models.BrasileiraoDataset) error {
 	}
 	clubs := map[string]bool{}
 	for _, club := range dataset.Clubs {
-		if !brasileiraoClubID.MatchString(club.ID) || clubs[club.ID] || strings.TrimSpace(club.Name) == "" || len(club.Aliases) == 0 {
+		if !brasileiraoClubID.MatchString(club.ID) || len(club.ID) > 60 || clubs[club.ID] || strings.TrimSpace(club.Name) == "" || len(club.Aliases) == 0 {
 			return fmt.Errorf("clube inválido ou duplicado: %q", club.ID)
 		}
 		clubs[club.ID] = true

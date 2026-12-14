@@ -48,6 +48,13 @@ Confira o arquivo processado e, dentro de `countries_data`, copie-o para o backe
 Copy-Item data/processed/countries.json ../backend/countries.json
 ```
 
+Em seguida, sincronize o catálogo reduzido usado pelo frontend (dentro de `frontend/`):
+
+```powershell
+cd ../frontend
+bun run sync:countries
+```
+
 Volte à raiz do projeto e atualize os serviços:
 
 ```powershell

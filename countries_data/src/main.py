@@ -1,5 +1,7 @@
-from pathlib import Path
 import json
+import os
+from pathlib import Path
+import tempfile
 
 from .client import RestCountriesClient
 from .transform import transform_countries
@@ -23,16 +25,32 @@ def save_json(
         exist_ok=True,
     )
 
-    with path.open(
-        "w",
-        encoding="utf-8",
-    ) as file:
-        json.dump(
-            data,
-            file,
-            ensure_ascii=False,
-            indent=2,
-        )
+    temporary: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w",
+            encoding="utf-8",
+            newline="\n",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as file:
+            temporary = Path(file.name)
+            json.dump(
+                data,
+                file,
+                ensure_ascii=False,
+                indent=2,
+                allow_nan=False,
+            )
+            file.write("\n")
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def main() -> None:

@@ -62,16 +62,12 @@ func run() error {
 	for _, theme := range themes {
 		dailyJob.Jobs = append(dailyJob.Jobs, jobs.NewDailyBoardJobWithObserver(dependencies.Modules.Boards, theme, dependencies.Location, jobs.DefaultRetryConfig(), logger, metrics, jobs.TriggerCron))
 	}
-	recoveryErr := dailyJob.Recover(ctx)
 	if *onceFlag {
-		return recoveryErr
+		return dailyJob.Recover(ctx)
 	}
-	if ctx.Err() != nil {
-		return ctx.Err()
-	}
-	if recoveryErr != nil {
-		logger.Error("a recuperação inicial terminou com erro; o worker continuará ativo", "error", recoveryErr)
-	}
+
+	metrics.SetDependency("postgres", true)
+	status := observability.NewWorkerStatus()
 
 	scheduler, err := jobs.NewScheduler(dailyJob, schedule, dependencies.Location, logger)
 	if err != nil {
@@ -81,7 +77,13 @@ func run() error {
 	if reconcileSchedule == "" {
 		reconcileSchedule = jobs.DefaultBoardReconcileSchedule
 	}
-	if err := scheduler.AddPeriodicTask("board_reconciliation", reconcileSchedule, dailyJob.Reconcile); err != nil {
+	if err := scheduler.AddPeriodicTask("board_reconciliation", reconcileSchedule, func(runCtx context.Context) error {
+		if err := dailyJob.Reconcile(runCtx); err != nil {
+			return err
+		}
+		status.MarkReady()
+		return nil
+	}); err != nil {
 		return err
 	}
 	pruneSchedule := strings.TrimSpace(os.Getenv("SESSION_PRUNE_SCHEDULE"))
@@ -107,15 +109,14 @@ func run() error {
 	if workerPort == "" {
 		workerPort = ":9091"
 	}
-	status := observability.NewWorkerStatus()
-	healthHandler := handler.NewWorkerHealthHandler(status)
+	healthHandler := handler.NewWorkerHealthHandlerWithDeps(status, dependencies.DB, metrics)
 	adminServer := appserver.NewWorkerAdminServer(workerPort, healthHandler, metrics)
 
 	logger.Info("worker configurado", "themes", themes, "schedule", scheduleOrDefault(schedule), "admin_address", workerPort)
-	return runWorker(ctx, scheduler, adminServer, status, logger)
+	return runWorker(ctx, dailyJob.Recover, scheduler, adminServer, status, logger)
 }
 
-func runWorker(ctx context.Context, scheduler *jobs.Scheduler, adminServer *http.Server, status *observability.WorkerStatus, logger *slog.Logger) error {
+func runWorker(ctx context.Context, recoverFn func(context.Context) error, scheduler *jobs.Scheduler, adminServer *http.Server, status *observability.WorkerStatus, logger *slog.Logger) error {
 	if ctx == nil {
 		ctx = context.Background()
 	}
@@ -129,6 +130,7 @@ func runWorker(ctx context.Context, scheduler *jobs.Scheduler, adminServer *http
 	workerContext, cancel := context.WithCancel(ctx)
 	defer cancel()
 
+	// Start health/metrics listener immediately so /health/live and /metrics are reachable during startup recovery.
 	serverErrors := make(chan error, 1)
 	go func() {
 		logger.Info("servidor administrativo do worker ouvindo", "address", adminServer.Addr)
@@ -142,7 +144,22 @@ func runWorker(ctx context.Context, scheduler *jobs.Scheduler, adminServer *http
 
 	schedulerErrors := make(chan error, 1)
 	go func() {
-		schedulerErrors <- scheduler.RunWithStarted(workerContext, status.MarkReady)
+		recoveredOK := true
+		if recoverFn != nil {
+			if err := recoverFn(workerContext); err != nil {
+				recoveredOK = false
+				if workerContext.Err() != nil {
+					schedulerErrors <- workerContext.Err()
+					return
+				}
+				logger.Error("a recuperação inicial terminou com erro; aguardando reconciliação para marcar ready", "error", err)
+			}
+		}
+		schedulerErrors <- scheduler.RunWithStarted(workerContext, func() {
+			if recoveredOK {
+				status.MarkReady()
+			}
+		})
 	}()
 
 	select {

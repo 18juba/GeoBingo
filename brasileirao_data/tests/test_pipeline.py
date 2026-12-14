@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from contextlib import redirect_stdout, redirect_stderr
+from copy import deepcopy
 from io import StringIO
 import json
 import os
@@ -9,6 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from src.inspect import main as inspect_main
 from src.main import main, save_json
 from src.parser import DataError, parse_file
 from src.transform import build_dataset, load_clubs, CLUBS_FILE
@@ -212,6 +214,61 @@ class PipelineTests(unittest.TestCase):
         self.assertIn('2026 Série B: missing', console.getvalue())
         validate_dataset(json.loads(output.read_text(encoding='utf-8')))
         self.assertEqual(len(list(output.parent.glob('*.json'))),1)
+
+    def test_weekday_mismatch_is_rejected(self):
+        path = self.source('▪ Matchday 1\n Sun Mar 29 2025\n Santos FC v SE Palmeiras 1-0\n')
+        with self.assertRaisesRegex(DataError, 'dia da semana incompatível'):
+            parse_file(path)
+
+    def test_contradictory_headers_are_rejected(self):
+        path = self.source('# Teams 18\n▪ Matchday 1\n Sat Mar 29 2025\n Santos FC v SE Palmeiras 1-0\n')
+        with self.assertRaisesRegex(DataError, 'cabeçalhos de contagem contraditórios'):
+            parse_file(path)
+
+    def test_matchday_requires_its_own_date_and_resets_time(self):
+        path = self.source('''▪ Matchday 1
+ Sat Mar 29 2025
+ 18:30 Santos FC v SE Palmeiras 1-0
+▪ Matchday 2
+ SE Palmeiras v Santos FC 0-0
+''')
+        with self.assertRaisesRegex(DataError, 'sem rodada/data'):
+            parse_file(path)
+
+    def test_malformed_score_fragment_in_team_name_is_rejected(self):
+        path = self.source('▪ Matchday 1\n Sat Mar 29 2025\n Santos FC v SE Palmeiras 2-1 (broken)\n')
+        with self.assertRaisesRegex(DataError, 'placar ou anotação malformada'):
+            parse_file(path)
+
+    def test_validator_and_inspect_reject_tampered_dataset(self):
+        self.source('▪ Matchday 1\n Sat Mar 29 2025\n Santos FC v SE Palmeiras 2-1 (1-0)\n')
+        good = build_dataset(self.raw, 2025, 2025)
+        validate_dataset(good)
+        mutations = [
+            lambda d: d['matches'][0]['score']['half_time'].update(home=3),
+            lambda d: d['matches'][0].update(round=39),
+            lambda d: d['matches'][0].update(date='2027-01-01'),
+            lambda d: d['seasons'][0].update(matches=99),
+            lambda d: d['metadata'].update(dataset_version='0' * 64),
+        ]
+        for mutation in mutations:
+            tampered = deepcopy(good)
+            mutation(tampered)
+            with self.assertRaises(DataError):
+                validate_dataset(tampered)
+        bad_file = self.root / 'tampered.json'
+        tampered = deepcopy(good)
+        tampered['matches'][0]['winner_club_id'] = 'palmeiras-sp'
+        bad_file.write_text(json.dumps(tampered), encoding='utf-8')
+        with patch('sys.argv', ['inspect', str(bad_file)]), redirect_stderr(StringIO()), self.assertRaises(SystemExit) as err:
+            inspect_main()
+        self.assertEqual(err.exception.code, 1)
+
+    def test_future_season_year_is_supported(self):
+        self.source('▪ Matchday 1\n Sat Apr 10 2027\n Santos FC v SE Palmeiras 1-0\n', year=2027)
+        dataset = build_dataset(self.raw, 2027, 2027)
+        validate_dataset(dataset)
+        self.assertEqual(dataset['matches'][0]['season'], 2027)
 
 
 class RealSourceTests(unittest.TestCase):

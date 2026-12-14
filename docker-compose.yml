@@ -1,3 +1,9 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-backend-image: &backend-image
   image: geobingo-backend:local
   build:
@@ -5,7 +11,7 @@ x-backend-image: &backend-image
     dockerfile: backend/Dockerfile
 
 x-backend-env: &backend-env
-  DATABASE_URL: ${DATABASE_URL:-postgres://geobingo:geobingo_local@db:5432/geobingo?sslmode=disable}
+  DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-geobingo}:${POSTGRES_PASSWORD:-geobingo_local}@db:5432/${POSTGRES_DB:-geobingo}?sslmode=disable}
   REDIS_ADDR: ${REDIS_ADDR:-redis:6379}
   REDIS_PASS: ${REDIS_PASS:-}
   REDIS_DB: ${REDIS_DB:-0}
@@ -14,33 +20,41 @@ x-backend-env: &backend-env
   CONMEBOL_JSON_PATH: ${CONMEBOL_JSON_PATH:-./conmebol.json}
   GAME_TIMEZONE: ${GAME_TIMEZONE:-America/Sao_Paulo}
   BOARD_GENERATION_SCHEDULE: ${BOARD_GENERATION_SCHEDULE:-55 23 * * *}
-  HTTP_PORT: ${HTTP_PORT:-:8080}
-  METRICS_PORT: ${METRICS_PORT:-:9090}
-  WORKER_HTTP_PORT: ${WORKER_HTTP_PORT:-:9091}
+  BOARD_RECONCILE_SCHEDULE: ${BOARD_RECONCILE_SCHEDULE:-*/15 * * * *}
+  SESSION_PRUNE_SCHEDULE: ${SESSION_PRUNE_SCHEDULE:-0 * * * *}
+  HTTP_PORT: ":8080"
+  METRICS_PORT: ":9090"
+  WORKER_HTTP_PORT: ":9091"
   LOG_LEVEL: ${LOG_LEVEL:-info}
   ENVIRONMENT: ${ENVIRONMENT:-development}
   SERVICE_VERSION: ${SERVICE_VERSION:-dev}
   GAME_THEMES: ${GAME_THEMES:-geography,football_brasileirao,football_conmebol}
   BOARD_DIFFICULTY: ${BOARD_DIFFICULTY:-any}
+  TRUST_PROXY: ${TRUST_PROXY:-false}
 
 services:
   db:
     image: postgres:15-alpine
-    container_name: geobingo_db
     restart: unless-stopped
-    env_file:
-      - path: .env
-        required: false
+    logging: *default-logging
+    mem_limit: 512m
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      com.geobingo.logging: "true"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-geobingo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-geobingo_local}
       POSTGRES_DB: ${POSTGRES_DB:-geobingo}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-geobingo} -d $${POSTGRES_DB:-geobingo}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U $${POSTGRES_USER:-geobingo} -d $${POSTGRES_DB:-geobingo}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -48,31 +62,50 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: geobingo_redis
     restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 192m
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      com.geobingo.logging: "true"
+    environment:
+      REDIS_PASS: ${REDIS_PASS:-}
+    command:
+      - sh
+      - -ec
+      - 'if [ -n "$${REDIS_PASS}" ]; then exec redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru --save "" --appendonly no --requirepass "$${REDIS_PASS}"; else exec redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru --save "" --appendonly no; fi'
     ports:
-      - "${REDIS_PORT:-6379}:6379"
-    volumes:
-      - redis_data:/data
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    networks:
+      - internal
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "if [ -n \"$${REDIS_PASS}\" ]; then REDISCLI_AUTH=\"$${REDIS_PASS}\" redis-cli ping; else redis-cli ping; fi"]
       interval: 5s
       timeout: 3s
       retries: 10
 
   init:
     <<: *backend-image
-    container_name: geobingo_init
     restart: "no"
-    env_file:
-      - path: .env
-        required: false
+    logging: *default-logging
+    mem_limit: 256m
+    pids_limit: 128
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      com.geobingo.logging: "true"
     environment:
       <<: *backend-env
     command:
       - sh
       - -ec
       - "./geobingo-migrate up && ./geobingo-api -seed && ./geobingo-worker -once"
+    networks:
+      - internal
     depends_on:
       db:
         condition: service_healthy
@@ -81,17 +114,24 @@ services:
 
   backend:
     <<: *backend-image
-    container_name: geobingo_backend
     restart: unless-stopped
-    env_file:
-      - path: .env
-        required: false
+    logging: *default-logging
+    mem_limit: 256m
+    pids_limit: 256
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      com.geobingo.logging: "true"
     environment:
       <<: *backend-env
     ports:
-      - "${BACKEND_PORT:-8080}:8080"
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
     expose:
       - "9090"
+    networks:
+      - internal
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/ready"]
       interval: 15s
@@ -108,16 +148,23 @@ services:
 
   worker:
     <<: *backend-image
-    container_name: geobingo_worker
     restart: unless-stopped
-    env_file:
-      - path: .env
-        required: false
+    logging: *default-logging
+    mem_limit: 256m
+    pids_limit: 128
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      com.geobingo.logging: "true"
     command: ["./geobingo-worker"]
     environment:
       <<: *backend-env
     expose:
       - "9091"
+    networks:
+      - internal
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9091/health/ready"]
       interval: 15s
@@ -137,19 +184,30 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: geobingo_frontend
     restart: unless-stopped
-    env_file:
-      - path: .env
-        required: false
+    logging: *default-logging
+    mem_limit: 384m
+    pids_limit: 256
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      com.geobingo.logging: "true"
     environment:
       NUXT_GAME_API_BASE: http://backend:8080
       NUXT_GAME_TIMEZONE: ${GAME_TIMEZONE:-America/Sao_Paulo}
       NUXT_REPORTS_DIRECTORY: /app/data/reports
+      NUXT_APP_ORIGIN: ${NUXT_APP_ORIGIN:-}
+      NUXT_COOKIE_SECURE: ${NUXT_COOKIE_SECURE:-}
+      NUXT_TRUST_PROXY: ${NUXT_TRUST_PROXY:-false}
     ports:
-      - "${FRONTEND_PORT:-3000}:3000"
+      - "${FRONTEND_BIND:-127.0.0.1}:${FRONTEND_PORT:-3000}:3000"
     volumes:
       - frontend_reports:/app/data/reports
+    networks:
+      - edge
+      - internal
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/game/status"]
       interval: 15s
@@ -163,19 +221,28 @@ services:
   admin:
     <<: *backend-image
     profiles: ["tools"]
-    env_file:
-      - path: .env
-        required: false
+    logging: *default-logging
+    mem_limit: 256m
+    pids_limit: 128
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     environment:
       <<: *backend-env
     command: ["./geobingo-admin", "-command=audit", "-theme=geography"]
     volumes:
       - ./backend/examples:/app/examples:ro
+    networks:
+      - internal
     depends_on:
       db:
         condition: service_healthy
 
+networks:
+  edge:
+  internal:
+
 volumes:
   postgres_data:
-  redis_data:
   frontend_reports:

@@ -35,6 +35,8 @@ backend/coverage.*
 # Docs & IDE files
 README.md
 **/README.md
+**/tests
+docker-compose*.yml
 backend/ARCHITECTURE.md
 backend/documentation.yaml
 backend/check.ps1

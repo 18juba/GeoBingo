@@ -5,6 +5,8 @@ import argparse
 import json
 from pathlib import Path
 
+from .validate import validate_dataset
+
 
 def build_report(dataset: dict) -> dict:
     statuses = Counter(match['status'] for match in dataset['matches'])
@@ -20,7 +22,9 @@ def main() -> None:
     parser.add_argument('file', type=Path, nargs='?', default=Path(__file__).resolve().parents[1] / 'data/processed/brasileirao.json')
     args = parser.parse_args()
     try:
-        report = build_report(json.loads(args.file.read_text(encoding='utf-8')))
+        dataset = json.loads(args.file.read_text(encoding='utf-8'))
+        validate_dataset(dataset)
+        report = build_report(dataset)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.exit(1, f'Erro ao inspecionar: {exc}\n')
     print(json.dumps(report, ensure_ascii=False, indent=2))
