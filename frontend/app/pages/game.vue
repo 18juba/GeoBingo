@@ -52,8 +52,9 @@ let alive = true
 let request: AbortController | undefined
 useSeoMeta({ title: () => 'GeoBingo · ' + t('Cartela') })
 
-type RawCountry = { id: string; code: string; name: string; flag: boolean; continent: string; capital: string }
+type RawCountry = { id: string; code: string; name: string; flag: boolean; continent: string; capital: string; imageUrl?: string }
 const rawCountries = shallowRef<RawCountry[]>([])
+let countryImagesLoaded = false
 const teams = shallowRef<BoardAnswer[]>([])
 const answerName = (answer: BoardAnswer) => football ? answer.name : countryName(answer.code, answer.name)
 const rows = computed(() => board.value?.rows.map(category => translateCategoryLabel(category, t)) || [])
@@ -193,9 +194,24 @@ async function loadBoard(forceNew = false) {
     if (football && !teams.value.length) {
       const { entities } = await api.entities(theme, controller.signal)
       teams.value = entities.map(entity => ({ ...entity, code: entity.id, flag: false, continent: '' }))
-    } else if (!football && !rawCountries.value.length) {
-      const mod = await import('~/utils/board-countries.json')
-      rawCountries.value = mod.default
+    } else if (!football && (!rawCountries.value.length || !countryImagesLoaded)) {
+      const [mod, entitiesResult] = await Promise.all([
+        rawCountries.value.length ? Promise.resolve(null) : import('~/utils/board-countries.json'),
+        api.entities(theme, controller.signal)
+          .then(result => result.entities)
+          .catch(() => null),
+      ])
+      if (controller.signal.aborted) return
+      const baseCountries: RawCountry[] = mod ? mod.default : rawCountries.value
+      const entityImages = entitiesResult
+        ? new Map(entitiesResult.map(entity => [entity.id, entity.imageUrl]))
+        : null
+      if (entityImages) countryImagesLoaded = true
+      rawCountries.value = baseCountries.map(country => ({
+        ...country,
+        flag: false,
+        imageUrl: entityImages ? entityImages.get(country.id) : country.imageUrl,
+      }))
     }
     const data = shouldResume && !forceNew
       ? await api.session(theme, controller.signal)

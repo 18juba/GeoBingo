@@ -7,13 +7,27 @@ import { gameAPI, isSecureRequest } from './game-api'
 
 const validToken = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 const validCount = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
-const safeLocalImage = (value: unknown): string | undefined => {
+export const safeEntityImage = (value: unknown): string | undefined => {
   if (typeof value !== 'string') return undefined
   const trimmed = value.trim()
-  if (!/^\/images\/[a-z0-9/_-]+\.(?:png|webp|svg|jpe?g)$/i.test(trimmed) || trimmed.includes('..') || trimmed.includes('//')) {
+  if (!trimmed || trimmed.includes('..')) return undefined
+  if (/^\/images\/[a-z0-9/_-]+\.(?:png|webp|svg|jpe?g)$/i.test(trimmed) && !trimmed.includes('//')) {
+    return trimmed
+  }
+  try {
+    const url = new URL(trimmed)
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || url.search || url.hash) {
+      return undefined
+    }
+    const allowedRestCountries = url.hostname === 'flags.restcountries.com'
+      && /^\/v5\/(?:w[0-9]+\/|svg\/)[a-z]{2}\.(?:png|svg)$/.test(url.pathname)
+    const allowedFlagCdn = url.hostname === 'flagcdn.com'
+      && /^\/(?:w[0-9]+\/)?[a-z]{2}\.(?:png|svg)$/.test(url.pathname)
+    if (allowedRestCountries || allowedFlagCdn) return url.href
+  } catch {
     return undefined
   }
-  return trimmed
+  return undefined
 }
 export const validAnswer = (value: unknown, theme: GameTheme): value is string =>
   typeof value === 'string' && (theme === 'geography' ? /^[A-Z]{3}$/ : /^(?=.{1,60}$)[a-z0-9]+(?:-[a-z0-9]+)*$/).test(value)
@@ -106,7 +120,7 @@ export async function answerCatalog(event: H3Event, theme: GameTheme) {
     if (!record(value) || !validAnswer(value.id, theme) || typeof value.name !== 'string'
       || !value.name.trim() || value.name.length > 150 || !Array.isArray(value.aliases)) throw createError({ statusCode: 502 })
     const aliases = value.aliases.filter((alias): alias is string => typeof alias === 'string' && alias.length <= 150).slice(0, 35)
-    const imageUrl = safeLocalImage(value.image_url)
+    const imageUrl = safeEntityImage(value.image_url)
     return { id: value.id, name: value.name, aliases, ...(imageUrl ? { imageUrl } : {}) }
   })
   catalogCache.set(cacheKey, { entities, expiresAt: now + CATALOG_TTL_MS })

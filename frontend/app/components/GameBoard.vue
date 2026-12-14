@@ -24,6 +24,17 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const grid = ref<HTMLElement>()
+const failedImages = ref<Record<string, boolean>>({})
+const rawImage = (answer: BoardAnswer | null) =>
+  answer ? (answer.imageUrl || (answer.flag ? '/images/board/' + answer.code + '.png' : '')) : ''
+const imageFor = (answer: BoardAnswer | null) => {
+  const src = rawImage(answer)
+  return src && !failedImages.value[src] ? src : ''
+}
+function markImageFailed(answer: BoardAnswer | null) {
+  const src = rawImage(answer)
+  if (src) failedImages.value[src] = true
+}
 
 defineExpose({ grid })
 
@@ -66,7 +77,7 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
         :aria-label="cellAriaLabel(l, k, answer)"
         @click="emit('select', l * 3 + k)"
       >
-        <img v-if="answer?.flag || answer?.imageUrl" :src="answer.imageUrl || ('/images/board/' + answer.code + '.png')" alt="">
+        <img v-if="imageFor(answer)" :src="imageFor(answer)" alt="" width="36" height="24" @error="markImageFailed(answer)">
         {{ answer ? answerName(answer) : (current === l * 3 + k ? t(chooseAnswer) : '+') }}
         <small v-if="results">{{ results[l * 3 + k] ? '✓ ' + t('Correto') : '✕ ' + t('Incorreto') }}</small>
       </button>
@@ -85,7 +96,7 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
 .cell small {font-size:.7em;color:inherit}
 .cell.correct small {color:#c5f1b4}
 .cell.wrong small {color:#ffc7c7}
-.cell img {width:30px;image-rendering:pixelated}
+.cell img {width:36px;height:24px;object-fit:contain}
 button:focus-visible {outline:3px solid #a6e7f3;outline-offset:2px}
 .board.readonly .cell {cursor:default}
 @media(hover:hover) {

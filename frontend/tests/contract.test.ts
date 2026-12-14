@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import { publicBoard, publicResult, submissionMatrix, isGameDate, normalizePlayerName } from '../shared/game-contract'
+import { safeEntityImage } from '../server/utils/game-session'
 const category = { slug: 'europe', label: 'Europa', group_key: 'continent', rule_type: 'secret', rule_value: 'hidden', candidates: ['AAA'] }
 test('board projection never exposes internal rules or solutions', () => {
   const result = publicBoard({ theme:'geography',play_date:'2000-01-01T00:00:00Z',rows:Array(3).fill(category),columns:Array(3).fill(category),connection:'secret' })
@@ -31,5 +32,27 @@ test('player names normalize whitespace and reject control or invisible abuse', 
   expect(normalizePlayerName('João Café')).toBe('João Café')
   for (const bad of ['', '   ', 'a'.repeat(41), 'Lucas\nAdmin', 'Lucas\u200BSilva', '\u3164', '\u2800', 'A\u0301\u0302\u0303', '\u0301']) {
     expect(normalizePlayerName(bad)).toBeNull()
+  }
+})
+test('entity image URLs allow only local images and documented HTTPS flag CDNs', () => {
+  expect(safeEntityImage('/images/clubs/palmeiras.png')).toBe('/images/clubs/palmeiras.png')
+  expect(safeEntityImage('https://flags.restcountries.com/v5/w160/br.png')).toBe('https://flags.restcountries.com/v5/w160/br.png')
+  expect(safeEntityImage('https://flagcdn.com/np.svg')).toBe('https://flagcdn.com/np.svg')
+  expect(safeEntityImage('https://flagcdn.com/w160/ar.png')).toBe('https://flagcdn.com/w160/ar.png')
+  for (const bad of [
+    null,
+    undefined,
+    '',
+    '/images/../secret.png',
+    'http://flags.restcountries.com/v5/w160/br.png',
+    'https://untrusted.invalid/fixture.png',
+    'https://flags.restcountries.com.evil/v5/w160/br.png',
+    'https://flags.restcountries.com/v5/w160/br.png?x=1',
+    'https://flags.restcountries.com:8443/v5/w160/br.png',
+    'https://user:pass@flags.restcountries.com/v5/w160/br.png',
+    'https://flags.restcountries.com/v5/w160/../svg/br.svg',
+    'https://flagcdn.com/bra.png',
+  ]) {
+    expect(safeEntityImage(bad)).toBeUndefined()
   }
 })

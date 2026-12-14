@@ -37,7 +37,7 @@ const server = createServer(async (req, res) => {
       return reply(200, { theme, date: today, entries })
     }
     if (req.method === 'GET' && path.endsWith('/entities')) return reply(200, { theme, entities: theme === 'geography'
-      ? countries.map(({ id, name }) => ({ id, name, aliases: [] }))
+      ? countries.map(({ id, code, name, flag }) => ({ id, name, aliases: [], image_url: flag ? `https://flags.restcountries.com/v5/w160/${code}.png` : null }))
       : clubs.map((id, i) => ({ id, name: id, aliases: [id], image_url: i === 0 ? '/images/clubs/palmeiras.png' : 'https://untrusted.invalid/fixture.png' })) })
     if (req.method === 'POST' && path.endsWith('/sessions')) {
       const practice = body?.modality === 'practice'

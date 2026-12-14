@@ -15,6 +15,17 @@ const input = ref<HTMLInputElement>()
 const list = ref<HTMLElement>()
 const scrollTop = ref(0)
 const rowHeight = ref(66)
+const failedImages = ref<Record<string, boolean>>({})
+const rawImage = (country: GameOption) =>
+  country.imageUrl || (country.flag ? '/images/board/' + country.code + '.png' : '')
+const imageFor = (country: GameOption) => {
+  const src = rawImage(country)
+  return src && !failedImages.value[src] ? src : ''
+}
+function markImageFailed(country: GameOption) {
+  const src = rawImage(country)
+  if (src) failedImages.value[src] = true
+}
 const indexed = computed(() => props.countries.map(country => ({ country, keys: [country.name,...country.aliases].map(normalizeCountry) })))
 const used = computed(() => new Set(props.usedCodes))
 const results = computed(() => {
@@ -96,7 +107,7 @@ function confirm() {
               role="option" :aria-selected="selected?.code === country.code" :aria-disabled="used.has(country.code)"
               class="country-option" :class="{ chosen:selected?.code === country.code, used:used.has(country.code) }"
               @mousedown.prevent @click="!used.has(country.code) && (chosen = country.code)">
-              <img v-if="country.flag || country.imageUrl" :src="country.imageUrl || ('/images/board/' + country.code + '.png')" alt="" width="45" height="30" loading="lazy">
+              <img v-if="imageFor(country)" :src="imageFor(country)" alt="" width="45" height="30" loading="lazy" @error="markImageFailed(country)">
               <span v-else-if="!football" class="country-code">{{ country.code.toUpperCase() }}</span>
               <span class="country-name" :title="country.name">{{ country.name }}<small v-if="used.has(country.code)">{{ t('Já usado') }}</small></span>
               <span class="country-region">{{ country.continent }}</span>
@@ -128,7 +139,7 @@ function confirm() {
 .country-option {display:flex;align-items:center;gap:20px;height:60px;margin-bottom:6px;padding:10px 16px;border-left:4px solid transparent;border-radius:6px;background:#262a40;cursor:pointer}
 .country-option.chosen {border-left-color:#4fa4b8;background:#23414c}
 .country-option.used {opacity:.5;cursor:default}
-.country-option img {image-rendering:pixelated;object-fit:contain;flex-shrink:0}
+.country-option img {object-fit:contain;flex-shrink:0}
 .country-code {width:45px;flex-shrink:0;background:#343a53;color:#bbdce3;text-align:center;padding:6px;border-radius:5px;font-size:22px}
 .country-name {font-size:32px;line-height:1.1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .country-name small {display:block;font-size:19px;color:#c8cad8}
@@ -139,7 +150,7 @@ function confirm() {
 .country-confirm:disabled {opacity:.45;cursor:default}
 .country-footer button:focus-visible {outline:3px solid #a6e7f3;outline-offset:3px}
 @media(hover:hover) {.country-footer button:not(:disabled):hover {filter:brightness(1.15)}.country-option:not(.used):hover {background:#2a3d4c}}
-@media(max-width:600px) {.country-content {padding:20px}.country-content h2 {font-size:40px}.country-description {font-size:15px}.country-option {gap:10px;padding:10px;height:64px}.country-name {font-size:26px}.country-region {font-size:12px;max-width:74px}.country-option img {width:36px}.country-code {width:36px}.country-footer button {font-size:23px;padding:10px 14px}.country-results {height:134px}}
+@media(max-width:600px) {.country-content {padding:20px}.country-content h2 {font-size:40px}.country-description {font-size:15px}.country-option {gap:10px;padding:10px;height:64px}.country-name {font-size:26px}.country-region {font-size:12px;max-width:74px}.country-option img {width:36px;height:24px}.country-code {width:36px}.country-footer button {font-size:23px;padding:10px 14px}.country-results {height:134px}}
 @media(max-height:680px) {
   .country-content {padding-block:12px}
   .country-content h2 {font-size:clamp(34px,7svh,48px)}
