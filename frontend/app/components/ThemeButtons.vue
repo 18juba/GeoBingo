@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { gameThemes, themeLabels } from '#shared/game-themes'
+import { themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameTheme } from '#shared/game-themes'
 
 const theme = defineModel<GameTheme>({ required: true })
@@ -7,8 +7,8 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="theme-buttons" role="group" :aria-label="t('Tema')">
-    <button v-for="option in gameThemes" :key="option" type="button"
+  <div v-if="visibleGameThemes.length > 1" class="theme-buttons" role="group" :aria-label="t('Tema')">
+    <button v-for="option in visibleGameThemes" :key="option" type="button"
       :aria-pressed="theme === option" @click="theme = option">
       {{ t(themeLabels[option]) }}
     </button>

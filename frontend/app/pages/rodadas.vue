@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { themeLabels } from '#shared/game-themes'
+import { themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameTheme } from '#shared/game-themes'
 import { normalizeCountry } from '~/utils/countries'
 
@@ -43,7 +43,7 @@ onBeforeUnmount(() => request?.abort())
         <img class="world-logo" src="/images/group-6.svg" alt="GeoBingo" width="563" height="124">
         <h1 class="archive-title">{{ t('Pesquisar cartelas') }}</h1>
         <ThemeButtons v-model="theme" />
-        <label class="archive-search"><UIcon name="i-lucide-search" aria-hidden="true"/><input v-model="query" :placeholder="t('Tema ou data')" :aria-label="t('Pesquisar cartelas')"></label>
+        <label class="archive-search"><UIcon name="i-lucide-search" aria-hidden="true"/><input v-model="query" :placeholder="t(visibleGameThemes.length > 1 ? 'Tema ou data' : 'Data')" :aria-label="t('Pesquisar cartelas')"></label>
         <p v-if="loading" class="local-note" role="status">{{ t('Carregando cartelas…') }}</p>
         <div v-else-if="error"><p class="local-note" role="alert">{{ t('Não foi possível carregar as datas. Tente novamente.') }}</p><button type="button" class="secondary-action" @click="loadDates">{{ t('Tentar novamente') }}</button></div>
         <ul v-else class="archive-list">

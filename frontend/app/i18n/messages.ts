@@ -33,6 +33,7 @@ export const messages: Record<string, [string, string]> = {
   "Nenhum clube encontrado.": ["No clubs found.", "No se encontraron clubes."],
   "Selecionar clube": ["Select club", "Seleccionar club"],
   "Tema ou data": ["Theme or date", "Tema o fecha"],
+  "Data": ["Date", "Fecha"],
   "Cartela selecionada": ["Selected board", "Cartón seleccionado"],
   "Escolha uma cartela para jogar.": ["Pick a board to play.", "Elige un cartón para jugar."],
   "Carregando ranking…": ["Loading leaderboard…", "Cargando clasificación…"],

@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { difficulties, gameThemes, themeLabels } from '#shared/game-themes'
+import { difficulties, themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameDifficulty, GameTheme } from '#shared/game-themes'
 
 const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()
 const { restoreFocus } = useDialogFocus(open)
-const step = ref<'theme' | 'mode'>('theme')
-const theme = ref<GameTheme>('geography')
+const hasMultipleThemes = visibleGameThemes.length > 1
+const step = ref<'theme' | 'mode'>(hasMultipleThemes ? 'theme' : 'mode')
+const theme = ref<GameTheme>(visibleGameThemes[0] ?? 'geography')
 const modality = ref<'daily' | 'practice'>('daily')
 const difficulty = ref<GameDifficulty>('any')
 const difficultyLabels = { any: 'Qualquer', easy: 'Fácil', medium: 'Média', hard: 'Difícil' }
@@ -19,7 +20,7 @@ const api = useGameApi()
 
 watch(open, value => {
   if (value) {
-    step.value = 'theme'
+    step.value = hasMultipleThemes ? 'theme' : 'mode'
     message.value = ''
   }
 })
@@ -58,7 +59,7 @@ async function enter(resume = false) {
         <h2 ref="heading" tabindex="-1">{{ title }}</h2>
         <template v-if="step === 'theme'">
           <div class="choices" role="group" :aria-label="t('Tema')">
-            <button v-for="option in gameThemes" :key="option" class="choice" type="button"
+            <button v-for="option in visibleGameThemes" :key="option" class="choice" type="button"
               :aria-pressed="theme === option" @click="theme = option">
               <strong>{{ t(themeLabels[option]) }}</strong><span>{{ t(descriptions[option]) }}</span>
             </button>
@@ -69,7 +70,7 @@ async function enter(resume = false) {
           </div>
         </template>
         <template v-else>
-          <p class="theme-label">{{ t(themeLabels[theme]) }}</p>
+          <p v-if="hasMultipleThemes" class="theme-label">{{ t(themeLabels[theme]) }}</p>
           <div class="choices modes" role="group" :aria-label="t('Modo de jogo')">
             <button class="choice" type="button" :aria-pressed="modality === 'daily'" @click="modality = 'daily'">
               <strong>{{ t('Desafio diário') }}</strong><span>{{ t('Jogue a cartela de hoje') }}</span>
@@ -89,7 +90,8 @@ async function enter(resume = false) {
           <div class="intro-actions">
             <button class="intro-primary" type="button" :disabled="pending" @click="enter()">{{ t(modality === 'practice' ? 'Começar treino' : 'Começar partida') }}</button>
             <button class="intro-secondary" type="button" :disabled="pending" @click="enter(true)">{{ t('Retomar partida') }}</button>
-            <button class="intro-secondary" type="button" @click="setStep('theme')">{{ t('Voltar') }}</button>
+            <button v-if="hasMultipleThemes" class="intro-secondary" type="button" @click="setStep('theme')">{{ t('Voltar') }}</button>
+            <button v-else class="intro-secondary" type="button" @click="open = false">{{ t('Voltar ao menu') }}</button>
           </div>
         </template>
         <AccessibilityTools />

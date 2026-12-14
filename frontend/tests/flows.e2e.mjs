@@ -53,7 +53,6 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     await page.goto(baseURL)
     await page.waitForFunction(() => document.getElementById('__nuxt')?.__vue_app__?.config.globalProperties.$nuxt?.isHydrating === false, null, { timeout: 60000 })
     await page.getByRole('button', { name: 'Jogar', exact: true }).click()
-    await page.getByRole('button', { name: 'Continuar', exact: true }).click()
     await page.getByRole('button', { name: 'Começar partida', exact: true }).click()
     const rulesAction = page.getByRole('button', { name: 'Entendi, vamos jogar' })
     await rulesAction.waitFor()

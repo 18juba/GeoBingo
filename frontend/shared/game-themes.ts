@@ -6,6 +6,7 @@ export const themeLabels = {
 
 export type GameTheme = keyof typeof themeLabels
 export const gameThemes = Object.keys(themeLabels) as GameTheme[]
+export const visibleGameThemes: readonly GameTheme[] = ['geography']
 export const isGameTheme = (value: unknown): value is GameTheme =>
   typeof value === 'string' && Object.hasOwn(themeLabels, value)
 
