@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { publicBoard, publicResult, submissionMatrix, isGameDate } from '../shared/game-contract'
 const category = { slug: 'europe', label: 'Europa', group_key: 'continent', rule_type: 'secret', rule_value: 'hidden', candidates: ['AAA'] }
 test('board projection never exposes internal rules or solutions', () => {
-  const result = publicBoard({ game_mode:'geography',play_date:'2000-01-01T00:00:00Z',rows:Array(3).fill(category),columns:Array(3).fill(category),connection:'secret' })
+  const result = publicBoard({ theme:'geography',play_date:'2000-01-01T00:00:00Z',rows:Array(3).fill(category),columns:Array(3).fill(category),connection:'secret' })
   expect(result.date).toBe('2000-01-01')
   expect(Object.keys(result).sort()).toEqual(['columns','date','rows'])
   expect(Object.keys(result.rows[0]!).sort()).toEqual(['group','label','slug'])
@@ -11,7 +11,7 @@ test('board projection never exposes internal rules or solutions', () => {
 test('malformed boards and invalid dates are rejected', () => {
   for (const date of ['2026-02-30','2026-13-01','today','../../health/ready','2000-01-01?url=http://elsewhere']) expect(isGameDate(date)).toBe(false)
   expect(isGameDate('2024-02-29')).toBe(true)
-  expect(() => publicBoard({game_mode:'geography',play_date:'2000-01-01',rows:[],columns:[]})).toThrow()
+  expect(() => publicBoard({theme:'geography',play_date:'2000-01-01',rows:[],columns:[]})).toThrow()
 })
 test('submissions accept only a complete unique matrix of known ISO3 codes', () => {
   const values = ['BRA','AFG','URY','AGO','PRT','STP','ALB','DZA','AND']

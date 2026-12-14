@@ -1,16 +1,11 @@
 import type { H3Event } from 'h3'
 import { Buffer } from 'node:buffer'
-import { isGameDate } from '../../shared/game-contract'
+import { isGameTheme } from '../../shared/game-themes'
 
 export function gameDay(event: H3Event) {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: useRuntimeConfig(event).gameTimezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
   const part = (name: string) => parts.find(p => p.type === name)!.value
   return `${part('year')}-${part('month')}-${part('day')}`
-}
-export function boardDate(event: H3Event) {
-  const date = getRouterParam(event, 'date')
-  if (!isGameDate(date) || date > gameDay(event)) throw createError({ statusCode: 400, statusMessage: 'Invalid board date' })
-  return date
 }
 export function privateResponse(event: H3Event) {
   setResponseHeaders(event, { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' })
@@ -21,8 +16,8 @@ export function gameHandler(handler: (event: H3Event) => Promise<unknown>) {
     try { return await handler(event) }
     catch (error) {
       const requested = (error as { statusCode?: number })?.statusCode
-      const status = requested && [400,403,404,413,415,502,503].includes(requested) ? requested : 503
-      const messages: Record<number, string> = { 400:'Invalid game request',403:'Cross-site submission denied',404:'Board unavailable',413:'Submission too large',415:'JSON required',502:'Invalid game response',503:'Game service unavailable' }
+      const status = requested && [400,403,404,409,413,415,502,503].includes(requested) ? requested : 503
+      const messages: Record<number, string> = { 400:'Invalid game request',403:'Cross-site submission denied',404:'Game unavailable',409:'Game state changed',413:'Submission too large',415:'JSON required',502:'Invalid game response',503:'Game service unavailable' }
       setResponseStatus(event, status)
       // Return a small JSON error even in development: no stack, cause or request URL.
       return { error: messages[status] }
@@ -31,7 +26,8 @@ export function gameHandler(handler: (event: H3Event) => Promise<unknown>) {
 }
 export function sameOrigin(event: H3Event) {
   const origin = getHeader(event, 'origin')
-  if ((origin && origin !== getRequestURL(event).origin) || getHeader(event, 'sec-fetch-site') === 'cross-site') {
+  const fetchSite = getHeader(event, 'sec-fetch-site')
+  if ((origin && origin !== getRequestURL(event).origin) || fetchSite === 'cross-site' || fetchSite === 'same-site') {
     throw createError({ statusCode: 403, statusMessage: 'Cross-site submission denied' })
   }
 }
@@ -64,7 +60,11 @@ export async function gameBody(event: H3Event): Promise<unknown> {
 }
 export async function gameAPI(event: H3Event, path: string, body?: Record<string, unknown>): Promise<unknown> {
   // The destination is server configuration, never a client URL or wildcard proxy.
-  if (!/^\/(health\/live|boards\/geography\/(today|dates|\d{4}-\d{2}-\d{2}(\/(validate|guesses))?))$/.test(path)) throw createError({ statusCode: 400, statusMessage: 'Invalid game operation' })
+  const themeRoute = /^\/themes\/(geography|football_brasileirao|football_conmebol)\/(entities|sessions|daily\/(today\/leaderboard|dates))$/
+  const sessionRoute = /^\/sessions\/[a-f0-9]{64}(?:\/guesses)?$/
+  if (path !== '/health/live' && !themeRoute.test(path) && !sessionRoute.test(path)) {
+    throw createError({ statusCode: 400, statusMessage: 'Invalid game operation' })
+  }
   let url: URL
   try {
     url = new URL(useRuntimeConfig(event).gameApiBase)
@@ -80,4 +80,18 @@ export async function gameAPI(event: H3Event, path: string, body?: Record<string
     throw createError({ statusCode: status === 404 ? 404 : status === 400 ? 400 : 503,
       statusMessage: status === 404 ? 'Board unavailable' : status === 400 ? 'Invalid board submission' : 'Game service unavailable' })
   }
+}
+
+export function requestTheme(event: H3Event) {
+  const theme = getQuery(event).theme ?? 'geography'
+  if (!isGameTheme(theme)) throw createError({ statusCode: 400 })
+  return theme
+}
+
+export async function jsonGameBody(event: H3Event) {
+  sameOrigin(event)
+  if (getHeader(event, 'content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
+    throw createError({ statusCode: 415 })
+  }
+  return gameBody(event)
 }

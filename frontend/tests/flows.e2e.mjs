@@ -6,6 +6,7 @@ const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const catalog = JSON.parse(await readFile(new URL('../app/utils/board-countries.json', import.meta.url), 'utf8'))
 const baseURL = process.env.TEST_BASE_URL || 'http://127.0.0.1:3015'
+const upstream = process.env.TEST_UPSTREAM_URL || 'http://127.0.0.1:8080'
 const screenshotDir = process.env.TEST_SCREENSHOTS
 
 async function speechProbe(context) {
@@ -37,24 +38,39 @@ async function choose(page, index, country) {
   await page.getByRole('dialog').waitFor({ state: 'hidden' })
   await page.waitForFunction(() => document.activeElement?.classList.contains('cell'))
 }
-for (const width of [1280, 360]) test(`game, languages, reports and accessibility (${width}px)`, { timeout: 180000 }, async () => {
+for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game, languages, reports and accessibility (${width}×${height})`, { timeout: 180000 }, async () => {
   const browser = await chromium.launch({ headless: true, channel: process.env.TEST_BROWSER_CHANNEL })
-  const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })
   await speechProbe(context)
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => {
+    if (/hydration (completed but contains )?(node |text |children )?mismatch/i.test(message.text())) errors.push(message.text())
+  })
   try {
-    await fetch('http://127.0.0.1:8080/__test/reset', { method: 'POST' })
+    await fetch(upstream + '/__test/reset', { method: 'POST' })
     await page.goto(baseURL)
     await page.waitForFunction(() => document.getElementById('__nuxt')?.__vue_app__?.config.globalProperties.$nuxt?.isHydrating === false, null, { timeout: 60000 })
     await page.getByRole('button', { name: 'Jogar', exact: true }).click()
-    await page.getByRole('button', { name: 'Entendi, vamos jogar' }).click()
+    await page.getByRole('button', { name: 'Continuar', exact: true }).click()
+    await page.getByRole('button', { name: 'Começar partida', exact: true }).click()
+    const rulesAction = page.getByRole('button', { name: 'Entendi, vamos jogar' })
+    await rulesAction.waitFor()
+    if (height === 600) {
+      const bounds = await rulesAction.boundingBox()
+      assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= height)
+    }
+    await rulesAction.click()
     await page.getByLabel('Nome ou apelido').fill('QA GeoBingo')
     await page.getByRole('button', { name: 'Começar partida' }).click()
-    await page.waitForURL('**/game')
+    await page.waitForURL(url => url.pathname === '/game' && url.searchParams.get('session') === 'resume')
     await page.locator('.board .cell').first().waitFor()
-    const beforeSubmit = await (await fetch('http://127.0.0.1:8080/__test/calls')).json()
+    if (height === 600) {
+      const bounds = await page.getByRole('button', { name: 'Enviar cartela', exact: true }).boundingBox()
+      assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= height)
+    }
+    const beforeSubmit = await (await fetch(upstream + '/__test/calls')).json()
     assert.ok(beforeSubmit.every(call => !/guesses|validate/.test(call.path)))
     const brazil = catalog.find(p => p.code === 'br')
     const wrong = catalog.find(p => p.code === 'af')
@@ -125,12 +141,12 @@ for (const width of [1280, 360]) test(`game, languages, reports and accessibilit
     }
     assert.equal(await page.locator('.cell.correct,.cell.wrong,.cell small').count(), 0)
     // Upstream failure must preserve all nine answers and reveal no partial results.
-    await fetch('http://127.0.0.1:8080/__test/config', {method:'POST',body:JSON.stringify({failValidation:true})})
+    await fetch(upstream + '/__test/config', {method:'POST',body:JSON.stringify({failValidation:true})})
     await page.getByRole('button', { name: 'Enviar cartón', exact: true }).click()
     await page.getByRole('alert').filter({hasText:'Se conservaron tus respuestas.'}).waitFor()
     assert.equal(await page.locator('.cell.correct,.cell.wrong').count(),0)
     assert.match(await page.locator('.cell').first().innerText(),/Brasil/)
-    await fetch('http://127.0.0.1:8080/__test/config', {method:'POST',body:JSON.stringify({})})
+    await fetch(upstream + '/__test/config', {method:'POST',body:JSON.stringify({})})
     await page.getByRole('button', { name: 'Enviar cartón', exact: true }).click()
     await page.getByRole('button', { name: 'Revisar cartón' }).click()
     await page.getByRole('dialog').waitFor({ state: 'hidden' })

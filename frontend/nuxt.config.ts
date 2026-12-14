@@ -2,7 +2,7 @@
 export default defineNuxtConfig({
   runtimeConfig: { reportsDirectory: '.data/reports', gameApiBase: 'http://127.0.0.1:8080', gameTimezone: 'America/Sao_Paulo' },
   modules: ['@nuxt/ui'],
-  css: ['@/assets/css/main.css'],
+  css: ['@/assets/css/main.css', '@/assets/css/game-intro.css'],
   colorMode: {preference: 'dark', fallback: 'dark'},
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },

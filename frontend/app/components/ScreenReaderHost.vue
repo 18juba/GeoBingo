@@ -49,4 +49,6 @@ onBeforeUnmount(() => {
   document.removeEventListener('change', changed)
 })
 </script>
-<template></template>
+<template>
+  <span hidden aria-hidden="true" />
+</template>

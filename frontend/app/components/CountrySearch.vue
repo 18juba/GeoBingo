@@ -1,8 +1,11 @@
 <script setup lang="ts">
 const { t } = useI18n()
 import { normalizeCountry } from '~/utils/countries'
-interface CountryOption { name: string; code: string; flag: boolean; continent: string; aliases: string[] }
-const props = defineProps<{ countries: CountryOption[]; usedCodes: string[] }>()
+import type { GameOption } from '#shared/game-themes'
+const props = defineProps<{ countries: GameOption[]; usedCodes: string[]; football?: boolean }>()
+const title = computed(() => t(props.football ? 'Pesquisar clube' : 'Pesquisar país'))
+const description = computed(() => t(props.football ? 'Escolha um clube para preencher esta casa.' : 'Escolha um país para preencher esta casa.'))
+const placeholder = computed(() => t(props.football ? 'Buscar clube' : 'Buscar país'))
 const open = defineModel<boolean>('open', { required: true })
 const { restoreFocus } = useDialogFocus(open)
 const emit = defineEmits<{ select: [code: string] }>()
@@ -64,17 +67,17 @@ function confirm() {
 }
 </script>
 <template>
-  <UModal v-model:open="open" :content="{ onCloseAutoFocus: restoreFocus }" :title="t('Pesquisar país')" :description="t('Escolha um país para preencher esta casa.')" :close="false"
+  <UModal v-model:open="open" :content="{ onCloseAutoFocus: restoreFocus }" :title="title" :description="description" :close="false"
     :ui="{ content: 'country-dialog', overlay: 'country-overlay' }" @after:enter="focusInput">
     <template #content>
       <div class="modal-navigation"><ModalDismiss :label="t('Cancelar')" close @dismiss="open = false" /></div>
       <section class="country-content">
-        <h2>{{ t('Pesquisar país') }}</h2>
-        <p class="country-description">{{ t('Escolha um país para preencher esta casa.') }}</p>
+        <h2>{{ title }}</h2>
+        <p class="country-description">{{ description }}</p>
         <form @submit.prevent="confirm">
           <div class="country-field">
             <UIcon name="i-lucide-search" aria-hidden="true" class="country-search-icon" />
-            <input ref="input" v-model="query" :aria-label="t('Buscar país')" autocomplete="off" :placeholder="t('Buscar país')"
+            <input ref="input" v-model="query" :aria-label="placeholder" autocomplete="off" :placeholder="placeholder"
               role="combobox" aria-autocomplete="list" aria-controls="country-options" aria-expanded="true"
               :aria-activedescendant="visibleResults.some(p => p.code === chosen) ? 'country-option-'+chosen : undefined"
               @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)">
@@ -88,15 +91,15 @@ function confirm() {
               class="country-option" :class="{ chosen:selected?.code === country.code, used:used.has(country.code) }"
               @mousedown.prevent @click="!used.has(country.code) && (chosen = country.code)">
               <img v-if="country.flag" :src="'/images/board/'+country.code+'.png'" alt="" width="45" height="30" loading="lazy">
-              <span v-else class="country-code">{{ country.code.toUpperCase() }}</span>
+              <span v-else-if="!football" class="country-code">{{ country.code.toUpperCase() }}</span>
               <span class="country-name" :title="country.name">{{ country.name }}<small v-if="used.has(country.code)">{{ t('Já usado') }}</small></span>
               <span class="country-region">{{ country.continent }}</span>
             </li>
             <li v-if="results.length > windowStart + visibleResults.length" role="presentation" :style="{ height: (results.length - windowStart - visibleResults.length) * rowHeight + 'px' }" />
-            <li v-if="!results.length" class="country-empty" role="presentation">{{ t('Nenhum país encontrado.') }}</li>
+            <li v-if="!results.length" class="country-empty" role="presentation">{{ t(football ? 'Nenhum clube encontrado.' : 'Nenhum país encontrado.') }}</li>
           </ul>
           <div class="country-footer">
-            <button type="submit" class="country-confirm" :disabled="!selected">{{ selected?t('Selecionar {country}',{country:selected.name}):t('Selecionar país') }}</button>
+            <button type="submit" class="country-confirm" :disabled="!selected">{{ selected?t('Selecionar {country}',{country:selected.name}):t(football ? 'Selecionar clube' : 'Selecionar país') }}</button>
           </div>
         </form>
         <AccessibilityTools />
@@ -131,4 +134,10 @@ function confirm() {
 .country-footer button:focus-visible {outline:3px solid #a6e7f3;outline-offset:3px}
 @media(hover:hover) {.country-footer button:not(:disabled):hover {filter:brightness(1.15)}.country-option:not(.used):hover {background:#2a3d4c}}
 @media(max-width:600px) {.country-content {padding:20px}.country-content h2 {font-size:40px}.country-description {font-size:15px}.country-option {gap:10px;padding:10px;height:64px}.country-name {font-size:26px}.country-region {font-size:12px;max-width:74px}.country-option img {width:36px}.country-code {width:36px}.country-footer button {font-size:23px;padding:10px 14px}.country-results {height:134px}}
+@media(max-height:680px) {
+  .country-content {padding-block:12px}
+  .country-content h2 {font-size:clamp(34px,7svh,48px)}
+  .country-field {height:46px}
+  .country-footer {margin-top:12px;padding-top:12px}
+}
 </style>

@@ -3,13 +3,22 @@ import { gsap } from 'gsap'
 import catalog from '~/utils/board-countries.json'
 import { reasoningHint } from '~/utils/game-rules'
 import { countryAliases } from '~/utils/countries'
-import type { GameBoard, GameResult } from '../../shared/game-contract'
+import type { GameBoard, GameResult, GameSession } from '#shared/game-contract'
 
-definePageMeta({ key: route => route.path + '?date=' + String(route.query.date || '') })
+import { isGameDifficulty, isGameTheme, themeLabels } from '#shared/game-themes'
+
+definePageMeta({ key: route => route.path + '?date=' + String(route.query.date || '') + '&theme=' + String(route.query.theme || '') })
 
 const { t, locale, countryName } = useI18n()
 const api = useGameApi()
 const route = useRoute()
+const theme = isGameTheme(route.query.theme) ? route.query.theme : 'geography'
+const football = theme !== 'geography'
+const chooseAnswer = football ? 'Escolher clube' : 'Escolher país'
+const shouldResume = route.query.session === 'resume'
+const difficulty = isGameDifficulty(route.query.difficulty) ? route.query.difficulty : 'any'
+const session = shallowRef<GameSession>()
+const resumeUnavailable = ref(false)
 const requestedDate = typeof route.query.date === 'string' ? route.query.date : undefined
 const board = shallowRef<GameBoard | null>(null)
 const loading = ref(true)
@@ -19,15 +28,17 @@ const submitting = ref(false)
 let alive = true
 let request: AbortController | undefined
 useSeoMeta({ title: () => 'GeoBingo · ' + t('Cartela') })
-type Country = typeof catalog[number]
+type Answer = { id: string; code: string; name: string; flag: boolean; continent: string; aliases: string[] }
+const teams = shallowRef<Answer[]>([])
+const answerName = (answer: Answer) => football ? answer.name : countryName(answer.code, answer.name)
 const rows = computed(() => board.value?.rows.map(category => t(category.label)) || [])
 const columns = computed(() => board.value?.columns.map(category => t(category.label)) || [])
-const countries = computed(() => catalog.map(p => ({ ...p, name: countryName(p.code, p.name), continent: t(p.continent), aliases: countryAliases(p) })).sort((a,b) => a.name.localeCompare(b.name,locale.value)))
-const cells = ref<(Country | null)[]>(Array(9).fill(null))
+const countries = computed(() => football ? teams.value : catalog.map(p => ({ ...p, name: countryName(p.code, p.name), continent: t(p.continent), aliases: countryAliases(p) })).sort((a,b) => a.name.localeCompare(b.name,locale.value)))
+const cells = ref<(Answer | null)[]>(Array(9).fill(null))
 const current = ref(0)
 const count = computed(() => cells.value.filter(Boolean).length)
 const search = ref(false)
-const taken = (p: Country) => cells.value.some((v,i) => i !== current.value && v?.code === p.code)
+const taken = (p: Answer) => cells.value.some((v,i) => i !== current.value && v?.code === p.code)
 const usedCodes = computed(() => cells.value.filter((p,i) => p && i !== current.value).map(p => p!.code))
 const hint = ref(false)
 const hintAttempt = ref(-1)
@@ -47,9 +58,23 @@ const won = ref(false)
 const results = ref<boolean[] | null>(null)
 const correctCount = computed(() => results.value?.filter(Boolean).length || 0)
 const canSubmit = computed(() => board.value && count.value === 9 && phase.value === 'play' && !intro.value && !submitting.value)
-const nextPlayer = useState<string | null>('next-player', () => null)
-const intro = ref(!nextPlayer.value)
-const name = ref(nextPlayer.value || '')
+const intro = ref(!shouldResume)
+const name = ref('')
+const draftKey = `geobingo-draft-${theme}`
+function readDraft(match: string) {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(draftKey) || 'null')
+    if (value?.match === match && Array.isArray(value.answers) && value.answers.length === 9) {
+      return { player: typeof value.player === 'string' ? value.player.slice(0, 32) : '', answers: value.answers as unknown[] }
+    }
+  } catch { /* Storage is optional. */ }
+}
+watch(cells, answers => {
+  if (!session.value || phase.value !== 'play') return
+  try {
+    sessionStorage.setItem(draftKey, JSON.stringify({ match: session.value.match, player: name.value, answers: answers.map(answer => answer?.id ?? '') }))
+  } catch { /* The current tab can keep playing. */ }
+}, { deep: true })
 const elapsed = ref(0)
 const { save, storageError: historyStorageError } = useGameHistory()
 const exitOpen = ref(false)
@@ -65,12 +90,12 @@ let motion: ReturnType<typeof gsap.matchMedia> | undefined
 let reveal: gsap.core.Tween | undefined
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 function startClock() {
-  if (intro.value || clock || !name.value || !board.value) return
-  start=Date.now()
+  if (intro.value || clock || !board.value) return
+  start = Date.now() - (session.value?.durationMs ?? 0)
   resumeClock()
 }
 function updateClock() {
-  elapsed.value = Math.floor((Date.now() - start) / 1000)
+  elapsed.value = Math.max(0, Math.floor((Date.now() - start) / 1000))
 }
 function resumeClock() {
   if (document.hidden || !start || intro.value || phase.value !== 'play') return
@@ -88,11 +113,11 @@ function onVisibilityChange() {
 function begin(player: string) {
   name.value = player
   intro.value = false
-  startClock()
+  void loadBoard()
 }
 function requestExit() {
   leaveTarget.value = '/'
-  if (phase.value === 'play' && !intro.value) exitOpen.value = true
+  if (phase.value === 'play' && !!board.value && !intro.value) exitOpen.value = true
   else navigateTo('/')
 }
 function leaveGame() {
@@ -100,14 +125,14 @@ function leaveGame() {
   navigateTo(leaveTarget.value)
 }
 onBeforeRouteLeave(to => {
-  if (phase.value === 'play' && !intro.value && !allowLeave.value) {
+  if (phase.value === 'play' && !!board.value && !intro.value && !allowLeave.value) {
     leaveTarget.value = to.fullPath
     exitOpen.value = true
     return false
   }
 })
 onBeforeRouteUpdate(to => {
-  if (to.query.date !== route.query.date && phase.value === 'play' && !intro.value && !allowLeave.value) {
+  if ((to.query.date !== route.query.date || to.query.theme !== route.query.theme) && phase.value === 'play' && !!board.value && !intro.value && !allowLeave.value) {
     leaveTarget.value = to.fullPath
     exitOpen.value = true
     return false
@@ -118,20 +143,20 @@ watch(pageEntered, ready => { if (ready) startClock() })
 function openCell(i: number) {
   if (intro.value || submitting.value || !board.value) return
   current.value=i
-  if (phase.value !== 'play') return
+  if (phase.value !== 'play' || session.value?.matrix.flat()[i]) return
   hint.value=false
   hintAttempt.value=-1
   feedback.value=''
   search.value=true
 }
-function choose(p: Country) {
+function choose(p: Answer) {
   if (!search.value || phase.value !== 'play' || submitting.value || taken(p)) return
   cells.value[current.value]=p
   search.value=false
   feedback.value='Resposta registrada. Você pode alterá-la até enviar a cartela.'
 }
 function confirmCountry(code: string) {
-  const country = catalog.find(p => p.code === code)
+  const country = countries.value.find(p => p.code === code)
   if (country) choose(country)
 }
 function requestHint() {
@@ -139,44 +164,86 @@ function requestHint() {
   hint.value = true
   hintAttempt.value++
 }
-async function loadBoard() {
-  if (board.value) return
+async function loadBoard(forceNew = false) {
+  if (board.value || intro.value) return
   loading.value = true
   loadError.value = ''
-  request = new AbortController()
+  resumeUnavailable.value = false
+  request?.abort()
+  const controller = new AbortController()
+  request = controller
   try {
-    const data = await api.board(requestedDate, request.signal)
-    if (!alive) return
-    board.value = data
+    if (football && !teams.value.length) {
+      const { entities } = await api.entities(theme, controller.signal)
+      teams.value = entities.map(entity => ({ ...entity, code: entity.id, flag: false, continent: '' }))
+        .sort((a, b) => a.name.localeCompare(b.name, locale.value))
+    }
+    const data = shouldResume && !forceNew ? await api.session(theme, controller.signal) : await api.startSession(theme,
+      route.query.modality === 'practice' && !requestedDate
+        ? { modality: 'practice', difficulty }
+        : { modality: 'daily', date: requestedDate }, controller.signal)
+    if (controller.signal.aborted) return
+    if (requestedDate && data.board.date !== requestedDate) throw new Error('Different round')
+    session.value = data
+    board.value = data.board
+    const byId = new Map(countries.value.map(answer => [answer.id, answer]))
+    const draft = readDraft(data.match)
+    if (draft?.player && !name.value) name.value = draft.player
+    const recorded = data.matrix.flat()
+    const used = new Set(recorded.filter(Boolean))
+    cells.value = recorded.map((id, index) => {
+      if (id) return byId.get(id) ?? null
+      const pending = draft?.answers[index]
+      if (typeof pending !== 'string' || used.has(pending)) return null
+      const answer = byId.get(pending)
+      if (answer) used.add(pending)
+      return answer ?? null
+    })
+    if (data.won) {
+      phase.value = 'win'
+      won.value = true
+      results.value = Array(9).fill(true)
+      elapsed.value = Math.floor(data.durationMs / 1000)
+      resultOpen.value = true
+    }
+    if (route.query.session !== 'resume' || route.query.modality !== data.modality) {
+      await navigateTo({ path: '/game', query: { ...route.query, modality: data.modality, session: 'resume' } }, { replace: true })
+    }
     if (pageEntered.value) startClock()
   } catch (error) {
-    if (alive) loadError.value = (error as { statusCode?: number }).statusCode === 404 ? 'Cartela indisponível para esta data.' : 'Não foi possível carregar a cartela. Tente novamente.'
-  } finally { if (alive) loading.value = false }
+    if (!controller.signal.aborted) {
+      const missing = (error as { statusCode?: number }).statusCode === 404
+      resumeUnavailable.value = missing && shouldResume && !forceNew
+      loadError.value = resumeUnavailable.value ? 'Não foi possível retomar a partida.' :
+        missing ? 'Cartela indisponível para esta data.' : 'Não foi possível carregar a cartela. Tente novamente.'
+    }
+  } finally { if (!controller.signal.aborted) loading.value = false }
 }
 async function submit() {
-  if(!canSubmit.value || !board.value) return
+  if(!canSubmit.value || !board.value || !session.value) return
   submitting.value = true
   submitError.value = ''
   const matrix = [0, 1, 2].map(row => cells.value.slice(row * 3, row * 3 + 3).map(p => p!.id))
-  const finishedSeconds = Math.floor((Date.now() - start) / 1000)
   request = new AbortController()
-  let validation: GameResult
-  try { validation = await api.submit(board.value.date, matrix, request.signal) }
+  let validation: GameResult & { durationMs: number }
+  try { validation = await api.submitSession(theme, session.value.match, matrix, request.signal) }
   catch {
     if (alive) { submitError.value = 'Não foi possível conferir a cartela. Suas respostas foram mantidas.'; submitting.value = false }
     return
   }
   if (!alive) return
+  try { sessionStorage.removeItem(draftKey) }
+  catch { /* The submitted result is already confirmed. */ }
   results.value = validation.cells
   won.value = validation.won
   submitting.value = false
   clearInterval(clock)
   clock = undefined
-  elapsed.value=finishedSeconds
-  save({
+  elapsed.value = Math.floor(validation.durationMs / 1000)
+  if (!football && board.value.date) save({
     id: globalThis.crypto?.randomUUID?.() || String(start)+'-'+Math.random().toString(36).slice(2),
     date: board.value.date,
-    player: name.value,
+    player: name.value || t('Jogador'),
     seconds: elapsed.value,
     won: won.value,
     countries: cells.value.map(p => p!.code),
@@ -198,10 +265,11 @@ function retry() {
   submitError.value = ''
   elapsed.value = 0
   phase.value = 'play'
-  startClock()
+  board.value = null
+  session.value = undefined
+  void loadBoard(true)
 }
 onMounted(()=>{
-  nextPlayer.value = null
   loadBoard()
   document.addEventListener('visibilitychange', onVisibilityChange)
   motion=gsap.matchMedia()
@@ -222,20 +290,20 @@ onBeforeUnmount(()=>{alive=false;request?.abort();if ('speechSynthesis' in windo
     <div class="sky" aria-hidden="true"><div ref="stars" class="stars"/><div class="earth"/></div>
     <button type="button" class="back" @click="requestExit">‹ {{ t('Voltar') }}</button>
     <section class="panel" :aria-label="t('Cartela do GeoBingo')">
-      <header><img src="/images/group-6.svg" alt="GeoBingo"><h1>{{ t(requestedDate ? 'Cartela' : 'Cartela do dia') }}<small v-if="requestedDate"> · {{ board?.date || requestedDate }}</small></h1><span>{{ name || t('Jogador') }} · {{ time }}</span><LanguageSelector class="game-language" /></header>
+      <header><img src="/images/group-6.svg" alt="GeoBingo"><h1>{{ t(session?.modality === 'practice' ? 'Treino' : requestedDate ? 'Cartela' : 'Cartela do dia') }}<small v-if="requestedDate"> · {{ board?.date || requestedDate }}</small></h1><span>{{ name || t('Jogador') }} · {{ time }} <small v-if="football">· {{ t(themeLabels[theme]) }}</small></span><LanguageSelector class="game-language" /></header>
       <p v-if="loading" role="status" class="board-notice">{{ t('Carregando cartela…') }}</p>
-      <div v-else-if="loadError" class="board-notice"><p role="alert">{{ t(loadError) }}</p><button type="button" class="action" @click="loadBoard">{{ t('Tentar novamente') }}</button></div>
+      <div v-else-if="loadError" class="board-notice"><p role="alert">{{ t(loadError) }}</p><button type="button" class="action" @click="loadBoard(resumeUnavailable)">{{ t(resumeUnavailable ? 'Começar nova partida' : 'Tentar novamente') }}</button></div>
       <div v-else-if="board" class="layout"><div>
         <div ref="grid" class="board"><div/>
           <strong v-for="c in columns" :key="c">{{ c }}</strong>
           <template v-for="(r,l) in rows" :key="l"><strong>{{ r }}</strong>
             <button v-for="(p,k) in cells.slice(l*3,l*3+3)" :key="k" type="button" class="cell"
               :class="{active:current===l*3+k, correct:results?.[l*3+k] === true, wrong:results?.[l*3+k] === false}"
-              :disabled="phase==='reveal' || submitting" :aria-pressed="current===l*3+k"
-              :aria-label="[r,columns[k],p ? countryName(p.code,p.name) : t('Escolher país'),results ? t(results[l*3+k] ? 'Correto' : 'Incorreto') : ''].filter(Boolean).join('. ')"
+              :disabled="phase==='reveal' || submitting || (phase==='play' && !!session?.matrix[l]?.[k])" :aria-pressed="current===l*3+k"
+              :aria-label="[r,columns[k],p ? answerName(p) : t(chooseAnswer),results ? t(results[l*3+k] ? 'Correto' : 'Incorreto') : ''].filter(Boolean).join('. ')"
               @click="openCell(l*3+k)">
               <img v-if="p?.flag" :src="'/images/board/'+p.code+'.png'" alt="">
-              {{ p ? countryName(p.code,p.name) : (current===l*3+k?t('Escolher país'):'+') }}
+              {{ p ? answerName(p) : (current===l*3+k?t(chooseAnswer):'+') }}
               <small v-if="results">{{ results[l*3+k] ? '✓ ' + t('Correto') : '✕ ' + t('Incorreto') }}</small>
             </button></template>
         </div><footer><span role="status">{{ t('{count} de 9 casas preenchidas',{count}) }}</span><button type="button" class="action submit-board" :class="{ready:canSubmit}" :disabled="!canSubmit" :aria-busy="submitting || phase==='reveal'" @click="submit">{{ t(submitting || phase==='reveal'?'Conferindo…':'Enviar cartela') }}</button></footer>
@@ -251,8 +319,8 @@ onBeforeUnmount(()=>{alive=false;request?.abort();if ('speechSynthesis' in windo
       </aside></div>
       <div class="game-report"><ReportProblem /></div>
     </section>
-    <GameIntro v-model:open="intro" :cancellable="false" @start="begin" />
-    <CountrySearch v-model:open="search" :countries="countries" :used-codes="usedCodes" @select="confirmCountry" />
+    <GameIntro v-model:open="intro" :cancellable="false" :football="football" session @start="begin" />
+    <CountrySearch v-model:open="search" :countries="countries" :football="football" :used-codes="usedCodes" @select="confirmCountry" />
     <ExitGame v-model:open="exitOpen" @leave="leaveGame" />
     <WinOrLose v-model:open="resultOpen" :variante="won?'vitoria':'derrota'"
       :titulo="t(won?'Bingo!':'Quase lá!')"

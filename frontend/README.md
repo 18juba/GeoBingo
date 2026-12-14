@@ -94,29 +94,32 @@ Os fluxos cobrem 1280/360 px, neutralidade antes do envio, resultados após envi
 
 ## Integração com a API Go existente
 
-O backend não foi modificado. Configure as variáveis privadas do Nuxt conforme `.env.example`:
+Para usar a API local, copie `frontend/.env.example` para `frontend/.env` caso o arquivo ainda não exista. O endereço e o fuso do exemplo correspondem aos padrões do Compose. O `.env` da raiz configura os serviços do Docker Compose.
+
+Variáveis privadas do Nuxt:
 
 - `NUXT_GAME_API_BASE`: origem da API (padrão `http://127.0.0.1:8080`). Se Nuxt estiver em container, use a origem interna acessível a ele, por exemplo `http://backend:8080`.
 - `NUXT_GAME_TIMEZONE`: mesmo fuso de `GAME_TIMEZONE` no backend, padrão `America/Sao_Paulo`.
 
 Estas configurações não são públicas nem devem usar `NUXT_PUBLIC_`. O navegador acessa somente `/api/game/*` na mesma origem; o servidor Nuxt faz as chamadas ao Go sem encaminhar cookies ou Authorization do navegador. Não são necessários CORS nem acesso do navegador ao PostgreSQL/Redis. O frontend exige execução do servidor Nuxt, inclusive quando as páginas são pré-renderizadas.
 
-| Fluxo | API existente |
+| Fluxo | Endpoint Go usado pelo Nuxt |
 | --- | --- |
-| Cartela do dia | `GET /boards/geography/today` |
-| Datas disponíveis | `GET /boards/geography/dates` |
-| Cartela anterior e partida por data | `GET /boards/geography/{date}` |
-| Envio completo | `POST /boards/geography/{date}/validate` |
-| Resultados por casa após o envio | `POST /boards/geography/{date}/guesses` (nove respostas enviadas, chamadas somente pelo servidor Nuxt após validar a matriz completa) |
-| Verificação de conexão | `GET /health/live` (somente disponibilidade é devolvida) |
+| Histórico por tema | `GET /themes/{theme}/daily/dates` |
+| Início do diário ou treino | `POST /themes/{theme}/sessions` |
+| Retomada da partida | `GET /sessions/{id}` |
+| Conferência das nove respostas | `POST /sessions/{id}/guesses`, chamado pelo Nuxt após validar a matriz completa |
+| Pesquisa de clubes | `GET /themes/{theme}/entities` |
+| Ranking diário | `GET /themes/{theme}/daily/today/leaderboard` |
+| Verificação de conexão | `GET /health/live` |
 
-A API de validação completa devolve apenas `won`. Para manter as cores e os rótulos de resultado por casa, o adaptador consulta `guesses` somente após o envio completo. Não existe rota pública de proxy para validar uma casa avulsa. Payloads são limitados a 4 KiB e a nove identificadores ISO3 únicos conhecidos. Destinos/caminhos são fixos; redirecionamentos, envio entre origens, respostas parciais e resultados inconsistentes são rejeitados. Somente campos públicos de cartela/resultado são devolvidos; regras internas, candidatos, IDs de banco, headers, corpos de erro e URLs de infraestrutura são descartados. Datas futuras não são expostas pelo adaptador. Falhas de rede preservam a cartela preenchida e permitem novo envio.
+O histórico carrega apenas as datas disponíveis para o tema. As pistas são entregues após iniciar ou retomar uma partida. O Nuxt mantém o identificador da sessão em cookie `HttpOnly`, com `SameSite=Strict` e `Secure` quando servido por HTTPS. O navegador recebe uma referência derivada para detectar quando outra aba substituiu a partida daquele tema. As escolhas ainda não enviadas ficam na própria aba e são restauradas ao recarregar a mesma sessão. O envio exige nove opções distintas e válidas no catálogo. O servidor devolve os resultados do lote e a duração calculada pelo Go.
 
-`bun run sync:countries` extrai de `backend/countries.json` apenas o catálogo público de nomes, códigos ISO2/ISO3, continente, capital e existência da bandeira local. Não inclui predicados, soluções nem dados de validação no bundle do navegador. Execute após atualizar os dados de países do backend. As pistas reais e sua ordem vêm da API; não há cartela ou validador local de fallback. Se o tabuleiro não tiver sido gerado pelo worker, a interface informa sua indisponibilidade.
+O ranking usa os resultados já publicados na API. O modal atual de vitória mantém o fluxo anterior. O endpoint de reportes continua no Nuxt.
 
-Não existem endpoints de ranking nem de reportes no Go. O ranking continua identificado como local ao dispositivo; os reportes continuam no endpoint Nuxt existente, com armazenamento privado. Nomes de jogador e tempos não são enviados ao Go.
+Os controles do Nuxt protegem o fluxo público do site. Em produção, mantenha Go, PostgreSQL e Redis na rede privada do Nuxt. O Compose de desenvolvimento publica as portas desses serviços no host por padrão.
 
-Os endpoints originais do Go não possuem autenticação de partida e `guesses` permite consultas individuais diretas. O adaptador não altera essa propriedade do backend. Na implantação, mantenha a API Go acessível pela rede privada do servidor Nuxt; expor a porta Go diretamente permite contornar o fluxo de envio do frontend. Resultados do histórico local não constituem um ranking global confiável.
+`bun run sync:countries` extrai de `backend/countries.json` o catálogo público de nomes, códigos, continente, capital e disponibilidade de bandeira. Execute após atualizar os dados de países do backend.
 
 ### Testes de integração
 

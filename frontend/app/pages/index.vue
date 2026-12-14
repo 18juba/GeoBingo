@@ -2,12 +2,7 @@
 const { t } = useI18n()
 useSeoMeta({ title: 'Geobingo' })
 const introOpen = ref(false)
-const nextPlayer = useState<string | null>('next-player', () => null)
-
-async function startGame(name: string) {
-  nextPlayer.value = name
-  await navigateTo('/game')
-}
+const creditsOpen = ref(false)
 </script>
 
 <template>
@@ -16,7 +11,7 @@ async function startGame(name: string) {
   >
     <h1 class="sr-only">GeoBingo</h1>
     <div
-      class="flex items-center justify-between gap-[95px] w-[min(1180px,calc(100%_-_80px))] min-h-dvh mx-auto pb-[13px]
+      class="home-layout flex items-center justify-between gap-[95px] w-[min(1180px,calc(100%_-_80px))] min-h-dvh mx-auto pb-[13px]
         max-[900px]:flex-col max-[900px]:justify-center max-[900px]:gap-[35px] max-[900px]:pb-[44px] max-[900px]:w-[min(620px,calc(100%_-_40px))]
         max-[480px]:w-[calc(100%_-_28px)] max-[480px]:gap-[22px]"
     >
@@ -34,7 +29,7 @@ async function startGame(name: string) {
         >
 
         <nav
-          class="flex flex-col w-[410px] gap-[15px] mt-[93px]
+          class="home-menu flex flex-col w-[410px] gap-[15px] mt-[93px]
             max-[900px]:w-[min(410px,100%)] max-[900px]:mt-[42px]"
         >
           <MenuButton @click="introOpen = true">{{ t('Jogar') }}</MenuButton>
@@ -47,7 +42,7 @@ async function startGame(name: string) {
       <img
         src="/images/globo.gif"
         :alt="t('Globo terrestre pixelado girando')"
-        class="w-[440px] h-[440px] object-contain [image-rendering:pixelated] translate-x-[16px] translate-y-[3px]
+        class="home-globe w-[440px] h-[440px] object-contain [image-rendering:pixelated] translate-x-[16px] translate-y-[3px]
           max-[900px]:w-[min(300px,65vw)] max-[900px]:h-[min(300px,65vw)] max-[900px]:translate-x-0 max-[900px]:translate-y-0"
       >
     </div>
@@ -59,12 +54,14 @@ async function startGame(name: string) {
         font-sans text-[17px] tracking-[3px] cursor-pointer
         hover:bg-[#2d3154]
         max-[480px]:right-[14px] max-[480px]:bottom-3 max-[480px]:w-[150px]"
+      @click="creditsOpen = true"
     >
       {{ t('Créditos') }}
     </button>
     <div class="home-report"><ReportProblem /></div>
     <OfflineNotice />
-    <GameIntro v-model:open="introOpen" @start="startGame" />
+    <GameSetup v-model:open="introOpen" />
+    <GameCredits v-model:open="creditsOpen" />
   </main>
 </template>
 
@@ -72,5 +69,10 @@ async function startGame(name: string) {
 .home-report {position:absolute;left:16px;bottom:12px;max-width:calc(100% - 224px)}
 .home-report :deep(.report-link) {min-height:44px;background:#232641;color:#b9b9c5;border-radius:10px;font-size:17px;letter-spacing:3px}
 @media(max-width:600px) {.home-report {position:static;max-width:none;padding:8px 16px 12px}.home-credits {position:static;margin:0 16px 8px;min-height:44px}}
-@media(max-width:900px),(max-height:660px){main>div:first-of-type{padding-bottom:84px}}
+@media(max-width:900px) {.home-layout {padding-bottom:84px}}
+@media(min-width:901px) and (max-height:800px) {
+  .home-layout {gap:clamp(18px,4vw,64px);padding:20px 0 66px}
+  .home-menu {margin-top:clamp(22px,7svh,62px);gap:clamp(8px,1.6svh,13px);max-width:100%}
+  .home-globe {width:min(37vw,58svh,410px);height:auto;aspect-ratio:1;transform:none}
+}
 </style>
