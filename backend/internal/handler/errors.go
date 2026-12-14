@@ -2,6 +2,7 @@ package handler
 
 import (
 	"GeoBingo/internal/engine"
+	"GeoBingo/internal/game"
 	"GeoBingo/internal/modules/boards"
 	"GeoBingo/internal/modules/gameplay"
 	"context"
@@ -39,19 +40,23 @@ func requestBodyErrorMessage(err error, fallback string) string {
 func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 	var postgresError *pgconn.PgError
 	switch {
+	case errors.Is(err, context.Canceled):
+		slog.DebugContext(r.Context(), "requisição cancelada pelo cliente", "route", r.Pattern)
+		return
 	case errors.Is(err, context.DeadlineExceeded):
 		writeError(w, http.StatusGatewayTimeout, "tempo limite da operação excedido")
 	case errors.As(err, &postgresError) && (postgresError.Code == "55P03" || postgresError.Code == "57014"):
 		writeError(w, http.StatusServiceUnavailable, "banco temporariamente ocupado; tente novamente")
-	case errors.Is(err, gameplay.ErrResultNotReady), errors.Is(err, gameplay.ErrResultPublished):
+	case errors.Is(err, gameplay.ErrResultNotReady), errors.Is(err, gameplay.ErrResultPublished),
+		errors.Is(err, engine.ErrSessionFinished), errors.Is(err, engine.ErrSessionConflict):
 		writeError(w, http.StatusConflict, err.Error())
 	case errors.Is(err, gameplay.ErrInvalidPlayerName):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, engine.ErrNoValidBoard), errors.Is(err, engine.ErrInsufficientCategories):
 		writeError(w, http.StatusUnprocessableEntity, err.Error())
-	case errors.Is(err, engine.ErrInvalidAnswer), errors.Is(err, engine.ErrInvalidDifficulty), errors.Is(err, gameplay.ErrInvalidSessionRequest), errors.Is(err, engine.ErrUnsupportedTheme), errors.Is(err, boards.ErrInvalidDate),
-		errors.Is(err, boards.ErrInvalidCell), errors.Is(err, boards.ErrInvalidMatrix),
-		errors.Is(err, boards.ErrInvalidTheme):
+	case errors.Is(err, engine.ErrInvalidAnswer), errors.Is(err, engine.ErrDuplicateAnswer), errors.Is(err, engine.ErrInvalidDifficulty),
+		errors.Is(err, gameplay.ErrInvalidSessionRequest), errors.Is(err, engine.ErrUnsupportedTheme), errors.Is(err, game.ErrInvalidDate),
+		errors.Is(err, game.ErrInvalidCell), errors.Is(err, game.ErrInvalidMatrix), errors.Is(err, game.ErrInvalidTheme):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, engine.ErrUnknownEntity), errors.Is(err, gameplay.ErrSessionNotFound), errors.Is(err, boards.ErrBoardNotFound):
 		writeError(w, http.StatusNotFound, err.Error())

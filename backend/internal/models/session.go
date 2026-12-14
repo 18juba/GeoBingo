@@ -13,6 +13,8 @@ type Session struct {
 	Matrix      [][]string     `json:"matrix"`
 	Attempts    int            `json:"attempts"`
 	Won         bool           `json:"won"`
+	Finished    bool           `json:"finished"`
+	CellResults []bool         `json:"cell_results,omitempty"`
 	StartedAt   time.Time      `json:"started_at"`
 	CompletedAt *time.Time     `json:"completed_at,omitempty"`
 	DurationMS  int64          `json:"duration_ms"`
@@ -40,4 +42,10 @@ type SessionGuessResult struct {
 	Correct bool     `json:"correct"`
 	Reason  string   `json:"reason,omitempty"`
 	Session *Session `json:"session"`
+}
+
+type SessionSubmitResult struct {
+	Won         bool     `json:"won"`
+	CellResults []bool   `json:"cell_results"`
+	Session     *Session `json:"session"`
 }

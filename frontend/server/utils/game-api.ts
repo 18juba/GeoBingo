@@ -16,8 +16,19 @@ export function gameHandler(handler: (event: H3Event) => Promise<unknown>) {
     try { return await handler(event) }
     catch (error) {
       const requested = (error as { statusCode?: number })?.statusCode
-      const status = requested && [400,403,404,409,413,415,502,503].includes(requested) ? requested : 503
-      const messages: Record<number, string> = { 400:'Invalid game request',403:'Cross-site submission denied',404:'Game unavailable',409:'Game state changed',413:'Submission too large',415:'JSON required',502:'Invalid game response',503:'Game service unavailable' }
+      const status = requested && [400, 403, 404, 409, 413, 415, 422, 429, 502, 503].includes(requested) ? requested : 503
+      const messages: Record<number, string> = {
+        400: 'Invalid game request',
+        403: 'Cross-site submission denied',
+        404: 'Game unavailable',
+        409: 'Game state changed',
+        413: 'Submission too large',
+        415: 'JSON required',
+        422: 'Board difficulty unavailable',
+        429: 'Too many requests',
+        502: 'Invalid game response',
+        503: 'Game service unavailable',
+      }
       setResponseStatus(event, status)
       // Return a small JSON error even in development: no stack, cause or request URL.
       return { error: messages[status] }
@@ -34,18 +45,36 @@ export function sameOrigin(event: H3Event) {
 export async function gameBody(event: H3Event, limit = 4096): Promise<unknown> {
   const request = event.node.req
   if (Number(getHeader(event, 'content-length')) > limit) {
-    request.resume()
+    setResponseHeader(event, 'Connection', 'close')
+    request.pause()
     throw createError({ statusCode: 413, statusMessage: 'Submission too large' })
+  }
+  if (request.readableEnded) {
+    throw createError({ statusCode: 400, statusMessage: 'Invalid submission' })
   }
   return new Promise((resolve, reject) => {
     let size = 0
     const chunks: Buffer[] = []
-    const cleanup = () => { request.off('data', data); request.off('end', end); request.off('error', failed); request.off('aborted', failed) }
+    const timer = setTimeout(() => {
+      cleanup()
+      setResponseHeader(event, 'Connection', 'close')
+      request.pause()
+      reject(createError({ statusCode: 400, statusMessage: 'Request body timeout' }))
+    }, 10_000)
+    const cleanup = () => {
+      clearTimeout(timer)
+      request.off('data', data)
+      request.off('end', end)
+      request.off('error', failed)
+      request.off('aborted', failed)
+    }
     const failed = () => { cleanup(); reject(createError({ statusCode: 400, statusMessage: 'Invalid submission' })) }
     const data = (chunk: Buffer) => {
       size += chunk.length
       if (size > limit) {
-        cleanup(); request.resume()
+        cleanup()
+        setResponseHeader(event, 'Connection', 'close')
+        request.pause()
         reject(createError({ statusCode: 413, statusMessage: 'Submission too large' }))
       } else chunks.push(chunk)
     }
@@ -60,7 +89,7 @@ export async function gameBody(event: H3Event, limit = 4096): Promise<unknown> {
 export async function gameAPI(event: H3Event, path: string, body?: Record<string, unknown>): Promise<unknown> {
   // The destination is server configuration, never a client URL or wildcard proxy.
   const themeRoute = /^\/themes\/(geography|football_brasileirao|football_conmebol)\/(entities|sessions|daily\/(today\/leaderboard|dates))$/
-  const sessionRoute = /^\/sessions\/[a-f0-9]{64}(?:\/guesses)?$/
+  const sessionRoute = /^\/sessions\/[a-f0-9]{64}(?:\/(?:guesses|submit|result))?$/
   if (path !== '/health/live' && !themeRoute.test(path) && !sessionRoute.test(path)) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid game operation' })
   }
@@ -70,14 +99,16 @@ export async function gameAPI(event: H3Event, path: string, body?: Record<string
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error()
   } catch { throw createError({ statusCode: 503, statusMessage: 'Game service unavailable' }) }
   try {
-    return await $fetch(new URL(path, url).href, { method: body === undefined ? 'GET' : 'POST', body, timeout: 6000, retry: 0, redirect: 'error',
-      headers: { accept: 'application/json' }, credentials: 'omit',
+    const headers: Record<string, string> = { accept: 'application/json' }
+    if (body !== undefined) headers['content-type'] = 'application/json'
+    return await $fetch(new URL(path, url).href, { method: body === undefined ? 'GET' : 'POST', body, timeout: 10000, retry: 0, redirect: 'error',
+      headers, credentials: 'omit',
     })
   } catch (error) {
     const status = (error as { response?: { status?: number } }).response?.status
     // Never forward error bodies, infrastructure addresses, cookies or response headers.
-    throw createError({ statusCode: status === 404 ? 404 : status === 400 ? 400 : 503,
-      statusMessage: status === 404 ? 'Board unavailable' : status === 400 ? 'Invalid board submission' : 'Game service unavailable' })
+    const mapped = status && [400, 404, 409, 422, 429].includes(status) ? status : 503
+    throw createError({ statusCode: mapped })
   }
 }
 

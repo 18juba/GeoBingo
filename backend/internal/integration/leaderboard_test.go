@@ -45,7 +45,11 @@ func TestLeaderboardTimerPublicationAndRetention(t *testing.T) {
 	request := func(method, path, body string, status int) *httptest.ResponseRecorder {
 		t.Helper()
 		response := httptest.NewRecorder()
-		router.ServeHTTP(response, httptest.NewRequest(method, path, strings.NewReader(body)))
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		if method == "POST" {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		router.ServeHTTP(response, req)
 		if response.Code != status {
 			t.Fatalf("%s %s expected %d got %d: %s", method, path, status, response.Code, response.Body.String())
 		}

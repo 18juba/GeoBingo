@@ -1,0 +1,115 @@
+package handler
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"GeoBingo/internal/engine"
+	"GeoBingo/internal/models"
+)
+
+type sessionServiceStub struct {
+	submitCalls int
+	submitRes   *models.SessionSubmitResult
+	submitErr   error
+}
+
+func (s *sessionServiceStub) GetResult(context.Context, string) (*models.GameResult, error) {
+	return nil, nil
+}
+func (s *sessionServiceStub) PublishResult(context.Context, string, models.PublishResultRequest) (*models.GameResult, error) {
+	return nil, nil
+}
+func (s *sessionServiceStub) Create(context.Context, string, models.SessionRequest) (*models.Session, error) {
+	return &models.Session{ID: strings.Repeat("a", 64)}, nil
+}
+func (s *sessionServiceStub) Get(context.Context, string) (*models.Session, error) {
+	return &models.Session{ID: strings.Repeat("a", 64)}, nil
+}
+func (s *sessionServiceStub) Guess(context.Context, string, models.Guess) (*models.SessionGuessResult, error) {
+	return &models.SessionGuessResult{Correct: true}, nil
+}
+func (s *sessionServiceStub) Submit(context.Context, string, models.BoardSubmission) (*models.SessionSubmitResult, error) {
+	s.submitCalls++
+	return s.submitRes, s.submitErr
+}
+
+func TestSessionHandlerRejectsNonJSONContentTypeAndOversizedBody(t *testing.T) {
+	stub := &sessionServiceStub{}
+	h := NewSessionHandler(stub)
+
+	req := httptest.NewRequest(http.MethodPost, "/sessions/abc/submit", strings.NewReader(`{"matrix":[["BRA","ARG","URY"],["CHL","PER","COL"],["ECU","BOL","PRY"]]}`))
+	req.Header.Set("Content-Type", "text/plain")
+	res := httptest.NewRecorder()
+	h.Submit(res, req)
+	if res.Code != http.StatusUnsupportedMediaType {
+		t.Fatalf("esperava 415, recebeu %d: %s", res.Code, res.Body.String())
+	}
+
+	body := `{"matrix":[["BRA","ARG","URY"],["CHL","PER","COL"],["ECU","BOL","PRY"]]}` + strings.Repeat(" ", maxJSONBodyBytes)
+	req = httptest.NewRequest(http.MethodPost, "/sessions/abc/submit", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	res = httptest.NewRecorder()
+	h.Submit(res, req)
+	if res.Code != http.StatusBadRequest || !strings.Contains(res.Body.String(), "excede o limite") {
+		t.Fatalf("esperava 400 limite excedido, recebeu %d: %s", res.Code, res.Body.String())
+	}
+	if stub.submitCalls != 0 {
+		t.Fatalf("não deveria chamar Submit, chamou %d vezes", stub.submitCalls)
+	}
+}
+
+func TestSessionHandlerSubmitReturnsResultAndMapsConflict(t *testing.T) {
+	stub := &sessionServiceStub{
+		submitRes: &models.SessionSubmitResult{
+			Won:         false,
+			CellResults: []bool{true, false, true, true, true, true, true, true, true},
+			Session:     &models.Session{ID: strings.Repeat("a", 64), Finished: true, Won: false},
+		},
+	}
+	h := NewSessionHandler(stub)
+	req := httptest.NewRequest(http.MethodPost, "/sessions/"+strings.Repeat("a", 64)+"/submit",
+		strings.NewReader(`{"matrix":[["BRA","ARG","URY"],["CHL","PER","COL"],["ECU","BOL","PRY"]]}`))
+	req.Header.Set("Content-Type", "application/json; charset=utf-8")
+	res := httptest.NewRecorder()
+	h.Submit(res, req)
+	if res.Code != http.StatusOK {
+		t.Fatalf("esperava 200, recebeu %d: %s", res.Code, res.Body.String())
+	}
+	var got models.SessionSubmitResult
+	if err := json.Unmarshal(res.Body.Bytes(), &got); err != nil || got.Won || len(got.CellResults) != 9 {
+		t.Fatalf("resposta inesperada: %+v %v", got, err)
+	}
+
+	stub.submitErr = engine.ErrSessionFinished
+	req = httptest.NewRequest(http.MethodPost, "/sessions/"+strings.Repeat("a", 64)+"/submit",
+		strings.NewReader(`{"matrix":[["BRA","ARG","URY"],["CHL","PER","COL"],["ECU","BOL","PRY"]]}`))
+	req.Header.Set("Content-Type", "application/json")
+	res = httptest.NewRecorder()
+	h.Submit(res, req)
+	if res.Code != http.StatusConflict {
+		t.Fatalf("esperava 409, recebeu %d: %s", res.Code, res.Body.String())
+	}
+}
+
+func TestNilHandlersReturnServiceUnavailableWithoutPanicking(t *testing.T) {
+	sessionHandler := NewSessionHandler(nil)
+	req := httptest.NewRequest(http.MethodGet, "/sessions/abc", nil)
+	res := httptest.NewRecorder()
+	sessionHandler.Get(res, req)
+	if res.Code != http.StatusServiceUnavailable {
+		t.Fatalf("esperava 503 em SessionHandler nil, recebeu %d", res.Code)
+	}
+
+	rankingHandler := NewRankingHandler(nil)
+	req = httptest.NewRequest(http.MethodGet, "/themes/geography/daily/today/leaderboard", nil)
+	res = httptest.NewRecorder()
+	rankingHandler.Leaderboard(res, req)
+	if res.Code != http.StatusServiceUnavailable {
+		t.Fatalf("esperava 503 em RankingHandler nil, recebeu %d", res.Code)
+	}
+}

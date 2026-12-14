@@ -13,6 +13,7 @@ const columns = [category('has-coast', 'Possui litoral', 'coast'), category('rig
 const themes = ['geography', 'football_brasileirao', 'football_conmebol']
 const clubs = ['palmeiras-sp', 'santos-sp', 'sao-paulo-sp', 'flamengo-rj', 'cruzeiro-mg', 'gremio-rs', 'vasco-rj', 'corinthians-sp', 'fluminense-rj']
 const sessionState = new Map()
+const leaderboardState = new Map()
 let calls = [], config = {}
 
 const server = createServer(async (req, res) => {
@@ -20,7 +21,7 @@ const server = createServer(async (req, res) => {
   for await (const chunk of req) raw += chunk
   const path = new URL(req.url, 'http://localhost').pathname
   const reply = (status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'set-cookie': 'fixture-upstream-only=1' }); res.end(JSON.stringify(body)) }
-  if (path === '/__test/reset') { calls = []; config = {}; sessionState.clear(); return reply(200, {}) }
+  if (path === '/__test/reset') { calls = []; config = {}; sessionState.clear(); leaderboardState.clear(); return reply(200, {}) }
   if (path === '/__test/calls') return reply(200, calls)
   if (path === '/__test/config') { config = JSON.parse(raw || '{}'); return reply(200, {}) }
   const body = raw ? JSON.parse(raw) : null
@@ -29,7 +30,10 @@ const server = createServer(async (req, res) => {
   const [, , theme] = path.split('/')
   if (themes.includes(theme)) {
     if (req.method === 'GET' && path.endsWith('/dates')) return reply(200, { theme, dates: [today, '2000-01-01', '2999-01-01'] })
-    if (req.method === 'GET' && path.endsWith('/leaderboard')) return reply(200, { theme, date: today, entries: [{ position: 1, result_id: 83, player_name: 'LuaSul', duration_ms: 44000, attempts: 11 }] })
+    if (req.method === 'GET' && path.endsWith('/leaderboard')) {
+      const entries = leaderboardState.get(theme) || [{ position: 1, result_id: 83, player_name: 'LuaSul', duration_ms: 44000, attempts: 11 }]
+      return reply(200, { theme, date: today, entries })
+    }
     if (req.method === 'GET' && path.endsWith('/entities')) return reply(200, { theme, entities: theme === 'geography'
       ? countries.map(({ id, name }) => ({ id, name, aliases: [] }))
       : clubs.map(id => ({ id, name: id, aliases: [id], image_url: 'https://untrusted.invalid/fixture.png' })) })
@@ -39,26 +43,59 @@ const server = createServer(async (req, res) => {
       if (config.noBoard || (!practice && ![today, '2000-01-01'].includes(date))) return reply(404, { error: 'fixture-only-secret' })
       const rowClues = date === '2000-01-01' ? [category('europe', 'Europa', 'continent'), ...rows.slice(1)] : rows
       const id = randomBytes(32).toString('hex')
-      const session = { id, theme, modality: practice ? 'practice' : 'daily', attempts: 0, duration_ms: 2500, won: false,
+      const session = { id, theme, modality: practice ? 'practice' : 'daily', attempts: 0, duration_ms: 2500, won: false, finished: false,
         board: { id: 12, theme, ...(practice ? {} : { play_date: date + 'T00:00:00Z' }), rows: rowClues, columns, candidates: ['fixture-only-answer'] },
         matrix: Array.from({ length: 3 }, () => ['', '', '']),
       }
-      sessionState.set(id, session)
+      sessionState.set(id, { session, playerName: null })
       return reply(201, session)
     }
   }
-  const match = /^\/sessions\/([a-f0-9]{64})(\/guesses)?$/.exec(path)
-  const session = match && sessionState.get(match[1])
+  const match = /^\/sessions\/([a-f0-9]{64})(\/(?:guesses|submit|result))?$/.exec(path)
+  const recordEntry = match && sessionState.get(match[1])
+  const session = recordEntry?.session
   if (session && !match[2] && req.method === 'GET') return reply(200, session)
-  if (session && match[2] && req.method === 'POST') {
+  if (session && match[2] === '/guesses' && req.method === 'POST') {
     if (config.failGuess || config.failValidation) return reply(500, { error: 'postgres://fixture-only-secret' })
     if (!body || Object.keys(body).sort().join(',') !== 'answer_id,column,row'
       || ![0, 1, 2].includes(body.row) || ![0, 1, 2].includes(body.column)) return reply(400, { error: 'bad guess' })
+    if (session.finished) return reply(200, { session, correct: false, reason: 'finished' })
     session.attempts++
     const correct = body.answer_id !== 'AFG'
     if (correct) session.matrix[body.row][body.column] = body.answer_id
     session.won = session.matrix.flat().every(Boolean)
+    if (session.won) { session.finished = true; session.cell_results = Array(9).fill(true) }
     return reply(200, { session, correct })
+  }
+  if (session && match[2] === '/submit' && req.method === 'POST') {
+    if (config.failGuess || config.failValidation) return reply(500, { error: 'postgres://fixture-only-secret' })
+    if (session.finished) return reply(409, { error: 'already finished' })
+    if (!body || !Array.isArray(body.matrix) || body.matrix.length !== 3 || body.matrix.some(r => !Array.isArray(r) || r.length !== 3)) {
+      return reply(400, { error: 'bad matrix' })
+    }
+    const flat = body.matrix.flat()
+    if (new Set(flat).size !== 9) return reply(400, { error: 'duplicate' })
+    const cell_results = flat.map(id => id !== 'AFG')
+    const won = cell_results.every(Boolean)
+    session.matrix = body.matrix
+    session.attempts += 9
+    session.won = won
+    session.finished = true
+    session.cell_results = cell_results
+    return reply(200, { won, cell_results, session })
+  }
+  if (session && match[2] === '/result' && req.method === 'POST') {
+    if (!session.won) return reply(409, { error: 'not won' })
+    const name = typeof body?.player_name === 'string' ? body.player_name.trim() : ''
+    if (!name || name.length > 40) return reply(400, { error: 'invalid name' })
+    if (recordEntry.playerName && recordEntry.playerName !== name) return reply(409, { error: 'already published' })
+    recordEntry.playerName = name
+    const list = leaderboardState.get(session.theme) || []
+    if (!list.some(entry => entry.player_name === name)) {
+      list.push({ position: list.length + 1, result_id: list.length + 1, player_name: name, duration_ms: session.duration_ms, attempts: session.attempts })
+      leaderboardState.set(session.theme, list)
+    }
+    return reply(200, { id: 1, theme: session.theme, modality: session.modality, duration_ms: session.duration_ms, attempts: session.attempts, player_name: name })
   }
   reply(404, { error: 'not found' })
 })

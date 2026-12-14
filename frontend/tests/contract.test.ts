@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { publicBoard, publicResult, submissionMatrix, isGameDate } from '../shared/game-contract'
+import { publicBoard, publicResult, submissionMatrix, isGameDate, normalizePlayerName } from '../shared/game-contract'
 const category = { slug: 'europe', label: 'Europa', group_key: 'continent', rule_type: 'secret', rule_value: 'hidden', candidates: ['AAA'] }
 test('board projection never exposes internal rules or solutions', () => {
   const result = publicBoard({ theme:'geography',play_date:'2000-01-01T00:00:00Z',rows:Array(3).fill(category),columns:Array(3).fill(category),connection:'secret' })
@@ -25,4 +25,11 @@ test('partial or inconsistent results cannot be rendered', () => {
   expect(() => publicResult(false,[true])).toThrow()
   expect(() => publicResult(false,Array(9).fill('false'))).toThrow()
   expect(publicResult(false,[false,...Array(8).fill(true)]).won).toBe(false)
+})
+test('player names normalize whitespace and reject control or invisible abuse', () => {
+  expect(normalizePlayerName('  Lucas   Silva  ')).toBe('Lucas Silva')
+  expect(normalizePlayerName('João Café')).toBe('João Café')
+  for (const bad of ['', '   ', 'a'.repeat(41), 'Lucas\nAdmin', 'Lucas\u200BSilva', '\u3164', '\u2800', 'A\u0301\u0302\u0303', '\u0301']) {
+    expect(normalizePlayerName(bad)).toBeNull()
+  }
 })

@@ -48,7 +48,11 @@ func TestSessionsSurviveInstanceChanges(t *testing.T) {
 	request := func(t *testing.T, router http.Handler, method, path, body string, status int, target any) {
 		t.Helper()
 		response := httptest.NewRecorder()
-		router.ServeHTTP(response, httptest.NewRequest(method, path, strings.NewReader(body)))
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		if method == "POST" {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		router.ServeHTTP(response, req)
 		if response.Code != status {
 			t.Fatalf("%s %s: %d %s", method, path, response.Code, response.Body.String())
 		}
@@ -109,7 +113,9 @@ func TestSessionsSurviveInstanceChanges(t *testing.T) {
 						defer wg.Done()
 						response := httptest.NewRecorder()
 						payload := fmt.Sprintf(`{"row":0,"column":%d,"answer_id":%q}`, col, commonAnswer)
-						router.ServeHTTP(response, httptest.NewRequest("POST", path+"/guesses", strings.NewReader(payload)))
+						req := httptest.NewRequest("POST", path+"/guesses", strings.NewReader(payload))
+						req.Header.Set("Content-Type", "application/json")
+						router.ServeHTTP(response, req)
 						responses <- response
 					}(router, i+1)
 				}

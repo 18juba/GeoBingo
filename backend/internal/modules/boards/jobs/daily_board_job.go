@@ -67,15 +67,28 @@ func (j *DailyBoardJob) Run(ctx context.Context) (*models.DailyBoard, error) {
 	}
 
 	tomorrow := j.currentDate().AddDate(0, 0, 1)
-	return NewBoardJobWithObserver(j.generator, j.gameMode, tomorrow, j.retry, j.logger, j.observer, j.trigger).Run(ctx)
+	return j.RunForDate(ctx, tomorrow)
+}
+
+func (j *DailyBoardJob) RunForDate(ctx context.Context, date time.Time) (*models.DailyBoard, error) {
+	if j == nil || j.generator == nil {
+		return nil, errors.New("gerador de tabuleiros não configurado")
+	}
+	return NewBoardJobWithObserver(j.generator, j.gameMode, date, j.retry, j.logger, j.observer, j.trigger).Run(ctx)
 }
 
 func (j *DailyBoardJob) Recover(ctx context.Context) error {
 	if j == nil || j.generator == nil {
 		return errors.New("gerador de tabuleiros não configurado")
 	}
+	return j.RecoverForDate(ctx, j.currentDate())
+}
 
-	today := j.currentDate()
+func (j *DailyBoardJob) RecoverForDate(ctx context.Context, today time.Time) error {
+	if j == nil || j.generator == nil {
+		return errors.New("gerador de tabuleiros não configurado")
+	}
+
 	dates := []time.Time{today, today.AddDate(0, 0, 1)}
 	var firstErr error
 
@@ -95,6 +108,17 @@ func (j *DailyBoardJob) Recover(ctx context.Context) error {
 	}
 
 	return firstErr
+}
+
+func (j *DailyBoardJob) ReconcileForDate(ctx context.Context, today time.Time) error {
+	if j == nil || j.generator == nil {
+		return errors.New("gerador de tabuleiros não configurado")
+	}
+	_, err := NewBoardJobWithObserver(j.generator, j.gameMode, today, j.retry, j.logger, j.observer, TriggerReconciliation).Run(ctx)
+	if err != nil {
+		j.logger.Error("falha na reconciliação do tabuleiro", "game_mode", j.gameMode, "board_date", today.Format("2006-01-02"), "error", err)
+	}
+	return err
 }
 
 func (j *DailyBoardJob) currentDate() time.Time {

@@ -37,6 +37,7 @@ func NewWithObservability(address string, handlers Handlers, metrics *observabil
 		mux.HandleFunc("POST /themes/{theme}/sessions", handlers.Sessions.Create)
 		mux.HandleFunc("GET /sessions/{id}", handlers.Sessions.Get)
 		mux.HandleFunc("POST /sessions/{id}/guesses", handlers.Sessions.Guess)
+		mux.HandleFunc("POST /sessions/{id}/submit", handlers.Sessions.Submit)
 		mux.HandleFunc("GET /sessions/{id}/result", handlers.Sessions.Result)
 		mux.HandleFunc("POST /sessions/{id}/result", handlers.Sessions.PublishResult)
 	}
@@ -49,11 +50,10 @@ func NewWithObservability(address string, handlers Handlers, metrics *observabil
 	mux.HandleFunc("GET /themes/{theme}/daily/today", handlers.Boards.Today)
 	mux.HandleFunc("GET /themes/{theme}/daily/dates", handlers.Boards.AvailableDates)
 	mux.HandleFunc("GET /themes/{theme}/daily/{date}", handlers.Boards.ByDate)
-	mux.HandleFunc("POST /themes/{theme}/daily/{date}/guesses", handlers.Boards.Guesses)
-	mux.HandleFunc("POST /themes/{theme}/daily/{date}/validate", handlers.Boards.ValidateBoard)
+	limiter := newIPRateLimiter(RateLimitConfigFromEnv())
 	return &http.Server{
 		Addr:              address,
-		Handler:           requestDeadline(requestTimeout, observability.HTTPMiddleware(metrics, logger)(securityHeaders(mux))),
+		Handler:           requestDeadline(requestTimeout, observability.HTTPMiddleware(metrics, logger)(rateLimitMiddleware(limiter, securityHeaders(mux)))),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
@@ -99,6 +99,7 @@ func securityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Referrer-Policy", "no-referrer")
 		next.ServeHTTP(w, r)
 	})
 }

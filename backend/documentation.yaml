@@ -119,6 +119,37 @@ collection:
       sortKey: 0
       description: ""
     children:
+      - url: "{{ _.host }}/sessions/{{ _.session_id }}/submit"
+        name: Enviar cartela completa (atômico)
+        meta:
+          id: req_submit_session_board_atomic
+          created: 1791065200000
+          modified: 1791065200000
+          isPrivate: false
+          description: "Valida toda a cartela 3x3 em uma única transação e encerra a sessão definitivamente (vitória ou derrota)."
+          sortKey: -726567999170.0
+        method: POST
+        body:
+          mimeType: application/json
+          text: |-
+            {
+              "matrix":[
+                ["BRA","ARG","URY"],
+                ["CHL","PER","COL"],
+                ["ECU","BOL","PRY"]
+              ]
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
       - url: "{{ _.host }}/sessions/{{ _.session_id }}/guesses"
         name: Palpite da sessão
         meta:
@@ -277,7 +308,7 @@ collection:
             store: true
           rebuildPath: true
       - url: "{{ _.host }}/sessions/{{ _.session_id }}/result"
-        name: Sessão
+        name: Resultado da sessão
         meta:
           id: req_b36a6e2b4dde445f9f092ee8ed5959f1
           created: 1791064680307

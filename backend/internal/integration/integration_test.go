@@ -210,11 +210,6 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 	if _, err := pool.Exec(ctx, `UPDATE daily_boards SET snapshot='{}' WHERE id=$1`, generated.ID); err == nil {
 		t.Fatal("snapshot mutation allowed")
 	}
-	boards := newTestBoardService(repo, nil, time.UTC)
-	result, err := boards.CheckGuess(ctx, "geography", "2026-01-02", models.Guess{AnswerID: "aaa", Row: 0, Column: 0})
-	if err != nil || !result.Correct {
-		t.Fatal(result, err)
-	}
 	definitions, err := repo.Catalog.ListCategories(ctx, "geography")
 	if err != nil {
 		t.Fatal(err)

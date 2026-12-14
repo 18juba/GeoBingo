@@ -3,9 +3,19 @@ package observability
 import (
 	"log/slog"
 	"net/http"
+	"runtime/debug"
 	"strconv"
 	"time"
 )
+
+func normalizeHTTPMethod(method string) string {
+	switch method {
+	case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete, http.MethodOptions:
+		return method
+	default:
+		return "OTHER"
+	}
+}
 
 func HTTPMiddleware(metrics *Metrics, logger *slog.Logger) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
@@ -25,16 +35,44 @@ func HTTPMiddleware(metrics *Metrics, logger *slog.Logger) func(http.Handler) ht
 			}
 
 			recorder := &responseRecorder{ResponseWriter: w}
-			next.ServeHTTP(recorder, r)
+			panicked := false
+			func() {
+				defer func() {
+					if recovered := recover(); recovered != nil {
+						panicked = true
+						logTarget := logger
+						if logTarget == nil {
+							logTarget = slog.Default()
+						}
+						logTarget.ErrorContext(ctx, "pânico recuperado no handler HTTP",
+							"request_id", requestID,
+							"method", normalizeHTTPMethod(r.Method),
+							"route", r.Pattern,
+							"panic", recovered,
+							"stack", string(debug.Stack()),
+						)
+						if recorder.status == 0 {
+							recorder.Header().Set("Content-Type", "application/json")
+							recorder.WriteHeader(http.StatusInternalServerError)
+							_, _ = recorder.Write([]byte(`{"error":"erro interno do servidor"}`))
+						}
+					}
+				}()
+				next.ServeHTTP(recorder, r)
+			}()
 
 			route := r.Pattern
 			if route == "" {
 				route = "unknown"
 			}
+			method := normalizeHTTPMethod(r.Method)
 			status := recorder.statusCode()
+			if panicked && status < http.StatusInternalServerError {
+				status = http.StatusInternalServerError
+			}
 			if metrics != nil {
-				metrics.HTTPRequests.WithLabelValues(route, r.Method, strconv.Itoa(status)).Inc()
-				metrics.HTTPDuration.WithLabelValues(route, r.Method).Observe(time.Since(startedAt).Seconds())
+				metrics.HTTPRequests.WithLabelValues(route, method, strconv.Itoa(status)).Inc()
+				metrics.HTTPDuration.WithLabelValues(route, method).Observe(time.Since(startedAt).Seconds())
 			}
 
 			if logger == nil || (isHealthRoute(r.URL.Path) && status < http.StatusBadRequest) {
@@ -49,7 +87,7 @@ func HTTPMiddleware(metrics *Metrics, logger *slog.Logger) func(http.Handler) ht
 			}
 			logger.LogAttrs(ctx, level, "http request",
 				slog.String("request_id", requestID),
-				slog.String("method", r.Method),
+				slog.String("method", method),
 				slog.String("route", route),
 				slog.Int("status", status),
 				slog.Int64("duration_ms", time.Since(startedAt).Milliseconds()),

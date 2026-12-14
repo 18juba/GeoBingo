@@ -10,6 +10,7 @@ import (
 var ErrInvalidTheme = errors.New("tema inválido")
 var ErrInvalidDate = errors.New("data deve estar no formato AAAA-MM-DD")
 var ErrInvalidCell = errors.New("linha e coluna devem estar entre 0 e 2")
+var ErrInvalidMatrix = errors.New("a matriz enviada deve ser exatamente 3x3")
 
 func ParseTheme(value string) (string, error) {
 	mode := strings.ToLower(strings.TrimSpace(value))

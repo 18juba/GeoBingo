@@ -17,8 +17,10 @@ type sessionRepository interface {
 	CreateSession(context.Context, string, string, *int64, *models.BoardSnapshot) (*models.Session, error)
 	GetSession(context.Context, string) (*models.Session, error)
 	SessionGuess(context.Context, string, models.Guess) (*models.SessionGuessResult, error)
+	SessionSubmit(context.Context, string, [][]string) (*models.SessionSubmitResult, error)
 	GetSessionResult(context.Context, string) (*models.GameResult, error)
 	PublishResult(context.Context, string, string) (*models.GameResult, error)
+	PruneSessions(context.Context) (int64, error)
 }
 
 // Catalog and DailyBoards are read-only ports owned by gameplay.
@@ -99,4 +101,18 @@ func (s *Service) Guess(ctx context.Context, id string, g models.Guess) (*models
 		return nil, game.ErrInvalidCell
 	}
 	return s.repo.SessionGuess(ctx, id, g)
+}
+func (s *Service) Submit(ctx context.Context, id string, submission models.BoardSubmission) (*models.SessionSubmitResult, error) {
+	if len(submission.Matrix) != models.BoardSize {
+		return nil, game.ErrInvalidMatrix
+	}
+	for _, row := range submission.Matrix {
+		if len(row) != models.BoardSize {
+			return nil, game.ErrInvalidMatrix
+		}
+	}
+	return s.repo.SessionSubmit(ctx, id, submission.Matrix)
+}
+func (s *Service) PruneSessions(ctx context.Context) (int64, error) {
+	return s.repo.PruneSessions(ctx)
 }

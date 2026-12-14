@@ -55,15 +55,40 @@ test('only full submissions bound to the current session return verdicts', async
   assert.equal((await submit({ matrix }, { 'content-type': 'text/plain' })).status, 415)
   assert.equal((await fetch(sessionUrl + '/submit?match=other', post({ matrix }, { cookie }))).status, 409)
   assert.equal((await fetch(sessionUrl + '/guesses', post({ matrix }, { cookie }))).status, 404)
-  assert.ok((await fixture('calls')).every(call => !call.path.endsWith('/guesses')))
+  assert.ok((await fixture('calls')).every(call => !call.path.endsWith('/guesses') && !call.path.endsWith('/submit')))
   const result = await submit({ matrix })
   assert.equal(result.status, 200)
-  assert.deepEqual(await result.json(), { won: false, cells: [true, false, true, true, true, true, true, true, true], durationMs: 2500 })
-  const calls = (await fixture('calls')).filter(call => call.path.endsWith('/guesses'))
-  assert.equal(calls.length, 9)
-  for (const { body } of calls) assert.deepEqual(body, { row: body.row, column: body.column, answer_id: matrix[body.row][body.column] })
+  const payload = await result.json()
+  assert.equal(payload.won, false)
+  assert.deepEqual(payload.cells, [true, false, true, true, true, true, true, true, true])
+  assert.equal(payload.durationMs, 2500)
+  assert.equal(payload.session.finished, true)
+  const calls = (await fixture('calls')).filter(call => call.path.endsWith('/submit'))
+  assert.equal(calls.length, 1)
+  assert.deepEqual(calls[0].body, { matrix })
+  // Second submission on the closed session returns 409 Conflict.
+  assert.equal((await submit({ matrix })).status, 409)
+  // Publishing a lost session returns 409 Conflict.
+  assert.equal((await fetch(sessionUrl + '/result?match=' + match, post({ playerName: 'QA' }, { cookie }))).status, 409)
+
+  // Start a new session, win atomically, and publish to leaderboard.
+  const winResponse = await fetch(sessionUrl, post({ modality: 'daily' }))
+  const winCookie = winResponse.headers.get('set-cookie').split(';')[0]
+  const { match: winMatch } = await winResponse.json()
+  const winMatrix = [['BRA', 'ARG', 'URY'], ['AGO', 'PRT', 'STP'], ['ALB', 'DZA', 'AND']]
+  const winSubmit = await fetch(sessionUrl + '/submit?match=' + winMatch, post({ matrix: winMatrix }, { cookie: winCookie }))
+  assert.equal(winSubmit.status, 200)
+  assert.equal((await winSubmit.json()).won, true)
+  const published = await fetch(sessionUrl + '/result?match=' + winMatch, post({ playerName: '  QA   Winner  ' }, { cookie: winCookie }))
+  assert.equal(published.status, 200)
+  assert.deepEqual(await published.json(), { published: true, playerName: 'QA Winner', durationMs: 2500 })
+
+  // Upstream failure returns sanitized 503 without leaking secrets.
+  const failResponse = await fetch(sessionUrl, post({ modality: 'daily' }))
+  const failCookie = failResponse.headers.get('set-cookie').split(';')[0]
+  const { match: failMatch } = await failResponse.json()
   await fixture('config', { failGuess: true })
-  const failed = await submit({ matrix })
+  const failed = await fetch(sessionUrl + '/submit?match=' + failMatch, post({ matrix }, { cookie: failCookie }))
   assert.equal(failed.status, 503)
   assert.doesNotMatch(await failed.text(), /fixture-only|postgres|127\.0\.0\.1|8080|stack|statusMessage/)
 })

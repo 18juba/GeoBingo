@@ -44,12 +44,12 @@ func (r *PostgresRepository) GetDailyBoardByDate(ctx context.Context, gameMode s
 	board.ApplySnapshot()
 	return &board, nil
 }
-func (r *PostgresRepository) GetBoardDates(ctx context.Context, gameMode string) ([]time.Time, error) {
+func (r *PostgresRepository) GetBoardDates(ctx context.Context, gameMode string, maxDate time.Time) ([]time.Time, error) {
 	rows, err := r.db.Query(ctx, `
 		SELECT play_date
 		FROM daily_boards
-		WHERE game_mode = $1
-		ORDER BY play_date`, gameMode)
+		WHERE game_mode = $1 AND play_date <= $2
+		ORDER BY play_date`, gameMode, maxDate)
 	if err != nil {
 		return nil, fmt.Errorf("erro ao buscar datas dos tabuleiros: %w", err)
 	}

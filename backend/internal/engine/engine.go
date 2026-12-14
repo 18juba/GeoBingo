@@ -89,6 +89,23 @@ func (c *Catalog) Seal() error {
 	c.Version = hex.EncodeToString(hash[:])
 	return nil
 }
+func intersectionCount(a, b []string) int {
+	count := 0
+	i, j := 0, 0
+	for i < len(a) && j < len(b) {
+		if a[i] == b[j] {
+			count++
+			i++
+			j++
+		} else if a[i] < b[j] {
+			i++
+		} else {
+			j++
+		}
+	}
+	return count
+}
+
 func Intersection(a, b []string) []string {
 	result := make([]string, 0)
 	i, j := 0, 0
@@ -195,8 +212,10 @@ func Generate(ctx context.Context, c *Catalog, seed int64, difficulty string, at
 	if err := ValidateDifficulty(difficulty); err != nil {
 		return nil, err
 	}
-	if err := c.Seal(); err != nil {
-		return nil, err
+	if c == nil || c.Version == "" {
+		if err := c.Seal(); err != nil {
+			return nil, err
+		}
 	}
 	groups := map[string]bool{}
 	for _, cat := range c.Categories {
@@ -211,16 +230,18 @@ func Generate(ctx context.Context, c *Catalog, seed int64, difficulty string, at
 	compatible := map[[2]int64]int{}
 	for _, a := range c.Categories {
 		for _, b := range c.Categories {
-			if a.ID < b.ID {
-				count := len(Intersection(c.Candidates[a.ID], c.Candidates[b.ID]))
+			if a.ID < b.ID && a.GroupKey != b.GroupKey {
+				count := intersectionCount(c.Candidates[a.ID], c.Candidates[b.ID])
 				compatible[[2]int64{a.ID, b.ID}] = count
 				compatible[[2]int64{b.ID, a.ID}] = count
 			}
 		}
 	}
 	for attempt := 0; attempt < attempts; attempt++ {
-		if err := ctx.Err(); err != nil {
-			return nil, err
+		if ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
 		}
 		rows := make([]models.Category, 0, 3)
 		used := map[string]bool{}

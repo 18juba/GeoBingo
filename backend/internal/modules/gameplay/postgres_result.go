@@ -20,14 +20,41 @@ func sessionKey(id string) string {
 	sum := sha256.Sum256([]byte(id))
 	return hex.EncodeToString(sum[:])
 }
+func isDisallowedNameRune(r rune) bool {
+	if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) || unicode.Is(unicode.Zl, r) || unicode.Is(unicode.Zp, r) {
+		return true
+	}
+	switch r {
+	case '\u2800', '\u3164', '\uFFA0', '\u115F', '\u1160', '\u180E':
+		return true
+	}
+	return false
+}
+
 func normalizePlayerName(value string) (string, error) {
 	if !utf8.ValidString(value) {
 		return "", ErrInvalidPlayerName
 	}
+	combiningRun := 0
+	hasVisible := false
 	for _, r := range value {
-		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) {
+		if isDisallowedNameRune(r) {
 			return "", ErrInvalidPlayerName
 		}
+		if unicode.Is(unicode.Mn, r) || unicode.Is(unicode.Me, r) {
+			combiningRun++
+			if combiningRun > 2 {
+				return "", ErrInvalidPlayerName
+			}
+		} else {
+			combiningRun = 0
+			if !unicode.IsSpace(r) {
+				hasVisible = true
+			}
+		}
+	}
+	if !hasVisible {
+		return "", ErrInvalidPlayerName
 	}
 	name := strings.Join(strings.Fields(value), " ")
 	if len([]rune(name)) < 1 || len([]rune(name)) > 40 {
@@ -56,6 +83,9 @@ func (r *PostgresRepository) PublishResult(ctx context.Context, id, name string)
 	name, err := normalizePlayerName(name)
 	if err != nil {
 		return nil, err
+	}
+	if !validSessionID(id) {
+		return nil, ErrSessionNotFound
 	}
 	tx, err := r.db.Begin(ctx)
 	if err != nil {

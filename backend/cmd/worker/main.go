@@ -77,6 +77,31 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	reconcileSchedule := strings.TrimSpace(os.Getenv("BOARD_RECONCILE_SCHEDULE"))
+	if reconcileSchedule == "" {
+		reconcileSchedule = jobs.DefaultBoardReconcileSchedule
+	}
+	if err := scheduler.AddPeriodicTask("board_reconciliation", reconcileSchedule, dailyJob.Reconcile); err != nil {
+		return err
+	}
+	pruneSchedule := strings.TrimSpace(os.Getenv("SESSION_PRUNE_SCHEDULE"))
+	if pruneSchedule == "" {
+		pruneSchedule = jobs.DefaultSessionPruneSchedule
+	}
+	if err := scheduler.AddPeriodicTask("session_pruning", pruneSchedule, func(runCtx context.Context) error {
+		pruneCtx, cancel := context.WithTimeout(runCtx, 2*time.Minute)
+		defer cancel()
+		removed, err := dependencies.Modules.Gameplay.PruneSessions(pruneCtx)
+		if err != nil {
+			return err
+		}
+		if removed > 0 {
+			logger.Info("sessões expiradas removidas", "removed", removed)
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
 
 	workerPort := os.Getenv("WORKER_HTTP_PORT")
 	if workerPort == "" {

@@ -24,7 +24,10 @@ const board = shallowRef<GameBoard | null>(null)
 const loading = ref(true)
 const loadError = ref('')
 const submitError = ref('')
+const sessionConflict = ref(false)
 const submitting = ref(false)
+const rankingStatus = ref<'idle' | 'publishing' | 'published' | 'error'>('idle')
+const isPracticeRoute = route.query.modality === 'practice' && !requestedDate
 let alive = true
 let request: AbortController | undefined
 useSeoMeta({ title: () => 'GeoBingo · ' + t('Cartela') })
@@ -98,7 +101,7 @@ function updateClock() {
   elapsed.value = Math.max(0, Math.floor((Date.now() - start) / 1000))
 }
 function resumeClock() {
-  if (document.hidden || !start || intro.value || phase.value !== 'play') return
+  if (document.hidden || !start || intro.value || !board.value || phase.value !== 'play') return
   updateClock()
   if (!clock) clock = setInterval(updateClock, 1000)
 }
@@ -199,12 +202,12 @@ async function loadBoard(forceNew = false) {
       if (answer) used.add(pending)
       return answer ?? null
     })
-    if (data.won) {
-      phase.value = 'win'
-      won.value = true
-      results.value = Array(9).fill(true)
+    if (data.finished) {
+      phase.value = data.won ? 'win' : 'loss'
+      won.value = data.won
+      results.value = data.cellResults ?? Array(9).fill(data.won)
       elapsed.value = Math.floor(data.durationMs / 1000)
-      resultOpen.value = true
+      resultOpen.value = data.won
     }
     if (route.query.session !== 'resume' || route.query.modality !== data.modality) {
       await navigateTo({ path: '/game', query: { ...route.query, modality: data.modality, session: 'resume' } }, { replace: true })
@@ -219,21 +222,45 @@ async function loadBoard(forceNew = false) {
     }
   } finally { if (!controller.signal.aborted) loading.value = false }
 }
+async function publishRanking() {
+  if (!session.value || !won.value || session.value.modality !== 'daily' || rankingStatus.value === 'publishing' || rankingStatus.value === 'published') return
+  rankingStatus.value = 'publishing'
+  const playerName = (name.value.trim() || t('Jogador')).slice(0, 40)
+  try {
+    await api.publishResult(theme, session.value.match, playerName)
+    if (alive) rankingStatus.value = 'published'
+  } catch {
+    if (alive) rankingStatus.value = 'error'
+  }
+}
 async function submit() {
   if(!canSubmit.value || !board.value || !session.value) return
   submitting.value = true
   submitError.value = ''
+  sessionConflict.value = false
   const matrix = [0, 1, 2].map(row => cells.value.slice(row * 3, row * 3 + 3).map(p => p!.id))
   request = new AbortController()
-  let validation: GameResult & { durationMs: number }
+  let validation: GameResult & { durationMs: number; session: GameSession }
   try { validation = await api.submitSession(theme, session.value.match, matrix, request.signal) }
-  catch {
-    if (alive) { submitError.value = 'Não foi possível conferir a cartela. Suas respostas foram mantidas.'; submitting.value = false }
+  catch (error) {
+    if (alive) {
+      const status = (error as { statusCode?: number }).statusCode
+      if (status === 409) {
+        sessionConflict.value = true
+        submitError.value = 'Esta partida foi encerrada ou substituída em outra aba. Comece uma nova partida.'
+      } else if (status === 429) {
+        submitError.value = 'Muitas tentativas em sequência. Aguarde alguns segundos e tente novamente.'
+      } else {
+        submitError.value = 'Não foi possível conferir a cartela. Suas respostas foram mantidas.'
+      }
+      submitting.value = false
+    }
     return
   }
   if (!alive) return
   try { sessionStorage.removeItem(draftKey) }
   catch { /* The submitted result is already confirmed. */ }
+  session.value = validation.session
   results.value = validation.cells
   won.value = validation.won
   submitting.value = false
@@ -248,13 +275,19 @@ async function submit() {
     won: won.value,
     countries: cells.value.map(p => p!.code),
   })
+  if (won.value && session.value.modality === 'daily') {
+    void publishRanking()
+  }
   phase.value='reveal'
-  const finish=()=>{phase.value=won.value?'win':'loss';resultOpen.value=true}
+  const finish=()=>{phase.value=won.value?'win':'loss';if (won.value) resultOpen.value=true}
   if(reduced() || !grid.value) {finish();return}
   reveal=gsap.fromTo(grid.value.querySelectorAll('button'),{scale:0.94},{scale:1,duration:.32,stagger:.055,ease:'back.out(1.5)',clearProps:'transform',onComplete:finish})
 }
 function retry() {
   reveal?.kill()
+  clearInterval(clock)
+  clock = undefined
+  start = 0
   resultOpen.value = false
   cells.value = Array(9).fill(null)
   current.value = 0
@@ -263,6 +296,8 @@ function retry() {
   results.value = null
   feedback.value = ''
   submitError.value = ''
+  sessionConflict.value = false
+  rankingStatus.value = 'idle'
   elapsed.value = 0
   phase.value = 'play'
   board.value = null
@@ -294,12 +329,14 @@ onBeforeUnmount(()=>{alive=false;request?.abort();if ('speechSynthesis' in windo
       <p v-if="loading" role="status" class="board-notice">{{ t('Carregando cartela…') }}</p>
       <div v-else-if="loadError" class="board-notice"><p role="alert">{{ t(loadError) }}</p><button type="button" class="action" @click="loadBoard(resumeUnavailable)">{{ t(resumeUnavailable ? 'Começar nova partida' : 'Tentar novamente') }}</button></div>
       <div v-else-if="board" class="layout"><div>
-        <div ref="grid" class="board"><div/>
+        <div ref="grid" class="board" :class="{ readonly: phase !== 'play' }"><div/>
           <strong v-for="c in columns" :key="c">{{ c }}</strong>
           <template v-for="(r,l) in rows" :key="l"><strong>{{ r }}</strong>
             <button v-for="(p,k) in cells.slice(l*3,l*3+3)" :key="k" type="button" class="cell"
               :class="{active:current===l*3+k, correct:results?.[l*3+k] === true, wrong:results?.[l*3+k] === false}"
-              :disabled="phase==='reveal' || submitting || (phase==='play' && !!session?.matrix[l]?.[k])" :aria-pressed="current===l*3+k"
+              :disabled="phase==='reveal' || submitting || (phase==='play' && !!session?.matrix[l]?.[k])"
+              :aria-disabled="phase !== 'play' ? 'true' : undefined"
+              :aria-pressed="current===l*3+k"
               :aria-label="[r,columns[k],p ? answerName(p) : t(chooseAnswer),results ? t(results[l*3+k] ? 'Correto' : 'Incorreto') : ''].filter(Boolean).join('. ')"
               @click="openCell(l*3+k)">
               <img v-if="p?.flag" :src="'/images/board/'+p.code+'.png'" alt="">
@@ -307,9 +344,24 @@ onBeforeUnmount(()=>{alive=false;request?.abort();if ('speechSynthesis' in windo
               <small v-if="results">{{ results[l*3+k] ? '✓ ' + t('Correto') : '✕ ' + t('Incorreto') }}</small>
             </button></template>
         </div><footer><span role="status">{{ t('{count} de 9 casas preenchidas',{count}) }}</span><button type="button" class="action submit-board" :class="{ready:canSubmit}" :disabled="!canSubmit" :aria-busy="submitting || phase==='reveal'" @click="submit">{{ t(submitting || phase==='reveal'?'Conferindo…':'Enviar cartela') }}</button></footer>
-        <p v-if="submitError" role="alert">{{ t(submitError) }}</p>
-        <p v-if="results" role="status">{{ t('{count} de 9 respostas corretas.', {count:correctCount}) }}</p>
-        <button v-if="phase==='win' || phase==='loss'" type="button" class="action" @click="retry">{{ t('Jogar novamente') }}</button>
+        <div v-if="submitError" class="post-game">
+          <p role="alert">{{ t(submitError) }}</p>
+          <div v-if="sessionConflict" class="post-game-actions">
+            <button type="button" class="action play-again" @click="retry">{{ t('Começar nova partida') }}</button>
+          </div>
+        </div>
+        <div v-if="phase==='win' || phase==='loss'" class="post-game">
+          <p v-if="results" role="status">{{ t('{count} de 9 respostas corretas.', {count:correctCount}) }}</p>
+          <p v-if="rankingStatus==='publishing'" role="status">{{ t('Publicando resultado no ranking…') }}</p>
+          <p v-else-if="rankingStatus==='published'" role="status">{{ t('Resultado publicado no ranking.') }}</p>
+          <p v-else-if="rankingStatus==='error'" role="alert">{{ t('Não foi possível publicar o resultado no ranking.') }}</p>
+          <div class="post-game-actions">
+            <button type="button" class="action play-again" @click="retry">{{ t('Jogar novamente') }}</button>
+            <button v-if="rankingStatus==='error'" type="button" class="action" @click="publishRanking">{{ t('Publicar no ranking') }}</button>
+            <NuxtLink v-if="won && session?.modality==='daily'" class="action" to="/ranking">{{ t('Ver ranking') }}</NuxtLink>
+            <NuxtLink class="action" to="/">{{ t('Voltar ao menu') }}</NuxtLink>
+          </div>
+        </div>
         <p v-if="historyStorageError" role="status">{{ t('Não foi possível salvar esta partida no histórico do navegador.') }}</p>
       </div><aside>
         <div class="bird"><img src="/images/board/assistant.png" alt=""><h2>{{ t('Assistente') }}</h2></div>
@@ -319,12 +371,12 @@ onBeforeUnmount(()=>{alive=false;request?.abort();if ('speechSynthesis' in windo
       </aside></div>
       <div class="game-report"><ReportProblem /></div>
     </section>
-    <GameIntro v-model:open="intro" :cancellable="false" :football="football" session @start="begin" />
+    <GameIntro v-model:open="intro" :cancellable="false" :football="football" :session="isPracticeRoute" @start="begin" />
     <CountrySearch v-model:open="search" :countries="countries" :football="football" :used-codes="usedCodes" @select="confirmCountry" />
     <ExitGame v-model:open="exitOpen" @leave="leaveGame" />
     <WinOrLose v-model:open="resultOpen" :variante="won?'vitoria':'derrota'"
       :titulo="t(won?'Bingo!':'Quase lá!')"
-      :texto="won ? t('{name}, você completou a cartela em {time}.',{name,time}) : t('Você não completou a cartela em {time}.',{time})"
+      :texto="won ? t('{name}, você completou a cartela em {time}.',{name:name||t('Jogador'),time}) : t('Você não completou a cartela em {time}.',{time})"
       imagem="/images/globo.gif" :alt="t('Globo terrestre em pixel art')"
       :primario="t(won?'Jogar novamente':'Tentar novamente')" :secundario="t('Voltar ao menu')"
       @primario="retry" @secundario="navigateTo('/')" />

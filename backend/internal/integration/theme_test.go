@@ -69,21 +69,21 @@ func TestNewThemeUsesSameBackendWithLongEntityIdentifiers(t *testing.T) {
 	if board.Theme != "fixture-sport" || board.Rules.EligibleEntities != "players" {
 		t.Fatal("geography rules leaked to football")
 	}
-	result, err := boards.CheckGuess(ctx, "fixture-sport", "2026-01-01", models.Guess{Row: 0, Column: 0, AnswerID: " PLAYER-01 "})
-	if err != nil || !result.Correct {
-		t.Fatal(result, err)
+	sessions := newTestSessionService(repo, boards)
+	dailySession, err := sessions.Create(ctx, "fixture-sport", models.SessionRequest{Modality: "daily", Date: "2026-01-01"})
+	if err != nil {
+		t.Fatal(err)
 	}
 	matrix := solveSnapshot(t, board.Snapshot)
-	validation, err := boards.CheckFullBoard(ctx, "fixture-sport", "2026-01-01", models.BoardSubmission{Matrix: matrix})
-	if err != nil || !validation.Won {
-		t.Fatal(validation, err)
+	submitted, err := sessions.Submit(ctx, dailySession.ID, models.BoardSubmission{Matrix: matrix})
+	if err != nil || !submitted.Won {
+		t.Fatal(submitted, err)
 	}
-	sessions := newTestSessionService(repo, boards)
 	session, err := sessions.Create(ctx, "fixture-sport", models.SessionRequest{Modality: "practice", Difficulty: "medium"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	guess, err := sessions.Guess(ctx, session.ID, models.Guess{Row: 0, Column: 0, AnswerID: "player-01"})
+	guess, err := sessions.Guess(ctx, session.ID, models.Guess{Row: 0, Column: 0, AnswerID: " PLAYER-01 "})
 	if err != nil || !guess.Correct {
 		t.Fatal(guess, err)
 	}

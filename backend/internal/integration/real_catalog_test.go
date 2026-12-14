@@ -76,7 +76,11 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 	request := func(method, path, body string, status int) *httptest.ResponseRecorder {
 		t.Helper()
 		response := httptest.NewRecorder()
-		router.ServeHTTP(response, httptest.NewRequest(method, path, strings.NewReader(body)))
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		if method == "POST" {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		router.ServeHTTP(response, req)
 		if response.Code != status {
 			t.Fatalf("%s %s: expected %d, got %d: %s", method, path, status, response.Code, response.Body.String())
 		}
@@ -97,14 +101,15 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 		{"GET", "/boards/geography/2026-08-29"},
 		{"POST", "/boards/geography/2026-08-29/guesses"},
 		{"POST", "/boards/geography/2026-08-29/validate"},
+		{"POST", "/themes/geography/daily/" + date.Format("2006-01-02") + "/guesses"},
+		{"POST", "/themes/geography/daily/" + date.Format("2006-01-02") + "/validate"},
 	} {
 		response := httptest.NewRecorder()
 		router.ServeHTTP(response, httptest.NewRequest(item.method, item.path, nil))
-		if response.Code != 404 {
-			t.Fatalf("legacy route still available: %s %s", item.method, item.path)
+		if response.Code != 404 && response.Code != 405 {
+			t.Fatalf("legacy route still available: %s %s (%d)", item.method, item.path, response.Code)
 		}
 	}
-	request("POST", "/themes/geography/daily/"+date.Format("2006-01-02")+"/guesses", `{"country_id":"BRA","row":0,"column":0}`, 400)
 	create := request("POST", "/themes/geography/sessions", `{"modality":"daily"}`, 201)
 	var session models.Session
 	if err := json.Unmarshal(create.Body.Bytes(), &session); err != nil {
@@ -134,17 +139,28 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 	if !strings.Contains(response.Body.String(), "finished") {
 		t.Fatal("finished session remains editable")
 	}
+	// Atomic board submit closes session definitively on win or loss.
+	submitSessionRes := request("POST", "/themes/geography/sessions", `{"modality":"daily"}`, 201)
+	var submitSession models.Session
+	if err := json.Unmarshal(submitSessionRes.Body.Bytes(), &submitSession); err != nil {
+		t.Fatal(err)
+	}
 	body, _ := json.Marshal(models.BoardSubmission{Matrix: solution})
-	response = request("POST", "/themes/geography/daily/"+date.Format("2006-01-02")+"/validate", string(body), 200)
+	response = request("POST", "/sessions/"+submitSession.ID+"/submit", string(body), 200)
 	if !strings.Contains(response.Body.String(), `"won":true`) {
-		t.Fatal("full validation failed")
+		t.Fatal("atomic submit failed")
+	}
+	request("POST", "/sessions/"+submitSession.ID+"/submit", string(body), 409)
+
+	dupSessionRes := request("POST", "/themes/geography/sessions", `{"modality":"daily"}`, 201)
+	var dupSession models.Session
+	if err := json.Unmarshal(dupSessionRes.Body.Bytes(), &dupSession); err != nil {
+		t.Fatal(err)
 	}
 	solution[0][1] = solution[0][0]
 	body, _ = json.Marshal(models.BoardSubmission{Matrix: solution})
-	response = request("POST", "/themes/geography/daily/"+date.Format("2006-01-02")+"/validate", string(body), 200)
-	if !strings.Contains(response.Body.String(), `"won":false`) {
-		t.Fatal("duplicate accepted in full board")
-	}
+	request("POST", "/sessions/"+dupSession.ID+"/submit", string(body), 400)
+	request("POST", "/sessions/"+dupSession.ID+"/submit", `{"matrix":[]}`, 400)
 	for _, body := range []string{`{"modality":"practice","difficulty":"any"}`, `{"modality":"practice","difficulty":"medium"}`} {
 		request("POST", "/themes/geography/sessions", body, 201)
 	}
@@ -156,7 +172,6 @@ func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 	request("POST", "/themes/geography/sessions", strings.Repeat(" ", 5000)+`{}`, 400)
 	request("POST", "/themes/unsupported/sessions", `{"modality":"practice"}`, 400)
 	request("GET", "/sessions/not-a-session", "", 404)
-	request("POST", "/themes/geography/daily/"+date.Format("2006-01-02")+"/validate", `{"matrix":[]}`, 400)
 	if daily.DatasetVersion != snapshot.DatasetVersion {
 		t.Fatal("dataset mismatch")
 	}

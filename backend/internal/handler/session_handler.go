@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
 )
 
 type sessionService interface {
@@ -13,25 +14,50 @@ type sessionService interface {
 	Create(context.Context, string, models.SessionRequest) (*models.Session, error)
 	Get(context.Context, string) (*models.Session, error)
 	Guess(context.Context, string, models.Guess) (*models.SessionGuessResult, error)
+	Submit(context.Context, string, models.BoardSubmission) (*models.SessionSubmitResult, error)
 }
 type SessionHandler struct{ service sessionService }
 
 func NewSessionHandler(s sessionService) *SessionHandler { return &SessionHandler{s} }
+
+func (h *SessionHandler) unavailable(w http.ResponseWriter) bool {
+	if h == nil || h.service == nil {
+		writeError(w, http.StatusServiceUnavailable, "serviço de sessões não configurado")
+		return true
+	}
+	return false
+}
+
+func requireJSONContentType(w http.ResponseWriter, r *http.Request) bool {
+	mediaType := strings.TrimSpace(strings.Split(r.Header.Get("Content-Type"), ";")[0])
+	if !strings.EqualFold(mediaType, "application/json") {
+		writeError(w, http.StatusUnsupportedMediaType, "Content-Type deve ser application/json")
+		return false
+	}
+	return true
+}
+
 func decodeSessionBody(w http.ResponseWriter, r *http.Request, target any) bool {
+	if !requireJSONContentType(w, r) {
+		return false
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxJSONBodyBytes)
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(target); err != nil {
-		writeError(w, 400, requestBodyErrorMessage(err, "corpo JSON inválido"))
+		writeError(w, http.StatusBadRequest, requestBodyErrorMessage(err, "corpo JSON inválido"))
 		return false
 	}
 	if err := ensureSingleJSONValue(decoder); err != nil {
-		writeError(w, 400, requestBodyErrorMessage(err, "o corpo deve conter um único objeto JSON"))
+		writeError(w, http.StatusBadRequest, requestBodyErrorMessage(err, "o corpo deve conter um único objeto JSON"))
 		return false
 	}
 	return true
 }
 func (h *SessionHandler) Create(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
 	var request models.SessionRequest
 	if !decodeSessionBody(w, r, &request) {
 		return
@@ -41,18 +67,23 @@ func (h *SessionHandler) Create(w http.ResponseWriter, r *http.Request) {
 		writeServiceError(w, r, err)
 		return
 	}
-	w.Header().Set("Cache-Control", "no-store")
-	writeJSON(w, 201, s)
+	writeJSON(w, http.StatusCreated, s)
 }
 func (h *SessionHandler) Get(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
 	s, err := h.service.Get(r.Context(), r.PathValue("id"))
 	if err != nil {
 		writeServiceError(w, r, err)
 		return
 	}
-	writeJSON(w, 200, s)
+	writeJSON(w, http.StatusOK, s)
 }
 func (h *SessionHandler) Guess(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
 	var guess models.Guess
 	if !decodeSessionBody(w, r, &guess) {
 		return
@@ -62,18 +93,39 @@ func (h *SessionHandler) Guess(w http.ResponseWriter, r *http.Request) {
 		writeServiceError(w, r, err)
 		return
 	}
-	writeJSON(w, 200, result)
+	writeJSON(w, http.StatusOK, result)
+}
+func (h *SessionHandler) Submit(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	var submission models.BoardSubmission
+	if !decodeSessionBody(w, r, &submission) {
+		return
+	}
+	result, err := h.service.Submit(r.Context(), r.PathValue("id"), submission)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, result)
 }
 
 func (h *SessionHandler) Result(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
 	result, err := h.service.GetResult(r.Context(), r.PathValue("id"))
 	if err != nil {
 		writeServiceError(w, r, err)
 		return
 	}
-	writeJSON(w, 200, result)
+	writeJSON(w, http.StatusOK, result)
 }
 func (h *SessionHandler) PublishResult(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
 	var request models.PublishResultRequest
 	if !decodeSessionBody(w, r, &request) {
 		return
@@ -83,5 +135,5 @@ func (h *SessionHandler) PublishResult(w http.ResponseWriter, r *http.Request) {
 		writeServiceError(w, r, err)
 		return
 	}
-	writeJSON(w, 200, result)
+	writeJSON(w, http.StatusOK, result)
 }

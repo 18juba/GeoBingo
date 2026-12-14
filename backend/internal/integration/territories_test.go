@@ -39,11 +39,6 @@ func TestTerritoryCanBePlayedInSnapshotAndSession(t *testing.T) {
 	if board.Rules.EligibleEntities != "countries_and_territories" {
 		t.Fatal("wrong rules")
 	}
-	boards := newTestBoardService(repo, nil, time.UTC)
-	result, err := boards.CheckGuess(ctx, "geography", "2020-01-01", models.Guess{AnswerID: "LLL"})
-	if err != nil || !result.Correct {
-		t.Fatal("territory rejected by snapshot", err)
-	}
 	session, err := repo.Gameplay.CreateSession(ctx, "geography", "daily", &board.ID, board.Snapshot)
 	if err != nil {
 		t.Fatal(err)

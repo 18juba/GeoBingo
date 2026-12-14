@@ -67,7 +67,11 @@ func (r *Service) ImportCategories(ctx context.Context, theme string, items []Ca
 			return err
 		}
 	}
-	return tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return err
+	}
+	r.InvalidateCache(theme)
+	return nil
 }
 
 type CategoryAudit struct {

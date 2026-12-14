@@ -17,6 +17,7 @@ type boardRepositoryStub struct {
 	savedCalls     int
 	requestedModes []string
 	requestedDates []time.Time
+	lastMaxDate    time.Time
 }
 
 func fixtureCatalog() *engine.Catalog {
@@ -27,11 +28,14 @@ func fixtureCatalog() *engine.Catalog {
 	}
 	return c
 }
+func (s *boardRepositoryStub) ValidateTheme(theme string) error {
+	if theme == "geography" || theme == "football_brasileirao" || theme == "football_conmebol" {
+		return nil
+	}
+	return engine.ErrUnsupportedTheme
+}
 func (s *boardRepositoryStub) LoadCatalog(context.Context, string) (*engine.Catalog, error) {
 	return fixtureCatalog(), nil
-}
-func (s *boardRepositoryStub) NormalizeAnswer(_ string, id string) (string, error) {
-	return engine.NormalizeGeography(id)
 }
 func (s *boardRepositoryStub) SaveSnapshotBoard(_ context.Context, theme string, date time.Time, snapshot *models.BoardSnapshot) (*models.DailyBoard, error) {
 	s.savedCalls++
@@ -50,8 +54,15 @@ func (s *boardRepositoryStub) GetDailyBoardByDate(_ context.Context, theme strin
 	}
 	return s.board, nil
 }
-func (s *boardRepositoryStub) GetBoardDates(context.Context, string) ([]time.Time, error) {
-	return s.dates, nil
+func (s *boardRepositoryStub) GetBoardDates(_ context.Context, _ string, maxDate time.Time) ([]time.Time, error) {
+	s.lastMaxDate = maxDate
+	filtered := make([]time.Time, 0, len(s.dates))
+	for _, d := range s.dates {
+		if !dateOnly(d).After(maxDate) {
+			filtered = append(filtered, d)
+		}
+	}
+	return filtered, nil
 }
 func testBoard() *models.DailyBoard {
 	snapshot, err := engine.Generate(context.Background(), fixtureCatalog(), 1, "any", 100)
@@ -62,41 +73,55 @@ func testBoard() *models.DailyBoard {
 	b.ApplySnapshot()
 	return b
 }
-func testMatrix() [][]string {
-	return [][]string{
-		{"AAA", "BBB", "CCC"},
-		{"DDD", "EEE", "FFF"},
-		{"GGG", "HHH", "III"},
+
+func TestGetBoardByDateRejectsFutureDatesAndUnknownThemes(t *testing.T) {
+	repo := &boardRepositoryStub{board: testBoard()}
+	service := &Service{
+		repo:     repo,
+		catalog:  repo,
+		location: time.UTC,
+		now: func() time.Time {
+			return time.Date(2026, time.August, 29, 12, 0, 0, 0, time.UTC)
+		},
+	}
+
+	if _, err := service.GetBoardByDate(context.Background(), "geography", "2026-08-29"); err != nil {
+		t.Fatalf("hoje deveria ser permitido, recebeu: %v", err)
+	}
+	if _, err := service.GetBoardByDate(context.Background(), "geography", "2026-08-30"); !errors.Is(err, ErrBoardNotFound) {
+		t.Fatalf("data futura deveria retornar ErrBoardNotFound, recebeu: %v", err)
+	}
+	if _, err := service.GetBoardByDate(context.Background(), "unknown-theme", "2026-08-29"); !errors.Is(err, engine.ErrUnsupportedTheme) {
+		t.Fatalf("tema desconhecido deveria retornar ErrUnsupportedTheme, recebeu: %v", err)
 	}
 }
 
-func TestCheckFullBoardUsesFrozenAnswers(t *testing.T) {
-	repo := &boardRepositoryStub{board: testBoard()}
-	service := NewService(repo, repo, nil, time.UTC)
-	repo.board.Snapshot.Cells[2] = []string{"AAA", "BBB"}
-	result, err := service.CheckFullBoard(context.Background(), "geography", "2026-08-29", models.BoardSubmission{Matrix: testMatrix()})
-	if err != nil || result.Won {
-		t.Fatalf("incorrect answer accepted: %+v %v", result, err)
+func TestGetAvailableBoardDatesExcludesFutureBoardsAndValidatesTheme(t *testing.T) {
+	repo := &boardRepositoryStub{
+		dates: []time.Time{
+			time.Date(2026, time.August, 27, 0, 0, 0, 0, time.UTC),
+			time.Date(2026, time.August, 29, 0, 0, 0, 0, time.UTC),
+			time.Date(2026, time.August, 30, 0, 0, 0, 0, time.UTC),
+		},
 	}
-	matrix := testMatrix()
-	matrix[2][2] = "ZZZ"
-	_, err = service.CheckFullBoard(context.Background(), "geography", "2026-08-29", models.BoardSubmission{Matrix: matrix})
-	var answerError *InvalidBoardAnswerError
-	if !errors.As(err, &answerError) || answerError.Row != 2 || answerError.Column != 2 {
-		t.Fatalf("unknown answer after incorrect cell: %v", err)
+	service := &Service{
+		repo:     repo,
+		catalog:  repo,
+		location: time.UTC,
+		now: func() time.Time {
+			return time.Date(2026, time.August, 29, 23, 55, 0, 0, time.UTC)
+		},
 	}
-}
-func TestCheckFullBoardAcceptsSolutionAndRejectsDuplicates(t *testing.T) {
-	service := NewService(&boardRepositoryStub{board: testBoard()}, &boardRepositoryStub{}, nil, time.UTC)
-	matrix := testMatrix()
-	result, err := service.CheckFullBoard(context.Background(), "geography", "2026-08-29", models.BoardSubmission{Matrix: matrix})
-	if err != nil || !result.Won {
-		t.Fatalf("valid solution rejected: %+v %v", result, err)
+
+	result, err := service.GetAvailableBoardDates(context.Background(), "GEOGRAPHY")
+	if err != nil {
+		t.Fatalf("esperava lista de datas, recebeu erro: %v", err)
 	}
-	matrix[0][1] = matrix[0][0]
-	result, err = service.CheckFullBoard(context.Background(), "geography", "2026-08-29", models.BoardSubmission{Matrix: matrix})
-	if err != nil || result.Won {
-		t.Fatalf("duplicate accepted: %+v %v", result, err)
+	if len(result.Dates) != 2 || result.Dates[0] != "2026-08-27" || result.Dates[1] != "2026-08-29" {
+		t.Fatalf("data futura vazou na lista: %#v", result.Dates)
+	}
+	if _, err := service.GetAvailableBoardDates(context.Background(), "fake-theme"); !errors.Is(err, engine.ErrUnsupportedTheme) {
+		t.Fatalf("tema desconhecido deveria retornar erro, recebeu: %v", err)
 	}
 }
 func TestBoardCacheKeyIncludesGameMode(t *testing.T) {
@@ -114,7 +139,12 @@ func TestGetAvailableBoardDatesFiltersByModeAndFormatsDates(t *testing.T) {
 			time.Date(2026, time.August, 29, 0, 0, 0, 0, time.UTC),
 		},
 	}
-	service := &Service{repo: repo}
+	service := &Service{
+		repo: repo,
+		now: func() time.Time {
+			return time.Date(2026, time.August, 30, 0, 0, 0, 0, time.UTC)
+		},
+	}
 
 	result, err := service.GetAvailableBoardDates(context.Background(), "GEOGRAPHY")
 

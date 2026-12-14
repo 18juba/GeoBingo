@@ -3,9 +3,21 @@ import type { GameTheme } from './game-themes'
 export interface BoardCategory { slug: string; label: string; group: string }
 export interface GameBoard { date: string; rows: BoardCategory[]; columns: BoardCategory[] }
 export interface GameResult { won: boolean; cells: boolean[] }
-export interface GameSession { match: string; board: GameBoard; modality: 'daily' | 'practice'; matrix: string[][]; attempts: number; durationMs: number; won: boolean }
+export interface GameSession { match: string; board: GameBoard; modality: 'daily' | 'practice'; matrix: string[][]; attempts: number; durationMs: number; won: boolean; finished: boolean; cellResults?: boolean[] }
+export interface PublishedResult { published: true; playerName: string; durationMs: number }
 export interface Leaderboard { date: string; entries: { position: number; player: string; seconds: number }[] }
 export const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+const DISALLOWED_NAME_CHARS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\u2800\u3164\uFFA0\u115F\u1160\u180E]/u
+const EXCESSIVE_COMBINING = /[\p{Mn}\p{Me}]{3,}/u
+export function normalizePlayerName(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  if (DISALLOWED_NAME_CHARS.test(value) || EXCESSIVE_COMBINING.test(value)) return null
+  const normalized = value.trim().replace(/\s+/g, ' ')
+  const runes = Array.from(normalized)
+  if (runes.length < 1 || runes.length > 40) return null
+  if (!runes.some(ch => !/\s/u.test(ch) && !/[\p{Mn}\p{Me}]/u.test(ch))) return null
+  return normalized
+}
 export function isGameDate(value: unknown): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
     && !Number.isNaN(Date.parse(value + 'T00:00:00Z')) && new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value

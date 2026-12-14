@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 )
 
 type boardGeneratorStub struct {
+	mu          sync.Mutex
 	ensureCalls []boardGenerationCall
 	pastCalls   []boardGenerationCall
 	ensureErrs  []error
@@ -28,11 +30,15 @@ type boardGenerationCall struct {
 }
 
 func (s *boardGeneratorStub) GeneratePastBoard(_ context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	s.pastCalls = append(s.pastCalls, boardGenerationCall{gameMode: gameMode, date: date})
 	return s.result(date, &s.pastErrs)
 }
 
 func (s *boardGeneratorStub) EnsureBoardForDate(_ context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	s.ensureCalls = append(s.ensureCalls, boardGenerationCall{gameMode: gameMode, date: date})
 	return s.result(date, &s.ensureErrs)
 }

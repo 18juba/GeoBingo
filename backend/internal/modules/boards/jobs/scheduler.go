@@ -11,10 +11,20 @@ import (
 	"github.com/robfig/cron/v3"
 )
 
-const DefaultBoardGenerationSchedule = "55 23 * * *"
+const (
+	DefaultBoardGenerationSchedule = "55 23 * * *"
+	DefaultBoardReconcileSchedule  = "*/15 * * * *"
+	DefaultSessionPruneSchedule    = "0 * * * *"
+)
 
 type ScheduledBoardJob interface {
 	Run(context.Context) (*models.DailyBoard, error)
+}
+
+type periodicTask struct {
+	name     string
+	schedule string
+	run      func(context.Context) error
 }
 
 type Scheduler struct {
@@ -22,6 +32,7 @@ type Scheduler struct {
 	schedule string
 	location *time.Location
 	logger   *slog.Logger
+	tasks    []periodicTask
 }
 
 func NewScheduler(dailyJob ScheduledBoardJob, schedule string, location *time.Location, logger *slog.Logger) (*Scheduler, error) {
@@ -51,6 +62,21 @@ func NewScheduler(dailyJob ScheduledBoardJob, schedule string, location *time.Lo
 	}, nil
 }
 
+func (s *Scheduler) AddPeriodicTask(name, schedule string, fn func(context.Context) error) error {
+	if s == nil {
+		return fmt.Errorf("scheduler não configurado")
+	}
+	if strings.TrimSpace(name) == "" || fn == nil {
+		return fmt.Errorf("tarefa periódica inválida")
+	}
+	parser := cron.NewParser(cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow)
+	if _, err := parser.Parse(schedule); err != nil {
+		return fmt.Errorf("agendamento inválido para %s: %w", name, err)
+	}
+	s.tasks = append(s.tasks, periodicTask{name: name, schedule: schedule, run: fn})
+	return nil
+}
+
 func (s *Scheduler) Run(ctx context.Context) error {
 	return s.RunWithStarted(ctx, nil)
 }
@@ -74,6 +100,17 @@ func (s *Scheduler) RunWithStarted(ctx context.Context, onStarted func()) error 
 	})
 	if err != nil {
 		return fmt.Errorf("falha ao registrar o job diário: %w", err)
+	}
+	for _, task := range s.tasks {
+		task := task
+		_, err := scheduler.AddFunc(task.schedule, func() {
+			if err := task.run(ctx); err != nil {
+				s.logger.Error("falha na tarefa periódica", "task", task.name, "error", err)
+			}
+		})
+		if err != nil {
+			return fmt.Errorf("falha ao registrar tarefa %s: %w", task.name, err)
+		}
 	}
 
 	scheduler.Start()

@@ -83,3 +83,40 @@ func TestValidRequestIDRejectsUnsafeValues(t *testing.T) {
 		t.Fatal("request id válido foi rejeitado")
 	}
 }
+
+func TestHTTPMiddlewareNormalizesArbitraryMethodsAndRecoversPanics(t *testing.T) {
+	metrics := NewMetrics("api")
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /panic", func(http.ResponseWriter, *http.Request) {
+		panic("boom")
+	})
+	handler := HTTPMiddleware(metrics, logger)(mux)
+
+	weirdReq := httptest.NewRequest("ARBITRARYMETHOD", "/missing", nil)
+	weirdRes := httptest.NewRecorder()
+	handler.ServeHTTP(weirdRes, weirdReq)
+
+	panicReq := httptest.NewRequest(http.MethodGet, "/panic", nil)
+	panicRes := httptest.NewRecorder()
+	handler.ServeHTTP(panicRes, panicReq)
+	if panicRes.Code != http.StatusInternalServerError {
+		t.Fatalf("esperava 500 após pânico, recebeu %d", panicRes.Code)
+	}
+	if !strings.Contains(panicRes.Body.String(), "erro interno") {
+		t.Fatalf("corpo JSON 500 inesperado: %s", panicRes.Body.String())
+	}
+
+	metricsRes := httptest.NewRecorder()
+	metrics.Handler().ServeHTTP(metricsRes, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	body := metricsRes.Body.String()
+	if strings.Contains(body, "ARBITRARYMETHOD") {
+		t.Fatalf("método arbitrário vazou para rótulos Prometheus:\n%s", body)
+	}
+	if !strings.Contains(body, `method="OTHER"`) {
+		t.Fatalf("método desconhecido deveria ser normalizado como OTHER:\n%s", body)
+	}
+	if !strings.Contains(body, `status="500"`) {
+		t.Fatalf("pânico recuperado deveria contabilizar status 500:\n%s", body)
+	}
+}

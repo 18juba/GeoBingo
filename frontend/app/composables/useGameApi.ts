@@ -1,4 +1,4 @@
-import type { GameResult, GameSession, Leaderboard } from '#shared/game-contract'
+import type { GameResult, GameSession, Leaderboard, PublishedResult } from '#shared/game-contract'
 import type { GameTheme, GameDifficulty } from '#shared/game-themes'
 
 export function useGameApi() {
@@ -9,6 +9,8 @@ export function useGameApi() {
   const startSession = (theme: GameTheme, options: { modality: 'daily' | 'practice'; date?: string; difficulty?: GameDifficulty }, signal?: AbortSignal) =>
     $fetch<GameSession>('/api/game/session', { method: 'POST', query: { theme }, body: options, signal, retry: 0, timeout: 10000 })
   const submitSession = (theme: GameTheme, match: string, matrix: string[][], signal?: AbortSignal) =>
-    $fetch<GameResult & { durationMs: number }>('/api/game/session/submit', { method: 'POST', query: { theme, match }, body: { matrix }, signal, retry: 0, timeout: 65000 })
-  return { dates, entities, leaderboard, session, startSession, submitSession }
+    $fetch<GameResult & { durationMs: number; session: GameSession }>('/api/game/session/submit', { method: 'POST', query: { theme, match }, body: { matrix }, signal, retry: 0, timeout: 15000 })
+  const publishResult = (theme: GameTheme, match: string, playerName: string, signal?: AbortSignal) =>
+    $fetch<PublishedResult>('/api/game/session/result', { method: 'POST', query: { theme, match }, body: { playerName }, signal, retry: 0, timeout: 10000 })
+  return { dates, entities, leaderboard, session, startSession, submitSession, publishResult }
 }

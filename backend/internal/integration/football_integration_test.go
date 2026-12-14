@@ -120,7 +120,11 @@ func TestFootballAndGeographyShareHTTPContract(t *testing.T) {
 	request := func(method, path, body string, status int) []byte {
 		t.Helper()
 		response := httptest.NewRecorder()
-		router.ServeHTTP(response, httptest.NewRequest(method, path, strings.NewReader(body)))
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		if method == "POST" {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		router.ServeHTTP(response, req)
 		if response.Code != status {
 			t.Fatalf("%s %s: %d %s", method, path, response.Code, response.Body.String())
 		}
@@ -225,9 +229,12 @@ func TestFootballAndGeographyShareHTTPContract(t *testing.T) {
 	if err != nil || updated.Version == football.Version {
 		t.Fatal("dataset version unchanged", err)
 	}
-	result, err := boards.CheckGuess(ctx, "football_brasileirao", today.Format("2006-01-02"), models.Guess{Row: 0, Column: 0, AnswerID: old.Snapshot.Cells[0][0]})
-	if err != nil || !result.Correct {
-		t.Fatal("published facts changed", result, err)
+	reloaded, err := repo.Boards.GetDailyBoardByDate(ctx, "football_brasileirao", today)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := engine.Match(reloaded.Snapshot, 0, 0, old.Snapshot.Cells[0][0]); err != nil || !ok {
+		t.Fatal("published facts changed", ok, err)
 	}
 	request("GET", "/sessions/"+sessionKeys[1], "", 200)
 }

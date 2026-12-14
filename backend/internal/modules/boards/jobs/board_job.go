@@ -19,6 +19,7 @@ const (
 	TriggerManual          = "manual"
 	TriggerCron            = "cron"
 	TriggerStartupRecovery = "startup_recovery"
+	TriggerReconciliation  = "reconciliation"
 )
 
 type BoardGenerator interface {
