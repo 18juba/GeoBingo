@@ -151,8 +151,26 @@ onBeforeRouteUpdate(to => {
   }
 })
 
+async function focusBoardCell(index = current.value) {
+  if (!alive || !board.value || intro.value || phase.value !== 'play' || search.value || exitOpen.value || resultOpen.value) return
+  await nextTick()
+  if (!alive || intro.value || phase.value !== 'play' || search.value || exitOpen.value || resultOpen.value) return
+  if (document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')) return
+  boardRef.value?.focusCell(index)
+}
+
 const pageEntered = useState('page-entered', () => true)
-watch(pageEntered, ready => { if (ready) startClock() })
+watch(pageEntered, ready => {
+  if (ready) {
+    startClock()
+    void focusBoardCell()
+  }
+})
+
+function moveCell(index: number) {
+  if (phase.value !== 'play' || submitting.value) return
+  current.value = index
+}
 
 function openCell(index: number) {
   if (intro.value || submitting.value || !board.value) return
@@ -267,7 +285,10 @@ async function loadBoard(forceNew = false) {
           : 'Não foi possível carregar a cartela. Tente novamente.'
     }
   } finally {
-    if (!controller.signal.aborted) loading.value = false
+    if (!controller.signal.aborted) {
+      loading.value = false
+      if (board.value && phase.value === 'play') void focusBoardCell(current.value)
+    }
   }
 }
 
@@ -435,20 +456,8 @@ onBeforeUnmount(() => {
             :choose-answer="chooseAnswer"
             :answer-name="answerName"
             @select="openCell"
+            @move="moveCell"
           />
-          <footer>
-            <span role="status">{{ t('{count} de 9 casas preenchidas', { count }) }}</span>
-            <button
-              type="button"
-              class="action submit-board"
-              :class="{ ready: canSubmit }"
-              :disabled="!canSubmit"
-              :aria-busy="submitting || phase === 'reveal'"
-              @click="submit"
-            >
-              {{ t(submitting || phase === 'reveal' ? 'Conferindo…' : 'Enviar cartela') }}
-            </button>
-          </footer>
           <div v-if="submitError" class="post-game">
             <p role="alert">{{ t(submitError) }}</p>
             <div v-if="sessionConflict" class="post-game-actions">
@@ -477,7 +486,20 @@ onBeforeUnmount(() => {
           @request-hint="requestHint"
         />
       </div>
-      <div class="game-report"><ReportProblem /></div>
+      <footer class="game-actions">
+        <ReportProblem />
+        <button
+          v-if="board"
+          type="button"
+          class="action submit-board"
+          :class="{ ready: canSubmit }"
+          :disabled="!canSubmit"
+          :aria-busy="submitting || phase === 'reveal'"
+          @click="submit"
+        >
+          {{ t(submitting || phase === 'reveal' ? 'Conferindo…' : 'Enviar cartela') }}
+        </button>
+      </footer>
     </section>
     <GameIntro v-model:open="intro" :cancellable="false" :football="football" :session="isPracticeRoute" @start="begin" />
     <CountrySearch v-model:open="search" :countries="countries" :football="football" :used-codes="usedCodes" @select="confirmCountry" />

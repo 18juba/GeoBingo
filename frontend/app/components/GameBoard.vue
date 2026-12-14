@@ -20,6 +20,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   select: [index: number]
+  move: [index: number]
 }>()
 
 const { t } = useI18n()
@@ -36,7 +37,32 @@ function markImageFailed(answer: BoardAnswer | null) {
   if (src) failedImages.value[src] = true
 }
 
-defineExpose({ grid })
+function focusCell(index: number) {
+  const buttons = grid.value?.querySelectorAll<HTMLButtonElement>('button.cell')
+  const target = buttons?.[index]
+  if (target && !target.disabled) target.focus({ preventScroll: true })
+}
+
+defineExpose({ grid, focusCell })
+
+function onCellKeydown(event: KeyboardEvent, index: number) {
+  if (props.phase !== 'play' || props.submitting) return
+  const row = Math.floor(index / 3)
+  const col = index % 3
+  let next = index
+  switch (event.key) {
+    case 'ArrowRight': next = row * 3 + Math.min(2, col + 1); break
+    case 'ArrowLeft': next = row * 3 + Math.max(0, col - 1); break
+    case 'ArrowDown': next = Math.min(2, row + 1) * 3 + col; break
+    case 'ArrowUp': next = Math.max(0, row - 1) * 3 + col; break
+    default: return
+  }
+  event.preventDefault()
+  if (next !== index) {
+    emit('move', next)
+    focusCell(next)
+  }
+}
 
 function cellDisabled(row: number, col: number) {
   return props.phase === 'reveal'
@@ -72,13 +98,16 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
           wrong: results?.[l * 3 + k] === false,
         }"
         :disabled="cellDisabled(l, k)"
+        :tabindex="phase === 'play' ? (current === l * 3 + k ? 0 : -1) : undefined"
         :aria-disabled="phase !== 'play' ? 'true' : undefined"
         :aria-pressed="current === l * 3 + k"
         :aria-label="cellAriaLabel(l, k, answer)"
         @click="emit('select', l * 3 + k)"
+        @focus="phase === 'play' && emit('move', l * 3 + k)"
+        @keydown="onCellKeydown($event, l * 3 + k)"
       >
         <img v-if="imageFor(answer)" :src="imageFor(answer)" alt="" width="36" height="24" @error="markImageFailed(answer)">
-        {{ answer ? answerName(answer) : (current === l * 3 + k ? t(chooseAnswer) : '+') }}
+        {{ answer ? answerName(answer) : '+' }}
         <small v-if="results">{{ results[l * 3 + k] ? '✓ ' + t('Correto') : '✕ ' + t('Incorreto') }}</small>
       </button>
     </template>
