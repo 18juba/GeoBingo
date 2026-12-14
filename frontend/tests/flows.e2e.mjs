@@ -34,7 +34,6 @@ async function choose(page, index, country) {
   await page.locator('.board .cell').nth(index).click()
   await page.getByRole('combobox').fill(country.name)
   await page.locator('#country-option-' + country.code).click()
-  await page.getByRole('combobox').press('Enter')
   await page.getByRole('dialog').waitFor({ state: 'hidden' })
   await page.waitForFunction(() => document.activeElement?.classList.contains('cell'))
 }
