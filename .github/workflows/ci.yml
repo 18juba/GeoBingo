@@ -1,0 +1,153 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-unit:
+    name: Backend Go (format, vet, race tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted Go files:"
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: Go vet & build
+        run: |
+          go vet ./...
+          go build ./...
+      - name: Unit tests with race detector
+        run: go test -race -count=1 ./...
+
+  backend-integration:
+    name: Backend Go (PostgreSQL + Redis integration)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Docker Compose integration suite
+        run: |
+          docker compose -p geobingo-ci -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from tests
+      - name: Clean up containers and volumes
+        if: always()
+        run: docker compose -p geobingo-ci -f docker-compose.test.yml down -v
+
+  python-pipelines:
+    name: Data Pipelines (Brasileirão, CONMEBOL, Countries)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test brasileirao_data (unit + real raw files)
+        working-directory: brasileirao_data
+        env:
+          BRASILEIRAO_TXT_DIR: data/raw
+        run: python -m unittest discover -s tests -v
+      - name: Test conmebol_data (unit + real raw files)
+        working-directory: conmebol_data
+        env:
+          TEST_CONMEBOL_RAW_DIR: data/raw
+        run: python -m unittest discover -s tests -v
+      - name: Test countries_data
+        working-directory: countries_data
+        run: python -m unittest discover -s tests -v
+      - name: Check cross-registry Brazilian club ID parity
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          br = {c['id']: c for c in json.loads(Path('brasileirao_data/src/clubs.json').read_text(encoding='utf-8'))}
+          co = {c['id']: c for c in json.loads(Path('conmebol_data/src/clubs.json').read_text(encoding='utf-8')) if c.get('country') == 'BRA'}
+          br_aliases = {a.casefold(): cid for cid, c in br.items() for a in [c['name'], *c['aliases']]}
+          mismatches = []
+          for cid, club in co.items():
+              for alias in [club['name'], *club['aliases']]:
+                  br_id = br_aliases.get(alias.casefold())
+                  if br_id and br_id != cid:
+                      mismatches.append((alias, br_id, cid))
+          if mismatches:
+              raise SystemExit(f"Mismatched BRA club IDs between registries: {mismatches}")
+          print(f"BRA club parity OK ({len(set(br) & set(co))} shared club IDs)")
+          PY
+
+  frontend:
+    name: Frontend Nuxt (sync, typecheck, unit, build, BFF integration)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Verify board-countries.json is in sync with backend/countries.json
+        run: |
+          bun run sync:countries
+          git diff --exit-code app/utils/board-countries.json
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Unit & contract tests
+        run: bun run test
+      - name: Build production Nitro bundle
+        run: bun run build
+      - name: BFF HTTP integration tests
+        run: |
+          TEST_UPSTREAM_PORT=18080 node tests/support/backend-fixture.mjs &
+          FIXTURE_PID=$!
+          NITRO_HOST=127.0.0.1 NITRO_PORT=13015 NUXT_GAME_API_BASE=http://127.0.0.1:18080 NUXT_RATE_LIMIT_DISABLED=true node .output/server/index.mjs &
+          NITRO_PID=$!
+          trap 'kill $FIXTURE_PID $NITRO_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:13015/api/game/status >/dev/null 2>&1; then
+              break
+            fi
+            sleep 0.5
+          done
+          TEST_BASE_URL=http://127.0.0.1:13015 TEST_UPSTREAM_URL=http://127.0.0.1:18080 node --test --test-name-pattern="sessions isolate|only full submissions" tests/api-integration.e2e.mjs
+
+  infra-validate:
+    name: Docker Compose & Observability validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Docker Compose files
+        run: |
+          docker compose config -q
+          docker compose -f docker-compose.yml -f observability/docker-compose.yml config -q
+          docker compose -f docker-compose.test.yml config -q
+          POSTGRES_USER=ci POSTGRES_PASSWORD=ci POSTGRES_DB=ci REDIS_PASS=ci NUXT_APP_ORIGIN=https://geobingo.example.com \
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml config -q
+      - name: Validate Prometheus config & alert rules
+        run: |
+          docker run --rm --entrypoint /bin/promtool \
+            -v "${{ github.workspace }}/observability/prometheus:/etc/prometheus:ro" \
+            prom/prometheus:v2.54.1 check config /etc/prometheus/prometheus.yml
+      - name: Validate Grafana Alloy config syntax
+        run: |
+          docker run --rm --entrypoint /bin/alloy \
+            -v "${{ github.workspace }}/observability/alloy:/etc/alloy:ro" \
+            grafana/alloy:v1.5.1 fmt /etc/alloy/config.alloy >/dev/null

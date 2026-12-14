@@ -268,7 +268,7 @@ de datas podem expirar naturalmente; não são mais lidas.
 ### Verificações automáticas
 
 No PowerShell, execute `./check.ps1` dentro de backend para validar formatação,
-análise estática e testes. O workflow `.github/workflows/backend.yml` também
+análise estática e testes. O workflow `.github/workflows/ci.yml` também
 executa os testes com PostgreSQL e Redis isolados pelo Compose de testes.
 
 Os testes de Redis usam `TEST_REDIS_ADDR` e removem somente suas próprias chaves;

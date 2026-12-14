@@ -94,6 +94,19 @@ test('only full submissions bound to the current session return verdicts', async
   const published = await fetch(sessionUrl + '/result?match=' + winMatch, post({ playerName: '  QA   Winner  ' }, { cookie: winCookie }))
   assert.equal(published.status, 200)
   assert.deepEqual(await published.json(), { published: true, playerName: 'QA Winner', durationMs: 2500 })
+  const lbResponse = await fetch(base + '/api/game/leaderboard?theme=geography', { headers: { 'X-Request-ID': 'e2e-trace-001' } })
+  assert.equal(lbResponse.status, 200)
+  assert.equal(lbResponse.headers.get('x-request-id'), 'e2e-trace-001')
+  const lb = await lbResponse.json()
+  assert.ok(lb.entries.some(entry => entry.player === 'QA Winner'))
+
+  // Practice mode session with explicit difficulty omits daily date and succeeds.
+  const practiceRes = await fetch(sessionUrl + '?theme=football_conmebol', post({ modality: 'practice', difficulty: 'medium' }))
+  assert.equal(practiceRes.status, 200)
+  const practice = await practiceRes.json()
+  assert.equal(practice.modality, 'practice')
+  assert.equal(practice.board.date, '')
+  assert.equal(practice.board.rows[0].label, 'Venceu Flamengo')
 
   // Upstream failure returns sanitized 503 without leaking secrets.
   const failResponse = await fetch(sessionUrl, post({ modality: 'daily' }))

@@ -1,78 +1,22 @@
-# Nuxt Minimal Starter
+# GeoBingo Frontend (Nuxt 4 + Nitro BFF)
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Interface web do GeoBingo e camada BFF em Nitro responsável por isolar o navegador da API Go, proteger tokens de sessão em cookies `HttpOnly` e validar contratos públicos sem expor respostas antes do envio.
 
-## Setup
+## Scripts principais
 
-Make sure to install dependencies:
+Execute na pasta `frontend/`:
 
-```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
+```powershell
+bun install          # Instala dependências
+bun run dev          # Servidor de desenvolvimento em http://localhost:3000
+bun run typecheck    # Verificação de tipos com nuxt typecheck (vue-tsc)
+bun run test         # Testes unitários de contrato, i18n, busca e dicas
+bun run test:api     # Testes de integração HTTP do BFF Nitro
+bun run test:e2e     # Testes E2E de navegador (Playwright)
+bun run build        # Build de produção (.output/server/index.mjs)
+bun run preview      # Preview local do build de produção
+bun run sync:countries # Sincroniza app/utils/board-countries.json a partir de backend/countries.json
 ```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
-```
-
-## Production
-
-Build the application for production:
-
-```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
 
 ## Idiomas, acessibilidade e envio
 
@@ -100,22 +44,27 @@ Variáveis privadas do Nuxt:
 
 - `NUXT_GAME_API_BASE`: origem da API (padrão `http://127.0.0.1:8080`). Se Nuxt estiver em container, use a origem interna acessível a ele, por exemplo `http://backend:8080`.
 - `NUXT_GAME_TIMEZONE`: mesmo fuso de `GAME_TIMEZONE` no backend, padrão `America/Sao_Paulo`.
+- `NUXT_APP_ORIGIN`: origem pública canônica usada na verificação `sameOrigin` quando servido atrás de reverse proxy (ex.: `https://geobingo.example.com`).
+- `NUXT_TRUST_PROXY`: habilita leitura de `X-Forwarded-Proto`/`X-Forwarded-Host`/`X-Forwarded-For` quando atrás de proxy confiável.
+- `NUXT_COOKIE_SECURE`: sobrescreve explicitamente a flag `Secure` do cookie de sessão (`true`/`false`).
+- `NUXT_REPORTS_DIRECTORY`: diretório privado gravável para `reports.jsonl` (com limite de tamanho e rotação automática).
 
-Estas configurações não são públicas nem devem usar `NUXT_PUBLIC_`. O navegador acessa somente `/api/game/*` na mesma origem; o servidor Nuxt faz as chamadas ao Go sem encaminhar cookies ou Authorization do navegador. Não são necessários CORS nem acesso do navegador ao PostgreSQL/Redis. O frontend exige execução do servidor Nuxt, inclusive quando as páginas são pré-renderizadas.
+Estas configurações não são públicas nem devem usar `NUXT_PUBLIC_`. O navegador acessa somente `/api/game/*` na mesma origem; o servidor Nuxt faz as chamadas ao Go propagando `X-Request-ID` sem encaminhar cookies ou `Authorization` do navegador. Não são necessários CORS nem acesso do navegador ao PostgreSQL/Redis. O frontend exige execução do servidor Nuxt, inclusive quando as páginas são pré-renderizadas.
 
 | Fluxo | Endpoint Go usado pelo Nuxt |
 | --- | --- |
 | Histórico por tema | `GET /themes/{theme}/daily/dates` |
 | Início do diário ou treino | `POST /themes/{theme}/sessions` |
 | Retomada da partida | `GET /sessions/{id}` |
-| Conferência das nove respostas | `POST /sessions/{id}/guesses`, chamado pelo Nuxt após validar a matriz completa |
-| Pesquisa de clubes | `GET /themes/{theme}/entities` |
+| Submissão atômica das nove respostas | `POST /sessions/{id}/submit`, chamado pelo Nuxt após validar a matriz completa |
+| Publicação no ranking diário | `POST /sessions/{id}/result`, chamado automaticamente em vitórias diárias |
+| Pesquisa de entidades (países/clubes) | `GET /themes/{theme}/entities` |
 | Ranking diário | `GET /themes/{theme}/daily/today/leaderboard` |
 | Verificação de conexão | `GET /health/live` |
 
-O histórico carrega apenas as datas disponíveis para o tema. As pistas são entregues após iniciar ou retomar uma partida. O Nuxt mantém o identificador da sessão em cookie `HttpOnly`, com `SameSite=Strict` e `Secure` quando servido por HTTPS. O navegador recebe uma referência derivada para detectar quando outra aba substituiu a partida daquele tema. As escolhas ainda não enviadas ficam na própria aba e são restauradas ao recarregar a mesma sessão. O envio exige nove opções distintas e válidas no catálogo. O servidor devolve os resultados do lote e a duração calculada pelo Go.
+O histórico carrega apenas as datas disponíveis para o tema. As pistas são entregues após iniciar ou retomar uma partida. O Nuxt mantém o identificador da sessão em cookie `HttpOnly`, com `SameSite=Strict` e `Secure` quando servido por HTTPS. O navegador recebe uma referência derivada para detectar quando outra aba substituiu a partida daquele tema. As escolhas ainda não enviadas ficam na própria aba e são restauradas ao recarregar a mesma sessão. O envio exige nove opções distintas e válidas no catálogo. O servidor valida as nove casas atomicamente em transação única, encerra a sessão (vitória ou derrota em modo somente-leitura) e devolve os resultados e a duração calculada pelo Go.
 
-O ranking usa os resultados já publicados na API. O modal atual de vitória mantém o fluxo anterior. O endpoint de reportes continua no Nuxt.
+Em vitórias do desafio diário, o nome informado na tela inicial é publicado automaticamente no ranking via `POST /api/game/session/result`. O endpoint de reportes continua no Nuxt com validação estrita, rate limiting e rotação de arquivo.
 
 Os controles do Nuxt protegem o fluxo público do site. Em produção, mantenha Go, PostgreSQL e Redis na rede privada do Nuxt. O Compose de desenvolvimento publica as portas desses serviços no host por padrão.
 

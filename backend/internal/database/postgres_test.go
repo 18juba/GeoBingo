@@ -14,11 +14,14 @@ func TestPostgresConfigDefaultsAndOverrides(t *testing.T) {
 	if config.ConnConfig.ConnectTimeout != startupTimeout || config.ConnConfig.RuntimeParams["lock_timeout"] != "2000" || config.ConnConfig.RuntimeParams["statement_timeout"] != "30000" {
 		t.Fatal("missing timeout defaults")
 	}
-	config, err = postgresConfig("postgres://user:password@localhost/test?connect_timeout=7&statement_timeout=60000&lock_timeout=500")
+	if config.MaxConns != defaultPoolMaxConns || config.MinConns != defaultPoolMinConns || config.MaxConnLifetime != defaultMaxConnLifetime || config.MaxConnIdleTime != defaultMaxConnIdleTime {
+		t.Fatalf("unexpected pool sizing defaults: max=%d min=%d lifetime=%s idle=%s", config.MaxConns, config.MinConns, config.MaxConnLifetime, config.MaxConnIdleTime)
+	}
+	config, err = postgresConfig("postgres://user:password@localhost/test?connect_timeout=7&statement_timeout=60000&lock_timeout=500&pool_max_conns=4&pool_min_conns=0")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if config.ConnConfig.RuntimeParams["statement_timeout"] != "60000" || config.ConnConfig.RuntimeParams["lock_timeout"] != "500" || config.ConnConfig.ConnectTimeout.Seconds() != 7 {
+	if config.ConnConfig.RuntimeParams["statement_timeout"] != "60000" || config.ConnConfig.RuntimeParams["lock_timeout"] != "500" || config.ConnConfig.ConnectTimeout.Seconds() != 7 || config.MaxConns != 4 || config.MinConns != 0 {
 		t.Fatal("URL overrides lost")
 	}
 }

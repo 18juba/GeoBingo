@@ -32,7 +32,7 @@ func (d *countingDomain) Load(context.Context) (*engine.Catalog, error) {
 	return c, nil
 }
 
-func (d *countingDomain) Normalize(v string) (string, error) { return v, nil }
+func (d *countingDomain) Normalize(v string) (string, error)     { return v, nil }
 func (d *countingDomain) ValidateCategory(models.Category) error { return nil }
 
 func TestCatalogServiceCachesSealedCatalogUntilTTLOrInvalidation(t *testing.T) {

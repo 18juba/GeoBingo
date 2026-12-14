@@ -10,6 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"math"
 	"strings"
+	"unicode/utf8"
 )
 
 type GeographyDomain struct{ db *pgxpool.Pool }
@@ -22,7 +23,10 @@ func (*GeographyDomain) ValidateCategory(c models.Category) error {
 	if c.GameMode != "geography" {
 		return engine.ErrUnsupportedTheme
 	}
-	if strings.TrimSpace(c.Slug) == "" || len(c.Slug) > 80 || strings.TrimSpace(c.Label) == "" || len(c.Label) > 120 || strings.TrimSpace(c.GroupKey) == "" || len(c.GroupKey) > 40 || len(c.RuleValue) > 100 {
+	if strings.TrimSpace(c.Slug) == "" || len(c.Slug) > 80 ||
+		strings.TrimSpace(c.Label) == "" || utf8.RuneCountInString(c.Label) > 120 ||
+		strings.TrimSpace(c.GroupKey) == "" || utf8.RuneCountInString(c.GroupKey) > 40 ||
+		utf8.RuneCountInString(c.RuleValue) > 100 {
 		return errors.New("slug, label, group_key e valor da regra inválidos")
 	}
 	for _, r := range c.Slug {

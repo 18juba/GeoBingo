@@ -60,6 +60,7 @@ func categoryCondition(category models.Category, parameter int) (string, any, er
 		if category.RuleValue == "negative" {
 			return column + " < " + placeholder, float64(0), nil
 		}
+		return "", nil, fmt.Errorf("valor inválido para %s: %q (esperado positive ou negative)", category.RuleType, category.RuleValue)
 	}
 	return "", nil, fmt.Errorf("tipo de regra de categoria inválido: %q", category.RuleType)
 }

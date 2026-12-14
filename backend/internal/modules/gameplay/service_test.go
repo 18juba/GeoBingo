@@ -2,10 +2,27 @@ package gameplay
 
 import (
 	"context"
+	"errors"
 	"testing"
+	"time"
 
+	"GeoBingo/internal/engine"
+	"GeoBingo/internal/game"
 	"GeoBingo/internal/models"
 )
+
+type stubClock struct{ today time.Time }
+
+func (s stubClock) Today() time.Time { return s.today }
+
+type stubBoards struct {
+	board *models.DailyBoard
+	err   error
+}
+
+func (s stubBoards) GetDailyBoardByDate(context.Context, string, time.Time) (*models.DailyBoard, error) {
+	return s.board, s.err
+}
 
 type fakeSessionRepo struct {
 	guessResult  *models.SessionGuessResult
@@ -90,5 +107,35 @@ func TestServiceRecordsGuessAndValidationMetrics(t *testing.T) {
 	wantValidations := [][2]string{{"football_brasileirao", "won"}, {"football_conmebol", "lost"}}
 	if len(metrics.validations) != len(wantValidations) || metrics.validations[0] != wantValidations[0] || metrics.validations[1] != wantValidations[1] {
 		t.Fatalf("métricas de validação inesperadas: %+v", metrics.validations)
+	}
+}
+
+func TestServiceValidatesInputsOnCreateGuessAndSubmit(t *testing.T) {
+	today := time.Date(2026, time.April, 15, 0, 0, 0, 0, time.UTC)
+	svc := NewService(&fakeSessionRepo{}, nil, stubBoards{}, stubClock{today: today})
+
+	if _, err := svc.Create(context.Background(), "bad/theme", models.SessionRequest{}); !errors.Is(err, game.ErrInvalidTheme) {
+		t.Fatalf("esperava ErrInvalidTheme, recebeu %v", err)
+	}
+	if _, err := svc.Create(context.Background(), "geography", models.SessionRequest{Modality: "daily", Difficulty: "hard"}); !errors.Is(err, ErrInvalidSessionRequest) {
+		t.Fatalf("esperava ErrInvalidSessionRequest para daily com dificuldade, recebeu %v", err)
+	}
+	if _, err := svc.Create(context.Background(), "geography", models.SessionRequest{Modality: "daily", Date: "2026-04-16"}); !errors.Is(err, ErrInvalidSessionRequest) {
+		t.Fatalf("esperava ErrInvalidSessionRequest para data futura, recebeu %v", err)
+	}
+	if _, err := svc.Create(context.Background(), "geography", models.SessionRequest{Modality: "practice", Date: "2026-04-15"}); !errors.Is(err, ErrInvalidSessionRequest) {
+		t.Fatalf("esperava ErrInvalidSessionRequest para practice com data, recebeu %v", err)
+	}
+	if _, err := svc.Create(context.Background(), "geography", models.SessionRequest{Modality: "arcade"}); !errors.Is(err, ErrInvalidSessionRequest) {
+		t.Fatalf("esperava ErrInvalidSessionRequest para modalidade desconhecida, recebeu %v", err)
+	}
+	if _, err := svc.Create(context.Background(), "geography", models.SessionRequest{Modality: "practice", Difficulty: "impossible"}); !errors.Is(err, engine.ErrInvalidDifficulty) {
+		t.Fatalf("esperava ErrInvalidDifficulty, recebeu %v", err)
+	}
+	if _, err := svc.Guess(context.Background(), "s1", models.Guess{Row: 3, Column: 0, AnswerID: "BRA"}); !errors.Is(err, game.ErrInvalidCell) {
+		t.Fatalf("esperava ErrInvalidCell, recebeu %v", err)
+	}
+	if _, err := svc.Submit(context.Background(), "s1", models.BoardSubmission{Matrix: [][]string{{"a", "b"}}}); !errors.Is(err, game.ErrInvalidMatrix) {
+		t.Fatalf("esperava ErrInvalidMatrix, recebeu %v", err)
 	}
 }

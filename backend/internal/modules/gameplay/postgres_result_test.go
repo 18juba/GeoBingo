@@ -21,7 +21,7 @@ func TestNormalizePlayerNameRejectsAbuseAndNormalizesWhitespace(t *testing.T) {
 		"   ",
 		strings.Repeat("a", 41),
 		"Lucas\nAdmin",
-		"Lucas\u200BSilva",     // zero-width space (Cf)
+		"Lucas\u200BSilva",    // zero-width space (Cf)
 		"\u3164",              // Hangul filler
 		"\u2800",              // Braille blank
 		"A\u0301\u0302\u0303", // excessive combining marks (Zalgo)

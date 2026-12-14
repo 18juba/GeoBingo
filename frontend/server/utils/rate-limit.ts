@@ -60,6 +60,6 @@ export function enforceRateLimit(event: H3Event, scope: string, maxRequests: num
   }
 
   const retrySeconds = Math.max(1, Math.ceil((1 - bucket.tokens) / refillPerMs / 1000))
-  setResponseHeader(event, 'Retry-After', String(retrySeconds))
+  setResponseHeader(event, 'Retry-After', retrySeconds)
   throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
 }

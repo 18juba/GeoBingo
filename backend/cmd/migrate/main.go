@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"net"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -216,8 +217,16 @@ func loadDSN() (string, error) {
 	if host == "" || port == "" || user == "" || dbname == "" {
 		return "", fmt.Errorf("variáveis de banco de dados incompletas")
 	}
-	return fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable",
-		user, password, host, port, dbname), nil
+	query := url.Values{}
+	query.Set("sslmode", "disable")
+	dsnURL := &url.URL{
+		Scheme:   "postgres",
+		User:     url.UserPassword(user, password),
+		Host:     net.JoinHostPort(host, port),
+		Path:     "/" + dbname,
+		RawQuery: query.Encode(),
+	}
+	return dsnURL.String(), nil
 }
 
 func getMigrationsPath() string {

@@ -3,19 +3,46 @@ package database
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"os"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-const startupTimeout = 3 * time.Second
+const (
+	startupTimeout           = 3 * time.Second
+	defaultPoolMaxConns      = 16
+	defaultPoolMinConns      = 1
+	defaultMaxConnLifetime   = 30 * time.Minute
+	defaultMaxConnIdleTime   = 5 * time.Minute
+	defaultHealthCheckPeriod = 30 * time.Second
+)
 
 // URL parameters may override these defaults for each process (API or worker).
-func postgresConfig(url string) (*pgxpool.Config, error) {
-	config, err := pgxpool.ParseConfig(url)
+func postgresConfig(dsn string) (*pgxpool.Config, error) {
+	config, err := pgxpool.ParseConfig(dsn)
 	if err != nil {
 		return nil, fmt.Errorf("configuração PostgreSQL inválida: %w", err)
+	}
+	var query url.Values
+	if parsed, err := url.Parse(dsn); err == nil {
+		query = parsed.Query()
+	}
+	if !query.Has("pool_max_conns") {
+		config.MaxConns = defaultPoolMaxConns
+	}
+	if !query.Has("pool_min_conns") && config.MaxConns >= defaultPoolMinConns {
+		config.MinConns = defaultPoolMinConns
+	}
+	if !query.Has("pool_max_conn_lifetime") {
+		config.MaxConnLifetime = defaultMaxConnLifetime
+	}
+	if !query.Has("pool_max_conn_idle_time") {
+		config.MaxConnIdleTime = defaultMaxConnIdleTime
+	}
+	if !query.Has("pool_health_check_period") {
+		config.HealthCheckPeriod = defaultHealthCheckPeriod
 	}
 	if config.ConnConfig.ConnectTimeout == 0 {
 		config.ConnConfig.ConnectTimeout = startupTimeout

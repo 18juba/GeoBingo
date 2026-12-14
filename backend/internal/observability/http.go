@@ -99,7 +99,6 @@ func HTTPMiddleware(metrics *Metrics, logger *slog.Logger) func(http.Handler) ht
 type responseRecorder struct {
 	http.ResponseWriter
 	status int
-	bytes  int
 }
 
 func (r *responseRecorder) WriteHeader(status int) {
@@ -114,9 +113,7 @@ func (r *responseRecorder) Write(body []byte) (int, error) {
 	if r.status == 0 {
 		r.WriteHeader(http.StatusOK)
 	}
-	written, err := r.ResponseWriter.Write(body)
-	r.bytes += written
-	return written, err
+	return r.ResponseWriter.Write(body)
 }
 
 func (r *responseRecorder) Flush() {

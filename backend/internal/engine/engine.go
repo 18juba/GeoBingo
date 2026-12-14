@@ -310,6 +310,24 @@ func Generate(ctx context.Context, c *Catalog, seed int64, difficulty string, at
 		if len(columns) != 3 {
 			continue
 		}
+		if difficulty != "" && difficulty != "any" {
+			totalCandidates := 0
+			for _, row := range rows {
+				for _, col := range columns {
+					totalCandidates += compatible[[2]int64{row.ID, col.ID}]
+				}
+			}
+			avg := float64(totalCandidates) / float64(models.BoardSize*models.BoardSize)
+			expectedDifficulty := "hard"
+			if avg >= 15 {
+				expectedDifficulty = "easy"
+			} else if avg >= 5 {
+				expectedDifficulty = "medium"
+			}
+			if expectedDifficulty != difficulty {
+				continue
+			}
+		}
 		snapshot := c.Snapshot(rows, columns)
 		if c.Rules.UniqueAnswers && !DistinctAssignment(snapshot.Cells) {
 			continue
