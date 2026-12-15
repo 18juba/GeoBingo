@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { gsap } from 'gsap'
-import { buildShareText, categoryHintKey, reasoningHint } from '~/utils/game-rules'
+import { buildShareText, categoryHintKey, reasoningHint, resolveChallengeDuel } from '~/utils/game-rules'
 import { countryAliases } from '~/utils/countries'
 import { durationLabel, translateCategoryLabel } from '~/utils/game-display'
 import type GameBoardComponent from '~/components/GameBoard.vue'
@@ -122,9 +122,11 @@ const challengeShareUrl = computed(() => {
   const path = `/game?theme=${encodeURIComponent(theme)}&challenge=${encodeURIComponent(code)}`
   return import.meta.client ? `${window.location.origin}${path}` : path
 })
+const challengeDuel = computed(() => resolveChallengeDuel(challengeRoom.value?.participants || []))
 const challengeScoreboard = computed(() => {
-  const list = challengeRoom.value?.participants || []
-  return [...list].sort((a, b) => {
+  const { self, opponent } = challengeDuel.value
+  const players = [self, opponent].filter((p): p is NonNullable<typeof p> => Boolean(p))
+  return [...players].sort((a, b) => {
     if (a.finished !== b.finished) return a.finished ? -1 : 1
     if (a.finished && b.finished) {
       const scoreDiff = (b.correctCount ?? 0) - (a.correctCount ?? 0)
@@ -800,7 +802,7 @@ async function pollChallengeTick(mode: 'lobby' | 'scoreboard') {
           void loadBoard(true)
         }
       }
-    } else if (updated.participants.length > 0 && updated.participants.every(p => p.finished)) {
+    } else if (updated.participants.length >= 2 && updated.participants.every(p => p.finished)) {
       stopChallengePolling()
     }
   } catch {
@@ -891,10 +893,10 @@ async function handleJoinChallenge(playerName: string) {
     if (alive) {
       const status = (error as { statusCode?: number }).statusCode
       challengeActionError.value = status === 409
-        ? 'Esta sala de desafio já está cheia.'
+        ? 'Este desafio já tem dois jogadores.'
         : status === 400
           ? 'Informe um nome válido.'
-          : 'Não foi possível entrar na sala agora.'
+          : 'Não foi possível entrar no desafio agora.'
     }
   } finally {
     if (alive) challengeActionPending.value = false
@@ -932,7 +934,7 @@ async function refreshChallengeScoreboard() {
     const updated = await api.challenge(theme, requestedChallenge)
     if (!alive) return
     challengeRoom.value = updated
-    if (updated.participants.some(p => !p.finished)) {
+    if (updated.participants.length < 2 || updated.participants.some(p => !p.finished)) {
       startChallengePolling('scoreboard')
     } else {
       stopChallengePolling()
@@ -1268,7 +1270,7 @@ onBeforeUnmount(() => {
           <small v-else-if="requestedDate && displayDate" class="text-[.7em] text-[var(--color-ink-muted)]"> · {{ displayDate }}</small>
         </h1>
         <button
-          v-if="(session?.challengeCode || requestedChallenge) && !showChallengeLobby"
+          v-if="(session?.challengeCode || requestedChallenge) && !showChallengeLobby && (challengeRoom?.participants.length ?? 0) < 2"
           type="button"
           class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--color-border-panel)] bg-[var(--color-surface-elevated)] px-2.5 py-1 text-[16px] text-[var(--color-accent-soft)] hover:bg-[var(--color-surface-hover)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
           @click="copyChallengeLink"
@@ -1361,23 +1363,72 @@ onBeforeUnmount(() => {
           <p v-else-if="rankingStatus === 'publishing'" role="status" class="font-[var(--font-body)] text-[15px] text-[var(--color-ink-muted)]">{{ t('Publicando resultado no ranking…') }}</p>
           <p v-else-if="rankingStatus === 'published'" role="status" class="font-[var(--font-body)] text-[15px] text-[var(--color-success-ink)]">{{ t('Resultado publicado no ranking.') }}</p>
           <p v-else-if="rankingStatus === 'error'" role="alert" class="font-[var(--font-body)] text-[15px] text-[var(--color-danger-ink)]">{{ t('Não foi possível publicar o resultado no ranking.') }}</p>
-          <div v-if="session?.modality === 'challenge' && challengeScoreboard.length > 0" class="grid gap-2 rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3" aria-live="polite">
-            <h2 class="flex items-center gap-1.5 text-[20px] leading-none font-normal text-[var(--color-accent)]">
-              <UIcon name="i-pixelarticons-trophy" class="size-4" aria-hidden="true" />
-              {{ t('Placar da sala') }}
-            </h2>
+          <div v-if="session?.modality === 'challenge' && challengeScoreboard.length > 0" class="grid gap-2.5 rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3.5" aria-live="polite">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p
+                v-if="challengeDuel.state === 'self-won'"
+                class="flex items-center gap-1.5 text-[22px] leading-none text-[var(--color-success-ink)]"
+              >
+                <UIcon name="i-pixelarticons-trophy" class="size-4 shrink-0" aria-hidden="true" />
+                <span>{{ t('Você venceu o desafio!') }}</span>
+              </p>
+              <p
+                v-else-if="challengeDuel.state === 'opponent-won' && challengeDuel.opponent"
+                class="flex items-center gap-1.5 text-[22px] leading-none text-white"
+              >
+                <UIcon name="i-pixelarticons-trophy" class="size-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+                <span>{{ t('{name} venceu o desafio.', { name: challengeDuel.opponent.playerName }) }}</span>
+              </p>
+              <p
+                v-else-if="challengeDuel.state === 'draw'"
+                class="text-[22px] leading-none text-[var(--color-accent-soft)]"
+              >
+                {{ t('Empate!') }}
+              </p>
+              <p
+                v-else
+                class="flex items-center gap-1.5 font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]"
+              >
+                <UIcon name="i-pixelarticons-clock" class="size-4 shrink-0 text-[var(--color-accent)] motion-safe:animate-pulse" aria-hidden="true" />
+                <span>
+                  {{ challengeDuel.opponent
+                    ? t('Aguardando {name} terminar…', { name: challengeDuel.opponent.playerName })
+                    : t('Aguardando o outro jogador terminar…') }}
+                </span>
+              </p>
+              <span
+                v-if="challengeDuel.reason"
+                class="rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] px-2 py-0.5 font-[var(--font-body)] text-[12px] text-[var(--color-ink-muted)]"
+              >
+                {{ t(challengeDuel.reason === 'score' ? 'Mais acertos' : 'Desempate por tempo') }}
+              </span>
+            </div>
             <ol class="grid gap-1.5">
               <li
                 v-for="participant in challengeScoreboard"
                 :key="participant.id"
                 class="flex flex-wrap items-center justify-between gap-2 rounded border px-3 py-1.5 text-[18px]"
-                :class="participant.isSelf ? 'border-[var(--color-accent)] bg-[#273344]' : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]'"
+                :class="participant.id === challengeDuel.winnerId
+                  ? 'border-[var(--color-success-border)] bg-[var(--color-success-bg)]'
+                  : participant.isSelf
+                    ? 'border-[var(--color-accent)] bg-[#273344]'
+                    : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]'"
               >
                 <span class="flex min-w-0 items-center gap-1.5 text-white">
+                  <UIcon
+                    v-if="participant.id === challengeDuel.winnerId"
+                    name="i-pixelarticons-trophy"
+                    class="size-4 shrink-0 text-[var(--color-success-ink)]"
+                    aria-hidden="true"
+                  />
                   <span class="truncate">{{ participant.playerName }}</span>
                   <span v-if="participant.isSelf" class="font-[var(--font-body)] text-[12px] text-[var(--color-accent)]">({{ t('Você') }})</span>
                 </span>
-                <span v-if="participant.finished" class="tabular-nums" :class="participant.won ? 'text-[var(--color-success-ink)]' : 'text-[var(--color-ink-muted)]'">
+                <span
+                  v-if="participant.finished"
+                  class="tabular-nums"
+                  :class="participant.id === challengeDuel.winnerId ? 'text-[var(--color-success-ink)]' : 'text-[var(--color-ink-muted)]'"
+                >
                   {{ participant.correctCount ?? 0 }}/9 · {{ durationLabel(Math.floor((participant.durationMs ?? 0) / 1000)) }}
                 </span>
                 <span v-else class="font-[var(--font-body)] text-[13px] text-[var(--color-ink-muted)]">

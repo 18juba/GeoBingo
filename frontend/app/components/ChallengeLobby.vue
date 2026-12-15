@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { ChallengeBoard } from '#shared/game-contract'
-import type { GameDifficulty } from '#shared/game-themes'
 
 const props = defineProps<{
   challenge: ChallengeBoard
@@ -25,23 +24,16 @@ const linkInput = ref<HTMLInputElement>()
 const nameInput = ref<HTMLInputElement>()
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 
-const difficultyLabels: Record<GameDifficulty, string> = {
-  any: 'Qualquer',
-  easy: 'Fácil',
-  medium: 'Média',
-  hard: 'Difícil',
-}
-
-const difficultyColors: Record<GameDifficulty, string> = {
-  any: 'border-[#42465e] bg-[#242639] text-[var(--color-accent-soft)]',
-  easy: 'border-[#476640] bg-[#223828] text-[#c5f1b4]',
-  medium: 'border-[#786534] bg-[#3a311c] text-[#f6de8a]',
-  hard: 'border-[#75434c] bg-[#512832] text-[#ffc7c7]',
-}
-
-const hasEnoughPlayers = computed(() => props.challenge.participants.length >= 2)
+const selfParticipant = computed(() => props.challenge.participants.find(p => p.isSelf) ?? null)
+const hostParticipant = computed(() => props.challenge.participants.find(p => p.isHost) ?? props.challenge.participants[0] ?? null)
+const opponentParticipant = computed(() => props.challenge.participants.find(p => !p.isSelf) ?? null)
+const isHost = computed(() => Boolean(selfParticipant.value?.isHost))
 const isStarted = computed(() => props.challenge.status === 'started')
-const canStart = computed(() => props.challenge.joined && hasEnoughPlayers.value && !props.pending)
+const isFull = computed(() => !props.challenge.joined && props.challenge.participants.length >= 2)
+const showLinkBar = computed(() =>
+  (isHost.value && !opponentParticipant.value)
+  || (!props.challenge.joined && props.challenge.participants.length === 0),
+)
 
 watch(
   () => props.initialName,
@@ -55,7 +47,7 @@ watch(
 
 onMounted(() => {
   canShare.value = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
-  if (!props.challenge.joined && !playerName.value) {
+  if (!props.challenge.joined && !isFull.value && !playerName.value) {
     void nextTick(() => nameInput.value?.focus())
   }
 })
@@ -98,29 +90,66 @@ function submitJoin() {
 </script>
 
 <template>
-  <div class="mt-6 grid gap-5 max-[600px]:mt-4 max-[600px]:gap-4">
-    <section
-      class="grid gap-3 rounded-lg border-2 border-[var(--color-border-panel)] bg-[var(--color-surface-elevated)] p-5 max-[600px]:p-3.5"
-      :aria-label="t('Link da sala')"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <UIcon name="i-pixelarticons-link" class="size-5 text-[var(--color-accent)]" aria-hidden="true" />
-          <h2 class="text-[clamp(22px,2vw,28px)] leading-none font-normal text-white">{{ t('Link da sala') }}</h2>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-[17px]">
-          <span class="rounded border px-2 py-0.5 leading-none" :class="difficultyColors[challenge.difficulty]">
-            {{ t(difficultyLabels[challenge.difficulty]) }}
-          </span>
-          <span class="inline-flex items-center gap-1 rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-2 py-0.5 leading-none text-[var(--color-accent-soft)] tabular-nums">
-            <UIcon name="i-pixelarticons-users" class="size-4" aria-hidden="true" />
-            {{ challenge.participants.length }}
-          </span>
-        </div>
+  <section
+    class="mx-auto mt-6 grid w-full max-w-[640px] gap-4 rounded-lg border-2 border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] p-6 max-[600px]:mt-4 max-[600px]:p-4"
+    aria-live="polite"
+  >
+    <template v-if="isFull">
+      <p class="font-[var(--font-body)] text-[16px] text-[var(--color-ink-muted)]">
+        {{ t('Este desafio já tem dois jogadores.') }}
+      </p>
+      <div class="flex flex-wrap gap-2.5">
+        <GameAction variant="board" to="/">{{ t('Voltar ao menu') }}</GameAction>
       </div>
+    </template>
 
-      <div class="flex flex-wrap items-stretch gap-2 max-[600px]:grid">
-        <label for="challenge-share-link" class="sr-only">{{ t('Link da sala') }}</label>
+    <template v-else-if="isHost && opponentParticipant && !isStarted">
+      <p class="flex items-center gap-2 text-[clamp(22px,2vw,28px)] leading-tight text-white">
+        <UIcon name="i-pixelarticons-check" class="size-5 shrink-0 text-[var(--color-success-ink)]" aria-hidden="true" />
+        <span>{{ t('{name} entrou no desafio.', { name: opponentParticipant.playerName }) }}</span>
+      </p>
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <GameAction
+          variant="board-primary"
+          type="button"
+          :disabled="pending"
+          :aria-busy="pending"
+          @click="emit('start')"
+        >
+          <UIcon name="i-pixelarticons-play" class="mr-1.5 size-4" aria-hidden="true" />
+          {{ t(pending ? 'Iniciando…' : 'Iniciar jogo') }}
+        </GameAction>
+      </div>
+    </template>
+
+    <template v-else-if="challenge.joined && !isHost && !isStarted">
+      <p class="flex items-center gap-2.5 text-[clamp(21px,1.9vw,26px)] leading-tight text-[var(--color-ink)]">
+        <UIcon name="i-pixelarticons-clock" class="size-5 shrink-0 text-[var(--color-accent)] motion-safe:animate-pulse" aria-hidden="true" />
+        <span>
+          {{ hostParticipant
+            ? t('Aguardando {name} iniciar o jogo…', { name: hostParticipant.playerName })
+            : t('Aguardando o anfitrião iniciar o jogo…') }}
+        </span>
+      </p>
+    </template>
+
+    <template v-else>
+      <p
+        v-if="isHost"
+        class="flex items-center gap-2.5 text-[clamp(21px,1.9vw,26px)] leading-tight text-[var(--color-ink)]"
+      >
+        <UIcon name="i-pixelarticons-clock" class="size-5 shrink-0 text-[var(--color-accent)] motion-safe:animate-pulse" aria-hidden="true" />
+        <span>{{ t('Aguardando o outro jogador entrar…') }}</span>
+      </p>
+      <p
+        v-else-if="hostParticipant"
+        class="text-[clamp(21px,1.9vw,26px)] leading-tight text-white"
+      >
+        {{ t('Desafio com {name}', { name: hostParticipant.playerName }) }}
+      </p>
+
+      <div v-if="showLinkBar" class="flex flex-wrap items-stretch gap-2 max-[600px]:grid">
+        <label for="challenge-share-link" class="sr-only">{{ t('Link do desafio') }}</label>
         <input
           id="challenge-share-link"
           ref="linkInput"
@@ -140,55 +169,9 @@ function submitJoin() {
           </GameAction>
         </div>
       </div>
-    </section>
 
-    <section
-      class="grid gap-3 rounded-lg border-2 border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] p-5 max-[600px]:p-3.5"
-      aria-live="polite"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-[clamp(22px,2vw,28px)] leading-none font-normal text-white">
-          {{ t('Jogadores na sala') }}
-        </h2>
-        <span class="font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">
-          {{ t(isStarted ? 'Partida em andamento' : hasEnoughPlayers ? 'Pronto para iniciar' : 'Aguardando jogadores') }}
-        </span>
-      </div>
-
-      <ul class="grid gap-2 sm:grid-cols-2">
-        <li
-          v-for="participant in challenge.participants"
-          :key="participant.id"
-          class="flex items-center justify-between gap-2 rounded-md border px-3.5 py-2.5"
-          :class="participant.isSelf
-            ? 'border-[var(--color-accent)] bg-[#273344]'
-            : 'border-[var(--color-border-subtle)] bg-[var(--color-surface)]'"
-        >
-          <span class="flex min-w-0 items-center gap-2 text-[22px] leading-tight text-white">
-            <UIcon name="i-pixelarticons-user" class="size-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
-            <span class="truncate">{{ participant.playerName }}</span>
-          </span>
-          <span class="flex shrink-0 items-center gap-1.5 font-[var(--font-body)] text-[12px]">
-            <span v-if="participant.isHost" class="rounded border border-[var(--color-border-panel)] bg-[var(--color-surface-elevated)] px-1.5 py-0.5 text-[var(--color-accent-soft)]">
-              {{ t('Anfitrião') }}
-            </span>
-            <span v-if="participant.isSelf" class="rounded border border-[var(--color-accent)] bg-[var(--color-surface)] px-1.5 py-0.5 text-[var(--color-accent)]">
-              {{ t('Você') }}
-            </span>
-          </span>
-        </li>
-
-        <li
-          v-if="!isStarted && challenge.participants.length < 2"
-          class="flex items-center gap-2 rounded-md border-2 border-dashed border-[var(--color-border-subtle)] bg-[var(--color-surface)]/50 px-3.5 py-2.5 font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]"
-        >
-          <UIcon name="i-pixelarticons-clock" class="size-4 shrink-0 text-[var(--color-ink-subtle)] motion-safe:animate-pulse" aria-hidden="true" />
-          <span>{{ t('Aguardando outro jogador entrar…') }}</span>
-        </li>
-      </ul>
-
-      <form v-if="!challenge.joined" class="mt-1 grid gap-3 border-t border-[var(--color-border-subtle)] pt-4" @submit.prevent="submitJoin">
-        <label for="challenge-player-name" class="text-[21px] leading-none text-[var(--color-accent)]">
+      <form v-if="!challenge.joined" class="grid gap-2.5" @submit.prevent="submitJoin">
+        <label for="challenge-player-name" class="text-[20px] leading-none text-[var(--color-accent)]">
           {{ t('Nome ou apelido') }}
         </label>
         <div class="flex flex-wrap items-center gap-2.5">
@@ -203,31 +186,14 @@ function submitJoin() {
             class="min-h-11 min-w-[200px] flex-1 rounded-md border-2 border-[var(--color-accent)] bg-[var(--color-surface-input)] px-3.5 py-1.5 text-[24px] leading-[1.1] text-white placeholder:text-[#9599af] focus:border-[var(--color-focus)] focus:outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
           >
           <GameAction variant="board-primary" type="submit" :disabled="!playerName.trim() || pending">
-            <UIcon v-if="isStarted" name="i-pixelarticons-play" class="mr-1.5 size-4" aria-hidden="true" />
-            {{ t(isStarted ? 'Entrar e jogar' : 'Entrar na sala') }}
+            {{ t(isStarted ? 'Entrar e jogar' : 'Entrar no desafio') }}
           </GameAction>
         </div>
       </form>
+    </template>
 
-      <div v-else-if="!isStarted" class="mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-4">
-        <p class="font-[var(--font-body)] text-[15px]" :class="hasEnoughPlayers ? 'text-[var(--color-success-ink)]' : 'text-[var(--color-ink-muted)]'">
-          {{ t(hasEnoughPlayers ? 'Sala pronta! Clique em Jogar para iniciar a partida.' : 'Envie o link acima e aguarde alguém entrar para jogar.') }}
-        </p>
-        <GameAction
-          variant="board-primary"
-          type="button"
-          :disabled="!canStart"
-          :aria-busy="pending"
-          @click="emit('start')"
-        >
-          <UIcon name="i-pixelarticons-play" class="mr-1.5 size-4" aria-hidden="true" />
-          {{ t(pending ? 'Iniciando…' : 'Jogar') }}
-        </GameAction>
-      </div>
-
-      <p v-if="error" role="alert" class="font-[var(--font-body)] text-[15px] text-[var(--color-danger-ink)]">
-        {{ t(error) }}
-      </p>
-    </section>
-  </div>
+    <p v-if="error" role="alert" class="font-[var(--font-body)] text-[15px] text-[var(--color-danger-ink)]">
+      {{ t(error) }}
+    </p>
+  </section>
 </template>

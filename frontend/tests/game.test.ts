@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import catalog from '../app/utils/board-countries.json'
-import { allCategoryHintKeys, buildShareText, categoryHintKey, computeDailyStreak, pickNextFactId, reasoningHint } from '../app/utils/game-rules'
+import { allCategoryHintKeys, buildShareText, categoryHintKey, computeDailyStreak, pickNextFactId, reasoningHint, resolveChallengeDuel } from '../app/utils/game-rules'
 import { isLocalBoardImage, optionImageCandidates, translateCategoryLabel } from '../app/utils/game-display'
 import { countryAliases, countryName, normalizeCountry } from '../app/utils/countries'
 import { locales, messages, translate } from '../app/i18n/messages'
@@ -94,6 +94,36 @@ describe('public game data', () => {
     const wrapped = pickNextFactId([10, 20, 30], third!.nextSeen, third!.id)
     expect(wrapped).toEqual({ id: 10, nextSeen: [10] })
     expect(pickNextFactId([], [])).toBeNull()
+  })
+  test('1v1 challenge winner prefers higher correct count, breaking ties by fastest time', () => {
+    const pending = resolveChallengeDuel([
+      { id: 1, playerName: 'Lucas', isSelf: true, finished: true, correctCount: 8, durationMs: 40000 },
+      { id: 2, playerName: 'Maria', isSelf: false, finished: false },
+    ])
+    expect(pending.state).toBe('pending')
+
+    const byScore = resolveChallengeDuel([
+      { id: 1, playerName: 'Lucas', isSelf: true, finished: true, correctCount: 8, durationMs: 90000 },
+      { id: 2, playerName: 'Maria', isSelf: false, finished: true, correctCount: 7, durationMs: 30000 },
+    ])
+    expect(byScore.state).toBe('self-won')
+    expect(byScore.winnerId).toBe(1)
+    expect(byScore.reason).toBe('score')
+
+    const byTime = resolveChallengeDuel([
+      { id: 1, playerName: 'Lucas', isSelf: true, finished: true, correctCount: 8, durationMs: 55000 },
+      { id: 2, playerName: 'Maria', isSelf: false, finished: true, correctCount: 8, durationMs: 42000 },
+    ])
+    expect(byTime.state).toBe('opponent-won')
+    expect(byTime.winnerId).toBe(2)
+    expect(byTime.reason).toBe('time')
+
+    const draw = resolveChallengeDuel([
+      { id: 1, playerName: 'Lucas', isSelf: true, finished: true, correctCount: 9, durationMs: 42000 },
+      { id: 2, playerName: 'Maria', isSelf: false, finished: true, correctCount: 9, durationMs: 42000 },
+    ])
+    expect(draw.state).toBe('draw')
+    expect(draw.winnerId).toBeNull()
   })
 })
 describe('languages and country identity', () => {

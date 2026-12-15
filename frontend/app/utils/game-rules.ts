@@ -335,3 +335,56 @@ export function buildShareText(options: ShareCardOptions): string {
   if (options.url) lines.push('', options.url)
   return lines.join('\n')
 }
+
+export interface ChallengeDuelPlayer {
+  id: number
+  playerName: string
+  isSelf: boolean
+  finished: boolean
+  correctCount?: number
+  durationMs?: number
+}
+
+export interface ChallengeDuelOutcome {
+  state: 'pending' | 'self-won' | 'opponent-won' | 'draw'
+  winnerId: number | null
+  reason: 'score' | 'time' | null
+  self: ChallengeDuelPlayer | null
+  opponent: ChallengeDuelPlayer | null
+}
+
+/**
+ * Resolves a 1v1 challenge: most correct answers wins; ties are broken by fastest time.
+ */
+export function resolveChallengeDuel(participants: readonly ChallengeDuelPlayer[]): ChallengeDuelOutcome {
+  const self = participants.find(p => p.isSelf) ?? participants[0] ?? null
+  const opponent = participants.find(p => p !== self) ?? null
+  if (!self || !opponent || !self.finished || !opponent.finished) {
+    return { state: 'pending', winnerId: null, reason: null, self, opponent }
+  }
+  const selfScore = self.correctCount ?? 0
+  const oppScore = opponent.correctCount ?? 0
+  if (selfScore !== oppScore) {
+    const selfWon = selfScore > oppScore
+    return {
+      state: selfWon ? 'self-won' : 'opponent-won',
+      winnerId: selfWon ? self.id : opponent.id,
+      reason: 'score',
+      self,
+      opponent,
+    }
+  }
+  const selfTime = self.durationMs ?? Number.MAX_SAFE_INTEGER
+  const oppTime = opponent.durationMs ?? Number.MAX_SAFE_INTEGER
+  if (selfTime !== oppTime) {
+    const selfWon = selfTime < oppTime
+    return {
+      state: selfWon ? 'self-won' : 'opponent-won',
+      winnerId: selfWon ? self.id : opponent.id,
+      reason: 'time',
+      self,
+      opponent,
+    }
+  }
+  return { state: 'draw', winnerId: null, reason: null, self, opponent }
+}

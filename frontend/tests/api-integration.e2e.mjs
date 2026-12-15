@@ -72,14 +72,16 @@ test('sessions isolate credentials and project only game data; archives only loa
   // Cannot start room with 1 player or create challenge session before room starts.
   assert.equal((await fetch(base + `/api/game/challenges/${createdChallenge.code}/start?theme=geography`, { method: 'POST', headers: { cookie: hostChallengeCookie } })).status, 409)
   assert.equal((await fetch(sessionUrl + '?theme=geography', post({ modality: 'challenge', challenge_code: createdChallenge.code }, { cookie: hostChallengeCookie }))).status, 409)
-  // Second player joins room and starts the match.
+  // Second player joins room (3rd rejected for 1v1); only host can start the match.
   const guestJoinRes = await fetch(base + `/api/game/challenges/${createdChallenge.code}/join?theme=geography`, post({ playerName: 'Guest' }))
   assert.equal(guestJoinRes.status, 200)
   const guestChallengeCookie = guestJoinRes.headers.get('set-cookie')?.split(';')[0]
   const joinedChallenge = await guestJoinRes.json()
   assert.equal(joinedChallenge.participants.length, 2)
   assert.equal(joinedChallenge.board, undefined)
-  const startRes = await fetch(base + `/api/game/challenges/${createdChallenge.code}/start?theme=geography`, { method: 'POST', headers: { cookie: guestChallengeCookie } })
+  assert.equal((await fetch(base + `/api/game/challenges/${createdChallenge.code}/join?theme=geography`, post({ playerName: 'Third' }))).status, 409)
+  assert.equal((await fetch(base + `/api/game/challenges/${createdChallenge.code}/start?theme=geography`, { method: 'POST', headers: { cookie: guestChallengeCookie } })).status, 409)
+  const startRes = await fetch(base + `/api/game/challenges/${createdChallenge.code}/start?theme=geography`, { method: 'POST', headers: { cookie: hostChallengeCookie } })
   assert.equal(startRes.status, 200)
   const startedChallenge = await startRes.json()
   assert.equal(startedChallenge.status, 'started')

@@ -116,7 +116,7 @@ const server = createServer(async (req, res) => {
           existing.player_name = playerName
           return reply(200, formatChallenge(room, token, true))
         }
-        if (room.participants.length >= 8) return reply(409, { error: 'room full' })
+        if (room.participants.length >= 2) return reply(409, { error: 'room full' })
         const newToken = randomBytes(32).toString('hex')
         room.participants.push({
           id: room.participants.length + 1,
@@ -129,8 +129,10 @@ const server = createServer(async (req, res) => {
         return reply(200, formatChallenge(room, newToken, true))
       }
       if (action === 'start' && req.method === 'POST') {
-        if (!token || !room.participants.some(p => p.token === token)) return reply(409, { error: 'not member' })
+        const caller = token ? room.participants.find(p => p.token === token) : null
+        if (!caller) return reply(409, { error: 'not member' })
         if (room.status === 'waiting') {
+          if (!caller.is_host) return reply(409, { error: 'host only' })
           if (room.participants.length < 2) return reply(409, { error: 'needs players' })
           room.status = 'started'
           room.started_at = new Date().toISOString()
