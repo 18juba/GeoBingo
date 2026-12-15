@@ -12,10 +12,28 @@ const dates = ref<string[]>([])
 const selectedDate = ref('')
 const loading = ref(true)
 const error = ref(false)
+const listEl = ref<HTMLElement>()
 let request: AbortController | undefined
-const boards = computed(() => dates.value.filter(date =>
-  normalizeCountry([date, formatDay(date), t(themeLabels[theme.value])].join(' ')).includes(normalizeCountry(query.value.trim()))))
+
+const showTheme = computed(() => visibleGameThemes.length > 1)
+const hasMultipleYears = computed(() => new Set(dates.value.map(d => d.slice(0, 4))).size > 1)
+const boards = computed(() => {
+  const term = normalizeCountry(query.value.trim())
+  if (!term) return dates.value
+  return dates.value.filter(date => {
+    const [year = '', month = '', day = ''] = date.split('-')
+    const searchable = [
+      date,
+      `${day}/${month}`,
+      `${day}/${month}/${year}`,
+      formatDay(date, true),
+      t(themeLabels[theme.value]),
+    ].join(' ')
+    return normalizeCountry(searchable).includes(term)
+  })
+})
 const visibleDate = computed(() => boards.value.includes(selectedDate.value) ? selectedDate.value : boards.value[0])
+
 async function loadDates() {
   request?.abort()
   const controller = new AbortController()
@@ -27,9 +45,37 @@ async function loadDates() {
   try {
     const result = await api.dates(theme.value, controller.signal)
     if (!controller.signal.aborted) dates.value = result.dates
-  } catch { if (!controller.signal.aborted) error.value = true }
-  finally { if (!controller.signal.aborted) loading.value = false }
+  } catch {
+    if (!controller.signal.aborted) error.value = true
+  } finally {
+    if (!controller.signal.aborted) loading.value = false
+  }
 }
+
+function pickDate(date: string) {
+  selectedDate.value = date
+  query.value = ''
+  void nextTick(() => {
+    const active = listEl.value?.querySelector<HTMLButtonElement>('button[aria-current="true"]')
+    active?.scrollIntoView({ block: 'nearest' })
+  })
+}
+
+function onListKeydown(event: KeyboardEvent, index: number) {
+  let next = index
+  if (event.key === 'ArrowDown') next = Math.min(boards.value.length - 1, index + 1)
+  else if (event.key === 'ArrowUp') next = Math.max(0, index - 1)
+  else if (event.key === 'Home') next = 0
+  else if (event.key === 'End') next = boards.value.length - 1
+  else return
+  event.preventDefault()
+  const date = boards.value[next]
+  if (!date) return
+  selectedDate.value = date
+  const buttons = listEl.value?.querySelectorAll<HTMLButtonElement>('button')
+  buttons?.[next]?.focus()
+}
+
 watch(theme, loadDates)
 onMounted(loadDates)
 onBeforeUnmount(() => request?.abort())
@@ -40,27 +86,70 @@ onBeforeUnmount(() => request?.abort())
     <WorldBackLink chevron />
     <WorldSplit>
       <template #menu>
-        <h1 class="mb-5 text-[60px] leading-[1.05] max-[900px]:text-[48px] max-[480px]:text-[42px] short-desktop:mb-3 short-desktop:text-[clamp(40px,8svh,58px)]">{{ t('Pesquisar cartelas') }}</h1>
+        <h1 class="mb-4 text-[clamp(40px,5.2vw,58px)] leading-[1.05] font-normal short-desktop:mb-3 short-desktop:text-[clamp(38px,7.5svh,54px)]">{{ t('Pesquisar cartelas') }}</h1>
         <ThemeButtons v-model="theme" />
-        <label class="mt-[34px] flex items-center gap-4 rounded-[7px] bg-[#212337] px-[18px] py-3 text-[#7fc2cd] short-desktop:mt-4"><UIcon name="i-lucide-search" aria-hidden="true"/><input v-model="query" class="min-w-0 w-full bg-transparent text-[29px] [line-height:normal] text-white placeholder:text-[#bcbcca]" :placeholder="t(visibleGameThemes.length > 1 ? 'Tema ou data' : 'Data')" :aria-label="t('Pesquisar cartelas')"></label>
+        <DatePicker
+          :model-value="visibleDate || ''"
+          v-model:query="query"
+          :available-dates="dates"
+          :placeholder="t(showTheme ? 'Tema ou data' : 'Data')"
+          :aria-label="t('Pesquisar cartelas')"
+          :disabled="loading"
+          @update:model-value="selectedDate = $event"
+          @select="pickDate"
+        />
+
         <WorldNotice v-if="loading" role="status">{{ t('Carregando cartelas…') }}</WorldNotice>
-        <div v-else-if="error"><WorldNotice role="alert">{{ t('Não foi possível carregar as datas. Tente novamente.') }}</WorldNotice><GameAction variant="secondary" type="button" @click="loadDates">{{ t('Tentar novamente') }}</GameAction></div>
-        <ul v-else class="archive-list mt-6 max-h-[260px] overflow-auto short-desktop:mt-2.5 short-desktop:max-h-[clamp(115px,29svh,232px)]">
-          <li v-for="date in boards" :key="date"><button type="button" class="flex min-h-[60px] w-full cursor-pointer items-center gap-4 rounded-md px-4 py-2 text-left aria-pressed:bg-[linear-gradient(90deg,#10111d,#24253b)] short-desktop:min-h-12" :aria-pressed="visibleDate===date" @click="selectedDate = date"><span class="max-w-[130px] text-[22px] text-[#7fc2cd]">{{ formatDay(date) }}</span><strong class="text-[30px] font-normal">{{ t(themeLabels[theme]) }}</strong><span aria-hidden="true" class="ml-auto">{{ visibleDate===date?'▸':'' }}</span></button></li>
+        <div v-else-if="error">
+          <WorldNotice role="alert">{{ t('Não foi possível carregar as datas. Tente novamente.') }}</WorldNotice>
+          <GameAction variant="secondary" type="button" class="mt-3" @click="loadDates">{{ t('Tentar novamente') }}</GameAction>
+        </div>
+        <ul v-else-if="boards.length" ref="listEl" class="archive-list mt-5 max-h-[260px] overflow-auto pr-1 short-desktop:mt-3 short-desktop:max-h-[clamp(115px,29svh,232px)]">
+          <li v-for="(date, index) in boards" :key="date">
+            <button
+              type="button"
+              class="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg border border-transparent px-4 py-2 text-left hover:bg-[#ffffff0b] aria-[current=true]:border-[var(--color-accent)] aria-[current=true]:bg-[linear-gradient(90deg,#151b2b,#222c3f)] motion-safe:transition-[background-color,border-color] motion-safe:duration-150 short-desktop:min-h-12"
+              :aria-current="visibleDate === date ? 'true' : undefined"
+              @click="selectedDate = date"
+              @keydown="onListKeydown($event, index)"
+            >
+              <strong v-if="!showTheme" class="text-[26px] font-normal text-white">{{ formatDay(date, hasMultipleYears) }}</strong>
+              <template v-else>
+                <span class="max-w-[140px] text-[21px] text-[var(--color-accent)]">{{ formatDay(date, hasMultipleYears) }}</span>
+                <strong class="text-[26px] font-normal text-white">{{ t(themeLabels[theme]) }}</strong>
+              </template>
+              <span aria-hidden="true" class="ml-auto text-[var(--color-accent)]">{{ visibleDate === date ? '▸' : '' }}</span>
+            </button>
+          </li>
         </ul>
         <WorldNotice v-if="!loading && !error && !boards.length" role="status">{{ t('Nenhuma cartela encontrada.') }}</WorldNotice>
-        <WorldNotice>{{ t('Cartelas disponíveis no servidor') }}</WorldNotice>
       </template>
-      <section class="archive-card min-w-0 rounded-[2px] border-[3px] border-[#494c64] bg-[linear-gradient(115deg,#23253d,#191a2c)] pt-7 px-[34px] pb-6 shadow-[8px_9px_0_#080911] max-[900px]:p-6 max-[480px]:px-3 max-[480px]:py-[18px]"
+
+      <section
+        class="archive-card min-w-0 rounded-xl border-2 border-[var(--color-border-panel)] bg-[linear-gradient(115deg,#202237,#16172a)] p-8 shadow-[0_18px_50px_#0005] max-[900px]:p-6 max-[480px]:px-4 max-[480px]:py-5"
         :aria-label="visibleDate ? t('Cartela selecionada') : undefined"
-        :class="!visibleDate && 'flex min-h-[420px] flex-col items-center justify-center gap-5 text-center text-[#bcbcca] short-desktop:min-h-[clamp(220px,48svh,380px)]'">
+        :class="!visibleDate && 'flex min-h-[340px] flex-col items-center justify-center gap-4 text-center text-[var(--color-ink-muted)] short-desktop:min-h-[clamp(220px,46svh,340px)]'"
+      >
         <template v-if="visibleDate">
-          <header class="relative mb-[26px] pr-[85px]"><p class="text-[22px] tracking-[1px] text-[#7fc2cd] max-[480px]:text-[18px]">{{ t('Cartela') }} · {{ formatDay(visibleDate, true) }}</p><h2 class="text-[54px] leading-[1.1] max-[480px]:text-[40px]">{{ t(themeLabels[theme]) }}</h2><PixelGlobe alt="" width="100" height="100" class="absolute right-0 top-0 size-[82px] max-[480px]:size-16" /></header>
-          <GameAction variant="secondary" class="mt-5" :to="{path:'/game',query:{date:visibleDate,theme,session:'new'}}">{{ t('Jogar esta cartela') }}</GameAction>
+          <header class="relative mb-6 pr-[88px]">
+            <p class="text-[22px] text-[var(--color-accent)] max-[480px]:text-[18px]">
+              {{ t(showTheme ? 'Cartela' : themeLabels[theme]) }}
+            </p>
+            <h2 class="text-[clamp(36px,4.5vw,52px)] leading-[1.08] font-normal">
+              {{ showTheme ? t(themeLabels[theme]) : formatDay(visibleDate, true) }}
+            </h2>
+            <p v-if="showTheme" class="mt-1 text-[22px] text-[var(--color-ink-muted)]">{{ formatDay(visibleDate, true) }}</p>
+            <PixelGlobe alt="" width="100" height="100" class="absolute top-0 right-0 size-[76px] max-[480px]:size-14" />
+          </header>
+          <GameAction variant="dialog-primary" :to="{ path: '/game', query: { date: visibleDate, theme, session: 'new' } }">
+            {{ t('Jogar esta cartela') }}
+          </GameAction>
         </template>
         <template v-else>
-          <PixelGlobe alt="" width="140" height="140" />
-          <p>{{ t(loading ? 'Carregando cartelas…' : 'Escolha uma cartela para jogar.') }}</p>
+          <PixelGlobe alt="" width="120" height="120" class="size-[120px] opacity-80" />
+          <p class="font-[var(--font-body)] text-[16px]">
+            {{ t(loading ? 'Carregando cartelas…' : boards.length === 0 && !error ? 'Nenhuma cartela encontrada.' : 'Escolha uma cartela para jogar.') }}
+          </p>
         </template>
       </section>
     </WorldSplit>
