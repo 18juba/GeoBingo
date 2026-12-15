@@ -1,10 +1,9 @@
-import { gameAPI, gameHandler, jsonGameBody, requestTheme } from '../../../../utils/game-api'
+import { gameAPI, gameHandler, jsonGameBody } from '../../../../utils/game-api'
 import { challengeParticipantHeaders, saveChallengeParticipant } from '../../../../utils/game-session'
 import { enforceRateLimit } from '../../../../utils/rate-limit'
 import { isChallengeCode, normalizePlayerName, publicChallenge, record } from '../../../../../shared/game-contract'
 
 export default gameHandler(async event => {
-  const theme = requestTheme(event)
   enforceRateLimit(event, 'challenge-join', 30, 60_000)
   const rawCode = getRouterParam(event, 'code')
   const code = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : ''
@@ -19,13 +18,13 @@ export default gameHandler(async event => {
 
   const data = await gameAPI(
     event,
-    `/themes/${theme}/challenges/${code}/join`,
+    `/challenges/${code}/join`,
     { player_name: playerName },
-    challengeParticipantHeaders(event, theme),
+    challengeParticipantHeaders(event),
   )
-  saveChallengeParticipant(event, theme, data)
+  saveChallengeParticipant(event, data)
   try {
-    return publicChallenge(data, theme)
+    return publicChallenge(data)
   } catch {
     throw createError({ statusCode: 502 })
   }

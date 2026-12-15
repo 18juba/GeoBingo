@@ -33,22 +33,22 @@ export const validAnswer = (value: unknown, theme: GameTheme): value is string =
   typeof value === 'string' && (theme === 'geography' ? /^[A-Z]{3}$/ : /^(?=.{1,60}$)[a-z0-9]+(?:-[a-z0-9]+)*$/).test(value)
 
 const cookieName = (theme: GameTheme) => `geobingo-session-${theme}`
-const challengeCookieName = (theme: GameTheme) => `geobingo-challenge-${theme}`
+const CHALLENGE_COOKIE_NAME = 'geobingo-challenge'
 export const matchForToken = (token: string) => createHash('sha256').update(token).digest('hex')
 
-export function challengeParticipantToken(event: H3Event, theme: GameTheme): string | undefined {
-  const token = getCookie(event, challengeCookieName(theme))
+export function challengeParticipantToken(event: H3Event): string | undefined {
+  const token = getCookie(event, CHALLENGE_COOKIE_NAME)
   return validToken(token) ? token : undefined
 }
 
-export function challengeParticipantHeaders(event: H3Event, theme: GameTheme): Record<string, string> | undefined {
-  const token = challengeParticipantToken(event, theme)
+export function challengeParticipantHeaders(event: H3Event): Record<string, string> | undefined {
+  const token = challengeParticipantToken(event)
   return token ? { 'x-challenge-participant': token } : undefined
 }
 
-export function saveChallengeParticipant(event: H3Event, theme: GameTheme, data: unknown) {
+export function saveChallengeParticipant(event: H3Event, data: unknown) {
   if (record(data) && validToken(data.participant_token)) {
-    setCookie(event, challengeCookieName(theme), data.participant_token, {
+    setCookie(event, CHALLENGE_COOKIE_NAME, data.participant_token, {
       httpOnly: true, sameSite: 'strict', secure: isSecureRequest(event), path: '/api/game', maxAge: 86400,
     })
   }

@@ -110,18 +110,25 @@ async function enter(resume = false) {
         const created = await api.createChallenge(theme.value, difficulty.value, storedName || undefined)
         code = created.code
         if (import.meta.client) {
-          const shareUrl = `${window.location.origin}/game?theme=${encodeURIComponent(theme.value)}&challenge=${encodeURIComponent(code)}`
+          const shareUrl = `${window.location.origin}/game?d=${encodeURIComponent(code)}`
           void navigator.clipboard?.writeText(shareUrl).catch(() => {})
         }
       }
       open.value = false
       await navigateTo({
         path: '/game',
-        query: { theme: theme.value, modality: 'challenge', challenge: code },
+        query: { d: code },
       })
       return
     }
     open.value = false
+    if (targetModality === 'challenge' && resume && resumeChallengeCode.value) {
+      await navigateTo({
+        path: '/game',
+        query: { d: resumeChallengeCode.value, session: 'resume' },
+      })
+      return
+    }
     await navigateTo({
       path: '/game',
       query: {
@@ -129,7 +136,6 @@ async function enter(resume = false) {
         session: resume ? 'resume' : 'new',
         modality: targetModality,
         ...(targetModality === 'practice' && !resume ? { difficulty: difficulty.value } : {}),
-        ...(targetModality === 'challenge' && resume && resumeChallengeCode.value ? { challenge: resumeChallengeCode.value } : {}),
       },
     })
   } catch {

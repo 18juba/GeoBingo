@@ -25,7 +25,7 @@ export default gameHandler(async event => {
     difficulty,
     ...(playerName ? { player_name: playerName } : {}),
   })
-  saveChallengeParticipant(event, theme, data)
+  saveChallengeParticipant(event, data)
   try {
     return publicChallenge(data, theme)
   } catch {

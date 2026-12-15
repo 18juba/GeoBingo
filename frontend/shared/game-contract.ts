@@ -1,5 +1,5 @@
 import type { GameDifficulty, GameTheme } from './game-themes'
-import { isGameDifficulty } from './game-themes'
+import { isGameDifficulty, isGameTheme } from './game-themes'
 
 export type GameModality = 'daily' | 'practice' | 'challenge'
 export type ChallengeStatus = 'waiting' | 'started'
@@ -96,8 +96,9 @@ export function publicFacts(value: unknown, theme: GameTheme, locale: FactLocale
 const validEntityID = (value: unknown, theme: GameTheme): value is string =>
   typeof value === 'string' && (theme === 'geography' ? /^[A-Z]{3}$/ : /^(?=.{1,60}$)[a-z0-9]+(?:-[a-z0-9]+)*$/).test(value)
 
-export function publicChallenge(value: unknown, theme: GameTheme): ChallengeBoard {
-  if (!record(value) || !isChallengeCode(value.code) || value.theme !== theme
+export function publicChallenge(value: unknown, expectedTheme?: GameTheme): ChallengeBoard {
+  if (!record(value) || !isChallengeCode(value.code) || !isGameTheme(value.theme)
+    || (expectedTheme !== undefined && value.theme !== expectedTheme)
     || !isGameDifficulty(value.difficulty)
     || (value.status !== 'waiting' && value.status !== 'started')
     || typeof value.joined !== 'boolean'
@@ -105,6 +106,7 @@ export function publicChallenge(value: unknown, theme: GameTheme): ChallengeBoar
     || typeof value.expires_at !== 'string' || !value.expires_at.trim()) {
     throw new Error('Invalid challenge payload')
   }
+  const theme = value.theme
   const participants: ChallengeParticipant[] = value.participants.map(entry => {
     if (!record(entry)
       || typeof entry.id !== 'number' || !Number.isSafeInteger(entry.id) || entry.id <= 0

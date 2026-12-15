@@ -21,7 +21,7 @@ export default gameHandler(async event => {
       event,
       theme,
       { modality: 'challenge', challenge_code: code },
-      challengeParticipantHeaders(event, theme),
+      challengeParticipantHeaders(event),
     )
   }
   if (value.modality !== 'daily' || value.difficulty !== undefined || value.challenge_code !== undefined

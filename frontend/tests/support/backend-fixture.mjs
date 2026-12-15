@@ -31,6 +31,71 @@ const server = createServer(async (req, res) => {
   const body = raw ? JSON.parse(raw) : null
   calls.push({ path, method: req.method, body, cookie: req.headers.cookie, authorization: req.headers.authorization })
   if (path === '/health/live') return reply(200, { status: 'alive', private: 'fixture-only-internal' })
+  const formatChallenge = (room, token, includeToken = false) => ({
+    code: room.code,
+    theme: room.theme,
+    difficulty: room.difficulty,
+    status: room.status,
+    ...(room.started_at ? { started_at: room.started_at } : {}),
+    ...(room.status === 'started' ? { board: room.board } : {}),
+    participants: room.participants.map(p => ({
+      id: p.id,
+      player_name: p.player_name,
+      is_host: p.is_host,
+      is_self: Boolean(token && p.token === token),
+      joined_at: p.joined_at,
+      finished: p.finished,
+      ...(p.won !== undefined ? { won: p.won } : {}),
+      ...(p.correct_count !== undefined ? { correct_count: p.correct_count } : {}),
+      ...(p.duration_ms !== undefined ? { duration_ms: p.duration_ms } : {}),
+    })),
+    joined: Boolean(token && room.participants.some(p => p.token === token)),
+    ...(includeToken && token ? { participant_token: token } : {}),
+    expires_at: room.expires_at,
+  })
+  const handleChallengeAction = (expectedTheme, chalCode, action) => {
+    const room = challengeState.get(chalCode)
+    const token = String(req.headers['x-challenge-participant'] || '')
+    if (!room || (expectedTheme && room.theme !== expectedTheme)) return reply(404, { error: 'challenge not found' })
+    if (!action && req.method === 'GET') {
+      return reply(200, formatChallenge(room, token, false))
+    }
+    if (action === 'join' && req.method === 'POST') {
+      const playerName = typeof body?.player_name === 'string' ? body.player_name.trim() : ''
+      if (!playerName) return reply(400, { error: 'invalid name' })
+      const existing = room.participants.find(p => p.token === token)
+      if (existing) {
+        existing.player_name = playerName
+        return reply(200, formatChallenge(room, token, true))
+      }
+      if (room.participants.length >= 2) return reply(409, { error: 'room full' })
+      const newToken = randomBytes(32).toString('hex')
+      room.participants.push({
+        id: room.participants.length + 1,
+        token: newToken,
+        player_name: playerName,
+        is_host: room.participants.length === 0,
+        joined_at: new Date().toISOString(),
+        finished: false,
+      })
+      return reply(200, formatChallenge(room, newToken, true))
+    }
+    if (action === 'start' && req.method === 'POST') {
+      const caller = token ? room.participants.find(p => p.token === token) : null
+      if (!caller) return reply(409, { error: 'not member' })
+      if (room.status === 'waiting') {
+        if (!caller.is_host) return reply(409, { error: 'host only' })
+        if (room.participants.length < 2) return reply(409, { error: 'needs players' })
+        room.status = 'started'
+        room.started_at = new Date().toISOString()
+      }
+      return reply(200, formatChallenge(room, token, false))
+    }
+    return reply(404, { error: 'not found' })
+  }
+  const directChalMatch = /^\/challenges\/([A-Z0-9]{6,16})(?:\/(join|start))?$/.exec(path)
+  if (directChalMatch) return handleChallengeAction('', directChalMatch[1], directChalMatch[2])
+
   const [, , theme] = path.split('/')
   if (themes.includes(theme)) {
     if (req.method === 'GET' && path.endsWith('/dates')) return reply(200, { theme, dates: [today, '2000-01-01', '2999-01-01'] })
@@ -53,28 +118,6 @@ const server = createServer(async (req, res) => {
       }
       return reply(200, { theme, locale, facts })
     }
-    const formatChallenge = (room, token, includeToken = false) => ({
-      code: room.code,
-      theme: room.theme,
-      difficulty: room.difficulty,
-      status: room.status,
-      ...(room.started_at ? { started_at: room.started_at } : {}),
-      ...(room.status === 'started' ? { board: room.board } : {}),
-      participants: room.participants.map(p => ({
-        id: p.id,
-        player_name: p.player_name,
-        is_host: p.is_host,
-        is_self: Boolean(token && p.token === token),
-        joined_at: p.joined_at,
-        finished: p.finished,
-        ...(p.won !== undefined ? { won: p.won } : {}),
-        ...(p.correct_count !== undefined ? { correct_count: p.correct_count } : {}),
-        ...(p.duration_ms !== undefined ? { duration_ms: p.duration_ms } : {}),
-      })),
-      joined: Boolean(token && room.participants.some(p => p.token === token)),
-      ...(includeToken && token ? { participant_token: token } : {}),
-      expires_at: room.expires_at,
-    })
     if (req.method === 'POST' && path.endsWith('/challenges')) {
       const difficulty = body?.difficulty || 'any'
       const playerName = typeof body?.player_name === 'string' ? body.player_name.trim() : ''
@@ -96,56 +139,19 @@ const server = createServer(async (req, res) => {
         expires_at: new Date(Date.now() + 7 * 86400_000).toISOString(),
         board: { id: 0, theme, rows: isFootball ? footballRows : rows, columns: isFootball ? footballColumns : columns },
       }
-      challengeState.set(`${theme}:${code}`, room)
+      challengeState.set(code, room)
       return reply(201, formatChallenge(room, token, Boolean(token)))
     }
     const chalActionMatch = /\/challenges\/([A-Z0-9]{6,16})(?:\/(join|start))?$/.exec(path)
     if (chalActionMatch) {
-      const [, chalCode, action] = chalActionMatch
-      const room = challengeState.get(`${theme}:${chalCode}`)
-      const token = String(req.headers['x-challenge-participant'] || '')
-      if (!room) return reply(404, { error: 'challenge not found' })
-      if (!action && req.method === 'GET') {
-        return reply(200, formatChallenge(room, token, false))
-      }
-      if (action === 'join' && req.method === 'POST') {
-        const playerName = typeof body?.player_name === 'string' ? body.player_name.trim() : ''
-        if (!playerName) return reply(400, { error: 'invalid name' })
-        const existing = room.participants.find(p => p.token === token)
-        if (existing) {
-          existing.player_name = playerName
-          return reply(200, formatChallenge(room, token, true))
-        }
-        if (room.participants.length >= 2) return reply(409, { error: 'room full' })
-        const newToken = randomBytes(32).toString('hex')
-        room.participants.push({
-          id: room.participants.length + 1,
-          token: newToken,
-          player_name: playerName,
-          is_host: room.participants.length === 0,
-          joined_at: new Date().toISOString(),
-          finished: false,
-        })
-        return reply(200, formatChallenge(room, newToken, true))
-      }
-      if (action === 'start' && req.method === 'POST') {
-        const caller = token ? room.participants.find(p => p.token === token) : null
-        if (!caller) return reply(409, { error: 'not member' })
-        if (room.status === 'waiting') {
-          if (!caller.is_host) return reply(409, { error: 'host only' })
-          if (room.participants.length < 2) return reply(409, { error: 'needs players' })
-          room.status = 'started'
-          room.started_at = new Date().toISOString()
-        }
-        return reply(200, formatChallenge(room, token, false))
-      }
+      return handleChallengeAction(theme, chalActionMatch[1], chalActionMatch[2])
     }
     if (req.method === 'POST' && path.endsWith('/sessions')) {
       const modality = body?.modality === 'practice' ? 'practice' : body?.modality === 'challenge' ? 'challenge' : 'daily'
       const isChallenge = modality === 'challenge'
       const challengeCode = isChallenge ? String(body?.challenge_code || '').toUpperCase() : ''
-      const challengeRoom = isChallenge ? challengeState.get(`${theme}:${challengeCode}`) : null
-      if (isChallenge && !challengeRoom) return reply(404, { error: 'challenge not found' })
+      const challengeRoom = isChallenge ? challengeState.get(challengeCode) : null
+      if (isChallenge && (!challengeRoom || challengeRoom.theme !== theme)) return reply(404, { error: 'challenge not found' })
       if (isChallenge && challengeRoom.status !== 'started') return reply(409, { error: 'challenge waiting' })
       const date = body?.date ?? today
       if (config.noBoard || (modality === 'daily' && ![today, '2000-01-01'].includes(date))) return reply(404, { error: 'fixture-only-secret' })

@@ -8,16 +8,20 @@ import type { BoardAnswer } from '~/components/GameBoard.vue'
 import { isChallengeCode } from '#shared/game-contract'
 import type { ChallengeBoard, GameBoard, GameResult, GameSession, SessionReview } from '#shared/game-contract'
 import { isGameDifficulty, isGameTheme, themeLabels } from '#shared/game-themes'
+import type { GameTheme } from '#shared/game-themes'
 
 definePageMeta({
-  key: route => [
-    route.path,
-    String(route.query.theme || 'geography'),
-    String(route.query.modality || 'daily'),
-    String(route.query.difficulty || 'any'),
-    String(route.query.date || ''),
-    String(route.query.challenge || ''),
-  ].join('|'),
+  key: route => {
+    const code = String(route.query.d || route.query.c || route.query.challenge || '').trim().toUpperCase()
+    if (code) return `${route.path}|d|${code}`
+    return [
+      route.path,
+      String(route.query.theme || 'geography'),
+      String(route.query.modality || 'daily'),
+      String(route.query.difficulty || 'any'),
+      String(route.query.date || ''),
+    ].join('|')
+  },
 })
 
 const { t, locale, countryName, formatDay } = useI18n()
@@ -26,13 +30,14 @@ const api = useGameApi()
 const audio = useGameAudio()
 const passport = usePassport()
 const route = useRoute()
-const theme = isGameTheme(route.query.theme) ? route.query.theme : 'geography'
-const football = theme !== 'geography'
-const chooseAnswer = football ? 'Escolher clube' : 'Escolher país'
+const theme = ref<GameTheme>(isGameTheme(route.query.theme) ? route.query.theme : 'geography')
+const football = computed(() => theme.value !== 'geography')
+const chooseAnswer = computed(() => football.value ? 'Escolher clube' : 'Escolher país')
 const shouldResume = route.query.session === 'resume'
 const difficulty = isGameDifficulty(route.query.difficulty) ? route.query.difficulty : 'any'
 const requestedDate = typeof route.query.date === 'string' ? route.query.date : undefined
-const rawChallenge = typeof route.query.challenge === 'string' ? route.query.challenge.trim().toUpperCase() : ''
+const rawChallengeQuery = route.query.d ?? route.query.c ?? route.query.challenge
+const rawChallenge = typeof rawChallengeQuery === 'string' ? rawChallengeQuery.trim().toUpperCase() : ''
 const requestedChallenge = isChallengeCode(rawChallenge) ? rawChallenge : ''
 const isChallengeRoute = Boolean(requestedChallenge)
 const isPracticeRoute = route.query.modality === 'practice' && !requestedDate && !isChallengeRoute
@@ -73,13 +78,14 @@ type RawCountry = { id: string; code: string; name: string; flag: boolean; conti
 const rawCountries = shallowRef<RawCountry[]>([])
 let countryImagesLoaded = false
 const teams = shallowRef<BoardAnswer[]>([])
-const answerName = (answer: BoardAnswer) => football ? answer.name : countryName(answer.code, answer.name)
+let loadedTeamsTheme: GameTheme | null = null
+const answerName = (answer: BoardAnswer) => football.value ? answer.name : countryName(answer.code, answer.name)
 const rows = computed(() => board.value?.rows.map(category => translateCategoryLabel(category, t)) || [])
 const columns = computed(() => board.value?.columns.map(category => translateCategoryLabel(category, t)) || [])
 const rowKeys = computed(() => board.value?.rows.map(category => category.slug) || [])
 const columnKeys = computed(() => board.value?.columns.map(category => category.slug) || [])
 const countries = computed(() => {
-  const list = football
+  const list = football.value
     ? teams.value
     : rawCountries.value.map(p => ({ ...p, name: countryName(p.code, p.name), continent: t(p.continent), aliases: countryAliases(p) }))
   return [...list].sort((a, b) => a.name.localeCompare(b.name, locale.value))
@@ -119,7 +125,7 @@ const showChallengeLobby = computed(() =>
 const challengeShareUrl = computed(() => {
   const code = session.value?.challengeCode || challengeRoom.value?.code || requestedChallenge
   if (!code) return ''
-  const path = `/game?theme=${encodeURIComponent(theme)}&challenge=${encodeURIComponent(code)}`
+  const path = `/game?d=${encodeURIComponent(code)}`
   return import.meta.client ? `${window.location.origin}${path}` : path
 })
 const challengeDuel = computed(() => resolveChallengeDuel(challengeRoom.value?.participants || []))
@@ -145,7 +151,7 @@ const boardResults = computed<(boolean | null)[] | null>(() => {
   }
   return null
 })
-const boardReviewable = computed(() => phase.value === 'win' || phase.value === 'loss' || (isPracticeSession.value && !football))
+const boardReviewable = computed(() => phase.value === 'win' || phase.value === 'loss' || (isPracticeSession.value && !football.value))
 
 const currentRow = computed(() => Math.floor(current.value / 3))
 const currentCol = computed(() => current.value % 3)
@@ -196,11 +202,11 @@ const shareText = computed(() => {
   const origin = import.meta.client ? window.location.origin : ''
   const url = origin
     ? (modality === 'challenge' && activeCode
-        ? `${origin}/game?theme=${encodeURIComponent(theme)}&challenge=${encodeURIComponent(activeCode)}`
+        ? `${origin}/game?d=${encodeURIComponent(activeCode)}`
         : origin)
     : ''
   return buildShareText({
-    title: football ? `GeoBingo · ${t(themeLabels[theme])}` : 'GeoBingo',
+    title: football.value ? `GeoBingo · ${t(themeLabels[theme.value])}` : 'GeoBingo',
     subtitle,
     cells: results.value,
     timeText: time.value,
@@ -212,7 +218,7 @@ const shareText = computed(() => {
 })
 
 const passportVictoryNote = computed(() => {
-  if (football || newlyUnlockedCount.value <= 0) return ''
+  if (football.value || newlyUnlockedCount.value <= 0) return ''
   return t(
     newlyUnlockedCount.value === 1
       ? '+1 país novo carimbado no seu Passaporte.'
@@ -264,7 +270,7 @@ const assistantState = computed(() => {
         }
       }
     }
-    if (!football) {
+    if (!football.value) {
       return {
         showContent: true,
         label: '',
@@ -407,11 +413,15 @@ onBeforeRouteLeave(to => {
 })
 
 onBeforeRouteUpdate(to => {
-  const changed = to.query.date !== route.query.date
-    || String(to.query.theme || 'geography') !== String(route.query.theme || 'geography')
-    || String(to.query.modality || 'daily') !== String(route.query.modality || 'daily')
-    || String(to.query.difficulty || 'any') !== String(route.query.difficulty || 'any')
-    || String(to.query.challenge || '') !== String(route.query.challenge || '')
+  const nextCode = String(to.query.d || to.query.c || to.query.challenge || '').trim().toUpperCase()
+  const currCode = String(route.query.d || route.query.c || route.query.challenge || '').trim().toUpperCase()
+  const changed = nextCode !== currCode
+    || (!currCode && (
+      to.query.date !== route.query.date
+      || String(to.query.theme || 'geography') !== String(route.query.theme || 'geography')
+      || String(to.query.modality || 'daily') !== String(route.query.modality || 'daily')
+      || String(to.query.difficulty || 'any') !== String(route.query.difficulty || 'any')
+    ))
   if (changed && needsExitConfirm() && !allowLeave.value) {
     leaveTarget.value = to.fullPath
     exitOpen.value = true
@@ -455,14 +465,14 @@ function moveCell(index: number) {
 }
 
 async function showCellFact(entityId: string, rotate = false) {
-  if (football || !session.value) return
+  if (football.value || !session.value) return
   const match = session.value.match
   if (entityFacts.factsFor(match, entityId).length === 0) {
-    await entityFacts.loadFacts(theme, match, entityId)
+    await entityFacts.loadFacts(theme.value, match, entityId)
   }
   if (!alive || session.value?.match !== match) return
-  if (rotate) entityFacts.rotateFact(theme, match, entityId)
-  else entityFacts.ensureFact(theme, match, entityId)
+  if (rotate) entityFacts.rotateFact(theme.value, match, entityId)
+  else entityFacts.ensureFact(theme.value, match, entityId)
 }
 
 function openCell(index: number) {
@@ -472,14 +482,14 @@ function openCell(index: number) {
     const sameCell = reviewCell.value === index
     reviewCell.value = index
     const answer = cells.value[index]
-    if (results.value?.[index] === true && answer && !football) {
+    if (results.value?.[index] === true && answer && !football.value) {
       void showCellFact(answer.id, sameCell)
     }
     return
   }
   const lockedId = session.value?.matrix.flat()[index]
   if (lockedId) {
-    if (isPracticeSession.value && !football) {
+    if (isPracticeSession.value && !football.value) {
       const rotate = assistantMode.value === 'fact' && factEntityId.value === lockedId
       hint.value = false
       feedback.value = ''
@@ -529,7 +539,7 @@ function choose(answer: BoardAnswer) {
 async function loadSessionReview(targetSession: GameSession) {
   if (!targetSession.finished) return
   try {
-    const reviewData = await api.review(theme, targetSession.match)
+    const reviewData = await api.review(theme.value, targetSession.match)
     if (alive && session.value?.match === targetSession.match) {
       sessionReview.value = reviewData
     }
@@ -553,9 +563,8 @@ async function copyShareResult() {
 }
 
 async function copyChallengeLink() {
-  const code = session.value?.challengeCode || requestedChallenge
-  if (!code || !import.meta.client) return
-  const link = `${window.location.origin}/game?theme=${encodeURIComponent(theme)}&challenge=${encodeURIComponent(code)}`
+  const link = challengeShareUrl.value
+  if (!link || !import.meta.client) return
   try {
     await navigator.clipboard.writeText(link)
     copiedChallenge.value = true
@@ -569,13 +578,13 @@ async function copyChallengeLink() {
 }
 
 async function loadSessionFacts(targetSession: GameSession, pickVictory = false) {
-  if (football) return
-  const bucket = await entityFacts.loadFacts(theme, targetSession.match)
+  if (football.value) return
+  const bucket = await entityFacts.loadFacts(theme.value, targetSession.match)
   if (!alive || session.value?.match !== targetSession.match) return
   if (pickVictory && targetSession.won) {
     const firstId = targetSession.matrix.flat().find(id => id && (bucket[id]?.length ?? 0) > 0)
     if (firstId) {
-      const fact = entityFacts.rotateFact(theme, targetSession.match, firstId)
+      const fact = entityFacts.rotateFact(theme.value, targetSession.match, firstId)
       if (fact) victoryCuriosity.value = fact.text
     }
   }
@@ -594,14 +603,14 @@ async function submitPracticeGuess(answer: BoardAnswer) {
   hint.value = false
   practiceError.value = ''
   try {
-    const res = await api.guess(theme, session.value.match, { row, column, answer_id: answer.id })
+    const res = await api.guess(theme.value, session.value.match, { row, column, answer_id: answer.id })
     if (!alive) return
     session.value = res.session
     if (res.correct) {
       cells.value[cellIndex] = answer
       factEntityId.value = answer.id
       assistantMode.value = 'fact'
-      if (!football) {
+      if (!football.value) {
         const unlocked = passport.recordDiscovery([answer.id])
         newlyUnlockedCount.value += unlocked.length
       }
@@ -619,10 +628,10 @@ async function submitPracticeGuess(answer: BoardAnswer) {
         return
       }
       audio.play('correct')
-      if (!football) {
-        void entityFacts.loadFacts(theme, res.session.match, answer.id).then(() => {
+      if (!football.value) {
+        void entityFacts.loadFacts(theme.value, res.session.match, answer.id).then(() => {
           if (alive && session.value?.match === res.session.match && factEntityId.value === answer.id) {
-            entityFacts.rotateFact(theme, res.session.match, answer.id)
+            entityFacts.rotateFact(theme.value, res.session.match, answer.id)
           }
         })
       }
@@ -706,13 +715,13 @@ function onAssistantAction() {
     }
     const answer = idx !== null ? cells.value[idx] : null
     if (answer && session.value) {
-      entityFacts.rotateFact(theme, session.value.match, answer.id)
+      entityFacts.rotateFact(theme.value, session.value.match, answer.id)
       audio.play('fact')
     }
     return
   }
   if (assistantMode.value === 'fact' && factEntityId.value && session.value) {
-    entityFacts.rotateFact(theme, session.value.match, factEntityId.value)
+    entityFacts.rotateFact(theme.value, session.value.match, factEntityId.value)
     audio.play('fact')
     return
   }
@@ -720,35 +729,38 @@ function onAssistantAction() {
 }
 
 watch(locale, () => {
-  if (!session.value || football) return
+  if (!session.value || football.value) return
   if (phase.value === 'win' || phase.value === 'loss') {
     void loadSessionFacts(session.value, won.value)
   } else if (isPracticeSession.value && factEntityId.value) {
-    void entityFacts.loadFacts(theme, session.value.match, factEntityId.value).then(() => {
+    void entityFacts.loadFacts(theme.value, session.value.match, factEntityId.value).then(() => {
       if (alive && session.value && factEntityId.value) {
-        entityFacts.rotateFact(theme, session.value.match, factEntityId.value)
+        entityFacts.rotateFact(theme.value, session.value.match, factEntityId.value)
       }
     })
   }
 })
 
 function preloadCatalog() {
-  if (football && teams.value.length) return Promise.resolve()
-  if (!football && rawCountries.value.length && countryImagesLoaded) return Promise.resolve()
+  const activeTheme = theme.value
+  const isFootball = activeTheme !== 'geography'
+  if (isFootball && teams.value.length && loadedTeamsTheme === activeTheme) return Promise.resolve()
+  if (!isFootball && rawCountries.value.length && countryImagesLoaded) return Promise.resolve()
   if (catalogPromise) return catalogPromise
   catalogRequest?.abort()
   const controller = new AbortController()
   catalogRequest = controller
   catalogPromise = (async () => {
     try {
-      if (football && !teams.value.length) {
-        const { entities } = await api.entities(theme, controller.signal)
+      if (isFootball && (!teams.value.length || loadedTeamsTheme !== activeTheme)) {
+        const { entities } = await api.entities(activeTheme, controller.signal)
         if (controller.signal.aborted) return
         teams.value = entities.map(entity => ({ ...entity, code: entity.id, flag: false, continent: '' }))
-      } else if (!football && (!rawCountries.value.length || !countryImagesLoaded)) {
+        loadedTeamsTheme = activeTheme
+      } else if (!isFootball && (!rawCountries.value.length || !countryImagesLoaded)) {
         const [mod, entitiesResult] = await Promise.all([
           rawCountries.value.length ? Promise.resolve(null) : import('~/utils/board-countries.json'),
-          api.entities(theme, controller.signal)
+          api.entities(activeTheme, controller.signal)
             .then(result => result.entities)
             .catch(() => null),
         ])
@@ -777,7 +789,10 @@ function stopChallengePolling() {
   }
 }
 
-function syncNameFromChallenge(room: ChallengeBoard) {
+function syncFromChallenge(room: ChallengeBoard) {
+  if (room.theme !== theme.value) {
+    theme.value = room.theme
+  }
   const self = room.participants.find(p => p.isSelf)
   if (self?.playerName) {
     name.value = self.playerName
@@ -791,10 +806,10 @@ async function pollChallengeTick(mode: 'lobby' | 'scoreboard') {
   if (typeof document !== 'undefined' && document.hidden) return
   challengePollInFlight = true
   try {
-    const updated = await api.challenge(theme, requestedChallenge)
+    const updated = await api.challenge(requestedChallenge)
     if (!alive) return
     challengeRoom.value = updated
-    syncNameFromChallenge(updated)
+    syncFromChallenge(updated)
     if (mode === 'lobby') {
       if (updated.status === 'started') {
         stopChallengePolling()
@@ -841,10 +856,11 @@ async function initChallengeRoute() {
   const controller = new AbortController()
   challengeRequest = controller
   try {
-    const room = await api.challenge(theme, requestedChallenge, controller.signal)
+    const room = await api.challenge(requestedChallenge, controller.signal)
     if (!alive || controller.signal.aborted) return
     challengeRoom.value = room
-    syncNameFromChallenge(room)
+    syncFromChallenge(room)
+    void preloadCatalog().catch(() => {})
     if (room.status === 'waiting') {
       loading.value = false
       startChallengePolling('lobby')
@@ -879,10 +895,10 @@ async function handleJoinChallenge(playerName: string) {
   try {
     writeStoredName(playerName)
     name.value = playerName
-    const updated = await api.joinChallenge(theme, requestedChallenge, playerName)
+    const updated = await api.joinChallenge(requestedChallenge, playerName)
     if (!alive) return
     challengeRoom.value = updated
-    syncNameFromChallenge(updated)
+    syncFromChallenge(updated)
     if (updated.status === 'started') {
       stopChallengePolling()
       void loadBoard(true)
@@ -908,10 +924,10 @@ async function handleStartChallenge() {
   challengeActionPending.value = true
   challengeActionError.value = ''
   try {
-    const updated = await api.startChallenge(theme, requestedChallenge)
+    const updated = await api.startChallenge(requestedChallenge)
     if (!alive) return
     challengeRoom.value = updated
-    syncNameFromChallenge(updated)
+    syncFromChallenge(updated)
     if (updated.status === 'started') {
       stopChallengePolling()
       void loadBoard(true)
@@ -931,9 +947,10 @@ async function handleStartChallenge() {
 async function refreshChallengeScoreboard() {
   if (!requestedChallenge) return
   try {
-    const updated = await api.challenge(theme, requestedChallenge)
+    const updated = await api.challenge(requestedChallenge)
     if (!alive) return
     challengeRoom.value = updated
+    syncFromChallenge(updated)
     if (updated.participants.length < 2 || updated.participants.some(p => !p.finished)) {
       startChallengePolling('scoreboard')
     } else {
@@ -956,9 +973,9 @@ async function loadBoard(forceNew = false) {
     await preloadCatalog()
     if (controller.signal.aborted) return
     const data = shouldResume && !forceNew
-      ? await api.session(theme, controller.signal)
+      ? await api.session(theme.value, controller.signal)
       : await api.startSession(
-          theme,
+          theme.value,
           isChallengeRoute
             ? { modality: 'challenge', challenge_code: requestedChallenge }
             : isPracticeRoute
@@ -1003,16 +1020,22 @@ async function loadBoard(forceNew = false) {
       if (data.modality === 'challenge') {
         void refreshChallengeScoreboard()
       }
-    } else if (data.modality === 'practice' && !football && used.size > 0) {
-      void entityFacts.loadFacts(theme, data.match)
+    } else if (data.modality === 'practice' && !football.value && used.size > 0) {
+      void entityFacts.loadFacts(theme.value, data.match)
     }
-    if (route.query.session !== 'resume' || route.query.modality !== data.modality || (data.challengeCode && route.query.challenge !== data.challengeCode)) {
+    if (data.modality === 'challenge' && data.challengeCode) {
+      if (route.query.session !== 'resume' || route.query.d !== data.challengeCode || route.query.challenge !== undefined || route.query.theme !== undefined || route.query.modality !== undefined) {
+        await navigateTo({
+          path: '/game',
+          query: { d: data.challengeCode, session: 'resume' },
+        }, { replace: true })
+      }
+    } else if (route.query.session !== 'resume' || route.query.modality !== data.modality) {
       await navigateTo({
         path: '/game',
         query: {
           ...route.query,
           modality: data.modality,
-          ...(data.challengeCode ? { challenge: data.challengeCode } : {}),
           session: 'resume',
         },
       }, { replace: true })
@@ -1055,7 +1078,7 @@ async function publishRanking(customName?: string) {
   writeStoredName(name.value)
   rankingStatus.value = 'publishing'
   try {
-    await api.publishResult(theme, session.value.match, name.value)
+    await api.publishResult(theme.value, session.value.match, name.value)
     if (alive) rankingStatus.value = 'published'
   } catch {
     if (alive) rankingStatus.value = 'error'
@@ -1077,7 +1100,7 @@ async function submit() {
   request = new AbortController()
   let validation: GameResult & { durationMs: number; session: GameSession }
   try {
-    validation = await api.submitSession(theme, session.value.match, matrix, request.signal)
+    validation = await api.submitSession(theme.value, session.value.match, matrix, request.signal)
   } catch (error) {
     if (alive) {
       const status = (error as { statusCode?: number }).statusCode
@@ -1100,7 +1123,7 @@ async function submit() {
   won.value = validation.won
   submitting.value = false
   stopTimer(validation.durationMs)
-  if (!football) {
+  if (!football.value) {
     const correctIds = cells.value
       .filter((answer, index): answer is BoardAnswer => Boolean(answer) && validation.cells[index] === true)
       .map(answer => answer.id)
@@ -1150,15 +1173,15 @@ async function retry() {
     stopChallengePolling()
     try {
       const playerName = (name.value || readStoredName()).trim()
-      const created = await api.createChallenge(theme, challengeRoom.value?.difficulty || 'any', playerName || undefined)
+      const created = await api.createChallenge(theme.value, challengeRoom.value?.difficulty || 'any', playerName || undefined)
       if (!alive) return
       if (import.meta.client) {
-        const shareUrl = `${window.location.origin}/game?theme=${encodeURIComponent(theme)}&challenge=${encodeURIComponent(created.code)}`
+        const shareUrl = `${window.location.origin}/game?d=${encodeURIComponent(created.code)}`
         void navigator.clipboard?.writeText(shareUrl).catch(() => {})
       }
       await navigateTo({
         path: '/game',
-        query: { theme, modality: 'challenge', challenge: created.code },
+        query: { d: created.code },
       })
     } catch {
       if (alive) submitError.value = 'Não foi possível criar o desafio agora.'
@@ -1211,9 +1234,12 @@ function onGlobalKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
-  void preloadCatalog().catch(() => {})
-  if (isChallengeRoute) void initChallengeRoute()
-  else void loadBoard()
+  if (isChallengeRoute) {
+    void initChallengeRoute()
+  } else {
+    void preloadCatalog().catch(() => {})
+    void loadBoard()
+  }
   document.addEventListener('visibilitychange', onChallengeVisibilityChange)
   window.addEventListener('keydown', onGlobalKeydown)
   motion = gsap.matchMedia()

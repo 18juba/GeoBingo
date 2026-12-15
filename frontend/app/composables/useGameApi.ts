@@ -25,21 +25,19 @@ export function useGameApi() {
       retry: 0,
       timeout: 10000,
     })
-  const challenge = (theme: GameTheme, code: string, signal?: AbortSignal) =>
-    $fetch<ChallengeBoard>(`/api/game/challenges/${encodeURIComponent(code)}`, { query: { theme }, signal, retry: 0, timeout: 10000 })
-  const joinChallenge = (theme: GameTheme, code: string, playerName: string, signal?: AbortSignal) =>
+  const challenge = (code: string, signal?: AbortSignal) =>
+    $fetch<ChallengeBoard>(`/api/game/challenges/${encodeURIComponent(code)}`, { signal, retry: 0, timeout: 10000 })
+  const joinChallenge = (code: string, playerName: string, signal?: AbortSignal) =>
     $fetch<ChallengeBoard>(`/api/game/challenges/${encodeURIComponent(code)}/join`, {
       method: 'POST',
-      query: { theme },
       body: { playerName },
       signal,
       retry: 0,
       timeout: 10000,
     })
-  const startChallenge = (theme: GameTheme, code: string, signal?: AbortSignal) =>
+  const startChallenge = (code: string, signal?: AbortSignal) =>
     $fetch<ChallengeBoard>(`/api/game/challenges/${encodeURIComponent(code)}/start`, {
       method: 'POST',
-      query: { theme },
       signal,
       retry: 0,
       timeout: 10000,

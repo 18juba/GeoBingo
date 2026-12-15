@@ -109,7 +109,8 @@ test('challenge and review projections enforce schemas and strip private fields'
     ],
     expires_at: '2026-12-22T00:00:00Z',
     board: { theme: 'geography', rows: Array(3).fill(category), columns: Array(3).fill(category) },
-  }, 'geography')
+  })
+  expect(startedChallenge.theme).toBe('geography')
   expect(startedChallenge.status).toBe('started')
   expect(startedChallenge.board?.rows).toHaveLength(3)
   expect(startedChallenge.participants[0]?.correctCount).toBe(9)
@@ -144,6 +145,9 @@ test('BFF upstream path allowlist permits passport facts, review, and challenges
     '/themes/geography/challenges/ABCD2345',
     '/themes/geography/challenges/ABCD2345/join',
     '/themes/geography/challenges/ABCD2345/start',
+    '/challenges/ABCD2345',
+    '/challenges/ABCD2345/join',
+    '/challenges/ABCD2345/start',
     `/sessions/${token}/review`,
     `/sessions/${token}/facts?locale=es-ES&entity_id=ZAF`,
   ]) {
