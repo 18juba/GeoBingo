@@ -14,13 +14,17 @@ import (
 )
 
 type sessionServiceStub struct {
-	submitCalls int
-	submitRes   *models.SessionSubmitResult
-	submitErr   error
-	factsRes    *models.SessionFactsResponse
-	factsErr    error
-	lastLocale  string
-	lastEntity  string
+	submitCalls  int
+	submitRes    *models.SessionSubmitResult
+	submitErr    error
+	factsRes     *models.SessionFactsResponse
+	factsErr     error
+	lastLocale   string
+	lastEntity   string
+	reviewRes    *models.SessionReviewResponse
+	reviewErr    error
+	challengeRes *models.ChallengeBoard
+	challengeErr error
 }
 
 func (s *sessionServiceStub) GetResult(context.Context, string) (*models.GameResult, error) {
@@ -46,6 +50,15 @@ func (s *sessionServiceStub) Facts(_ context.Context, _ string, locale, entityID
 	s.lastLocale = locale
 	s.lastEntity = entityID
 	return s.factsRes, s.factsErr
+}
+func (s *sessionServiceStub) Review(context.Context, string) (*models.SessionReviewResponse, error) {
+	return s.reviewRes, s.reviewErr
+}
+func (s *sessionServiceStub) CreateChallenge(context.Context, string, models.ChallengeRequest) (*models.ChallengeBoard, error) {
+	return s.challengeRes, s.challengeErr
+}
+func (s *sessionServiceStub) GetChallenge(context.Context, string, string) (*models.ChallengeBoard, error) {
+	return s.challengeRes, s.challengeErr
 }
 
 func TestSessionHandlerRejectsNonJSONContentTypeAndOversizedBody(t *testing.T) {
@@ -154,5 +167,51 @@ func TestSessionHandlerFactsReturnsPayloadAndMapsConflict(t *testing.T) {
 	h.Facts(res, req)
 	if res.Code != http.StatusConflict {
 		t.Fatalf("esperava 409, recebeu %d: %s", res.Code, res.Body.String())
+	}
+}
+
+func TestSessionHandlerReviewAndChallenges(t *testing.T) {
+	stub := &sessionServiceStub{
+		reviewRes: &models.SessionReviewResponse{
+			Theme:    "geography",
+			Modality: "daily",
+			Examples: [][]string{{"ARG"}, {"PER"}, {"ECU"}, {"FRA"}, {"ESP"}, {"PRT"}, {"JPN"}, {"AUS"}, {"CAN"}},
+		},
+		challengeRes: &models.ChallengeBoard{
+			Code:       "ABCD2345",
+			Theme:      "geography",
+			Difficulty: "any",
+		},
+	}
+	h := NewSessionHandler(stub)
+
+	req := httptest.NewRequest(http.MethodGet, "/sessions/"+strings.Repeat("a", 64)+"/review", nil)
+	res := httptest.NewRecorder()
+	h.Review(res, req)
+	if res.Code != http.StatusOK {
+		t.Fatalf("esperava 200 em Review, recebeu %d: %s", res.Code, res.Body.String())
+	}
+
+	stub.reviewErr = gameplay.ErrReviewNotReady
+	res = httptest.NewRecorder()
+	h.Review(res, req)
+	if res.Code != http.StatusConflict {
+		t.Fatalf("esperava 409 em Review não pronto, recebeu %d", res.Code)
+	}
+
+	req = httptest.NewRequest(http.MethodPost, "/themes/geography/challenges", strings.NewReader(`{"difficulty":"medium"}`))
+	req.Header.Set("Content-Type", "application/json")
+	res = httptest.NewRecorder()
+	h.CreateChallenge(res, req)
+	if res.Code != http.StatusCreated {
+		t.Fatalf("esperava 201 em CreateChallenge, recebeu %d: %s", res.Code, res.Body.String())
+	}
+
+	stub.challengeErr = gameplay.ErrChallengeNotFound
+	req = httptest.NewRequest(http.MethodGet, "/themes/geography/challenges/ZZZZ9999", nil)
+	res = httptest.NewRecorder()
+	h.GetChallenge(res, req)
+	if res.Code != http.StatusNotFound {
+		t.Fatalf("esperava 404 em desafio inexistente, recebeu %d", res.Code)
 	}
 }

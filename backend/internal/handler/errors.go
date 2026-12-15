@@ -48,7 +48,7 @@ func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 	case errors.As(err, &postgresError) && (postgresError.Code == "55P03" || postgresError.Code == "57014"):
 		writeError(w, http.StatusServiceUnavailable, "banco temporariamente ocupado; tente novamente")
 	case errors.Is(err, gameplay.ErrResultNotReady), errors.Is(err, gameplay.ErrResultPublished),
-		errors.Is(err, gameplay.ErrFactsNotReady),
+		errors.Is(err, gameplay.ErrFactsNotReady), errors.Is(err, gameplay.ErrReviewNotReady),
 		errors.Is(err, engine.ErrSessionFinished), errors.Is(err, engine.ErrSessionConflict):
 		writeError(w, http.StatusConflict, err.Error())
 	case errors.Is(err, gameplay.ErrInvalidPlayerName):
@@ -59,7 +59,8 @@ func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 		errors.Is(err, gameplay.ErrInvalidSessionRequest), errors.Is(err, engine.ErrUnsupportedTheme), errors.Is(err, game.ErrInvalidDate),
 		errors.Is(err, game.ErrInvalidCell), errors.Is(err, game.ErrInvalidMatrix), errors.Is(err, game.ErrInvalidTheme):
 		writeError(w, http.StatusBadRequest, err.Error())
-	case errors.Is(err, engine.ErrUnknownEntity), errors.Is(err, gameplay.ErrSessionNotFound), errors.Is(err, boards.ErrBoardNotFound):
+	case errors.Is(err, engine.ErrUnknownEntity), errors.Is(err, gameplay.ErrSessionNotFound),
+		errors.Is(err, gameplay.ErrChallengeNotFound), errors.Is(err, boards.ErrBoardNotFound):
 		writeError(w, http.StatusNotFound, err.Error())
 	default:
 		slog.ErrorContext(r.Context(), "falha interna ao processar requisição", "route", r.Pattern, "error", err)

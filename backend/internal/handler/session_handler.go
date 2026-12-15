@@ -16,6 +16,9 @@ type sessionService interface {
 	Guess(context.Context, string, models.Guess) (*models.SessionGuessResult, error)
 	Submit(context.Context, string, models.BoardSubmission) (*models.SessionSubmitResult, error)
 	Facts(context.Context, string, string, string) (*models.SessionFactsResponse, error)
+	Review(context.Context, string) (*models.SessionReviewResponse, error)
+	CreateChallenge(context.Context, string, models.ChallengeRequest) (*models.ChallengeBoard, error)
+	GetChallenge(context.Context, string, string) (*models.ChallengeBoard, error)
 }
 type SessionHandler struct{ service sessionService }
 
@@ -145,6 +148,46 @@ func (h *SessionHandler) Facts(w http.ResponseWriter, r *http.Request) {
 	}
 	query := r.URL.Query()
 	result, err := h.service.Facts(r.Context(), r.PathValue("id"), query.Get("locale"), query.Get("entity_id"))
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, result)
+}
+
+func (h *SessionHandler) Review(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	result, err := h.service.Review(r.Context(), r.PathValue("id"))
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, result)
+}
+
+func (h *SessionHandler) CreateChallenge(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	var request models.ChallengeRequest
+	if !decodeSessionBody(w, r, &request) {
+		return
+	}
+	result, err := h.service.CreateChallenge(r.Context(), r.PathValue("theme"), request)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, result)
+}
+
+func (h *SessionHandler) GetChallenge(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	result, err := h.service.GetChallenge(r.Context(), r.PathValue("theme"), r.PathValue("code"))
 	if err != nil {
 		writeServiceError(w, r, err)
 		return

@@ -25,13 +25,20 @@ func (s stubBoards) GetDailyBoardByDate(context.Context, string, time.Time) (*mo
 }
 
 type fakeSessionRepo struct {
-	session      *models.Session
-	guessResult  *models.SessionGuessResult
-	submitResult *models.SessionSubmitResult
+	session       *models.Session
+	guessResult   *models.SessionGuessResult
+	submitResult  *models.SessionSubmitResult
+	challenge     *models.ChallengeBoard
+	challengeSnap *models.BoardSnapshot
+	challengeErr  error
+	cellPicks     map[int]map[string]int
 }
 
-func (f *fakeSessionRepo) CreateSession(context.Context, string, string, *int64, *models.BoardSnapshot) (*models.Session, error) {
-	return nil, nil
+func (f *fakeSessionRepo) CreateSession(_ context.Context, theme, modality string, boardID *int64, snapshot *models.BoardSnapshot) (*models.Session, error) {
+	return &models.Session{Theme: theme, Modality: modality, BoardID: boardID, Snapshot: snapshot}, nil
+}
+func (f *fakeSessionRepo) CreateChallengeSession(_ context.Context, theme, challengeCode string, snapshot *models.BoardSnapshot) (*models.Session, error) {
+	return &models.Session{Theme: theme, Modality: "challenge", ChallengeCode: challengeCode, Snapshot: snapshot}, nil
 }
 func (f *fakeSessionRepo) GetSession(context.Context, string) (*models.Session, error) {
 	return f.session, nil
@@ -49,6 +56,15 @@ func (f *fakeSessionRepo) PublishResult(context.Context, string, string) (*model
 	return nil, nil
 }
 func (f *fakeSessionRepo) PruneSessions(context.Context) (int64, error) { return 0, nil }
+func (f *fakeSessionRepo) CreateChallenge(context.Context, string, string, *models.BoardSnapshot) (*models.ChallengeBoard, error) {
+	return f.challenge, f.challengeErr
+}
+func (f *fakeSessionRepo) GetChallenge(context.Context, string, string) (*models.ChallengeBoard, *models.BoardSnapshot, error) {
+	return f.challenge, f.challengeSnap, f.challengeErr
+}
+func (f *fakeSessionRepo) GetDailyCellPicks(context.Context, int64) (map[int]map[string]int, error) {
+	return f.cellPicks, nil
+}
 
 type recordingMetrics struct {
 	guesses     [][2]string
@@ -197,5 +213,72 @@ func TestServiceFactsGating(t *testing.T) {
 	res, err = svc.Facts(context.Background(), "s1", "en-US", "")
 	if err != nil || len(res.Facts["BRA"]) != 1 || len(res.Facts["ARG"]) != 0 {
 		t.Fatalf("derrota deveria liberar curiosidades apenas das casas corretas: %+v %v", res, err)
+	}
+}
+
+func TestServiceReviewGatingAndRarity(t *testing.T) {
+	boardID := int64(42)
+	snap := &models.BoardSnapshot{
+		Theme: "geography",
+		Cells: [][]string{
+			{"ARG", "BRA", "CHL", "COL"},
+			{"PER", "URY", "VEN"},
+			{"ECU", "BOL"},
+			{"FRA", "DEU"},
+			{"ESP", "ITA"},
+			{"PRT", "NLD"},
+			{"JPN", "KOR"},
+			{"AUS", "NZL"},
+			{"CAN", "MEX"},
+		},
+	}
+	repo := &fakeSessionRepo{
+		session: &models.Session{
+			Theme:       "geography",
+			Modality:    "daily",
+			BoardID:     &boardID,
+			Finished:    false,
+			Snapshot:    snap,
+			Matrix:      [][]string{{"BRA", "AFG", "ECU"}, {"FRA", "ESP", "PRT"}, {"JPN", "AUS", "CAN"}},
+			CellResults: []bool{true, false, true, true, true, true, true, true, true},
+		},
+		cellPicks: map[int]map[string]int{
+			0: {"BRA": 1, "ARG": 9},
+		},
+	}
+	svc := NewService(repo, nil, nil, nil)
+	if _, err := svc.Review(context.Background(), "s1"); !errors.Is(err, ErrReviewNotReady) {
+		t.Fatalf("esperava ErrReviewNotReady enquanto partida ativa, recebeu %v", err)
+	}
+
+	repo.session.Finished = true
+	review, err := svc.Review(context.Background(), "s1")
+	if err != nil {
+		t.Fatalf("Review retornou erro inesperado: %v", err)
+	}
+	if len(review.Examples) != 9 || len(review.Examples[1]) != 3 {
+		t.Fatalf("exemplos inesperados na célula 1: %+v", review.Examples)
+	}
+	if len(review.Rarity) != 9 || review.Rarity[0] == nil || review.Rarity[0].Percentage != 10 {
+		t.Fatalf("raridade inesperada na célula 0: %+v", review.Rarity)
+	}
+	if review.Rarity[1] != nil {
+		t.Fatalf("célula incorreta não deve receber raridade: %+v", review.Rarity[1])
+	}
+}
+
+func TestServiceChallengeSessionCreation(t *testing.T) {
+	snap := &models.BoardSnapshot{Theme: "geography"}
+	repo := &fakeSessionRepo{
+		challenge:     &models.ChallengeBoard{Code: "ABCD2345", Theme: "geography", Difficulty: "medium"},
+		challengeSnap: snap,
+	}
+	svc := NewService(repo, nil, nil, nil)
+	if _, err := svc.Create(context.Background(), "geography", models.SessionRequest{Modality: "challenge"}); !errors.Is(err, ErrInvalidSessionRequest) {
+		t.Fatalf("esperava ErrInvalidSessionRequest sem challenge_code, recebeu %v", err)
+	}
+	sess, err := svc.Create(context.Background(), "geography", models.SessionRequest{Modality: "challenge", ChallengeCode: "abcd2345"})
+	if err != nil || sess.Modality != "challenge" || sess.ChallengeCode != "ABCD2345" {
+		t.Fatalf("sessão de desafio inesperada: %+v %v", sess, err)
 	}
 }

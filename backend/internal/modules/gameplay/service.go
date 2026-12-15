@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"encoding/binary"
 	"errors"
+	"math"
 	"strings"
 	"time"
 )
@@ -15,16 +16,21 @@ import (
 var (
 	ErrInvalidSessionRequest = errors.New("modalidade, data ou dificuldade inválida")
 	ErrFactsNotReady         = errors.New("curiosidades disponíveis apenas após acertar a casa no treino ou concluir a partida")
+	ErrReviewNotReady        = errors.New("revisão disponível apenas após concluir a partida")
 )
 
 type sessionRepository interface {
 	CreateSession(context.Context, string, string, *int64, *models.BoardSnapshot) (*models.Session, error)
+	CreateChallengeSession(context.Context, string, string, *models.BoardSnapshot) (*models.Session, error)
 	GetSession(context.Context, string) (*models.Session, error)
 	SessionGuess(context.Context, string, models.Guess) (*models.SessionGuessResult, error)
 	SessionSubmit(context.Context, string, [][]string) (*models.SessionSubmitResult, error)
 	GetSessionResult(context.Context, string) (*models.GameResult, error)
 	PublishResult(context.Context, string, string) (*models.GameResult, error)
 	PruneSessions(context.Context) (int64, error)
+	CreateChallenge(context.Context, string, string, *models.BoardSnapshot) (*models.ChallengeBoard, error)
+	GetChallenge(context.Context, string, string) (*models.ChallengeBoard, *models.BoardSnapshot, error)
+	GetDailyCellPicks(context.Context, int64) (map[int]map[string]int, error)
 }
 
 // Catalog and DailyBoards are read-only ports owned by gameplay.
@@ -74,7 +80,7 @@ func (s *Service) Create(ctx context.Context, theme string, request models.Sessi
 		return nil, err
 	}
 	if request.Modality == "daily" {
-		if request.Difficulty != "" && request.Difficulty != "any" {
+		if (request.Difficulty != "" && request.Difficulty != "any") || request.ChallengeCode != "" {
 			return nil, ErrInvalidSessionRequest
 		}
 		date := s.clock.Today()
@@ -97,7 +103,18 @@ func (s *Service) Create(ctx context.Context, theme string, request models.Sessi
 		}
 		return session, err
 	}
-	if request.Modality != "practice" || request.Date != "" {
+	if request.Modality == "challenge" {
+		code := normalizeChallengeCode(request.ChallengeCode)
+		if code == "" || request.Date != "" || (request.Difficulty != "" && request.Difficulty != "any") {
+			return nil, ErrInvalidSessionRequest
+		}
+		challenge, snapshot, err := s.repo.GetChallenge(ctx, mode, code)
+		if err != nil {
+			return nil, err
+		}
+		return s.repo.CreateChallengeSession(ctx, mode, challenge.Code, snapshot)
+	}
+	if request.Modality != "practice" || request.Date != "" || request.ChallengeCode != "" {
 		return nil, ErrInvalidSessionRequest
 	}
 	catalog, err := s.catalog.LoadCatalog(ctx, mode)
@@ -113,6 +130,141 @@ func (s *Service) Create(ctx context.Context, theme string, request models.Sessi
 		return nil, err
 	}
 	return s.repo.CreateSession(ctx, mode, "practice", nil, snapshot)
+}
+
+func (s *Service) CreateChallenge(ctx context.Context, theme string, request models.ChallengeRequest) (*models.ChallengeBoard, error) {
+	mode, err := game.ParseTheme(theme)
+	if err != nil {
+		return nil, err
+	}
+	difficulty := request.Difficulty
+	if difficulty == "" {
+		difficulty = "any"
+	}
+	if err := engine.ValidateDifficulty(difficulty); err != nil {
+		return nil, err
+	}
+	catalog, err := s.catalog.LoadCatalog(ctx, mode)
+	if err != nil {
+		return nil, err
+	}
+	var seed [8]byte
+	if _, err := rand.Read(seed[:]); err != nil {
+		return nil, err
+	}
+	snapshot, err := engine.Generate(ctx, catalog, int64(binary.LittleEndian.Uint64(seed[:])), difficulty, 1000)
+	if err != nil {
+		return nil, err
+	}
+	return s.repo.CreateChallenge(ctx, mode, difficulty, snapshot)
+}
+
+func (s *Service) GetChallenge(ctx context.Context, theme, code string) (*models.ChallengeBoard, error) {
+	mode, err := game.ParseTheme(theme)
+	if err != nil {
+		return nil, err
+	}
+	challenge, _, err := s.repo.GetChallenge(ctx, mode, code)
+	return challenge, err
+}
+
+// Review returns valid candidate examples and (for daily boards) answer rarity strictly after a session finishes.
+func (s *Service) Review(ctx context.Context, id string) (*models.SessionReviewResponse, error) {
+	session, err := s.repo.GetSession(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if !session.Finished || session.Snapshot == nil {
+		return nil, ErrReviewNotReady
+	}
+	used := make(map[string]bool, models.BoardSize*models.BoardSize)
+	for _, row := range session.Matrix {
+		for _, val := range row {
+			if val != "" {
+				used[val] = true
+			}
+		}
+	}
+	examples := make([][]string, models.BoardSize*models.BoardSize)
+	for i := 0; i < models.BoardSize*models.BoardSize; i++ {
+		if i >= len(session.Snapshot.Cells) {
+			examples[i] = []string{}
+			continue
+		}
+		own := session.Matrix[i/models.BoardSize][i%models.BoardSize]
+		fresh := make([]string, 0, 3)
+		fallback := make([]string, 0, 3)
+		for _, cand := range session.Snapshot.Cells[i] {
+			if cand == own {
+				continue
+			}
+			if !used[cand] {
+				if len(fresh) < 3 {
+					fresh = append(fresh, cand)
+				}
+			} else if len(fallback) < 3 {
+				fallback = append(fallback, cand)
+			}
+			if len(fresh) == 3 {
+				break
+			}
+		}
+		for _, cand := range fallback {
+			if len(fresh) >= 3 {
+				break
+			}
+			fresh = append(fresh, cand)
+		}
+		examples[i] = fresh
+	}
+
+	var rarity []*models.CellRarity
+	if session.Modality == "daily" && session.BoardID != nil {
+		picksByCell, err := s.repo.GetDailyCellPicks(ctx, *session.BoardID)
+		if err != nil {
+			return nil, err
+		}
+		rarity = make([]*models.CellRarity, models.BoardSize*models.BoardSize)
+		for i := 0; i < models.BoardSize*models.BoardSize; i++ {
+			if i >= len(session.CellResults) || !session.CellResults[i] {
+				continue
+			}
+			entityID := session.Matrix[i/models.BoardSize][i%models.BoardSize]
+			if entityID == "" {
+				continue
+			}
+			cellMap := picksByCell[i]
+			total := 0
+			for _, count := range cellMap {
+				total += count
+			}
+			pickCount := cellMap[entityID]
+			if total == 0 || pickCount == 0 {
+				pickCount = 1
+				total = 1
+			}
+			pct := int(math.Round(float64(pickCount) * 100.0 / float64(total)))
+			if pct < 1 {
+				pct = 1
+			}
+			if pct > 100 {
+				pct = 100
+			}
+			rarity[i] = &models.CellRarity{
+				EntityID:   entityID,
+				PickCount:  pickCount,
+				TotalPicks: total,
+				Percentage: pct,
+			}
+		}
+	}
+
+	return &models.SessionReviewResponse{
+		Theme:    session.Theme,
+		Modality: session.Modality,
+		Examples: examples,
+		Rarity:   rarity,
+	}, nil
 }
 func (s *Service) Get(ctx context.Context, id string) (*models.Session, error) {
 	return s.repo.GetSession(ctx, id)

@@ -11,6 +11,10 @@ func categoryCondition(category models.Category, parameter int) (string, any, er
 	switch category.RuleType {
 	case "continent":
 		return "continent = " + placeholder, category.RuleValue, nil
+	case "subregion":
+		return "subregion = " + placeholder, category.RuleValue, nil
+	case "government_contains":
+		return "LOWER(COALESCE(government_type, '')) LIKE '%' || LOWER(" + placeholder + ") || '%'", category.RuleValue, nil
 	case "language":
 		return placeholder + " = ANY(languages)", category.RuleValue, nil
 	case "currency":

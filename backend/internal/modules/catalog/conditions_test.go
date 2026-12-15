@@ -13,6 +13,8 @@ func TestCategoryConditionCoversAllRuleTypes(t *testing.T) {
 		wantSQL   string
 	}{
 		{"continent", "Europe", "continent = $1"},
+		{"subregion", "Caribbean", "subregion = $1"},
+		{"government_contains", "monarch", "LOWER(COALESCE(government_type, '')) LIKE '%' || LOWER($1) || '%'"},
 		{"language", "Portuguese", "$1 = ANY(languages)"},
 		{"currency", "EUR", "$1 = ANY(currencies)"},
 		{"membership", "un", "$1 = ANY(memberships)"},

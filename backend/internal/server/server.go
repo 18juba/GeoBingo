@@ -35,12 +35,15 @@ func NewWithObservability(address string, handlers Handlers, metrics *observabil
 	mux := http.NewServeMux()
 	if handlers.Sessions != nil {
 		mux.HandleFunc("POST /themes/{theme}/sessions", handlers.Sessions.Create)
+		mux.HandleFunc("POST /themes/{theme}/challenges", handlers.Sessions.CreateChallenge)
+		mux.HandleFunc("GET /themes/{theme}/challenges/{code}", handlers.Sessions.GetChallenge)
 		mux.HandleFunc("GET /sessions/{id}", handlers.Sessions.Get)
 		mux.HandleFunc("POST /sessions/{id}/guesses", handlers.Sessions.Guess)
 		mux.HandleFunc("POST /sessions/{id}/submit", handlers.Sessions.Submit)
 		mux.HandleFunc("GET /sessions/{id}/result", handlers.Sessions.Result)
 		mux.HandleFunc("POST /sessions/{id}/result", handlers.Sessions.PublishResult)
 		mux.HandleFunc("GET /sessions/{id}/facts", handlers.Sessions.Facts)
+		mux.HandleFunc("GET /sessions/{id}/review", handlers.Sessions.Review)
 	}
 	if handlers.Ranking != nil {
 		mux.HandleFunc("GET /themes/{theme}/daily/today/leaderboard", handlers.Ranking.Leaderboard)
@@ -48,6 +51,7 @@ func NewWithObservability(address string, handlers Handlers, metrics *observabil
 	mux.HandleFunc("GET /health/live", handlers.Health.Live)
 	mux.HandleFunc("GET /health/ready", handlers.Health.Ready)
 	mux.HandleFunc("GET /themes/{theme}/entities", handlers.Entities.Entities)
+	mux.HandleFunc("GET /themes/{theme}/facts", handlers.Entities.Facts)
 	mux.HandleFunc("GET /themes/{theme}/daily/today", handlers.Boards.Today)
 	mux.HandleFunc("GET /themes/{theme}/daily/dates", handlers.Boards.AvailableDates)
 	mux.HandleFunc("GET /themes/{theme}/daily/{date}", handlers.Boards.ByDate)
