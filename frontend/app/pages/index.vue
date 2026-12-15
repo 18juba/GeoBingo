@@ -38,11 +38,19 @@ const creditsOpen = ref(false)
           <MenuButton @click="introOpen = true">{{ t('Jogar') }}</MenuButton>
           <MenuButton to="/rodadas">{{ t('Cartelas passadas') }}</MenuButton>
           <MenuButton to="/ranking">{{ t('Ranking de hoje') }}</MenuButton>
-          <MenuButton to="/configuracoes">{{ t('Configurações') }}</MenuButton>
         </nav>
 
-        <div class="mt-6 flex w-[410px] max-w-full justify-center max-[900px]:w-[min(410px,100%)] max-[480px]:mt-4 short-desktop:mt-4">
+        <div class="mt-6 flex w-[410px] max-w-full items-center justify-center gap-2 max-[900px]:w-[min(410px,100%)] max-[480px]:mt-4 short-desktop:mt-4">
           <LanguageSelector subtle />
+          <span aria-hidden="true" class="h-6 w-px bg-[var(--color-border-subtle)]" />
+          <NuxtLink
+            to="/configuracoes"
+            :aria-label="t('Configurações')"
+            :title="t('Configurações')"
+            class="grid min-h-11 min-w-11 place-items-center rounded-md border-2 border-transparent bg-transparent text-[var(--color-ink-muted)] hover:bg-[#ffffff0e] hover:text-white focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-safe:transition-[background-color,color] motion-safe:duration-150"
+          >
+            <UIcon name="i-pixelarticons-settings-cog" class="size-6" aria-hidden="true" />
+          </NuxtLink>
         </div>
       </section>
 

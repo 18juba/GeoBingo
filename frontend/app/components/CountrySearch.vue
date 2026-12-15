@@ -177,7 +177,7 @@ function confirm() {
       <form class="flex min-h-0 flex-col gap-2.5" @submit.prevent="confirm">
         <div class="flex items-center gap-2.5">
           <div class="flex h-12 flex-1 min-w-0 items-center gap-3 rounded-lg border-2 border-[#4fa4b8] bg-[var(--color-surface-input)] px-3.5 focus-within:border-[var(--color-focus)] short-dialog:h-11">
-            <UIcon name="i-lucide-search" aria-hidden="true" class="size-5 shrink-0 text-[#93a0be]" />
+            <UIcon name="i-pixelarticons-search" aria-hidden="true" class="size-5 shrink-0 text-[#93a0be]" />
             <input
               ref="input"
               v-model="query"
@@ -200,7 +200,7 @@ function confirm() {
               :aria-label="t('Limpar busca')"
               class="grid size-8 shrink-0 cursor-pointer place-items-center rounded text-[var(--color-ink-muted)] hover:bg-[#ffffff14] hover:text-white focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
               @click="clearQuery">
-              <UIcon name="i-lucide-x" class="size-4" aria-hidden="true" />
+              <UIcon name="i-pixelarticons-close" class="size-4" aria-hidden="true" />
             </button>
           </div>
           <ModalDismiss :label="t('Cancelar')" close class="!h-12 !w-12 short-dialog:!h-11 short-dialog:!w-11" @dismiss="open = false" />
@@ -267,7 +267,7 @@ function confirm() {
 
       <div v-if="hasCurrentAnswer" class="flex items-center justify-end border-t border-[var(--color-border-subtle)] pt-2">
         <GameAction variant="subtle" type="button" class="text-[19px] text-[var(--color-danger-ink)] hover:bg-[#51283266]" @click="emit('clear')">
-          <UIcon name="i-lucide-trash-2" class="mr-1.5 size-4" aria-hidden="true" />
+          <UIcon name="i-pixelarticons-trash" class="mr-1.5 size-4" aria-hidden="true" />
           {{ t('Limpar casa') }}
         </GameAction>
       </div>

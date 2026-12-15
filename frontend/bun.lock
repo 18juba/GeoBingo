@@ -13,7 +13,7 @@
         "vue-router": "^5.2.0",
       },
       "devDependencies": {
-        "@iconify-json/lucide": "^1.2.135",
+        "@iconify-json/pixelarticons": "^1.2.10",
         "@types/node": "^26.6.11",
         "typescript": "^5.9.0",
         "vue-tsc": "^3.4.1",
@@ -153,7 +153,7 @@
 
     "@floating-ui/vue": ["@floating-ui/vue@2.0.1", "", { "dependencies": { "@floating-ui/dom": "^1.8.0", "@floating-ui/utils": "^0.2.12" }, "peerDependencies": { "vue": ">=3.3.0" } }, "sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA=="],
 
-    "@iconify-json/lucide": ["@iconify-json/lucide@1.2.150", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-av3IH1CB8RuKrlKGDmBbt6dLYtZus1Vr89VOysxORLhKcTr4ARe4Dmp0gL7Q47sK9GMkyROn1a+h07tAYpSuEw=="],
+    "@iconify-json/pixelarticons": ["@iconify-json/pixelarticons@1.2.10", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-bGUjTf8BRz0Abr5VNdy2rEB8eUB0evlaVtD4YlHSC16T7Yj70X8CRhEoetgHJJEbFu61veDWPcg71lp1H1NSSg=="],
 
     "@iconify/collections": ["@iconify/collections@1.0.759", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-IqfsZlmTfNg60HVRGptIgkeOnds+9BmT6YPwROMD0aAgB5dlR+ddMQBo/G+/4LFhMlccDNw4xF0V1I4hSz3cuQ=="],
 

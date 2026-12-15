@@ -343,7 +343,7 @@ function cellAriaLabel(cell: CalendarCell) {
         ]"
         @click="openFromInput"
       >
-        <UIcon name="i-lucide-search" class="size-5 shrink-0 text-[#93a0be]" aria-hidden="true" />
+        <UIcon name="i-pixelarticons-search" class="size-5 shrink-0 text-[#93a0be]" aria-hidden="true" />
         <input
           ref="inputEl"
           v-model="query"
@@ -365,7 +365,7 @@ function cellAriaLabel(cell: CalendarCell) {
           class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-md text-[var(--color-ink-muted)] hover:bg-[#ffffff14] hover:text-white focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)]"
           @click.stop="clearQuery"
         >
-          <UIcon name="i-lucide-x" class="size-4" aria-hidden="true" />
+          <UIcon name="i-pixelarticons-close" class="size-4" aria-hidden="true" />
         </button>
         <button
           ref="triggerEl"
@@ -378,7 +378,7 @@ function cellAriaLabel(cell: CalendarCell) {
           :class="open && 'border-[var(--color-accent)] bg-[#273344] text-[var(--color-accent-soft)]'"
           @click.stop="toggleFromButton"
         >
-          <UIcon name="i-lucide-calendar" class="size-5" aria-hidden="true" />
+          <UIcon name="i-pixelarticons-calendar" class="size-5" aria-hidden="true" />
         </button>
       </div>
     </template>
@@ -393,7 +393,7 @@ function cellAriaLabel(cell: CalendarCell) {
             class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-md bg-[var(--color-surface-hover)] text-[var(--color-ink)] hover:bg-[#343750] focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] disabled:cursor-default disabled:opacity-35 max-[480px]:size-10"
             @click="stepMonth(-1)"
           >
-            <UIcon name="i-lucide-chevron-left" class="size-5" aria-hidden="true" />
+            <UIcon name="i-pixelarticons-chevron-left" class="size-5" aria-hidden="true" />
           </button>
 
           <strong class="min-w-0 truncate text-center text-[22px] leading-none font-normal text-[var(--color-accent-soft)]" aria-live="polite">
@@ -407,7 +407,7 @@ function cellAriaLabel(cell: CalendarCell) {
             class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-md bg-[var(--color-surface-hover)] text-[var(--color-ink)] hover:bg-[#343750] focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] disabled:cursor-default disabled:opacity-35 max-[480px]:size-10"
             @click="stepMonth(1)"
           >
-            <UIcon name="i-lucide-chevron-right" class="size-5" aria-hidden="true" />
+            <UIcon name="i-pixelarticons-chevron-right" class="size-5" aria-hidden="true" />
           </button>
         </div>
 
