@@ -153,7 +153,8 @@ export async function gameAPI(event: H3Event, path: string, body?: Record<string
   // The destination is server configuration, never a client URL or wildcard proxy.
   const themeRoute = /^\/themes\/(geography|football_brasileirao|football_conmebol)\/(entities|sessions|daily\/(today\/leaderboard|dates))$/
   const sessionRoute = /^\/sessions\/[a-f0-9]{64}(?:\/(?:guesses|submit|result))?$/
-  if (path !== '/health/live' && !themeRoute.test(path) && !sessionRoute.test(path)) {
+  const factsRoute = /^\/sessions\/[a-f0-9]{64}\/facts\?locale=(?:pt-BR|en-US|es-ES)(?:&entity_id=(?:[A-Z]{3}|[a-z0-9]+(?:-[a-z0-9]+)*))?$/
+  if (path !== '/health/live' && !themeRoute.test(path) && !sessionRoute.test(path) && !factsRoute.test(path)) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid game operation' })
   }
   let url: URL

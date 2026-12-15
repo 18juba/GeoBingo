@@ -11,10 +11,11 @@ const props = defineProps<{
   columnKeys: string[]
   cells: (BoardAnswer | null)[]
   current: number
-  results: boolean[] | null
+  results: (boolean | null)[] | null
   phase: 'play' | 'reveal' | 'win' | 'loss'
   submitting: boolean
   lockedMatrix?: string[][]
+  reviewable?: boolean
   chooseAnswer: string
   answerName: (answer: BoardAnswer) => string
 }>()
@@ -52,17 +53,18 @@ function cellLocked(row: number, col: number) {
 }
 
 function cellDisabled(row: number, col: number) {
-  return props.phase !== 'play'
-    || props.submitting
-    || cellLocked(row, col)
+  if (props.submitting || props.phase === 'reveal') return true
+  if (props.phase !== 'play') return !props.reviewable
+  return cellLocked(row, col) && !props.reviewable
 }
 
 function onCellKeydown(event: KeyboardEvent, index: number) {
-  if (props.phase !== 'play' || props.submitting) return
+  if (props.submitting || props.phase === 'reveal') return
+  if (props.phase !== 'play' && !props.reviewable) return
   const row = Math.floor(index / 3)
   const col = index % 3
 
-  if ((event.key === 'Delete' || event.key === 'Backspace') && props.cells[index] && !cellLocked(row, col)) {
+  if (props.phase === 'play' && (event.key === 'Delete' || event.key === 'Backspace') && props.cells[index] && !cellLocked(row, col)) {
     event.preventDefault()
     emit('clear', index)
     return
@@ -91,11 +93,16 @@ function onCellKeydown(event: KeyboardEvent, index: number) {
 
 function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
   const index = row * 3 + col
+  const cellResult = props.results?.[index]
+  const reviewHint = props.reviewable && (props.phase !== 'play' || cellLocked(row, col))
+    ? (cellResult === true ? t('Ver curiosidade') : cellResult === false ? t('Ver motivo') : '')
+    : ''
   return [
     props.rows[row],
     props.columns[col],
     answer ? props.answerName(answer) : t(props.chooseAnswer),
-    props.results ? t(props.results[index] ? 'Correto' : 'Incorreto') : '',
+    cellResult === true ? t('Correto') : cellResult === false ? t('Incorreto') : '',
+    reviewHint,
   ].filter(Boolean).join('. ')
 }
 </script>
@@ -107,7 +114,7 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
     :aria-label="t('Cartela do GeoBingo')"
     :aria-readonly="phase !== 'play' ? 'true' : undefined"
     class="board group grid grid-cols-[minmax(0,.88fr)_repeat(3,minmax(0,1fr))] items-stretch gap-[clamp(8px,1vw,14px)] max-[480px]:grid-cols-[minmax(0,.78fr)_repeat(3,minmax(0,1fr))] max-[480px]:gap-1"
-    :class="{ readonly: phase !== 'play' }"
+    :class="{ readonly: phase !== 'play' && !reviewable }"
   >
     <div role="row" class="contents">
       <div aria-hidden="true" />
@@ -136,7 +143,7 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
           type="button"
           class="cell flex min-h-[clamp(80px,8vw,122px)] min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border p-[.45em] text-center text-[clamp(15px,1.7vw,25px)] leading-[1.15] break-words enabled:hover:brightness-120 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] disabled:cursor-default group-[.readonly]:opacity-100 motion-safe:transition-[transform,background-color,border-color] motion-safe:duration-150 motion-safe:enabled:active:scale-[.97] max-[480px]:min-h-[78px] max-[480px]:gap-1 max-[480px]:px-1 max-[480px]:py-1.5 max-[480px]:text-[clamp(12px,3.4vw,16px)] short-game:min-h-[clamp(56px,10.5svh,90px)]"
           :class="[
-            phase === 'play' && current === l * 3 + k && 'active outline-2 -outline-offset-2 outline-[#87d1df] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]',
+            (phase === 'play' || reviewable) && current === l * 3 + k && 'active outline-2 -outline-offset-2 outline-[#87d1df] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]',
             results?.[l * 3 + k] === true
               ? 'correct border-[var(--color-success-border)] bg-[var(--color-success-bg)] [&_small]:text-[var(--color-success-ink)]'
               : results?.[l * 3 + k] === false
@@ -146,16 +153,16 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
                   : 'border-[#4a4c65] bg-[var(--color-surface-tile)]',
           ]"
           :disabled="cellDisabled(l, k)"
-          :tabindex="phase === 'play' ? (current === l * 3 + k ? 0 : -1) : undefined"
+          :tabindex="(phase === 'play' || reviewable) ? (current === l * 3 + k ? 0 : -1) : undefined"
           :aria-label="cellAriaLabel(l, k, answer)"
-          @click="phase === 'play' && emit('select', l * 3 + k)"
-          @focus="phase === 'play' && emit('move', l * 3 + k)"
+          @click="(phase === 'play' || reviewable) && emit('select', l * 3 + k)"
+          @focus="(phase === 'play' || reviewable) && emit('move', l * 3 + k)"
           @keydown="onCellKeydown($event, l * 3 + k)"
         >
           <img v-if="imageFor(answer)" :src="imageFor(answer)" alt="" width="72" height="48" class="h-[clamp(34px,3.2vw,48px)] w-[clamp(52px,4.8vw,72px)] object-contain max-[480px]:h-6 max-[480px]:w-9 short-game:h-[clamp(26px,4.2svh,38px)] short-game:w-[clamp(40px,6.3svh,58px)]" :class="isLocalBoardImage(imageFor(answer)) && '[image-rendering:pixelated]'" @error="markImageFailed(answer)">
           <span v-if="answer">{{ answerName(answer) }}</span>
           <span v-else aria-hidden="true" class="text-[1.25em] text-[var(--color-ink-subtle)]">+</span>
-          <small v-if="results" class="text-[max(12px,0.68em)] leading-none">{{ results[l * 3 + k] ? '✓ ' + t('Correto') : '✕ ' + t('Incorreto') }}</small>
+          <small v-if="results?.[l * 3 + k] === true || results?.[l * 3 + k] === false" class="text-[max(12px,0.68em)] leading-none">{{ results[l * 3 + k] ? '✓ ' + t('Correto') : '✕ ' + t('Incorreto') }}</small>
         </button>
       </div>
     </div>

@@ -21,7 +21,8 @@ let calls = [], config = {}
 const server = createServer(async (req, res) => {
   let raw = ''
   for await (const chunk of req) raw += chunk
-  const path = new URL(req.url, 'http://localhost').pathname
+  const parsedUrl = new URL(req.url, 'http://localhost')
+  const path = parsedUrl.pathname
   const reply = (status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'set-cookie': 'fixture-upstream-only=1' }); res.end(JSON.stringify(body)) }
   if (path === '/__test/reset') { calls = []; config = {}; sessionState.clear(); leaderboardState.clear(); return reply(200, {}) }
   if (path === '/__test/calls') return reply(200, calls)
@@ -55,21 +56,36 @@ const server = createServer(async (req, res) => {
       return reply(201, session)
     }
   }
-  const match = /^\/sessions\/([a-f0-9]{64})(\/(?:guesses|submit|result))?$/.exec(path)
+  const match = /^\/sessions\/([a-f0-9]{64})(\/(?:guesses|submit|result|facts))?$/.exec(path)
   const recordEntry = match && sessionState.get(match[1])
   const session = recordEntry?.session
   if (session && !match[2] && req.method === 'GET') return reply(200, session)
+  if (session && match[2] === '/facts' && req.method === 'GET') {
+    if (!session.finished && session.modality !== 'practice') return reply(409, { error: 'facts not ready' })
+    const locale = parsedUrl.searchParams.get('locale') || 'pt-BR'
+    const entityId = parsedUrl.searchParams.get('entity_id') || ''
+    const facts = {}
+    for (const id of new Set(session.matrix.flat().filter(Boolean))) {
+      if (entityId && id !== entityId) continue
+      facts[id] = [
+        { id: 1, entity_id: id, category: 'capital', fact_text: `Fato 1 sobre ${id} (${locale}).`, source: 'derived' },
+        { id: 2, entity_id: id, category: 'geography', fact_text: `Fato 2 sobre ${id} (${locale}).`, source: 'curated' },
+      ]
+    }
+    return reply(200, { theme: session.theme, locale, facts })
+  }
   if (session && match[2] === '/guesses' && req.method === 'POST') {
     if (config.failGuess || config.failValidation) return reply(500, { error: 'postgres://fixture-only-secret' })
     if (!body || Object.keys(body).sort().join(',') !== 'answer_id,column,row'
       || ![0, 1, 2].includes(body.row) || ![0, 1, 2].includes(body.column)) return reply(400, { error: 'bad guess' })
     if (session.finished) return reply(200, { session, correct: false, reason: 'finished' })
     session.attempts++
+    if (session.matrix.flat().includes(body.answer_id)) return reply(200, { session, correct: false, reason: 'repeated' })
     const correct = body.answer_id !== 'AFG'
     if (correct) session.matrix[body.row][body.column] = body.answer_id
     session.won = session.matrix.flat().every(Boolean)
     if (session.won) { session.finished = true; session.cell_results = Array(9).fill(true) }
-    return reply(200, { session, correct })
+    return reply(200, { session, correct, ...(correct ? {} : { reason: 'incorrect' }) })
   }
   if (session && match[2] === '/submit' && req.method === 'POST') {
     if (config.failGuess || config.failValidation) return reply(500, { error: 'postgres://fixture-only-secret' })

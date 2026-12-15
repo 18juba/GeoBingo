@@ -9,6 +9,7 @@ defineProps<{
   primario: string
   secundario: string
   rankingTo?: string
+  curiosidade?: string
 }>()
 const aberto = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ primario: []; secundario: [] }>()
@@ -33,6 +34,10 @@ onBeforeUnmount(() => animation?.kill())
       <div class="grid min-w-0 gap-4">
         <h2 data-result class="text-[clamp(52px,8vw,78px)] leading-[0.95] font-normal">{{ titulo }}</h2>
         <p data-result class="text-[24px] leading-[1.2] text-[#dde0ea] [overflow-wrap:anywhere] max-[480px]:text-[22px]">{{ texto }}</p>
+        <p v-if="curiosidade" data-result class="rounded-lg border border-[var(--color-success-border)]/70 bg-[var(--color-success-bg)]/55 px-3.5 py-2.5 text-[18px] leading-[1.25] text-[#e8f5ec] [overflow-wrap:anywhere] max-[480px]:text-[16px]">
+          <span class="mb-0.5 block font-[var(--font-body)] text-[11px] tracking-[0.06em] text-[var(--color-success-ink)] uppercase">{{ t('Você sabia?') }}</span>
+          {{ curiosidade }}
+        </p>
         <div data-result class="mt-2 flex flex-wrap gap-2.5 max-[480px]:justify-center">
           <GameAction variant="dialog-primary" @click="emit('primario')">{{ primario }}</GameAction>
           <GameAction v-if="rankingTo" variant="secondary" :to="rankingTo">{{ t('Ver ranking') }}</GameAction>

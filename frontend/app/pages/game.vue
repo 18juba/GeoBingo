@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { gsap } from 'gsap'
-import { reasoningHint } from '~/utils/game-rules'
+import { categoryHintKey, reasoningHint } from '~/utils/game-rules'
 import { countryAliases } from '~/utils/countries'
 import { translateCategoryLabel } from '~/utils/game-display'
 import type GameBoardComponent from '~/components/GameBoard.vue'
@@ -82,19 +82,154 @@ const usedCodes = computed(() => cells.value.filter((p, i) => p && i !== current
 const hint = ref(false)
 const hintAttempt = ref(-1)
 const feedback = ref('')
-const message = computed(() => {
-  if (feedback.value) return t(feedback.value)
-  if (hint.value) {
-    const [key, clue] = reasoningHint(current.value, hintAttempt.value, rows.value, columns.value)
-    return t(key!, { clue: clue! })
+const assistantMode = ref<'default' | 'fact' | 'error'>('default')
+const factEntityId = ref('')
+const practiceError = ref('')
+const reviewCell = ref<number | null>(null)
+const victoryCuriosity = ref('')
+const entityFacts = useEntityFacts()
+
+const isPracticeSession = computed(() => session.value?.modality === 'practice')
+const practiceCorrectCount = computed(() => session.value?.matrix.flat().filter(Boolean).length || 0)
+const boardResults = computed<(boolean | null)[] | null>(() => {
+  if (results.value) return results.value
+  if (isPracticeSession.value && session.value && phase.value === 'play') {
+    const flat = session.value.matrix.flat()
+    return flat.some(Boolean) ? flat.map(id => (id ? true : null)) : null
   }
-  return t('Cruze a linha e a coluna.')
+  return null
 })
+const boardReviewable = computed(() => phase.value === 'win' || phase.value === 'loss' || (isPracticeSession.value && !football))
 
 const currentRow = computed(() => Math.floor(current.value / 3))
 const currentCol = computed(() => current.value % 3)
 const correctCount = computed(() => results.value?.filter(Boolean).length || 0)
-const canSubmit = computed(() => Boolean(board.value) && count.value === 9 && phase.value === 'play' && !intro.value && !submitting.value)
+const canSubmit = computed(() => Boolean(board.value) && !isPracticeSession.value && count.value === 9 && phase.value === 'play' && !intro.value && !submitting.value)
+
+function playHintMessage(): string {
+  const step = ((hintAttempt.value % 3) + 3) % 3
+  if (step === 0) {
+    const rowSlug = rowKeys.value[currentRow.value] || ''
+    const conceptual = categoryHintKey(rowSlug)
+    if (conceptual) return t('Dica sobre a linha: {hint}', { hint: t(conceptual) })
+  } else if (step === 1) {
+    const colSlug = columnKeys.value[currentCol.value] || ''
+    const conceptual = categoryHintKey(colSlug)
+    if (conceptual) return t('Dica sobre a coluna: {hint}', { hint: t(conceptual) })
+  }
+  const [key, clue] = reasoningHint(current.value, hintAttempt.value, rows.value, columns.value)
+  return t(key!, { clue: clue! })
+}
+
+const assistantState = computed(() => {
+  const match = session.value?.match
+  if (phase.value === 'win' || phase.value === 'loss') {
+    const idx = reviewCell.value
+    if (idx !== null && results.value) {
+      const answer = cells.value[idx]
+      if (results.value[idx] === true && answer) {
+        const fact = entityFacts.activeFact(match, answer.id)
+        if (fact) {
+          return {
+            showContent: true,
+            label: `${t('Você sabia?')} · ${answerName(answer)}`,
+            tone: 'fact' as const,
+            message: fact.text,
+            showAction: entityFacts.hasMultiple(match, answer.id),
+            actionLabel: t('Outra curiosidade'),
+            canRequestAction: true,
+            shortcut: '',
+          }
+        }
+      }
+      if (results.value[idx] === false && answer) {
+        return {
+          showContent: true,
+          label: '',
+          tone: 'error' as const,
+          message: t('{country} não atende: {row} e {col}.', {
+            country: answerName(answer),
+            row: rows.value[Math.floor(idx / 3)] || '',
+            col: columns.value[idx % 3] || '',
+          }),
+          showAction: false,
+          actionLabel: '',
+          canRequestAction: false,
+          shortcut: '',
+        }
+      }
+    }
+    if (!football) {
+      return {
+        showContent: true,
+        label: '',
+        tone: 'default' as const,
+        message: t(won.value ? 'Clique em uma casa verde para ver curiosidades sobre o país.' : 'Clique em uma casa para ver a curiosidade ou o motivo.'),
+        showAction: false,
+        actionLabel: '',
+        canRequestAction: false,
+        shortcut: '',
+      }
+    }
+    return {
+      showContent: false,
+      label: '',
+      tone: 'default' as const,
+      message: '',
+      showAction: false,
+      actionLabel: '',
+      canRequestAction: false,
+      shortcut: '',
+    }
+  }
+
+  if (assistantMode.value === 'fact' && factEntityId.value) {
+    const fact = entityFacts.activeFact(match, factEntityId.value)
+    if (fact) {
+      const answer = countries.value.find(item => item.id === factEntityId.value)
+      return {
+        showContent: true,
+        label: answer ? `${t('Você sabia?')} · ${answerName(answer)}` : t('Você sabia?'),
+        tone: 'fact' as const,
+        message: fact.text,
+        showAction: entityFacts.hasMultiple(match, factEntityId.value),
+        actionLabel: t('Outra curiosidade'),
+        canRequestAction: true,
+        shortcut: '',
+      }
+    }
+  }
+
+  if (assistantMode.value === 'error' && practiceError.value) {
+    return {
+      showContent: true,
+      label: '',
+      tone: 'error' as const,
+      message: practiceError.value,
+      showAction: phase.value === 'play',
+      actionLabel: t('Dica'),
+      canRequestAction: phase.value === 'play',
+      shortcut: 'h',
+    }
+  }
+
+  const text = feedback.value
+    ? t(feedback.value)
+    : hint.value
+      ? playHintMessage()
+      : t('Cruze a linha e a coluna.')
+
+  return {
+    showContent: true,
+    label: '',
+    tone: 'default' as const,
+    message: text,
+    showAction: true,
+    actionLabel: t(hint.value ? 'Outra dica' : 'Dica'),
+    canRequestAction: phase.value === 'play',
+    shortcut: 'h',
+  }
+})
 const displayDate = computed(() => {
   const raw = board.value?.date || requestedDate
   return raw ? formatDay(raw, true) : ''
@@ -196,17 +331,52 @@ watch(pageEntered, ready => {
 })
 
 function moveCell(index: number) {
-  if (phase.value !== 'play' || submitting.value) return
+  if (submitting.value || phase.value === 'reveal') return
+  if (phase.value !== 'play' && !boardReviewable.value) return
   current.value = index
 }
 
+async function showCellFact(entityId: string, rotate = false) {
+  if (football || !session.value) return
+  const match = session.value.match
+  if (entityFacts.factsFor(match, entityId).length === 0) {
+    await entityFacts.loadFacts(theme, match, entityId)
+  }
+  if (!alive || session.value?.match !== match) return
+  if (rotate) entityFacts.rotateFact(theme, match, entityId)
+  else entityFacts.ensureFact(theme, match, entityId)
+}
+
 function openCell(index: number) {
-  if (intro.value || submitting.value || !board.value) return
-  if (phase.value !== 'play' || session.value?.matrix.flat()[index]) return
+  if (intro.value || submitting.value || !board.value || phase.value === 'reveal') return
   current.value = index
+  if (phase.value === 'win' || phase.value === 'loss') {
+    const sameCell = reviewCell.value === index
+    reviewCell.value = index
+    const answer = cells.value[index]
+    if (results.value?.[index] === true && answer && !football) {
+      void showCellFact(answer.id, sameCell)
+    }
+    return
+  }
+  const lockedId = session.value?.matrix.flat()[index]
+  if (lockedId) {
+    if (isPracticeSession.value && !football) {
+      const rotate = assistantMode.value === 'fact' && factEntityId.value === lockedId
+      hint.value = false
+      feedback.value = ''
+      practiceError.value = ''
+      assistantMode.value = 'fact'
+      factEntityId.value = lockedId
+      void showCellFact(lockedId, rotate)
+    }
+    return
+  }
   hint.value = false
   hintAttempt.value = -1
   feedback.value = ''
+  practiceError.value = ''
+  assistantMode.value = 'default'
   search.value = true
 }
 
@@ -219,16 +389,108 @@ function nextEmptyCell(from: number): number | null {
 }
 
 function choose(answer: BoardAnswer) {
-  if (!search.value || phase.value !== 'play' || submitting.value || taken(answer)) return
+  if (!search.value || phase.value !== 'play' || submitting.value) return
+  if (isPracticeSession.value) {
+    void submitPracticeGuess(answer)
+    return
+  }
+  if (taken(answer)) return
   const wasEmpty = !cells.value[current.value]
   cells.value[current.value] = answer
   search.value = false
   feedback.value = 'Resposta registrada.'
+  assistantMode.value = 'default'
   if (wasEmpty) {
     const next = nextEmptyCell(current.value)
     if (next !== null) current.value = next
   }
   void focusBoardCell(current.value)
+}
+
+async function loadSessionFacts(targetSession: GameSession, pickVictory = false) {
+  if (football) return
+  const bucket = await entityFacts.loadFacts(theme, targetSession.match)
+  if (!alive || session.value?.match !== targetSession.match) return
+  if (pickVictory && targetSession.won) {
+    const firstId = targetSession.matrix.flat().find(id => id && (bucket[id]?.length ?? 0) > 0)
+    if (firstId) {
+      const fact = entityFacts.rotateFact(theme, targetSession.match, firstId)
+      if (fact) victoryCuriosity.value = fact.text
+    }
+  }
+}
+
+async function submitPracticeGuess(answer: BoardAnswer) {
+  if (!session.value || !board.value) return
+  const cellIndex = current.value
+  const row = Math.floor(cellIndex / 3)
+  const column = cellIndex % 3
+  search.value = false
+  submitting.value = true
+  submitError.value = ''
+  sessionConflict.value = false
+  feedback.value = ''
+  hint.value = false
+  practiceError.value = ''
+  try {
+    const res = await api.guess(theme, session.value.match, { row, column, answer_id: answer.id })
+    if (!alive) return
+    session.value = res.session
+    if (res.correct) {
+      cells.value[cellIndex] = answer
+      factEntityId.value = answer.id
+      assistantMode.value = 'fact'
+      if (res.session.finished && res.session.won) {
+        draft.clear()
+        results.value = res.session.cellResults ?? Array(9).fill(true)
+        won.value = true
+        phase.value = 'win'
+        stopTimer(res.session.durationMs)
+        reviewCell.value = cellIndex
+        resultOpen.value = true
+        void loadSessionFacts(res.session, true)
+        return
+      }
+      if (!football) {
+        void entityFacts.loadFacts(theme, res.session.match, answer.id).then(() => {
+          if (alive && session.value?.match === res.session.match && factEntityId.value === answer.id) {
+            entityFacts.rotateFact(theme, res.session.match, answer.id)
+          }
+        })
+      }
+      const next = nextEmptyCell(cellIndex)
+      if (next !== null) current.value = next
+    } else {
+      cells.value[cellIndex] = null
+      assistantMode.value = 'error'
+      practiceError.value = res.reason === 'repeated'
+        ? t('{country} já foi usado nesta cartela.', { country: answerName(answer) })
+        : t('{country} não atende: {row} e {col}.', {
+            country: answerName(answer),
+            row: rows.value[row] || '',
+            col: columns.value[column] || '',
+          })
+      current.value = cellIndex
+    }
+  } catch (error) {
+    if (alive) {
+      const status = (error as { statusCode?: number }).statusCode
+      if (status === 409) {
+        sessionConflict.value = true
+        submitError.value = 'Esta partida foi encerrada ou substituída em outra aba. Comece uma nova partida.'
+      } else if (status === 429) {
+        submitError.value = 'Muitas tentativas em sequência. Aguarde alguns segundos e tente novamente.'
+      } else {
+        assistantMode.value = 'error'
+        practiceError.value = t('Não foi possível verificar esta resposta agora. Tente novamente.')
+      }
+    }
+  } finally {
+    if (alive) {
+      submitting.value = false
+      if (phase.value === 'play') void focusBoardCell(current.value)
+    }
+  }
 }
 
 function onSearchCloseFocus(event: Event) {
@@ -258,9 +520,40 @@ function confirmCountry(code: string) {
 function requestHint() {
   if (phase.value !== 'play' || !board.value) return
   feedback.value = ''
+  practiceError.value = ''
+  assistantMode.value = 'default'
   hint.value = true
   hintAttempt.value++
 }
+
+function onAssistantAction() {
+  if (phase.value === 'win' || phase.value === 'loss') {
+    const idx = reviewCell.value
+    const answer = idx !== null ? cells.value[idx] : null
+    if (answer && session.value) {
+      entityFacts.rotateFact(theme, session.value.match, answer.id)
+    }
+    return
+  }
+  if (assistantMode.value === 'fact' && factEntityId.value && session.value) {
+    entityFacts.rotateFact(theme, session.value.match, factEntityId.value)
+    return
+  }
+  requestHint()
+}
+
+watch(locale, () => {
+  if (!session.value || football) return
+  if (phase.value === 'win' || phase.value === 'loss') {
+    void loadSessionFacts(session.value, won.value)
+  } else if (isPracticeSession.value && factEntityId.value) {
+    void entityFacts.loadFacts(theme, session.value.match, factEntityId.value).then(() => {
+      if (alive && session.value && factEntityId.value) {
+        entityFacts.rotateFact(theme, session.value.match, factEntityId.value)
+      }
+    })
+  }
+})
 
 function preloadCatalog() {
   if (football && teams.value.length) return Promise.resolve()
@@ -347,6 +640,9 @@ async function loadBoard(forceNew = false) {
       results.value = data.cellResults ?? Array(9).fill(data.won)
       stopTimer(data.durationMs)
       resultOpen.value = data.won
+      void loadSessionFacts(data, data.won)
+    } else if (data.modality === 'practice' && !football && used.size > 0) {
+      void entityFacts.loadFacts(theme, data.match)
     }
     if (route.query.session !== 'resume' || route.query.modality !== data.modality) {
       await navigateTo({ path: '/game', query: { ...route.query, modality: data.modality, session: 'resume' } }, { replace: true })
@@ -443,6 +739,7 @@ async function submit() {
     void publishRanking()
   }
   phase.value = 'reveal'
+  void loadSessionFacts(validation.session, won.value)
   const finish = () => {
     phase.value = won.value ? 'win' : 'loss'
     if (won.value) resultOpen.value = true
@@ -470,6 +767,12 @@ function retry() {
   hintAttempt.value = -1
   results.value = null
   feedback.value = ''
+  assistantMode.value = 'default'
+  factEntityId.value = ''
+  practiceError.value = ''
+  reviewCell.value = null
+  victoryCuriosity.value = ''
+  entityFacts.reset()
   submitError.value = ''
   sessionConflict.value = false
   rankingStatus.value = 'idle'
@@ -552,7 +855,7 @@ onBeforeUnmount(() => {
           <span v-if="football" class="text-[var(--color-ink-muted)]">· {{ t(themeLabels[theme]) }}</span>
           <span class="text-[var(--color-ink-subtle)]" aria-hidden="true">·</span>
           <span data-live-ignore class="text-white">{{ time }}</span>
-          <span v-if="board && phase === 'play'" class="rounded bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[0.88em] text-[var(--color-accent-soft)]" :aria-label="t('{count} de 9 casas preenchidas', { count })">{{ count }}/9</span>
+          <span v-if="board && phase === 'play'" class="rounded bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[0.88em] text-[var(--color-accent-soft)]" :aria-label="t(isPracticeSession ? '{count} de 9 corretas' : '{count} de 9 casas preenchidas', { count: isPracticeSession ? practiceCorrectCount : count })">{{ isPracticeSession ? practiceCorrectCount : count }}/9</span>
         </div>
       </header>
       <p v-if="loading" role="status" class="board-notice mt-6 grid justify-items-start gap-4 leading-[1.4]">{{ t('Carregando cartela…') }}</p>
@@ -571,10 +874,11 @@ onBeforeUnmount(() => {
           :column-keys="columnKeys"
           :cells="cells"
           :current="current"
-          :results="results"
+          :results="boardResults"
           :phase="phase"
           :submitting="submitting"
           :locked-matrix="session?.matrix"
+          :reviewable="boardReviewable"
           :choose-answer="chooseAnswer"
           :answer-name="answerName"
           @select="openCell"
@@ -582,11 +886,15 @@ onBeforeUnmount(() => {
           @clear="clearCell"
         />
         <GameAssistant
-          :has-results="Boolean(results)"
-          :hint-active="hint"
-          :message="message"
-          :can-request-hint="phase === 'play'"
-          @request-hint="requestHint"
+          :show-content="assistantState.showContent"
+          :label="assistantState.label"
+          :tone="assistantState.tone"
+          :message="assistantState.message"
+          :show-action="assistantState.showAction"
+          :action-label="assistantState.actionLabel"
+          :can-request-action="assistantState.canRequestAction"
+          :shortcut="assistantState.shortcut"
+          @action="onAssistantAction"
         />
         <div v-if="submitError" class="post-game mt-4 grid gap-3">
           <p role="alert" class="font-[var(--font-body)] text-[15px] text-[var(--color-danger-ink)]">{{ t(submitError) }}</p>
@@ -622,8 +930,11 @@ onBeforeUnmount(() => {
       </div>
       <footer class="game-actions mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-4 max-[480px]:sticky max-[480px]:bottom-0 max-[480px]:z-10 max-[480px]:-mx-2 max-[480px]:mt-4 max-[480px]:flex-nowrap max-[480px]:gap-2 max-[480px]:rounded-b-[10px] max-[480px]:bg-[rgb(22_23_42/0.96)] max-[480px]:px-2 max-[480px]:pt-2.5 max-[480px]:pb-[max(10px,env(safe-area-inset-bottom))] max-[480px]:backdrop-blur-sm short-game:mt-2.5 short-game:pt-2.5">
         <ReportProblem subtle class="text-[18px] max-[480px]:shrink-0 max-[480px]:px-2 max-[480px]:text-[15px] max-[480px]:tracking-normal" />
+        <p v-if="board && isPracticeSession && phase === 'play'" role="status" class="text-[18px] text-[var(--color-accent-soft)] tabular-nums">
+          {{ t('{count} de 9 corretas', { count: practiceCorrectCount }) }}
+        </p>
         <GameAction
-          v-if="board"
+          v-else-if="board"
           class="action submit-board max-w-full text-center [overflow-wrap:anywhere] max-[480px]:flex-1"
           :variant="canSubmit ? 'board-primary' : 'board'"
           :class="{ ready: canSubmit }"
@@ -660,6 +971,7 @@ onBeforeUnmount(() => {
       :primario="t('Jogar novamente')"
       :secundario="t('Voltar ao menu')"
       :ranking-to="won && session?.modality === 'daily' ? '/ranking' : undefined"
+      :curiosidade="victoryCuriosity"
       @primario="retry"
       @secundario="navigateTo('/')"
     />

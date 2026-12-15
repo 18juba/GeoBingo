@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { publicBoard, publicResult, submissionMatrix, isGameDate, normalizePlayerName } from '../shared/game-contract'
+import { publicBoard, publicFacts, publicResult, submissionMatrix, isGameDate, normalizePlayerName } from '../shared/game-contract'
 import { safeEntityImage } from '../server/utils/game-session'
 const category = { slug: 'europe', label: 'Europa', group_key: 'continent', rule_type: 'secret', rule_value: 'hidden', candidates: ['AAA'] }
 test('board projection never exposes internal rules or solutions', () => {
@@ -55,4 +55,20 @@ test('entity image URLs allow only local images and documented HTTPS flag CDNs',
   ]) {
     expect(safeEntityImage(bad)).toBeUndefined()
   }
+})
+test('facts projection strips extra fields and rejects malformed payloads', () => {
+  const projected = publicFacts({
+    theme: 'geography',
+    locale: 'pt-BR',
+    facts: {
+      BRA: [{ id: 1, entity_id: 'BRA', category: 'capital', fact_text: 'Brasília é a capital.', source: 'derived', spoiler_tags: ['secret'] }],
+    },
+  }, 'geography', 'pt-BR')
+  expect(projected.facts.BRA).toEqual([{ id: 1, entityId: 'BRA', category: 'capital', text: 'Brasília é a capital.', source: 'derived' }])
+  expect(() => publicFacts({ theme: 'geography', locale: 'en-US', facts: {} }, 'geography', 'pt-BR')).toThrow()
+  expect(() => publicFacts({
+    theme: 'geography',
+    locale: 'pt-BR',
+    facts: { BRA: [{ id: 1, entity_id: 'ARG', category: 'capital', fact_text: 'Mismatch', source: 'derived' }] },
+  }, 'geography', 'pt-BR')).toThrow()
 })

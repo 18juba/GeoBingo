@@ -1,4 +1,4 @@
-import type { GameResult, GameSession, Leaderboard, PublishedResult } from '#shared/game-contract'
+import type { FactLocale, GameResult, GameSession, GuessResponse, Leaderboard, PublishedResult, SessionFacts } from '#shared/game-contract'
 import type { GameTheme, GameDifficulty } from '#shared/game-themes'
 
 export function useGameApi() {
@@ -8,9 +8,13 @@ export function useGameApi() {
   const session = (theme: GameTheme, signal?: AbortSignal) => $fetch<GameSession>('/api/game/session', { query: { theme }, signal, retry: 0, timeout: 10000 })
   const startSession = (theme: GameTheme, options: { modality: 'daily' | 'practice'; date?: string; difficulty?: GameDifficulty }, signal?: AbortSignal) =>
     $fetch<GameSession>('/api/game/session', { method: 'POST', query: { theme }, body: options, signal, retry: 0, timeout: 10000 })
+  const guess = (theme: GameTheme, match: string, payload: { row: number; column: number; answer_id: string }, signal?: AbortSignal) =>
+    $fetch<GuessResponse>('/api/game/session/guess', { method: 'POST', query: { theme, match }, body: payload, signal, retry: 0, timeout: 10000 })
+  const facts = (theme: GameTheme, match: string, locale: FactLocale, entityId?: string, signal?: AbortSignal) =>
+    $fetch<SessionFacts>('/api/game/session/facts', { query: { theme, match, locale, ...(entityId ? { entity_id: entityId } : {}) }, signal, retry: 0, timeout: 10000 })
   const submitSession = (theme: GameTheme, match: string, matrix: string[][], signal?: AbortSignal) =>
     $fetch<GameResult & { durationMs: number; session: GameSession }>('/api/game/session/submit', { method: 'POST', query: { theme, match }, body: { matrix }, signal, retry: 0, timeout: 15000 })
   const publishResult = (theme: GameTheme, match: string, playerName: string, signal?: AbortSignal) =>
     $fetch<PublishedResult>('/api/game/session/result', { method: 'POST', query: { theme, match }, body: { playerName }, signal, retry: 0, timeout: 10000 })
-  return { dates, entities, leaderboard, session, startSession, submitSession, publishResult }
+  return { dates, entities, leaderboard, session, startSession, guess, facts, submitSession, publishResult }
 }

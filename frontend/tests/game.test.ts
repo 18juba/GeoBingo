@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import catalog from '../app/utils/board-countries.json'
-import { reasoningHint } from '../app/utils/game-rules'
+import { categoryHintKey, pickNextFactId, reasoningHint } from '../app/utils/game-rules'
 import { isLocalBoardImage, optionImageCandidates, translateCategoryLabel } from '../app/utils/game-display'
 import { countryAliases, countryName, normalizeCountry } from '../app/utils/countries'
 import { locales, messages, translate } from '../app/i18n/messages'
@@ -31,6 +31,36 @@ describe('public game data', () => {
       expect(reasoningHint(cell,2,rows,columns)[1]).toBe('')
       expect(reasoningHint(cell,-1,rows,columns)[1]).toBe('')
     }
+  })
+  test('conceptual hints cover geography slugs without spoiling answers', () => {
+    const slugs = [
+      'africa','asia','europe','north-america','south-america','oceania',
+      'english','french','spanish','arabic','portuguese','euro','us-dollar',
+      'commonwealth','eu','nato','oecd','left-driving','right-driving',
+      'landlocked','has-coast','north-hemisphere','south-hemisphere',
+      'east-hemisphere','west-hemisphere','population-10m','population-under-10m',
+      'area-500k','area-under-500k','borders-5-plus','borders-8-plus',
+      'timezones-3-plus','timezones-5-plus','independent','non-independent',
+      'un-member','not-un-member',
+    ]
+    for (const slug of slugs) {
+      const hint = categoryHintKey(slug)
+      expect(hint).toBeTruthy()
+      expect(hint!).not.toMatch(/Kabul|Brasília|Brasil|Acertou|Tente de novo|combina com/i)
+      expect(messages[hint!]).toBeDefined()
+    }
+    expect(categoryHintKey('defeated-flamengo-rj')).toBeNull()
+  })
+  test('fact rotation cycles without immediate repeats', () => {
+    const first = pickNextFactId([10, 20, 30], [])
+    expect(first).toEqual({ id: 10, nextSeen: [10] })
+    const second = pickNextFactId([10, 20, 30], first!.nextSeen, first!.id)
+    expect(second).toEqual({ id: 20, nextSeen: [10, 20] })
+    const third = pickNextFactId([10, 20, 30], second!.nextSeen, second!.id)
+    expect(third).toEqual({ id: 30, nextSeen: [10, 20, 30] })
+    const wrapped = pickNextFactId([10, 20, 30], third!.nextSeen, third!.id)
+    expect(wrapped).toEqual({ id: 10, nextSeen: [10] })
+    expect(pickNextFactId([], [])).toBeNull()
   })
 })
 describe('languages and country identity', () => {
