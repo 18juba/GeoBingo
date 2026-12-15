@@ -118,15 +118,21 @@ func TestGameplayEnhancementsMigrationCategoriesRarityAndChallenges(t *testing.T
 		t.Fatalf("expected ErrChallengeNotStarted while room waiting, got %v", err)
 	}
 
-	// Second player joins via shared code; room now has 2 participants and still hides clues until started.
+	// Second player joins via shared code; room is 1v1 (3rd player rejected) and hides clues until host starts.
 	joined, err := sessionSvc.JoinChallenge(ctx, "geography", challenge.Code, models.ChallengeJoinRequest{PlayerName: "Guest"}, "")
 	if err != nil || len(joined.Participants) != 2 || joined.Board != nil || joined.ParticipantToken == "" {
 		t.Fatalf("JoinChallenge failed: %+v %v", joined, err)
 	}
 	guestToken := joined.ParticipantToken
+	if _, err := sessionSvc.JoinChallenge(ctx, "geography", challenge.Code, models.ChallengeJoinRequest{PlayerName: "Third"}, ""); !errors.Is(err, gameplay.ErrChallengeRoomFull) {
+		t.Fatalf("expected ErrChallengeRoomFull for 3rd player in 1v1 room, got %v", err)
+	}
 
-	// Guest clicks play to start the room for everyone.
-	started, err := sessionSvc.StartChallenge(ctx, "geography", challenge.Code, guestToken)
+	// Only host can start the 1v1 match.
+	if _, err := sessionSvc.StartChallenge(ctx, "geography", challenge.Code, guestToken); !errors.Is(err, gameplay.ErrChallengeHostOnly) {
+		t.Fatalf("expected ErrChallengeHostOnly when guest tries to start, got %v", err)
+	}
+	started, err := sessionSvc.StartChallenge(ctx, "geography", challenge.Code, hostToken)
 	if err != nil || started.Status != gameplay.ChallengeStatusStarted || started.Board == nil || started.StartedAt == nil {
 		t.Fatalf("StartChallenge failed: %+v %v", started, err)
 	}

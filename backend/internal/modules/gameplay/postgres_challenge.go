@@ -18,7 +18,7 @@ import (
 const (
 	ChallengeStatusWaiting   = "waiting"
 	ChallengeStatusStarted   = "started"
-	maxChallengeParticipants = 8
+	maxChallengeParticipants = 2
 	challengeAlphabet        = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 	challengeCodeLen         = 8
 )
@@ -29,6 +29,7 @@ var (
 	ErrChallengeNeedsPlayers = errors.New("aguarde outro jogador entrar na sala para iniciar")
 	ErrChallengeRoomFull     = errors.New("esta sala de desafio já está cheia")
 	ErrChallengeNotMember    = errors.New("entre na sala antes de iniciar o desafio")
+	ErrChallengeHostOnly     = errors.New("apenas o anfitrião pode iniciar a partida")
 )
 
 type challengeQueryer interface {
@@ -375,7 +376,17 @@ func (r *PostgresRepository) StartChallenge(ctx context.Context, theme, code, pa
 	if !joined {
 		return nil, ErrChallengeNotMember
 	}
+	callerIsHost := false
+	for _, p := range participants {
+		if p.IsSelf && p.IsHost {
+			callerIsHost = true
+			break
+		}
+	}
 	if challenge.Status == ChallengeStatusWaiting {
+		if !callerIsHost {
+			return nil, ErrChallengeHostOnly
+		}
 		if len(participants) < 2 {
 			return nil, ErrChallengeNeedsPlayers
 		}
