@@ -217,13 +217,24 @@ func (r *PostgresRepository) GetChallenge(ctx context.Context, theme, code, part
 	}
 	var challenge models.ChallengeBoard
 	var raw []byte
-	err := r.db.QueryRow(ctx, `
-		SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
-		FROM challenge_boards
-		WHERE code = $1 AND theme = $2 AND expires_at > NOW()
-	`, normalized, theme).Scan(
-		&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
-	)
+	var err error
+	if theme != "" {
+		err = r.db.QueryRow(ctx, `
+			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
+			FROM challenge_boards
+			WHERE code = $1 AND theme = $2 AND expires_at > NOW()
+		`, normalized, theme).Scan(
+			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
+		)
+	} else {
+		err = r.db.QueryRow(ctx, `
+			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
+			FROM challenge_boards
+			WHERE code = $1 AND expires_at > NOW()
+		`, normalized).Scan(
+			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
+		)
+	}
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil, ErrChallengeNotFound
 	}
@@ -264,14 +275,25 @@ func (r *PostgresRepository) JoinChallenge(ctx context.Context, theme, code, pla
 
 	var challenge models.ChallengeBoard
 	var raw []byte
-	err = tx.QueryRow(ctx, `
-		SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
-		FROM challenge_boards
-		WHERE code = $1 AND theme = $2 AND expires_at > NOW()
-		FOR UPDATE
-	`, normalized, theme).Scan(
-		&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
-	)
+	if theme != "" {
+		err = tx.QueryRow(ctx, `
+			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
+			FROM challenge_boards
+			WHERE code = $1 AND theme = $2 AND expires_at > NOW()
+			FOR UPDATE
+		`, normalized, theme).Scan(
+			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
+		)
+	} else {
+		err = tx.QueryRow(ctx, `
+			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
+			FROM challenge_boards
+			WHERE code = $1 AND expires_at > NOW()
+			FOR UPDATE
+		`, normalized).Scan(
+			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
+		)
+	}
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrChallengeNotFound
 	}
@@ -347,14 +369,25 @@ func (r *PostgresRepository) StartChallenge(ctx context.Context, theme, code, pa
 
 	var challenge models.ChallengeBoard
 	var raw []byte
-	err = tx.QueryRow(ctx, `
-		SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
-		FROM challenge_boards
-		WHERE code = $1 AND theme = $2 AND expires_at > NOW()
-		FOR UPDATE
-	`, normalized, theme).Scan(
-		&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
-	)
+	if theme != "" {
+		err = tx.QueryRow(ctx, `
+			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
+			FROM challenge_boards
+			WHERE code = $1 AND theme = $2 AND expires_at > NOW()
+			FOR UPDATE
+		`, normalized, theme).Scan(
+			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
+		)
+	} else {
+		err = tx.QueryRow(ctx, `
+			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
+			FROM challenge_boards
+			WHERE code = $1 AND expires_at > NOW()
+			FOR UPDATE
+		`, normalized).Scan(
+			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
+		)
+	}
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrChallengeNotFound
 	}

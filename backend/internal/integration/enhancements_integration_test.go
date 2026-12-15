@@ -118,22 +118,22 @@ func TestGameplayEnhancementsMigrationCategoriesRarityAndChallenges(t *testing.T
 		t.Fatalf("expected ErrChallengeNotStarted while room waiting, got %v", err)
 	}
 
-	// Second player joins via shared code; room is 1v1 (3rd player rejected) and hides clues until host starts.
-	joined, err := sessionSvc.JoinChallenge(ctx, "geography", challenge.Code, models.ChallengeJoinRequest{PlayerName: "Guest"}, "")
-	if err != nil || len(joined.Participants) != 2 || joined.Board != nil || joined.ParticipantToken == "" {
+	// Second player joins via code alone (no theme required); room is 1v1 (3rd player rejected) and hides clues until host starts.
+	joined, err := sessionSvc.JoinChallenge(ctx, "", challenge.Code, models.ChallengeJoinRequest{PlayerName: "Guest"}, "")
+	if err != nil || joined.Theme != "geography" || len(joined.Participants) != 2 || joined.Board != nil || joined.ParticipantToken == "" {
 		t.Fatalf("JoinChallenge failed: %+v %v", joined, err)
 	}
 	guestToken := joined.ParticipantToken
-	if _, err := sessionSvc.JoinChallenge(ctx, "geography", challenge.Code, models.ChallengeJoinRequest{PlayerName: "Third"}, ""); !errors.Is(err, gameplay.ErrChallengeRoomFull) {
+	if _, err := sessionSvc.JoinChallenge(ctx, "", challenge.Code, models.ChallengeJoinRequest{PlayerName: "Third"}, ""); !errors.Is(err, gameplay.ErrChallengeRoomFull) {
 		t.Fatalf("expected ErrChallengeRoomFull for 3rd player in 1v1 room, got %v", err)
 	}
 
-	// Only host can start the 1v1 match.
-	if _, err := sessionSvc.StartChallenge(ctx, "geography", challenge.Code, guestToken); !errors.Is(err, gameplay.ErrChallengeHostOnly) {
+	// Only host can start the 1v1 match (also works without passing theme in path).
+	if _, err := sessionSvc.StartChallenge(ctx, "", challenge.Code, guestToken); !errors.Is(err, gameplay.ErrChallengeHostOnly) {
 		t.Fatalf("expected ErrChallengeHostOnly when guest tries to start, got %v", err)
 	}
-	started, err := sessionSvc.StartChallenge(ctx, "geography", challenge.Code, hostToken)
-	if err != nil || started.Status != gameplay.ChallengeStatusStarted || started.Board == nil || started.StartedAt == nil {
+	started, err := sessionSvc.StartChallenge(ctx, "", challenge.Code, hostToken)
+	if err != nil || started.Theme != "geography" || started.Status != gameplay.ChallengeStatusStarted || started.Board == nil || started.StartedAt == nil {
 		t.Fatalf("StartChallenge failed: %+v %v", started, err)
 	}
 
@@ -173,8 +173,8 @@ func TestGameplayEnhancementsMigrationCategoriesRarityAndChallenges(t *testing.T
 		t.Fatalf("Submit challenge session failed: %+v %v", cSub, err)
 	}
 
-	fetched, err := sessionSvc.GetChallenge(ctx, "geography", challenge.Code, hostToken)
-	if err != nil || fetched.Code != challenge.Code || len(fetched.Participants) != 2 {
+	fetched, err := sessionSvc.GetChallenge(ctx, "", challenge.Code, hostToken)
+	if err != nil || fetched.Code != challenge.Code || fetched.Theme != "geography" || len(fetched.Participants) != 2 {
 		t.Fatalf("GetChallenge failed: %+v %v", fetched, err)
 	}
 	if !fetched.Participants[0].Finished || fetched.Participants[0].Won == nil || !*fetched.Participants[0].Won || fetched.Participants[0].CorrectCount == nil || *fetched.Participants[0].CorrectCount != 9 {

@@ -171,8 +171,15 @@ func (s *Service) CreateChallenge(ctx context.Context, theme string, request mod
 	return s.repo.CreateChallenge(ctx, mode, difficulty, playerName, snapshot)
 }
 
+func parseOptionalTheme(theme string) (string, error) {
+	if strings.TrimSpace(theme) == "" {
+		return "", nil
+	}
+	return game.ParseTheme(theme)
+}
+
 func (s *Service) GetChallenge(ctx context.Context, theme, code, participantToken string) (*models.ChallengeBoard, error) {
-	mode, err := game.ParseTheme(theme)
+	mode, err := parseOptionalTheme(theme)
 	if err != nil {
 		return nil, err
 	}
@@ -181,7 +188,7 @@ func (s *Service) GetChallenge(ctx context.Context, theme, code, participantToke
 }
 
 func (s *Service) JoinChallenge(ctx context.Context, theme, code string, request models.ChallengeJoinRequest, existingToken string) (*models.ChallengeBoard, error) {
-	mode, err := game.ParseTheme(theme)
+	mode, err := parseOptionalTheme(theme)
 	if err != nil {
 		return nil, err
 	}
@@ -189,7 +196,7 @@ func (s *Service) JoinChallenge(ctx context.Context, theme, code string, request
 }
 
 func (s *Service) StartChallenge(ctx context.Context, theme, code, participantToken string) (*models.ChallengeBoard, error) {
-	mode, err := game.ParseTheme(theme)
+	mode, err := parseOptionalTheme(theme)
 	if err != nil {
 		return nil, err
 	}
