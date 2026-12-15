@@ -144,7 +144,7 @@ watch(locale, () => {
 
       <div class="mb-6 grid grid-cols-4 gap-3 max-[760px]:grid-cols-2">
         <div class="rounded-xl border-2 border-[var(--color-border-panel)] bg-[var(--color-surface)] px-4 py-3">
-          <p class="font-[var(--font-body)] text-[12px] tracking-[0.06em] text-[var(--color-ink-muted)] uppercase">{{ t('Descobertos') }}</p>
+          <p class="font-[var(--font-body)] text-[12px] tracking-[0.06em] text-[var(--color-ink-muted)] uppercase">{{ t('Carimbados') }}</p>
           <p class="mt-1 text-[34px] leading-none text-[var(--color-accent-soft)] tabular-nums">{{ progressPct }}%</p>
           <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-elevated)]" aria-hidden="true">
             <div class="h-full bg-[var(--color-primary)] motion-safe:transition-[width] motion-safe:duration-300" :style="{ width: progressPct + '%' }" />
@@ -189,7 +189,7 @@ watch(locale, () => {
           @click="onlyDiscovered = !onlyDiscovered"
         >
           <UIcon :name="onlyDiscovered ? 'i-pixelarticons-check' : 'i-pixelarticons-flag'" class="size-4" aria-hidden="true" />
-          {{ t('Apenas descobertos') }}
+          {{ t('Apenas carimbados') }}
         </button>
       </div>
 
@@ -282,7 +282,7 @@ watch(locale, () => {
                 {{ t(activeCountry.continent) }}<span v-if="activeCountry.capital"> · {{ activeCountry.capital }}</span>
               </p>
               <p v-if="passport.entryFor(activeCountry.id)" class="mt-0.5 font-[var(--font-body)] text-[12px] text-[var(--color-accent)]">
-                {{ t('Descoberto em {date}', { date: formatDay(passport.entryFor(activeCountry.id)!.firstAt, true) }) }}
+                {{ t('Carimbado no passaporte em {date}', { date: formatDay(passport.entryFor(activeCountry.id)!.firstAt, true) }) }}
               </p>
             </div>
           </header>

@@ -50,6 +50,26 @@ test('sessions isolate credentials and project only game data; archives only loa
   // /game renders dynamically with query params (no prerendered hydration mismatch).
   const gameHtml = await (await fetch(base + '/game?theme=football_brasileirao&session=resume')).text()
   assert.match(gameHtml, /Brasileirão/)
+
+  // Passport public facts endpoint proxies strictly validated curated facts.
+  const passportFactsRes = await fetch(base + '/api/game/facts?theme=geography&locale=pt-BR&ids=ZAF,BRA')
+  assert.equal(passportFactsRes.status, 200)
+  const passportFacts = await passportFactsRes.json()
+  assert.equal(passportFacts.facts.ZAF.length, 2)
+  assert.equal(passportFacts.facts.BRA.length, 2)
+
+  // Friend challenges create, read, and start an isolated challenge session.
+  const challengeCreateRes = await fetch(base + '/api/game/challenges?theme=geography', post({ difficulty: 'any' }))
+  assert.equal(challengeCreateRes.status, 200)
+  const createdChallenge = await challengeCreateRes.json()
+  assert.match(createdChallenge.code, /^[A-Z0-9]{6,16}$/)
+  const challengeGetRes = await fetch(base + `/api/game/challenges/${createdChallenge.code}?theme=geography`)
+  assert.equal(challengeGetRes.status, 200)
+  const challengeSessionRes = await fetch(sessionUrl + '?theme=geography', post({ modality: 'challenge', challenge_code: createdChallenge.code }))
+  assert.equal(challengeSessionRes.status, 200)
+  const challengeSession = await challengeSessionRes.json()
+  assert.equal(challengeSession.modality, 'challenge')
+  assert.equal(challengeSession.challengeCode, createdChallenge.code)
 })
 
 test('only full submissions bound to the current session return verdicts', async () => {
@@ -84,6 +104,14 @@ test('only full submissions bound to the current session return verdicts', async
   assert.deepEqual(calls[0].body, { matrix })
   // Second submission on the closed session returns 409 Conflict.
   assert.equal((await submit({ matrix })).status, 409)
+  // Post-game review returns valid examples and daily cell rarity.
+  const reviewRes = await fetch(sessionUrl + '/review?match=' + match, { headers: { cookie } })
+  assert.equal(reviewRes.status, 200)
+  const reviewPayload = await reviewRes.json()
+  assert.equal(reviewPayload.examples.length, 9)
+  assert.equal(reviewPayload.rarity.length, 9)
+  assert.equal(reviewPayload.rarity[0].percentage, 25)
+  assert.equal(reviewPayload.rarity[1], null)
   // Publishing a lost session returns 409 Conflict.
   assert.equal((await fetch(sessionUrl + '/result?match=' + match, post({ playerName: 'QA' }, { cookie }))).status, 409)
 

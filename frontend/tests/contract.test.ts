@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import { publicBoard, publicChallenge, publicFacts, publicResult, publicReview, submissionMatrix, isChallengeCode, isGameDate, normalizePlayerName } from '../shared/game-contract'
 import { safeEntityImage } from '../server/utils/game-session'
+import { isAllowedGameAPIPath } from '../server/utils/game-api'
 const category = { slug: 'europe', label: 'Europa', group_key: 'continent', rule_type: 'secret', rule_value: 'hidden', candidates: ['AAA'] }
 test('board projection never exposes internal rules or solutions', () => {
   const result = publicBoard({ theme:'geography',play_date:'2000-01-01T00:00:00Z',rows:Array(3).fill(category),columns:Array(3).fill(category),connection:'secret' })
@@ -104,4 +105,28 @@ test('challenge and review projections enforce schemas and strip private fields'
     examples: Array.from({ length: 9 }, () => ['BRA']),
     rarity: [{ entity_id: 'BRA', pick_count: 15, total_picks: 10, percentage: 150 }, ...Array(8).fill(null)],
   }, 'geography')).toThrow()
+})
+test('BFF upstream path allowlist permits passport facts, review, and challenges while blocking traversal', () => {
+  const token = 'a'.repeat(64)
+  for (const ok of [
+    '/health/live',
+    '/themes/geography/entities',
+    '/themes/geography/facts?locale=pt-BR&ids=ZAF',
+    '/themes/geography/facts?locale=en-US&ids=BRA,ARG,ZAF',
+    '/themes/geography/challenges',
+    '/themes/geography/challenges/ABCD2345',
+    `/sessions/${token}/review`,
+    `/sessions/${token}/facts?locale=es-ES&entity_id=ZAF`,
+  ]) {
+    expect(isAllowedGameAPIPath(ok)).toBe(true)
+  }
+  for (const bad of [
+    '/themes/geography/facts?locale=fr-FR&ids=ZAF',
+    '/themes/geography/facts?locale=pt-BR&ids=',
+    '/themes/geography/challenges/bad-code',
+    '/themes/geography/challenges/../../health/live',
+    `/sessions/${token}/admin`,
+  ]) {
+    expect(isAllowedGameAPIPath(bad)).toBe(false)
+  }
 })
