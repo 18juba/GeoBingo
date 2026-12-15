@@ -19,7 +19,7 @@ export function useGameHistory() {
       games.value = raw.filter((v): v is SavedGame => Boolean(v)
         && typeof v.id === 'string' && v.id.length <= 80
         && typeof v.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.date)
-        && typeof v.player === 'string' && v.player.length <= 32
+        && typeof v.player === 'string' && v.player.length <= 40
         && Number.isSafeInteger(v.seconds) && v.seconds >= 0
         && typeof v.won === 'boolean'
         && Array.isArray(v.countries) && v.countries.length === 9

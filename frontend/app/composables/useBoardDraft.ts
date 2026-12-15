@@ -13,7 +13,7 @@ export function useBoardDraft(theme: GameTheme) {
       const value = JSON.parse(sessionStorage.getItem(key) || 'null')
       if (value?.match === match && Array.isArray(value.answers) && value.answers.length === 9) {
         return {
-          player: typeof value.player === 'string' ? value.player.slice(0, 32) : '',
+          player: typeof value.player === 'string' ? value.player.slice(0, 40) : '',
           answers: value.answers as unknown[],
         }
       }

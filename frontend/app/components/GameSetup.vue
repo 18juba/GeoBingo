@@ -1,7 +1,9 @@
 <script setup lang="ts">
-const choiceStyle = 'flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-md border-2 border-[#42465e] bg-[#242639] px-3.5 py-2.5 text-left text-[24px] aria-pressed:border-[#7fc2cd] aria-pressed:bg-[#273344] aria-pressed:text-[#a6e7f3] short-dialog:min-h-11 short-dialog:px-3 short-dialog:py-[7px]'
 import { difficulties, themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameDifficulty, GameTheme } from '#shared/game-themes'
+
+const choiceStyle = 'flex min-h-12 cursor-pointer flex-col items-start justify-center gap-0.5 rounded-lg border-2 border-[#42465e] bg-[#242639] px-4 py-3 text-left hover:border-[#626b96] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] aria-checked:border-[var(--color-accent)] aria-checked:bg-[#273344] aria-checked:text-[var(--color-accent-soft)] motion-safe:transition-[background-color,border-color] motion-safe:duration-150 short-dialog:min-h-11 short-dialog:px-3 short-dialog:py-2'
+const pillStyle = 'min-h-11 cursor-pointer rounded-md border-2 border-[#42465e] bg-[#242639] px-3.5 py-1.5 text-[22px] leading-[1.1] hover:border-[#626b96] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] aria-checked:border-[var(--color-accent)] aria-checked:bg-[#273344] aria-checked:text-[var(--color-accent-soft)] motion-safe:transition-[background-color,border-color] motion-safe:duration-150'
 
 const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()
@@ -12,23 +14,66 @@ const modality = ref<'daily' | 'practice'>('daily')
 const difficulty = ref<GameDifficulty>('any')
 const difficultyLabels = { any: 'Qualquer', easy: 'Fácil', medium: 'Média', hard: 'Difícil' }
 const descriptions = { geography: 'Países do mundo', football_brasileirao: 'Clubes do Brasil', football_conmebol: 'Clubes sul-americanos' }
-const title = computed(() => t(step.value === 'theme' ? 'Escolha um tema' : 'Como você quer jogar?'))
+const title = computed(() => t(step.value === 'theme' ? 'Escolha um tema' : 'Nova partida'))
+const description = computed(() => t(step.value === 'theme' ? 'Selecione o tema da partida.' : 'Escolha entre desafio diário ou treino.'))
 const pending = ref(false)
 const heading = ref<HTMLElement>()
 const message = ref('')
+const resumeModality = ref<'daily' | 'practice' | null>(null)
 const api = useGameApi()
+let sessionProbe: AbortController | undefined
+
+async function checkActiveSession() {
+  sessionProbe?.abort()
+  const controller = new AbortController()
+  sessionProbe = controller
+  resumeModality.value = null
+  try {
+    const existing = await api.session(theme.value, controller.signal)
+    if (!controller.signal.aborted && !existing.finished) {
+      resumeModality.value = existing.modality
+    }
+  } catch {
+    // 404 or offline simply hides the resume button.
+  }
+}
 
 watch(open, value => {
   if (value) {
     step.value = hasMultipleThemes ? 'theme' : 'mode'
     message.value = ''
+    if (step.value === 'mode') void checkActiveSession()
+  } else {
+    sessionProbe?.abort()
   }
 })
 
+watch(theme, () => {
+  if (open.value && step.value === 'mode') void checkActiveSession()
+})
+
+onBeforeUnmount(() => sessionProbe?.abort())
+
 async function setStep(value: typeof step.value) {
   step.value = value
+  if (value === 'mode') void checkActiveSession()
   await nextTick()
   heading.value?.focus()
+}
+
+function moveRadio<T extends string>(event: KeyboardEvent, items: readonly T[], current: T, set: (value: T) => void) {
+  let delta = 0
+  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') delta = 1
+  else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') delta = -1
+  else return
+  event.preventDefault()
+  const index = items.indexOf(current)
+  const next = items[(index + delta + items.length) % items.length]!
+  set(next)
+  const group = (event.currentTarget as HTMLElement).parentElement
+  void nextTick(() => {
+    group?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus()
+  })
 }
 
 async function enter(resume = false) {
@@ -36,13 +81,17 @@ async function enter(resume = false) {
   pending.value = true
   message.value = ''
   try {
-    const existing = resume ? await api.session(theme.value) : null
-    const targetModality = existing?.modality ?? modality.value
+    const targetModality = resume ? (resumeModality.value ?? modality.value) : modality.value
     open.value = false
-    await navigateTo({ path: '/game', query: {
-      theme: theme.value, session: resume ? 'resume' : 'new', modality: targetModality,
-      ...(targetModality === 'practice' && !resume ? { difficulty: difficulty.value } : {}),
-    } })
+    await navigateTo({
+      path: '/game',
+      query: {
+        theme: theme.value,
+        session: resume ? 'resume' : 'new',
+        modality: targetModality,
+        ...(targetModality === 'practice' && !resume ? { difficulty: difficulty.value } : {}),
+      },
+    })
   } catch {
     message.value = 'Não foi possível retomar a partida.'
   } finally {
@@ -52,48 +101,75 @@ async function enter(resume = false) {
 </script>
 
 <template>
-  <GameDialog v-model:open="open" :title="title"
-    :description="title" >
-    <section class="p-11 max-[600px]:px-[22px] max-[600px]:py-[26px] short-dialog:py-[clamp(16px,3.6svh,34px)] [&_:focus-visible]:outline-[3px] [&_:focus-visible]:outline-offset-[3px] [&_:focus-visible]:outline-[#a6e7f3] grid gap-[18px] short-dialog:gap-[clamp(8px,2svh,16px)]">
-      <h2 class="text-[clamp(32px,4.1vw,57px)] leading-[1.05] font-normal short-dialog:text-[clamp(32px,6svh,48px)]" ref="heading" tabindex="-1">{{ title }}</h2>
+  <GameDialog v-model:open="open" :title="title" :description="description" flow>
+    <div class="modal-navigation">
+      <ModalDismiss :label="t('Voltar ao menu')" close @dismiss="open = false" />
+    </div>
+    <section class="dialog-scroll grid min-h-0 gap-5 overflow-auto px-9 pt-6 pb-7 max-[600px]:px-5 max-[600px]:py-5 short-dialog:gap-3.5 short-dialog:py-4">
+      <div class="grid gap-1">
+        <h2 ref="heading" tabindex="-1" class="text-[clamp(34px,4.2vw,50px)] leading-[1.05] font-normal focus:outline-none short-dialog:text-[clamp(30px,5.6svh,44px)]">{{ title }}</h2>
+        <p v-if="hasMultipleThemes && step === 'mode'" class="text-[22px] text-[var(--color-accent)]">{{ t(themeLabels[theme]) }}</p>
+      </div>
+
       <template v-if="step === 'theme'">
-        <div class="grid gap-2.5 short-dialog:gap-2" role="group" :aria-label="t('Tema')">
+        <div class="grid gap-2.5" role="radiogroup" :aria-label="t('Tema')">
           <button v-for="option in visibleGameThemes" :key="option" :class="choiceStyle" type="button"
-            :aria-pressed="theme === option" @click="theme = option">
-            <strong class="text-[29px] font-normal short-dialog:text-[26px]">{{ t(themeLabels[option]) }}</strong><span class="text-[21px] text-[#bcbcca]">{{ t(descriptions[option]) }}</span>
+            role="radio" :aria-checked="theme === option" :tabindex="theme === option ? 0 : -1"
+            @click="theme = option"
+            @keydown="moveRadio($event, visibleGameThemes, theme, v => theme = v)">
+            <span class="text-[27px] leading-[1.1] short-dialog:text-[24px]">{{ t(themeLabels[option]) }}</span>
+            <span class="font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">{{ t(descriptions[option]) }}</span>
           </button>
         </div>
-        <div class="flex flex-wrap items-center gap-[18px] max-[600px]:gap-2 short-dialog:gap-x-3 short-dialog:gap-y-2">
+        <div class="flex flex-wrap items-center gap-3 pt-1">
           <GameAction variant="dialog-primary" type="button" @click="setStep('mode')">{{ t('Continuar') }}</GameAction>
-          <GameAction variant="dialog" type="button" @click="open = false">{{ t('Voltar ao menu') }}</GameAction>
+          <GameAction variant="dialog" type="button" @click="open = false">{{ t('Cancelar') }}</GameAction>
         </div>
       </template>
+
       <template v-else>
-        <p v-if="hasMultipleThemes" class="text-[26px] text-[#7fc2cd]">{{ t(themeLabels[theme]) }}</p>
-        <div class="grid grid-cols-2 gap-2.5 max-[450px]:grid-cols-1 short-dialog:gap-2" role="group" :aria-label="t('Modo de jogo')">
-          <button :class="choiceStyle" type="button" :aria-pressed="modality === 'daily'" @click="modality = 'daily'">
-            <strong class="text-[29px] font-normal short-dialog:text-[26px]">{{ t('Desafio diário') }}</strong><span class="text-[21px] text-[#bcbcca]">{{ t('Jogue a cartela de hoje') }}</span>
+        <div class="grid grid-cols-2 gap-2.5 max-[450px]:grid-cols-1" role="radiogroup" :aria-label="t('Modo de jogo')">
+          <button :class="choiceStyle" type="button" role="radio"
+            :aria-checked="modality === 'daily'" :tabindex="modality === 'daily' ? 0 : -1"
+            @click="modality = 'daily'"
+            @keydown="moveRadio($event, ['daily', 'practice'] as const, modality, v => modality = v)">
+            <span class="text-[27px] leading-[1.1] short-dialog:text-[24px]">{{ t('Desafio diário') }}</span>
+            <span class="font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">{{ t('Cartela de hoje') }}</span>
           </button>
-          <button :class="choiceStyle" type="button" :aria-pressed="modality === 'practice'" @click="modality = 'practice'">
-            <strong class="text-[29px] font-normal short-dialog:text-[26px]">{{ t('Treino') }}</strong><span class="text-[21px] text-[#bcbcca]">{{ t('Escolha a dificuldade') }}</span>
+          <button :class="choiceStyle" type="button" role="radio"
+            :aria-checked="modality === 'practice'" :tabindex="modality === 'practice' ? 0 : -1"
+            @click="modality = 'practice'"
+            @keydown="moveRadio($event, ['daily', 'practice'] as const, modality, v => modality = v)">
+            <span class="text-[27px] leading-[1.1] short-dialog:text-[24px]">{{ t('Treino') }}</span>
+            <span class="font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">{{ t('Livre por dificuldade') }}</span>
           </button>
         </div>
-        <fieldset v-if="modality === 'practice'">
-          <legend class="text-[26px] text-[#7fc2cd]">{{ t('Dificuldade') }}</legend>
-          <div class="flex flex-wrap gap-2">
-            <button v-for="option in difficulties" :key="option" :class="choiceStyle" type="button"
-              :aria-pressed="difficulty === option" @click="difficulty = option">{{ t(difficultyLabels[option]) }}</button>
+
+        <fieldset v-if="modality === 'practice'" class="grid gap-2">
+          <legend class="text-[22px] text-[var(--color-accent)]">{{ t('Dificuldade') }}</legend>
+          <div class="flex flex-wrap gap-2" role="radiogroup" :aria-label="t('Dificuldade')">
+            <button v-for="option in difficulties" :key="option" :class="pillStyle" type="button"
+              role="radio" :aria-checked="difficulty === option" :tabindex="difficulty === option ? 0 : -1"
+              @click="difficulty = option"
+              @keydown="moveRadio($event, difficulties, difficulty, v => difficulty = v)">
+              {{ t(difficultyLabels[option]) }}
+            </button>
           </div>
         </fieldset>
-        <p v-if="message" role="alert">{{ t(message) }}</p>
-        <div class="flex flex-wrap items-center gap-[18px] max-[600px]:gap-2 short-dialog:gap-x-3 short-dialog:gap-y-2">
-          <GameAction variant="dialog-primary" type="button" :disabled="pending" @click="enter()">{{ t(modality === 'practice' ? 'Começar treino' : 'Começar partida') }}</GameAction>
-          <GameAction variant="dialog" type="button" :disabled="pending" @click="enter(true)">{{ t('Retomar partida') }}</GameAction>
+
+        <p v-if="message" role="alert" class="font-[var(--font-body)] text-[15px] text-[var(--color-danger-ink)]">{{ t(message) }}</p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1 max-[600px]:gap-2">
+          <GameAction variant="dialog-primary" type="button" :disabled="pending" @click="enter()">
+            {{ t(modality === 'practice' ? 'Começar treino' : 'Começar partida') }}
+          </GameAction>
+          <GameAction v-if="resumeModality" variant="secondary" type="button" :disabled="pending" @click="enter(true)">
+            {{ t('Retomar partida') }}
+          </GameAction>
           <GameAction v-if="hasMultipleThemes" variant="dialog" type="button" @click="setStep('theme')">{{ t('Voltar') }}</GameAction>
-          <GameAction v-else variant="dialog" type="button" @click="open = false">{{ t('Voltar ao menu') }}</GameAction>
         </div>
       </template>
-      <AccessibilityTools />
     </section>
+    <AccessibilityTools />
   </GameDialog>
 </template>

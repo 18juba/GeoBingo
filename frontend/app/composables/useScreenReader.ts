@@ -51,9 +51,10 @@ export function useScreenReader() {
       return t('Campo: {label}. Valor: {value}', { label: name, value: field.value || t('vazio') })
     }
     if (element.matches('button,[role="button"],[role="switch"]')) {
+      const isDisabled = (element as HTMLButtonElement).disabled || element.getAttribute('aria-disabled') === 'true'
       const state = [element.getAttribute('aria-pressed') === 'true' || element.getAttribute('aria-checked') === 'true' ? t('selecionado') : '',
         element.getAttribute('aria-checked') === 'false' ? t('Desativado') : '',
-        (element as HTMLButtonElement).disabled ? t('indisponível') : ''].filter(Boolean).join('. ')
+        isDisabled ? t('indisponível') : ''].filter(Boolean).join('. ')
       return t('Botão: {label}', { label: name }) + (state ? '. ' + state : '')
     }
     if (element.matches('a')) return t('Link: {label}', { label: name })

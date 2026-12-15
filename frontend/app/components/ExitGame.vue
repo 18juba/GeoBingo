@@ -1,25 +1,34 @@
 <script setup lang="ts">
 const { t } = useI18n()
-const open = defineModel<boolean>('open', { required:true })
-const { restoreFocus } = useDialogFocus(open)
+const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ leave: [] }>()
+const continueBtn = ref<HTMLButtonElement>()
+
+function focusContinue() {
+  continueBtn.value?.focus()
+}
 </script>
 <template>
-  <UModal v-model:open="open" :content="{ onCloseAutoFocus: restoreFocus }" :title="t('Sair da partida?')" :description="t('Quer voltar ao menu principal?')" :close="false"
-    :ui="{content:'exit-dialog',overlay:'exit-overlay'}">
-    <template #content><section class="exit-content"><h2>{{ t('Sair da partida?') }}</h2><p>{{ t('Quer voltar ao menu principal?') }}</p><div class="exit-actions"><button type="button" class="exit-continue" @click="open=false">{{ t('Continuar jogando') }}</button><button type="button" class="exit-leave" @click="emit('leave')">{{ t('Sair para o menu') }}</button></div><AccessibilityTools /></section></template>
-  </UModal>
+  <GameDialog v-model:open="open" size="sm"
+    :title="t('Sair da partida?')"
+    :description="t('Seu progresso fica salvo.')"
+    flow @after:enter="focusContinue">
+    <section class="dialog-scroll grid gap-4 px-8 pt-7 pb-6 max-[480px]:px-4 max-[480px]:pt-5 max-[480px]:pb-5">
+      <h2 class="text-[clamp(36px,5vw,48px)] leading-[1.05] font-normal">{{ t('Sair da partida?') }}</h2>
+      <p class="font-[var(--font-body)] text-[16px] leading-[1.45] text-[#dde0ea]">{{ t('Seu progresso fica salvo.') }}</p>
+      <div class="exit-actions mt-2 grid grid-cols-2 gap-2.5 max-[480px]:gap-2">
+        <button ref="continueBtn" type="button"
+          class="min-h-12 min-w-0 cursor-pointer rounded-md bg-[var(--color-primary)] px-2.5 py-2 text-[clamp(17px,4vw,24px)] leading-[1.1] whitespace-nowrap text-[var(--color-ink-primary)] hover:bg-[var(--color-primary-hover)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-safe:transition-[background-color,transform] motion-safe:duration-150 motion-safe:active:scale-[.97] max-[480px]:px-1.5"
+          @click="open = false">
+          {{ t('Continuar jogando') }}
+        </button>
+        <button type="button"
+          class="min-h-12 min-w-0 cursor-pointer rounded-md bg-[var(--color-surface-hover)] px-2.5 py-2 text-[clamp(17px,4vw,24px)] leading-[1.1] whitespace-nowrap text-white hover:bg-[#343750] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-safe:transition-[background-color,transform] motion-safe:duration-150 motion-safe:active:scale-[.97] max-[480px]:px-1.5"
+          @click="emit('leave')">
+          {{ t('Sair para o menu') }}
+        </button>
+      </div>
+    </section>
+    <AccessibilityTools />
+  </GameDialog>
 </template>
-<style>
-.exit-dialog {width:calc(100vw - 32px);max-width:510px;max-height:calc(100dvh - 32px);overflow:auto;border:2px solid #505674;border-radius:12px;background:#16172a;color:#fff}
-.exit-overlay {background:rgb(6 7 18 / .79)}
-.exit-content {padding:26px 36px 36px;font-family:'Jersey 15',sans-serif}
-.exit-content h2 {font-size:52px;font-weight:400;line-height:1.1;margin-bottom:24px}
-.exit-content p {font:20px/1.3 Arial,sans-serif;color:#dde0ea;margin-bottom:30px}
-.exit-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
-.exit-actions button {min-width:0;min-height:46px;padding:10px 8px;font:clamp(16px,4vw,25px)/1.1 'Jersey 15',sans-serif;border-radius:6px;cursor:pointer;white-space:nowrap}
-.exit-continue {background:#59953b;color:#090f0b}
-.exit-leave {background:#282a43;color:#fff}
-.exit-content button:focus-visible {outline:3px solid #a6e7f3;outline-offset:3px}
-@media(max-width:480px) {.exit-content {padding:20px 14px}.exit-content h2 {font-size:40px}.exit-actions {gap:6px}.exit-actions button {padding-inline:4px}}
-</style>
