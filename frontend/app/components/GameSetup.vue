@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { isChallengeCode } from '#shared/game-contract'
+import type { GameModality } from '#shared/game-contract'
 import { difficulties, themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameDifficulty, GameTheme } from '#shared/game-themes'
 
@@ -16,16 +18,19 @@ const { t } = useI18n()
 const hasMultipleThemes = visibleGameThemes.length > 1
 const step = ref<'theme' | 'mode'>(hasMultipleThemes ? 'theme' : 'mode')
 const theme = ref<GameTheme>(visibleGameThemes[0] ?? 'geography')
-const modality = ref<'daily' | 'practice'>('daily')
+const modality = ref<GameModality>('daily')
 const difficulty = ref<GameDifficulty>('any')
+const challengeInput = ref('')
+const modalities = ['daily', 'practice', 'challenge'] as const
 const difficultyLabels = { any: 'Qualquer', easy: 'Fácil', medium: 'Média', hard: 'Difícil' }
 const descriptions = { geography: 'Países do mundo', football_brasileirao: 'Clubes do Brasil', football_conmebol: 'Clubes sul-americanos' }
 const title = computed(() => t(step.value === 'theme' ? 'Escolha um tema' : 'Nova partida'))
-const description = computed(() => t(step.value === 'theme' ? 'Selecione o tema da partida.' : 'Escolha entre desafio diário ou treino.'))
+const description = computed(() => t(step.value === 'theme' ? 'Selecione o tema da partida.' : 'Escolha entre desafio diário, treino ou desafio entre amigos.'))
 const pending = ref(false)
 const heading = ref<HTMLElement>()
 const message = ref('')
-const resumeModality = ref<'daily' | 'practice' | null>(null)
+const resumeModality = ref<GameModality | null>(null)
+const resumeChallengeCode = ref('')
 const api = useGameApi()
 let sessionProbe: AbortController | undefined
 
@@ -34,10 +39,12 @@ async function checkActiveSession() {
   const controller = new AbortController()
   sessionProbe = controller
   resumeModality.value = null
+  resumeChallengeCode.value = ''
   try {
     const existing = await api.session(theme.value, controller.signal)
     if (!controller.signal.aborted && !existing.finished) {
       resumeModality.value = existing.modality
+      resumeChallengeCode.value = existing.challengeCode || ''
     }
   } catch {
     // 404 or offline simply hides the resume button.
@@ -48,6 +55,7 @@ watch(open, value => {
   if (value) {
     step.value = hasMultipleThemes ? 'theme' : 'mode'
     message.value = ''
+    challengeInput.value = ''
     if (step.value === 'mode') void checkActiveSession()
   } else {
     sessionProbe?.abort()
@@ -88,6 +96,29 @@ async function enter(resume = false) {
   message.value = ''
   try {
     const targetModality = resume ? (resumeModality.value ?? modality.value) : modality.value
+    if (targetModality === 'challenge' && !resume) {
+      const typed = challengeInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
+      let code = typed
+      if (code) {
+        if (!isChallengeCode(code)) {
+          message.value = 'Código de desafio inválido.'
+          return
+        }
+      } else {
+        const created = await api.createChallenge(theme.value, difficulty.value)
+        code = created.code
+        if (import.meta.client) {
+          const shareUrl = `${window.location.origin}/game?theme=${encodeURIComponent(theme.value)}&challenge=${encodeURIComponent(code)}`
+          void navigator.clipboard?.writeText(shareUrl).catch(() => {})
+        }
+      }
+      open.value = false
+      await navigateTo({
+        path: '/game',
+        query: { theme: theme.value, modality: 'challenge', challenge: code, session: 'new' },
+      })
+      return
+    }
     open.value = false
     await navigateTo({
       path: '/game',
@@ -96,10 +127,13 @@ async function enter(resume = false) {
         session: resume ? 'resume' : 'new',
         modality: targetModality,
         ...(targetModality === 'practice' && !resume ? { difficulty: difficulty.value } : {}),
+        ...(targetModality === 'challenge' && resume && resumeChallengeCode.value ? { challenge: resumeChallengeCode.value } : {}),
       },
     })
   } catch {
-    message.value = 'Não foi possível retomar a partida.'
+    message.value = modality.value === 'challenge' && !resume
+      ? 'Não foi possível criar o desafio agora.'
+      : 'Não foi possível retomar a partida.'
   } finally {
     pending.value = false
   }
@@ -134,22 +168,28 @@ async function enter(resume = false) {
       </template>
 
       <template v-else>
-        <div class="grid grid-cols-2 gap-2.5 max-[450px]:grid-cols-1" role="radiogroup" :aria-label="t('Modo de jogo')">
+        <div class="grid grid-cols-3 gap-2.5 max-[520px]:grid-cols-1" role="radiogroup" :aria-label="t('Modo de jogo')">
           <button :class="choiceStyle" type="button" role="radio"
             :aria-checked="modality === 'daily'" :tabindex="modality === 'daily' ? 0 : -1"
             @click="modality = 'daily'"
-            @keydown="moveRadio($event, ['daily', 'practice'] as const, modality, v => modality = v)">
-            <span class="text-[27px] leading-[1.1] short-dialog:text-[24px]">{{ t('Desafio diário') }}</span>
+            @keydown="moveRadio($event, modalities, modality, v => modality = v)">
+            <span class="text-[25px] leading-[1.1] short-dialog:text-[22px]">{{ t('Desafio diário') }}</span>
           </button>
           <button :class="choiceStyle" type="button" role="radio"
             :aria-checked="modality === 'practice'" :tabindex="modality === 'practice' ? 0 : -1"
             @click="modality = 'practice'"
-            @keydown="moveRadio($event, ['daily', 'practice'] as const, modality, v => modality = v)">
-            <span class="text-[27px] leading-[1.1] short-dialog:text-[24px]">{{ t('Treino') }}</span>
+            @keydown="moveRadio($event, modalities, modality, v => modality = v)">
+            <span class="text-[25px] leading-[1.1] short-dialog:text-[22px]">{{ t('Treino') }}</span>
+          </button>
+          <button :class="choiceStyle" type="button" role="radio"
+            :aria-checked="modality === 'challenge'" :tabindex="modality === 'challenge' ? 0 : -1"
+            @click="modality = 'challenge'"
+            @keydown="moveRadio($event, modalities, modality, v => modality = v)">
+            <span class="text-[25px] leading-[1.1] short-dialog:text-[22px]">{{ t('Desafiar amigo') }}</span>
           </button>
         </div>
 
-        <fieldset v-if="modality === 'practice'" class="grid gap-2">
+        <fieldset v-if="modality === 'practice' || (modality === 'challenge' && !challengeInput.trim())" class="grid gap-2">
           <legend class="text-[22px] text-[var(--color-accent)]">{{ t('Dificuldade') }}</legend>
           <div class="flex flex-wrap gap-2" role="radiogroup" :aria-label="t('Dificuldade')">
             <button v-for="option in difficulties" :key="option" :class="[pillBase, difficultyStyles[option]]" type="button"
@@ -161,11 +201,24 @@ async function enter(resume = false) {
           </div>
         </fieldset>
 
+        <div v-if="modality === 'challenge'" class="grid gap-1.5">
+          <label for="challenge-code-input" class="text-[20px] text-[var(--color-accent)]">{{ t('Código do amigo (opcional)') }}</label>
+          <input
+            id="challenge-code-input"
+            v-model="challengeInput"
+            maxlength="16"
+            autocomplete="off"
+            spellcheck="false"
+            :placeholder="t('Deixe vazio para criar novo link')"
+            class="min-h-11 rounded-md border-2 border-[#42465e] bg-[var(--color-surface-input)] px-3.5 py-1.5 text-[22px] tracking-[0.06em] text-white uppercase placeholder:normal-case placeholder:tracking-normal placeholder:text-[#9599af] focus:border-[var(--color-accent)] focus:outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+          >
+        </div>
+
         <p v-if="message" role="alert" class="font-[var(--font-body)] text-[15px] text-[var(--color-danger-ink)]">{{ t(message) }}</p>
 
         <div class="flex flex-wrap items-center gap-3 pt-1 max-[600px]:gap-2">
           <GameAction variant="dialog-primary" type="button" :disabled="pending" @click="enter()">
-            {{ t(modality === 'practice' ? 'Começar treino' : 'Começar partida') }}
+            {{ t(modality === 'practice' ? 'Começar treino' : modality === 'challenge' ? (challengeInput.trim() ? 'Entrar no desafio' : 'Criar desafio') : 'Começar partida') }}
           </GameAction>
           <GameAction v-if="resumeModality" variant="secondary" type="button" :disabled="pending" @click="enter(true)">
             {{ t('Retomar partida') }}

@@ -15,6 +15,7 @@ const clubs = ['palmeiras-sp', 'santos-sp', 'sao-paulo-sp', 'flamengo-rj', 'cruz
 const footballRows = [category('defeated-flamengo-rj', 'Venceu Flamengo', 'opponent:flamengo-rj'), category('defeated-palmeiras-sp', 'Venceu Palmeiras', 'opponent:palmeiras-sp'), category('defeated-santos-sp', 'Venceu Santos', 'opponent:santos-sp')]
 const footballColumns = [category('defeated-gremio-rs', 'Venceu Grêmio', 'opponent:gremio-rs'), category('defeated-cruzeiro-mg', 'Venceu Cruzeiro', 'opponent:cruzeiro-mg'), category('defeated-vasco-rj', 'Venceu Vasco', 'opponent:vasco-rj')]
 const sessionState = new Map()
+const challengeState = new Map()
 const leaderboardState = new Map()
 let calls = [], config = {}
 
@@ -24,7 +25,7 @@ const server = createServer(async (req, res) => {
   const parsedUrl = new URL(req.url, 'http://localhost')
   const path = parsedUrl.pathname
   const reply = (status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'set-cookie': 'fixture-upstream-only=1' }); res.end(JSON.stringify(body)) }
-  if (path === '/__test/reset') { calls = []; config = {}; sessionState.clear(); leaderboardState.clear(); return reply(200, {}) }
+  if (path === '/__test/reset') { calls = []; config = {}; sessionState.clear(); challengeState.clear(); leaderboardState.clear(); return reply(200, {}) }
   if (path === '/__test/calls') return reply(200, calls)
   if (path === '/__test/config') { config = JSON.parse(raw || '{}'); return reply(200, {}) }
   const body = raw ? JSON.parse(raw) : null
@@ -40,23 +41,59 @@ const server = createServer(async (req, res) => {
     if (req.method === 'GET' && path.endsWith('/entities')) return reply(200, { theme, entities: theme === 'geography'
       ? countries.map(({ id, code, name, flag }) => ({ id, name, aliases: [], image_url: flag ? `https://flags.restcountries.com/v5/w160/${code}.png` : null }))
       : clubs.map((id, i) => ({ id, name: id, aliases: [id], image_url: i === 0 ? '/images/clubs/palmeiras.png' : 'https://untrusted.invalid/fixture.png' })) })
+    if (req.method === 'GET' && path.endsWith('/facts')) {
+      const locale = parsedUrl.searchParams.get('locale') || 'pt-BR'
+      const ids = (parsedUrl.searchParams.get('ids') || '').split(',').map(v => v.trim()).filter(Boolean)
+      const facts = {}
+      for (const id of ids) {
+        facts[id] = [
+          { id: 1, entity_id: id, category: 'geography', fact_text: `Fato curado 1 sobre ${id} (${locale}).`, source: 'curated' },
+          { id: 2, entity_id: id, category: 'culture', fact_text: `Fato curado 2 sobre ${id} (${locale}).`, source: 'curated' },
+        ]
+      }
+      return reply(200, { theme, locale, facts })
+    }
+    if (req.method === 'POST' && path.endsWith('/challenges')) {
+      const difficulty = body?.difficulty || 'any'
+      const isFootball = theme !== 'geography'
+      const code = 'CHAL' + randomBytes(2).toString('hex').toUpperCase()
+      const challenge = {
+        code,
+        theme,
+        difficulty,
+        expires_at: new Date(Date.now() + 7 * 86400_000).toISOString(),
+        board: { id: 0, theme, rows: isFootball ? footballRows : rows, columns: isFootball ? footballColumns : columns },
+      }
+      challengeState.set(`${theme}:${code}`, challenge)
+      return reply(201, challenge)
+    }
+    const chalMatch = /\/challenges\/([A-Z0-9]{6,16})$/.exec(path)
+    if (req.method === 'GET' && chalMatch) {
+      const challenge = challengeState.get(`${theme}:${chalMatch[1]}`)
+      if (!challenge) return reply(404, { error: 'challenge not found' })
+      return reply(200, challenge)
+    }
     if (req.method === 'POST' && path.endsWith('/sessions')) {
-      const practice = body?.modality === 'practice'
+      const modality = body?.modality === 'practice' ? 'practice' : body?.modality === 'challenge' ? 'challenge' : 'daily'
+      const practice = modality === 'practice'
+      const isChallenge = modality === 'challenge'
+      const challengeCode = isChallenge ? String(body?.challenge_code || '').toUpperCase() : ''
+      if (isChallenge && !challengeState.has(`${theme}:${challengeCode}`)) return reply(404, { error: 'challenge not found' })
       const date = body?.date ?? today
-      if (config.noBoard || (!practice && ![today, '2000-01-01'].includes(date))) return reply(404, { error: 'fixture-only-secret' })
+      if (config.noBoard || (modality === 'daily' && ![today, '2000-01-01'].includes(date))) return reply(404, { error: 'fixture-only-secret' })
       const isFootball = theme !== 'geography'
       const rowClues = isFootball ? footballRows : (date === '2000-01-01' ? [category('europe', 'Europa', 'continent'), ...rows.slice(1)] : rows)
       const colClues = isFootball ? footballColumns : columns
       const id = randomBytes(32).toString('hex')
-      const session = { id, theme, modality: practice ? 'practice' : 'daily', attempts: 0, duration_ms: 2500, won: false, finished: false,
-        board: { id: 12, theme, ...(practice ? {} : { play_date: date + 'T00:00:00Z' }), rows: rowClues, columns: colClues, candidates: ['fixture-only-answer'] },
+      const session = { id, theme, modality, ...(challengeCode ? { challenge_code: challengeCode } : {}), attempts: 0, duration_ms: 2500, won: false, finished: false,
+        board: { id: 12, theme, ...(modality !== 'daily' ? {} : { play_date: date + 'T00:00:00Z' }), rows: rowClues, columns: colClues, candidates: ['fixture-only-answer'] },
         matrix: Array.from({ length: 3 }, () => ['', '', '']),
       }
       sessionState.set(id, { session, playerName: null })
       return reply(201, session)
     }
   }
-  const match = /^\/sessions\/([a-f0-9]{64})(\/(?:guesses|submit|result|facts))?$/.exec(path)
+  const match = /^\/sessions\/([a-f0-9]{64})(\/(?:guesses|submit|result|facts|review))?$/.exec(path)
   const recordEntry = match && sessionState.get(match[1])
   const session = recordEntry?.session
   if (session && !match[2] && req.method === 'GET') return reply(200, session)
@@ -73,6 +110,15 @@ const server = createServer(async (req, res) => {
       ]
     }
     return reply(200, { theme: session.theme, locale, facts })
+  }
+  if (session && match[2] === '/review' && req.method === 'GET') {
+    if (!session.finished) return reply(409, { error: 'review not ready' })
+    const sample = session.theme === 'geography' ? ['BRA', 'ARG', 'URY'] : ['palmeiras-sp', 'santos-sp']
+    const examples = Array.from({ length: 9 }, () => sample)
+    const rarity = session.modality === 'daily'
+      ? session.matrix.flat().map((id, idx) => session.cell_results?.[idx] ? { entity_id: id, pick_count: 3, total_picks: 12, percentage: 25 } : null)
+      : undefined
+    return reply(200, { theme: session.theme, modality: session.modality, examples, ...(rarity ? { rarity } : {}) })
   }
   if (session && match[2] === '/guesses' && req.method === 'POST') {
     if (config.failGuess || config.failValidation) return reply(500, { error: 'postgres://fixture-only-secret' })

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import catalog from '../app/utils/board-countries.json'
-import { categoryHintKey, pickNextFactId, reasoningHint } from '../app/utils/game-rules'
+import { allCategoryHintKeys, buildShareText, categoryHintKey, computeDailyStreak, pickNextFactId, reasoningHint } from '../app/utils/game-rules'
 import { isLocalBoardImage, optionImageCandidates, translateCategoryLabel } from '../app/utils/game-display'
 import { countryAliases, countryName, normalizeCountry } from '../app/utils/countries'
 import { locales, messages, translate } from '../app/i18n/messages'
@@ -36,7 +36,10 @@ describe('public game data', () => {
     const slugs = [
       'africa','asia','europe','north-america','south-america','oceania',
       'english','french','spanish','arabic','portuguese','euro','us-dollar',
-      'commonwealth','eu','nato','oecd','left-driving','right-driving',
+      'commonwealth','eu','nato','oecd','african-union','schengen','arab-league',
+      'g20','opec','asean','brics','g7','caribbean','east-africa','west-africa',
+      'western-asia','northern-europe','southeast-asia','southern-europe','polynesia',
+      'monarchy','republic','federal-state','left-driving','right-driving',
       'landlocked','has-coast','north-hemisphere','south-hemisphere',
       'east-hemisphere','west-hemisphere','population-10m','population-under-10m',
       'area-500k','area-under-500k','borders-5-plus','borders-8-plus',
@@ -44,12 +47,42 @@ describe('public game data', () => {
       'un-member','not-un-member',
     ]
     for (const slug of slugs) {
-      const hint = categoryHintKey(slug)
-      expect(hint).toBeTruthy()
-      expect(hint!).not.toMatch(/Kabul|Brasília|Brasil|Acertou|Tente de novo|combina com/i)
-      expect(messages[hint!]).toBeDefined()
+      const first = categoryHintKey(slug, 0)
+      const second = categoryHintKey(slug, 1)
+      expect(first).toBeTruthy()
+      expect(second).toBeTruthy()
+      expect(first).not.toBe(second)
+      for (const hint of [first!, second!]) {
+        expect(hint).not.toMatch(/Kabul|Brasília|Brasil|Acertou|Tente de novo|combina com/i)
+        expect(messages[hint]).toBeDefined()
+      }
     }
+    expect(allCategoryHintKeys().length).toBeGreaterThanOrEqual(slugs.length * 2)
     expect(categoryHintKey('defeated-flamengo-rj')).toBeNull()
+  })
+  test('daily streak and spoiler-free share text work reliably', () => {
+    const stats = computeDailyStreak([
+      { date: '2026-12-10', won: true },
+      { date: '2026-12-11', won: true },
+      { date: '2026-12-12', won: false },
+      { date: '2026-12-14', won: true },
+      { date: '2026-12-15', won: true },
+    ], '2026-12-15')
+    expect(stats).toEqual({ current: 2, best: 2, totalGames: 5, totalWins: 4, winRate: 80 })
+
+    const share = buildShareText({
+      title: 'GeoBingo',
+      subtitle: '2026-12-15',
+      cells: [true, true, false, true, true, true, true, true, true],
+      timeText: '01:24',
+      scoreText: '8/9',
+      rarityAvg: 18,
+      rarityLabel: 'Raridade média',
+      url: 'https://geobingo.example',
+    })
+    expect(share).toContain('🟩🟩🟥')
+    expect(share).toContain('8/9 · ⏱ 01:24 · ★ Raridade média: 18%')
+    expect(share).not.toMatch(/Brasil|Brasília|Kabul/i)
   })
   test('fact rotation cycles without immediate repeats', () => {
     const first = pickNextFactId([10, 20, 30], [])
@@ -82,9 +115,15 @@ describe('languages and country identity', () => {
     expect(countryAliases(brazil).map(normalizeCountry)).toContain('brazil')
     expect(countryAliases(brazil).map(normalizeCountry)).toContain('brasil')
     const usa = catalog.find(p => p.code === 'us')!
-    for (const term of ['USA', 'Estados Unidos', 'United States']) {
+    for (const term of ['USA', 'EUA', 'Estados Unidos', 'United States']) {
       expect(countryAliases(usa).some(value => normalizeCountry(value) === normalizeCountry(term))).toBe(true)
     }
+    const nl = catalog.find(p => p.code === 'nl')!
+    expect(countryAliases(nl).map(normalizeCountry)).toContain('holanda')
+    const mm = catalog.find(p => p.code === 'mm')!
+    expect(countryAliases(mm).map(normalizeCountry)).toContain('birmania')
+    const gb = catalog.find(p => p.code === 'gb')!
+    expect(countryAliases(gb).map(normalizeCountry)).toContain('inglaterra')
     for (const locale of locales) for (const country of catalog) expect(countryName(country.code, locale)).toBeTruthy()
   })
 })

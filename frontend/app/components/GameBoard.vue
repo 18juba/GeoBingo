@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { isLocalBoardImage, optionImageCandidates } from '~/utils/game-display'
+import type { CellRarity } from '#shared/game-contract'
 import type { GameOption } from '#shared/game-themes'
 
 export type BoardAnswer = GameOption & { id: string }
@@ -12,6 +13,7 @@ const props = defineProps<{
   cells: (BoardAnswer | null)[]
   current: number
   results: (boolean | null)[] | null
+  rarity?: (CellRarity | null)[] | null
   phase: 'play' | 'reveal' | 'win' | 'loss'
   submitting: boolean
   lockedMatrix?: string[][]
@@ -162,7 +164,17 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
           <img v-if="imageFor(answer)" :src="imageFor(answer)" alt="" width="72" height="48" class="h-[clamp(34px,3.2vw,48px)] w-[clamp(52px,4.8vw,72px)] object-contain max-[480px]:h-6 max-[480px]:w-9 short-game:h-[clamp(26px,4.2svh,38px)] short-game:w-[clamp(40px,6.3svh,58px)]" :class="isLocalBoardImage(imageFor(answer)) && '[image-rendering:pixelated]'" @error="markImageFailed(answer)">
           <span v-if="answer">{{ answerName(answer) }}</span>
           <span v-else aria-hidden="true" class="text-[1.25em] text-[var(--color-ink-subtle)]">+</span>
-          <small v-if="results?.[l * 3 + k] === true || results?.[l * 3 + k] === false" class="text-[max(12px,0.68em)] leading-none">{{ results[l * 3 + k] ? '✓ ' + t('Correto') : '✕ ' + t('Incorreto') }}</small>
+          <small v-if="results?.[l * 3 + k] === true || results?.[l * 3 + k] === false" class="flex flex-wrap items-center justify-center gap-1.5 text-[max(12px,0.68em)] leading-none">
+            <span>{{ results[l * 3 + k] ? '✓ ' + t('Correto') : '✕ ' + t('Incorreto') }}</span>
+            <span
+              v-if="results[l * 3 + k] === true && rarity?.[l * 3 + k]"
+              class="rounded px-1 py-0.5 font-[var(--font-body)] text-[10px] leading-none tabular-nums"
+              :class="rarity[l * 3 + k]!.percentage <= 15 ? 'bg-[#3a311c] text-[#f6de8a]' : 'bg-[#00000044] text-[#d3e8da]'"
+              :title="t('Escolhido por {pct}% dos jogadores hoje', { pct: rarity[l * 3 + k]!.percentage })"
+            >
+              {{ rarity[l * 3 + k]!.percentage <= 15 ? '★ ' : '' }}{{ rarity[l * 3 + k]!.percentage }}%
+            </span>
+          </small>
         </button>
       </div>
     </div>

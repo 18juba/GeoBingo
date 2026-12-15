@@ -2,6 +2,11 @@
 useGameSettings(true)
 const { locale } = useI18n()
 useHead(() => ({ htmlAttrs: { lang: locale.value } }))
+onMounted(() => {
+  if ('serviceWorker' in navigator && !import.meta.dev) {
+    void navigator.serviceWorker.register('/sw.js').catch(() => {})
+  }
+})
 const pageEntered = useState('page-entered', () => true)
 const pageTransition = {
   name: 'page-fade',

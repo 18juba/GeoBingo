@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { gsap } from 'gsap'
-import { categoryHintKey, reasoningHint } from '~/utils/game-rules'
+import { buildShareText, categoryHintKey, reasoningHint } from '~/utils/game-rules'
 import { countryAliases } from '~/utils/countries'
 import { translateCategoryLabel } from '~/utils/game-display'
 import type GameBoardComponent from '~/components/GameBoard.vue'
 import type { BoardAnswer } from '~/components/GameBoard.vue'
-import type { GameBoard, GameResult, GameSession } from '#shared/game-contract'
+import { isChallengeCode } from '#shared/game-contract'
+import type { GameBoard, GameResult, GameSession, SessionReview } from '#shared/game-contract'
 import { isGameDifficulty, isGameTheme, themeLabels } from '#shared/game-themes'
 
 definePageMeta({
@@ -15,12 +16,15 @@ definePageMeta({
     String(route.query.modality || 'daily'),
     String(route.query.difficulty || 'any'),
     String(route.query.date || ''),
+    String(route.query.challenge || ''),
   ].join('|'),
 })
 
 const { t, locale, countryName, formatDay } = useI18n()
 const { read: readStoredName, write: writeStoredName, maxLength: maxNameLength } = usePlayerName()
 const api = useGameApi()
+const audio = useGameAudio()
+const passport = usePassport()
 const route = useRoute()
 const theme = isGameTheme(route.query.theme) ? route.query.theme : 'geography'
 const football = theme !== 'geography'
@@ -28,7 +32,10 @@ const chooseAnswer = football ? 'Escolher clube' : 'Escolher país'
 const shouldResume = route.query.session === 'resume'
 const difficulty = isGameDifficulty(route.query.difficulty) ? route.query.difficulty : 'any'
 const requestedDate = typeof route.query.date === 'string' ? route.query.date : undefined
-const isPracticeRoute = route.query.modality === 'practice' && !requestedDate
+const rawChallenge = typeof route.query.challenge === 'string' ? route.query.challenge.trim().toUpperCase() : ''
+const requestedChallenge = isChallengeCode(rawChallenge) ? rawChallenge : ''
+const isChallengeRoute = Boolean(requestedChallenge)
+const isPracticeRoute = route.query.modality === 'practice' && !requestedDate && !isChallengeRoute
 
 const session = shallowRef<GameSession>()
 const board = shallowRef<GameBoard | null>(null)
@@ -87,6 +94,13 @@ const factEntityId = ref('')
 const practiceError = ref('')
 const reviewCell = ref<number | null>(null)
 const victoryCuriosity = ref('')
+const sessionReview = shallowRef<SessionReview | null>(null)
+const showExamples = ref<Record<number, boolean>>({})
+const newlyUnlockedCount = ref(0)
+const copiedShare = ref(false)
+const copiedChallenge = ref(false)
+let copyShareTimer: ReturnType<typeof setTimeout> | undefined
+let copyChallengeTimer: ReturnType<typeof setTimeout> | undefined
 const entityFacts = useEntityFacts()
 
 const isPracticeSession = computed(() => session.value?.modality === 'practice')
@@ -108,18 +122,72 @@ const canSubmit = computed(() => Boolean(board.value) && !isPracticeSession.valu
 
 function playHintMessage(): string {
   const step = ((hintAttempt.value % 3) + 3) % 3
+  const cycle = Math.floor(Math.max(0, hintAttempt.value) / 3)
   if (step === 0) {
     const rowSlug = rowKeys.value[currentRow.value] || ''
-    const conceptual = categoryHintKey(rowSlug)
+    const conceptual = categoryHintKey(rowSlug, cycle)
     if (conceptual) return t('Dica sobre a linha: {hint}', { hint: t(conceptual) })
   } else if (step === 1) {
     const colSlug = columnKeys.value[currentCol.value] || ''
-    const conceptual = categoryHintKey(colSlug)
+    const conceptual = categoryHintKey(colSlug, cycle)
     if (conceptual) return t('Dica sobre a coluna: {hint}', { hint: t(conceptual) })
   }
   const [key, clue] = reasoningHint(current.value, hintAttempt.value, rows.value, columns.value)
   return t(key!, { clue: clue! })
 }
+
+function exampleLabelsForCell(idx: number): string[] {
+  const ids = sessionReview.value?.examples?.[idx] || []
+  if (!ids.length) return []
+  const byId = new Map(countries.value.map(item => [item.id, item]))
+  return ids.map(id => {
+    const found = byId.get(id)
+    return found ? answerName(found) : id
+  })
+}
+
+const averageRarity = computed<number | null>(() => {
+  const list = sessionReview.value?.rarity?.filter((item): item is NonNullable<typeof item> => Boolean(item)) || []
+  if (list.length === 0) return null
+  return Math.round(list.reduce((sum, item) => sum + item.percentage, 0) / list.length)
+})
+
+const shareText = computed(() => {
+  if ((phase.value !== 'win' && phase.value !== 'loss') || !results.value) return ''
+  const modality = session.value?.modality
+  const activeCode = session.value?.challengeCode || requestedChallenge
+  const subtitle = modality === 'challenge' && activeCode
+    ? `${t('Desafio')} #${activeCode}`
+    : modality === 'practice'
+      ? t('Treino')
+      : (board.value?.date || requestedDate || '')
+  const origin = import.meta.client ? window.location.origin : ''
+  const url = origin
+    ? (modality === 'challenge' && activeCode
+        ? `${origin}/game?theme=${encodeURIComponent(theme)}&challenge=${encodeURIComponent(activeCode)}`
+        : origin)
+    : ''
+  return buildShareText({
+    title: football ? `GeoBingo · ${t(themeLabels[theme])}` : 'GeoBingo',
+    subtitle,
+    cells: results.value,
+    timeText: time.value,
+    scoreText: `${correctCount.value}/9`,
+    rarityAvg: modality === 'daily' ? averageRarity.value : null,
+    rarityLabel: t('Raridade média'),
+    url,
+  })
+})
+
+const passportVictoryNote = computed(() => {
+  if (football || newlyUnlockedCount.value <= 0) return ''
+  return t(
+    newlyUnlockedCount.value === 1
+      ? '+1 país novo carimbado no seu Passaporte.'
+      : '+{count} países novos carimbados no seu Passaporte.',
+    { count: newlyUnlockedCount.value },
+  )
+})
 
 const assistantState = computed(() => {
   const match = session.value?.match
@@ -143,18 +211,23 @@ const assistantState = computed(() => {
         }
       }
       if (results.value[idx] === false && answer) {
+        const examples = exampleLabelsForCell(idx)
+        const revealed = Boolean(showExamples.value[idx])
+        const baseReason = t('{country} não atende: {row} e {col}.', {
+          country: answerName(answer),
+          row: rows.value[Math.floor(idx / 3)] || '',
+          col: columns.value[idx % 3] || '',
+        })
         return {
           showContent: true,
           label: '',
           tone: 'error' as const,
-          message: t('{country} não atende: {row} e {col}.', {
-            country: answerName(answer),
-            row: rows.value[Math.floor(idx / 3)] || '',
-            col: columns.value[idx % 3] || '',
-          }),
-          showAction: false,
-          actionLabel: '',
-          canRequestAction: false,
+          message: revealed && examples.length > 0
+            ? `${baseReason} ${t('Exemplos válidos: {examples}.', { examples: examples.join(', ') })}`
+            : baseReason,
+          showAction: examples.length > 0 && !revealed,
+          actionLabel: t('Ver respostas possíveis'),
+          canRequestAction: examples.length > 0 && !revealed,
           shortcut: '',
         }
       }
@@ -165,6 +238,18 @@ const assistantState = computed(() => {
         label: '',
         tone: 'default' as const,
         message: t(won.value ? 'Clique em uma casa verde para ver curiosidades sobre o país.' : 'Clique em uma casa para ver a curiosidade ou o motivo.'),
+        showAction: false,
+        actionLabel: '',
+        canRequestAction: false,
+        shortcut: '',
+      }
+    }
+    if (!won.value) {
+      return {
+        showContent: true,
+        label: '',
+        tone: 'default' as const,
+        message: t('Clique em uma casa vermelha para ver o motivo e exemplos válidos.'),
         showAction: false,
         actionLabel: '',
         canRequestAction: false,
@@ -294,6 +379,7 @@ onBeforeRouteUpdate(to => {
     || String(to.query.theme || 'geography') !== String(route.query.theme || 'geography')
     || String(to.query.modality || 'daily') !== String(route.query.modality || 'daily')
     || String(to.query.difficulty || 'any') !== String(route.query.difficulty || 'any')
+    || String(to.query.challenge || '') !== String(route.query.challenge || '')
   if (changed && needsExitConfirm() && !allowLeave.value) {
     leaveTarget.value = to.fullPath
     exitOpen.value = true
@@ -395,6 +481,7 @@ function choose(answer: BoardAnswer) {
     return
   }
   if (taken(answer)) return
+  audio.play('select')
   const wasEmpty = !cells.value[current.value]
   cells.value[current.value] = answer
   search.value = false
@@ -405,6 +492,48 @@ function choose(answer: BoardAnswer) {
     if (next !== null) current.value = next
   }
   void focusBoardCell(current.value)
+}
+
+async function loadSessionReview(targetSession: GameSession) {
+  if (!targetSession.finished) return
+  try {
+    const reviewData = await api.review(theme, targetSession.match)
+    if (alive && session.value?.match === targetSession.match) {
+      sessionReview.value = reviewData
+    }
+  } catch {
+    // Non-blocking enhancement: board still works without review payload.
+  }
+}
+
+async function copyShareResult() {
+  if (!shareText.value) return
+  try {
+    await navigator.clipboard.writeText(shareText.value)
+    copiedShare.value = true
+    clearTimeout(copyShareTimer)
+    copyShareTimer = setTimeout(() => { copiedShare.value = false }, 2400)
+  } catch {
+    if (navigator.share) {
+      void navigator.share({ text: shareText.value }).catch(() => {})
+    }
+  }
+}
+
+async function copyChallengeLink() {
+  const code = session.value?.challengeCode || requestedChallenge
+  if (!code || !import.meta.client) return
+  const link = `${window.location.origin}/game?theme=${encodeURIComponent(theme)}&challenge=${encodeURIComponent(code)}`
+  try {
+    await navigator.clipboard.writeText(link)
+    copiedChallenge.value = true
+    clearTimeout(copyChallengeTimer)
+    copyChallengeTimer = setTimeout(() => { copiedChallenge.value = false }, 2400)
+  } catch {
+    if (navigator.share) {
+      void navigator.share({ url: link }).catch(() => {})
+    }
+  }
 }
 
 async function loadSessionFacts(targetSession: GameSession, pickVictory = false) {
@@ -440,7 +569,12 @@ async function submitPracticeGuess(answer: BoardAnswer) {
       cells.value[cellIndex] = answer
       factEntityId.value = answer.id
       assistantMode.value = 'fact'
+      if (!football) {
+        const unlocked = passport.recordDiscovery([answer.id])
+        newlyUnlockedCount.value += unlocked.length
+      }
       if (res.session.finished && res.session.won) {
+        audio.play('win')
         draft.clear()
         results.value = res.session.cellResults ?? Array(9).fill(true)
         won.value = true
@@ -449,8 +583,10 @@ async function submitPracticeGuess(answer: BoardAnswer) {
         reviewCell.value = cellIndex
         resultOpen.value = true
         void loadSessionFacts(res.session, true)
+        void loadSessionReview(res.session)
         return
       }
+      audio.play('correct')
       if (!football) {
         void entityFacts.loadFacts(theme, res.session.match, answer.id).then(() => {
           if (alive && session.value?.match === res.session.match && factEntityId.value === answer.id) {
@@ -461,6 +597,7 @@ async function submitPracticeGuess(answer: BoardAnswer) {
       const next = nextEmptyCell(cellIndex)
       if (next !== null) current.value = next
     } else {
+      audio.play('wrong')
       cells.value[cellIndex] = null
       assistantMode.value = 'error'
       practiceError.value = res.reason === 'repeated'
@@ -519,6 +656,7 @@ function confirmCountry(code: string) {
 
 function requestHint() {
   if (phase.value !== 'play' || !board.value) return
+  audio.play('hint')
   feedback.value = ''
   practiceError.value = ''
   assistantMode.value = 'default'
@@ -529,14 +667,21 @@ function requestHint() {
 function onAssistantAction() {
   if (phase.value === 'win' || phase.value === 'loss') {
     const idx = reviewCell.value
+    if (idx !== null && results.value?.[idx] === false) {
+      showExamples.value = { ...showExamples.value, [idx]: true }
+      audio.play('hint')
+      return
+    }
     const answer = idx !== null ? cells.value[idx] : null
     if (answer && session.value) {
       entityFacts.rotateFact(theme, session.value.match, answer.id)
+      audio.play('fact')
     }
     return
   }
   if (assistantMode.value === 'fact' && factEntityId.value && session.value) {
     entityFacts.rotateFact(theme, session.value.match, factEntityId.value)
+    audio.play('fact')
     return
   }
   requestHint()
@@ -608,14 +753,21 @@ async function loadBoard(forceNew = false) {
       ? await api.session(theme, controller.signal)
       : await api.startSession(
           theme,
-          isPracticeRoute
-            ? { modality: 'practice', difficulty }
-            : { modality: 'daily', date: requestedDate },
+          isChallengeRoute
+            ? { modality: 'challenge', challenge_code: requestedChallenge }
+            : isPracticeRoute
+              ? { modality: 'practice', difficulty }
+              : { modality: 'daily', date: requestedDate },
           controller.signal,
         )
     if (controller.signal.aborted) return
     if (requestedDate && data.board.date !== requestedDate) {
       const mismatch = new Error('Different round') as Error & { resumeMismatch?: boolean }
+      mismatch.resumeMismatch = shouldResume && !forceNew
+      throw mismatch
+    }
+    if (requestedChallenge && data.challengeCode && data.challengeCode !== requestedChallenge) {
+      const mismatch = new Error('Different challenge') as Error & { resumeMismatch?: boolean }
       mismatch.resumeMismatch = shouldResume && !forceNew
       throw mismatch
     }
@@ -641,11 +793,20 @@ async function loadBoard(forceNew = false) {
       stopTimer(data.durationMs)
       resultOpen.value = data.won
       void loadSessionFacts(data, data.won)
+      void loadSessionReview(data)
     } else if (data.modality === 'practice' && !football && used.size > 0) {
       void entityFacts.loadFacts(theme, data.match)
     }
-    if (route.query.session !== 'resume' || route.query.modality !== data.modality) {
-      await navigateTo({ path: '/game', query: { ...route.query, modality: data.modality, session: 'resume' } }, { replace: true })
+    if (route.query.session !== 'resume' || route.query.modality !== data.modality || (data.challengeCode && route.query.challenge !== data.challengeCode)) {
+      await navigateTo({
+        path: '/game',
+        query: {
+          ...route.query,
+          modality: data.modality,
+          ...(data.challengeCode ? { challenge: data.challengeCode } : {}),
+          session: 'resume',
+        },
+      }, { replace: true })
     }
     if (pageEntered.value) startClock()
   } catch (error) {
@@ -657,7 +818,7 @@ async function loadBoard(forceNew = false) {
       loadError.value = resumeUnavailable.value
         ? 'Não foi possível retomar a partida.'
         : missing
-          ? 'Cartela indisponível para esta data.'
+          ? (isChallengeRoute ? 'Desafio não encontrado ou expirado.' : 'Cartela indisponível para esta data.')
           : 'Não foi possível carregar a cartela. Tente novamente.'
     }
   } finally {
@@ -725,21 +886,30 @@ async function submit() {
   won.value = validation.won
   submitting.value = false
   stopTimer(validation.durationMs)
-  if (!football && board.value.date) {
-    save({
-      id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-      date: board.value.date,
-      player: name.value || t('Jogador'),
-      seconds: elapsed.value,
-      won: won.value,
-      countries: cells.value.map(p => p!.code),
-    })
+  if (!football) {
+    const correctIds = cells.value
+      .filter((answer, index): answer is BoardAnswer => Boolean(answer) && validation.cells[index] === true)
+      .map(answer => answer.id)
+    const unlocked = passport.recordDiscovery(correctIds)
+    newlyUnlockedCount.value = unlocked.length
+    if (board.value.date) {
+      save({
+        id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        date: board.value.date,
+        player: name.value || t('Jogador'),
+        seconds: elapsed.value,
+        won: won.value,
+        countries: cells.value.map(p => p!.code),
+      })
+    }
   }
   if (won.value && session.value.modality === 'daily') {
     void publishRanking()
   }
+  audio.play(won.value ? 'win' : 'loss')
   phase.value = 'reveal'
   void loadSessionFacts(validation.session, won.value)
+  void loadSessionReview(validation.session)
   const finish = () => {
     phase.value = won.value ? 'win' : 'loss'
     if (won.value) resultOpen.value = true
@@ -772,6 +942,10 @@ function retry() {
   practiceError.value = ''
   reviewCell.value = null
   victoryCuriosity.value = ''
+  sessionReview.value = null
+  showExamples.value = {}
+  newlyUnlockedCount.value = 0
+  copiedShare.value = false
   entityFacts.reset()
   submitError.value = ''
   sessionConflict.value = false
@@ -829,6 +1003,8 @@ onBeforeUnmount(() => {
   alive = false
   request?.abort()
   catalogRequest?.abort()
+  clearTimeout(copyShareTimer)
+  clearTimeout(copyChallengeTimer)
   window.removeEventListener('keydown', onGlobalKeydown)
   if ('speechSynthesis' in window) window.speechSynthesis.cancel()
   reveal?.kill()
@@ -847,9 +1023,19 @@ onBeforeUnmount(() => {
         <GameAction class="back shrink-0 min-[601px]:absolute min-[601px]:top-[max(12px,env(safe-area-inset-top))] min-[601px]:left-[max(16px,env(safe-area-inset-left))] max-[600px]:min-h-10 max-[600px]:px-2.5 max-[600px]:py-1 max-[600px]:text-[18px]" @click="requestExit">‹ {{ t('Voltar') }}</GameAction>
         <img src="/images/group-6.svg" alt="" class="w-[clamp(140px,17vw,230px)] max-[600px]:hidden short-game:w-[clamp(135px,15vw,200px)]">
         <h1 class="text-[clamp(1.45rem,2.4vw,2.2rem)] leading-none font-normal max-[600px]:text-[24px]">
-          {{ t(session?.modality === 'practice' ? 'Treino' : requestedDate ? 'Cartela' : 'Cartela do dia') }}
-          <small v-if="requestedDate && displayDate" class="text-[.7em] text-[var(--color-ink-muted)]"> · {{ displayDate }}</small>
+          {{ t(session?.modality === 'practice' ? 'Treino' : (session?.modality === 'challenge' || isChallengeRoute) ? 'Desafio' : requestedDate ? 'Cartela' : 'Cartela do dia') }}
+          <small v-if="session?.challengeCode || requestedChallenge" class="text-[.68em] tracking-[0.04em] text-[var(--color-accent)]"> · #{{ session?.challengeCode || requestedChallenge }}</small>
+          <small v-else-if="requestedDate && displayDate" class="text-[.7em] text-[var(--color-ink-muted)]"> · {{ displayDate }}</small>
         </h1>
+        <button
+          v-if="session?.challengeCode || requestedChallenge"
+          type="button"
+          class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--color-border-panel)] bg-[var(--color-surface-elevated)] px-2.5 py-1 text-[16px] text-[var(--color-accent-soft)] hover:bg-[var(--color-surface-hover)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+          @click="copyChallengeLink"
+        >
+          <UIcon :name="copiedChallenge ? 'i-pixelarticons-check' : 'i-pixelarticons-link'" class="size-4" aria-hidden="true" />
+          {{ t(copiedChallenge ? 'Link copiado!' : 'Copiar link') }}
+        </button>
         <div class="ml-auto flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(18px,1.5vw,22px)] text-[var(--color-accent)] tabular-nums max-[600px]:ml-0 max-[600px]:w-full max-[600px]:text-[18px]">
           <span class="max-[480px]:max-w-[140px] max-[480px]:truncate [overflow-wrap:anywhere]">{{ name || t('Jogador') }}</span>
           <span v-if="football" class="text-[var(--color-ink-muted)]">· {{ t(themeLabels[theme]) }}</span>
@@ -875,6 +1061,7 @@ onBeforeUnmount(() => {
           :cells="cells"
           :current="current"
           :results="boardResults"
+          :rarity="sessionReview?.rarity"
           :phase="phase"
           :submitting="submitting"
           :locked-matrix="session?.matrix"
@@ -921,8 +1108,13 @@ onBeforeUnmount(() => {
           <p v-else-if="rankingStatus === 'error'" role="alert" class="font-[var(--font-body)] text-[15px] text-[var(--color-danger-ink)]">{{ t('Não foi possível publicar o resultado no ranking.') }}</p>
           <div class="post-game-actions flex flex-wrap gap-2.5">
             <GameAction ref="playAgainRef" variant="board-primary" class="action play-again" @click="retry">{{ t('Jogar novamente') }}</GameAction>
+            <GameAction v-if="shareText" class="action" type="button" @click="copyShareResult">
+              <UIcon :name="copiedShare ? 'i-pixelarticons-check' : 'i-pixelarticons-share'" class="mr-1.5 size-4" aria-hidden="true" />
+              {{ t(copiedShare ? 'Resultado copiado!' : 'Compartilhar') }}
+            </GameAction>
             <GameAction v-if="rankingStatus === 'error'" class="action" @click="publishRanking()">{{ t('Publicar no ranking') }}</GameAction>
             <GameAction v-if="won && session?.modality === 'daily'" class="action" to="/ranking">{{ t('Ver ranking') }}</GameAction>
+            <GameAction v-if="!football" class="action" to="/passaporte">{{ t('Passaporte') }}</GameAction>
             <GameAction class="action" to="/">{{ t('Voltar ao menu') }}</GameAction>
           </div>
         </div>
@@ -948,7 +1140,7 @@ onBeforeUnmount(() => {
         </GameAction>
       </footer>
     </section>
-    <GameIntro v-model:open="intro" :cancellable="false" :football="football" :session="isPracticeRoute" @start="begin" />
+    <GameIntro v-model:open="intro" :cancellable="false" :football="football" :session="isPracticeRoute || isChallengeRoute" @start="begin" />
     <CountrySearch
       v-model:open="search"
       :countries="countries"
@@ -972,6 +1164,8 @@ onBeforeUnmount(() => {
       :secundario="t('Voltar ao menu')"
       :ranking-to="won && session?.modality === 'daily' ? '/ranking' : undefined"
       :curiosidade="victoryCuriosity"
+      :share-text="shareText"
+      :passport-note="passportVictoryNote"
       @primario="retry"
       @secundario="navigateTo('/')"
     />

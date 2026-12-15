@@ -8,48 +8,242 @@ export function reasoningHint(cell: number, attempt: number, rows: string[], col
   ][index]!
 }
 
-const CATEGORY_HINTS: Record<string, string> = {
-  africa: 'Pense em grandes bacias, desertos, arquipélagos do Índico ou do Atlântico e nações ao sul do Mediterrâneo.',
-  asia: 'Inclui o Oriente Médio, o Cáucaso, a Ásia Central, o subcontinente indiano e arquipélagos do Pacífico.',
-  europe: 'Lembre-se de microestados, países insulares do Atlântico e repúblicas dos Bálcãs e do Báltico.',
-  'north-america': 'Além dos grandes territórios continentais, a região abrange a América Central e as ilhas do Caribe.',
-  'south-america': 'Pense na região ao sul da América Central, incluindo nações de outros idiomas além dos ibéricos.',
-  oceania: 'Reúne territórios continentais do sul do Pacífico e muitos arquipélagos da Polinésia, Melanésia e Micronésia.',
-  english: 'Comum em antigas colônias britânicas e americanas na América, África, Caribe, Ásia e Oceania.',
-  french: 'Muito presente na Europa ocidental, na África ocidental e central, no Caribe e em territórios ultramarinos.',
-  spanish: 'Predomina em grande parte da América Latina, além da península ibérica e de um país africano.',
-  arabic: 'Idioma oficial no norte da África, no Chifre da África e em boa parte do Oriente Médio.',
-  portuguese: 'Presente em diferentes continentes por conta de países lusófonos na América, Europa, África e Ásia.',
-  euro: 'Usado na zona do euro e em alguns microestados e territórios europeus que adotam a moeda.',
-  'us-dollar': 'Além da economia norte-americana, é adotado oficialmente por territórios insulares e alguns países dolarizados.',
-  commonwealth: 'Organização histórica de nações com laços britânicos, presente nos cinco continentes e com vários estados insulares.',
-  eu: 'Bloco político e econômico europeu; lembre-se de que nem todo país da Europa faz parte dele.',
-  nato: 'Aliança militar transatlântica que reúne países da América do Norte e de boa parte da Europa.',
-  oecd: 'Fórum de economias desenvolvidas e emergentes na Europa, nas Américas e na região Ásia-Pacífico.',
-  'left-driving': 'Herança histórica de sistemas rodoviários antigos; muito comum em ilhas, no sul da África e no sul da Ásia.',
-  'right-driving': 'Padrão adotado pela maioria dos países continentais das Américas, da Europa, do norte da África e da Ásia.',
-  landlocked: 'País cercado totalmente por terra, sem acesso direto ao oceano — frequente no interior da Europa, África e Ásia.',
-  'has-coast': 'Inclui países continentais banhados por oceanos ou mares abertos e todas as nações insulares.',
-  'north-hemisphere': 'Aqui vale o centro geográfico acima da Linha do Equador — inclui toda a Europa e quase toda a Ásia.',
-  'south-hemisphere': 'Vale o centro geográfico abaixo da Linha do Equador — frequente no Cone Sul, sul da África e Oceania.',
-  'east-hemisphere': 'Centro geográfico a leste do Meridiano de Greenwich — engloba quase toda a Ásia, Oceania e leste africano.',
-  'west-hemisphere': 'Centro geográfico a oeste do Meridiano de Greenwich — inclui as Américas e o extremo oeste da Europa e África.',
-  'population-10m': 'Nações com mais de dez milhões de habitantes; além dos gigantes globais, há vários países densos na Ásia e África.',
-  'population-under-10m': 'Muitos países europeus, da América Central, do Caribe, do Oriente Médio e da Oceania ficam abaixo desse porte.',
-  'area-500k': 'Territórios extensos, maiores que meio milhão de km² — compare mentalmente países continentais em cada região.',
-  'area-under-500k': 'Abrange países de porte médio, pequenos estados e nações insulares abaixo de meio milhão de km².',
-  'borders-5-plus': 'Pense em países encravados no interior de grandes continentes, cercados por vários vizinhos terrestres.',
-  'borders-8-plus': 'Poucos países no mundo têm oito ou mais vizinhos terrestres; foque em grandes territórios continentais centrais.',
-  'timezones-3-plus': 'Países muito largos no sentido leste-oeste ou com territórios ultramarinos costumam ter vários fusos.',
-  'timezones-5-plus': 'Geralmente exige extensão continental enorme ou muitos territórios espalhados por diferentes oceanos.',
-  independent: 'Estados soberanos reconhecidos internacionalmente; exclui territórios dependentes e regiões ultramarinas.',
-  'non-independent': 'Inclui dependências, coletividades ultramarinas e territórios administrados por outra soberania.',
-  'un-member': 'A quase totalidade dos estados soberanos do planeta integra a organização — observe raras exceções.',
-  'not-un-member': 'Reúne principalmente territórios não independentes e alguns estados com status internacional especial.',
+const CATEGORY_HINTS: Record<string, readonly string[]> = {
+  africa: [
+    'Pense em grandes bacias, desertos, arquipélagos do Índico ou do Atlântico e nações ao sul do Mediterrâneo.',
+    'Lembre-se de países insulares africanos, do Magrebe ao norte e das repúblicas do interior continental.',
+  ],
+  asia: [
+    'Inclui o Oriente Médio, o Cáucaso, a Ásia Central, o subcontinente indiano e arquipélagos do Pacífico.',
+    'Considere também pequenos estados costeiros, monarquias do Golfo e nações montanhosas do Himalaia.',
+  ],
+  europe: [
+    'Lembre-se de microestados, países insulares do Atlântico e repúblicas dos Bálcãs e do Báltico.',
+    'A região abrange da península Ibérica e Escandinávia até o Cáucaso e ilhas do Mediterrâneo.',
+  ],
+  'north-america': [
+    'Além dos grandes territórios continentais, a região abrange a América Central e as ilhas do Caribe.',
+    'Muitos países caribenhos e territórios insulares contam nesta região — ótimos para cruzar com idioma ou tamanho.',
+  ],
+  'south-america': [
+    'Pense na região ao sul da América Central, incluindo nações de outros idiomas além dos ibéricos.',
+    'Considere países andinos, do Cone Sul, das Guianas e territórios do Atlântico Sul.',
+  ],
+  oceania: [
+    'Reúne territórios continentais do sul do Pacífico e muitos arquipélagos da Polinésia, Melanésia e Micronésia.',
+    'Inclui tanto grandes massas terrestres quanto microestados formados por atóis no Pacífico.',
+  ],
+  english: [
+    'Comum em antigas colônias britânicas e americanas na América, África, Caribe, Ásia e Oceania.',
+    'Lembre-se de que vários arquipélagos do Caribe e do Pacífico adotam esse idioma oficialmente.',
+  ],
+  french: [
+    'Muito presente na Europa ocidental, na África ocidental e central, no Caribe e em territórios ultramarinos.',
+    'Diversas ilhas do Índico e do Pacífico também mantêm esse idioma como oficial.',
+  ],
+  spanish: [
+    'Predomina em grande parte da América Latina, além da península ibérica e de um país africano.',
+    'Além da América do Sul e Central, há nações insulares caribenhas com esse idioma oficial.',
+  ],
+  arabic: [
+    'Idioma oficial no norte da África, no Chifre da África e em boa parte do Oriente Médio.',
+    'Também aparece em arquipélagos do Oceano Índico e na península Arábica.',
+  ],
+  portuguese: [
+    'Presente em diferentes continentes por conta de países lusófonos na América, Europa, África e Ásia.',
+    'Inclui nações insulares atlânticas, países da África austral e ocidental e um país no Sudeste Asiático.',
+  ],
+  euro: [
+    'Usado na zona do euro e em alguns microestados e territórios europeus que adotam a moeda.',
+    'Também circula oficialmente em departamentos ultramarinos situados fora da Europa.',
+  ],
+  'us-dollar': [
+    'Além da economia norte-americana, é adotado oficialmente por territórios insulares e alguns países dolarizados.',
+    'Pense em países da América Central, América do Sul e Micronésia que dolarizaram sua moeda.',
+  ],
+  commonwealth: [
+    'Organização histórica de nações com laços britânicos, presente nos cinco continentes e com vários estados insulares.',
+    'Inclui também alguns países africanos que ingressaram posteriormente, sem passado colonial britânico.',
+  ],
+  eu: [
+    'Bloco político e econômico europeu; lembre-se de que nem todo país da Europa faz parte dele.',
+    'Fique atento a países alpinos, nórdicos e dos Bálcãs que optaram por ficar fora do bloco.',
+  ],
+  nato: [
+    'Aliança militar transatlântica que reúne países da América do Norte e de boa parte da Europa.',
+    'Inclui também países nórdicos recentes na aliança e uma nação transcontinental no Mediterrâneo oriental.',
+  ],
+  oecd: [
+    'Fórum de economias desenvolvidas e emergentes na Europa, nas Américas e na região Ásia-Pacífico.',
+    'Além da maioria europeia, conta com membros latino-americanos e economias avançadas do Pacífico.',
+  ],
+  'african-union': [
+    'Organização continental que reúne praticamente todos os estados soberanos da África.',
+    'Abrange tanto países do norte africano quanto arquipélagos africanos no Atlântico e no Índico.',
+  ],
+  schengen: [
+    'Área europeia de livre circulação sem controles internos de fronteira; não coincide exatamente com a União Europeia.',
+    'Inclui alguns países europeus fora da UE e exclui certos membros insulares do bloco.',
+  ],
+  'arab-league': [
+    'Bloco regional de países do norte da África, Chifre da África e Oriente Médio ligados por laços culturais e linguísticos.',
+    'Estende-se do Atlântico norte-africano até o Golfo Pérsico e ilhas do Oceano Índico.',
+  ],
+  g20: [
+    'Grupo das maiores economias mundiais presentes nos cinco continentes.',
+    'Reúne grandes potências industriais e grandes economias emergentes das Américas, Ásia, Europa e África.',
+  ],
+  opec: [
+    'Organização de grandes países exportadores de petróleo na África, no Oriente Médio e na América do Sul.',
+    'Pense em economias petrolíferas do Golfo Pérsico, do norte e oeste africanos e do norte sul-americano.',
+  ],
+  asean: [
+    'Associação de nações do Sudeste Asiático, combinando países continentais e grandes arquipélagos.',
+    'Inclui tanto grandes populações tropicais quanto uma próspera cidade-estado e um sultanato insular.',
+  ],
+  brics: [
+    'Grupo de grandes economias emergentes que começou com cinco membros e foi ampliado recentemente.',
+    'Reúne grandes nações da América do Sul, Eurásia, Ásia, África e Oriente Médio.',
+  ],
+  g7: [
+    'Fórum restrito de sete grandes economias industrializadas da América do Norte, Europa e Ásia.',
+    'São poucas opções — pense nas maiores economias tradicionais do hemisfério norte.',
+  ],
+  caribbean: [
+    'Região insular entre as Américas, com dezenas de estados independentes e territórios ultramarinos.',
+    'Combina heranças linguísticas inglesa, espanhola, francesa e neerlandesa em ilhas tropicais.',
+  ],
+  'east-africa': [
+    'Abrange o Chifre da África, a região dos Grandes Lagos e arquipélagos tropicais do Oceano Índico.',
+    'Reúne tanto países costeiros voltados ao Índico quanto nações interiores de planalto.',
+  ],
+  'west-africa': [
+    'Estende-se do Sahel ao Golfo da Guiné, com grande diversidade entre países francófonos, anglófonos e lusófonos.',
+    'Inclui ainda um arquipélago atlântico ao largo da costa ocidental africana.',
+  ],
+  'western-asia': [
+    'Engloba o Oriente Médio, a península Arábica, o Levante e países do Cáucaso.',
+    'Região de encontro entre mares interiores, desertos extensos e montanhas elevadas.',
+  ],
+  'northern-europe': [
+    'Inclui os países nórdicos, as repúblicas bálticas e as ilhas britânicas no Atlântico Norte.',
+    'Muitos países dessa sub-região ficam em altas latitudes e possuem costas recortadas ou arquipélagos.',
+  ],
+  'southeast-asia': [
+    'Situa-se entre o sul da Ásia, o leste asiático e a Oceania, dividindo-se entre península continental e milhares de ilhas.',
+    'Abriga grandes arquipélagos vulcânicos e países cortados pelo rio Mekong.',
+  ],
+  'southern-europe': [
+    'Abrange as penínsulas Ibérica, Itálica e Balcânica, além de ilhas e microestados mediterrâneos.',
+    'Muitos países dessa sub-região são banhados pelo Mar Mediterrâneo ou pelo Adriático.',
+  ],
+  polynesia: [
+    'Grande triângulo oceânico no Pacífico central e sul, repleto de ilhas vulcânicas e atóis de coral.',
+    'Inclui nações independentes e territórios próximos à Linha Internacional de Data.',
+  ],
+  monarchy: [
+    'Estados que mantêm um monarca como chefe de Estado, seja em monarquias constitucionais, parlamentares ou absolutas.',
+    'Lembre-se dos reinos europeus, sultanatos e emirados asiáticos e dos reinos da Commonwealth.',
+  ],
+  republic: [
+    'Países cuja chefia de Estado não é hereditária, adotando sistemas presidencialistas, semipresidencialistas ou parlamentares.',
+    'É a forma de governo mais comum nas Américas, na África e em grande parte da Europa e Ásia.',
+  ],
+  'federal-state': [
+    'Nações organizadas em estados, províncias, cantões ou repúblicas autônomas sob uma constituição federal.',
+    'Frequente em países de grande extensão territorial ou forte diversidade regional e linguística.',
+  ],
+  'left-driving': [
+    'Herança histórica de sistemas rodoviários antigos; muito comum em ilhas, no sul da África e no sul da Ásia.',
+    'Além do mundo britânico e caribenho, inclui grandes países insulares do leste e sudeste asiático.',
+  ],
+  'right-driving': [
+    'Padrão adotado pela maioria dos países continentais das Américas, da Europa, do norte da África e da Ásia.',
+    'Quase todo o continente americano — com poucas exceções no norte sul-americano e Caribe — usa essa mão.',
+  ],
+  landlocked: [
+    'País cercado totalmente por terra, sem acesso direto ao oceano — frequente no interior da Europa, África e Ásia.',
+    'Na América do Sul há apenas dois exemplos; já na Ásia Central e na África interior existem vários.',
+  ],
+  'has-coast': [
+    'Inclui países continentais banhados por oceanos ou mares abertos e todas as nações insulares.',
+    'Mesmo países com faixas litorâneas muito curtas em golfos ou mares abertos entram nessa categoria.',
+  ],
+  'north-hemisphere': [
+    'Aqui vale o centro geográfico acima da Linha do Equador — inclui toda a Europa e quase toda a Ásia.',
+    'Também abrange toda a América do Norte e Central, além da metade norte da África.',
+  ],
+  'south-hemisphere': [
+    'Vale o centro geográfico abaixo da Linha do Equador — frequente no Cone Sul, sul da África e Oceania.',
+    'Atenção a países cortados pela Linha do Equador: o que conta é o lado do centro geográfico.',
+  ],
+  'east-hemisphere': [
+    'Centro geográfico a leste do Meridiano de Greenwich — engloba quase toda a Ásia, Oceania e leste africano.',
+    'Inclui também a maior parte da Europa continental e do Oriente Médio.',
+  ],
+  'west-hemisphere': [
+    'Centro geográfico a oeste do Meridiano de Greenwich — inclui as Américas e o extremo oeste da Europa e África.',
+    'Lembre-se de países atlânticos europeus e do extremo oeste africano que também ficam a oeste de Greenwich.',
+  ],
+  'population-10m': [
+    'Nações com mais de dez milhões de habitantes; além dos gigantes globais, há vários países densos na Ásia e África.',
+    'Vários países de área pequena, mas muito populosos na Europa e Ásia, ultrapassam essa marca.',
+  ],
+  'population-under-10m': [
+    'Muitos países europeus, da América Central, do Caribe, do Oriente Médio e da Oceania ficam abaixo desse porte.',
+    'Há também países extensos e pouco povoados na Ásia, África e Oceania abaixo dessa faixa.',
+  ],
+  'area-500k': [
+    'Territórios extensos, maiores que meio milhão de km² — compare mentalmente países continentais em cada região.',
+    'Na América do Sul e na África há diversos exemplos amplos acima desse tamanho.',
+  ],
+  'area-under-500k': [
+    'Abrange países de porte médio, pequenos estados e nações insulares abaixo de meio milhão de km².',
+    'A maior parte dos países da Europa, América Central, Caribe e Oceania se encaixa aqui.',
+  ],
+  'borders-5-plus': [
+    'Pense em países encravados no interior de grandes continentes, cercados por vários vizinhos terrestres.',
+    'Costuma incluir grandes países continentais e nações centrais da Europa, África e Ásia.',
+  ],
+  'borders-8-plus': [
+    'Poucos países no mundo têm oito ou mais vizinhos terrestres; foque em grandes territórios continentais centrais.',
+    'Pense nas maiores extensões continentais da Europa, Ásia, África e América do Sul.',
+  ],
+  'timezones-3-plus': [
+    'Países muito largos no sentido leste-oeste ou com territórios ultramarinos costumam ter vários fusos.',
+    'Arquipélagos extensos no Pacífico e grandes potências continentais costumam cumprir essa regra.',
+  ],
+  'timezones-5-plus': [
+    'Geralmente exige extensão continental enorme ou muitos territórios espalhados por diferentes oceanos.',
+    'São pouquíssimos países no mundo — lembre-se tanto dos gigantes continentais quanto dos que têm territórios ultramarinos.',
+  ],
+  independent: [
+    'Estados soberanos reconhecidos internacionalmente; exclui territórios dependentes e regiões ultramarinas.',
+    'Inclui desde grandes potências até pequenos estados soberanos insulares e microestados europeus.',
+  ],
+  'non-independent': [
+    'Inclui dependências, coletividades ultramarinas e territórios administrados por outra soberania.',
+    'Muitos ficam no Caribe, no Atlântico Sul, no Pacífico ou em regiões polares.',
+  ],
+  'un-member': [
+    'A quase totalidade dos estados soberanos do planeta integra a organização — observe raras exceções.',
+    'Quase todo país independente do catálogo cumpre esta condição.',
+  ],
+  'not-un-member': [
+    'Reúne principalmente territórios não independentes e alguns estados com status internacional especial.',
+    'Inclui territórios ultramarinos, dependências insulares e observadores permanentes.',
+  ],
 }
 
-export function categoryHintKey(slug: string): string | null {
-  return CATEGORY_HINTS[slug] ?? null
+export function categoryHintKey(slug: string, attempt = 0): string | null {
+  const hints = CATEGORY_HINTS[slug]
+  if (!hints || hints.length === 0) return null
+  const index = ((attempt % hints.length) + hints.length) % hints.length
+  return hints[index] ?? null
+}
+
+export function allCategoryHintKeys(): string[] {
+  return Object.values(CATEGORY_HINTS).flat()
 }
 
 /**
@@ -71,4 +265,73 @@ export function pickNextFactId(factIds: number[], seenIds: number[], lastShownId
     : factIds
   const chosen = freshPool[0]!
   return { id: chosen, nextSeen: [chosen] }
+}
+
+function isoDayDiff(later: string, earlier: string): number {
+  const a = Date.parse(`${later}T00:00:00Z`)
+  const b = Date.parse(`${earlier}T00:00:00Z`)
+  if (Number.isNaN(a) || Number.isNaN(b)) return 999
+  return Math.round((a - b) / 86_400_000)
+}
+
+export interface StreakStats {
+  current: number
+  best: number
+  totalGames: number
+  totalWins: number
+  winRate: number
+}
+
+export function computeDailyStreak(games: readonly { date: string; won: boolean }[], today?: string): StreakStats {
+  const totalGames = games.length
+  const totalWins = games.filter(g => g.won).length
+  const winRate = totalGames > 0 ? Math.round((totalWins / totalGames) * 100) : 0
+
+  const wonDates = [...new Set(games.filter(g => g.won && /^\d{4}-\d{2}-\d{2}$/.test(g.date)).map(g => g.date))].sort()
+  if (wonDates.length === 0) {
+    return { current: 0, best: 0, totalGames, totalWins, winRate }
+  }
+
+  let best = 1
+  let run = 1
+  for (let i = 1; i < wonDates.length; i++) {
+    if (isoDayDiff(wonDates[i]!, wonDates[i - 1]!) === 1) {
+      run++
+      if (run > best) best = run
+    } else {
+      run = 1
+    }
+  }
+
+  const lastWon = wonDates[wonDates.length - 1]!
+  const reference = today && /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : lastWon
+  const gap = isoDayDiff(reference, lastWon)
+  const current = gap <= 1 && gap >= 0 ? run : 0
+
+  return { current, best, totalGames, totalWins, winRate }
+}
+
+export interface ShareCardOptions {
+  title: string
+  subtitle?: string
+  cells: readonly boolean[]
+  timeText: string
+  scoreText: string
+  rarityAvg?: number | null
+  rarityLabel?: string
+  url?: string
+}
+
+export function buildShareText(options: ShareCardOptions): string {
+  const grid = [0, 3, 6]
+    .map(offset => options.cells.slice(offset, offset + 3).map(ok => (ok ? '🟩' : '🟥')).join(''))
+    .join('\n')
+  const header = options.subtitle ? `${options.title} · ${options.subtitle}` : options.title
+  const metrics = [options.scoreText, `⏱ ${options.timeText}`]
+  if (typeof options.rarityAvg === 'number' && options.rarityAvg > 0 && options.rarityLabel) {
+    metrics.push(`★ ${options.rarityLabel}: ${options.rarityAvg}%`)
+  }
+  const lines = [header, metrics.join(' · '), '', grid]
+  if (options.url) lines.push('', options.url)
+  return lines.join('\n')
 }

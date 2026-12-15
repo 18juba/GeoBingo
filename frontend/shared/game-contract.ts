@@ -1,9 +1,14 @@
-import type { GameTheme } from './game-themes'
+import type { GameDifficulty, GameTheme } from './game-themes'
+import { isGameDifficulty } from './game-themes'
 
+export type GameModality = 'daily' | 'practice' | 'challenge'
 export interface BoardCategory { slug: string; label: string; group: string }
 export interface GameBoard { date: string; rows: BoardCategory[]; columns: BoardCategory[] }
 export interface GameResult { won: boolean; cells: boolean[] }
-export interface GameSession { match: string; board: GameBoard; modality: 'daily' | 'practice'; matrix: string[][]; attempts: number; durationMs: number; won: boolean; finished: boolean; cellResults?: boolean[] }
+export interface GameSession { match: string; board: GameBoard; modality: GameModality; challengeCode?: string; matrix: string[][]; attempts: number; durationMs: number; won: boolean; finished: boolean; cellResults?: boolean[] }
+export interface ChallengeBoard { code: string; theme: GameTheme; difficulty: GameDifficulty; board: GameBoard; expiresAt: string }
+export interface CellRarity { entityId: string; pickCount: number; totalPicks: number; percentage: number }
+export interface SessionReview { theme: GameTheme; modality: GameModality; examples: string[][]; rarity?: (CellRarity | null)[] }
 export interface PublishedResult { published: true; playerName: string; durationMs: number }
 export interface Leaderboard { date: string; entries: { position: number; player: string; seconds: number }[] }
 export interface EntityFact { id: number; entityId: string; category: string; text: string; source: 'derived' | 'curated' }
@@ -11,6 +16,7 @@ export interface SessionFacts { theme: GameTheme; locale: 'pt-BR' | 'en-US' | 'e
 export interface GuessResponse { correct: boolean; reason?: 'incorrect' | 'repeated' | 'occupied' | 'finished'; session: GameSession }
 export const SUPPORTED_FACT_LOCALES = ['pt-BR', 'en-US', 'es-ES'] as const
 export type FactLocale = typeof SUPPORTED_FACT_LOCALES[number]
+export const isChallengeCode = (value: unknown): value is string => typeof value === 'string' && /^[A-Z0-9]{6,16}$/.test(value)
 export const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const DISALLOWED_NAME_CHARS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\u2800\u3164\uFFA0\u115F\u1160\u180E]/u
 const EXCESSIVE_COMBINING = /[\p{Mn}\p{Me}]{3,}/u
@@ -83,4 +89,63 @@ export function publicFacts(value: unknown, theme: GameTheme, locale: FactLocale
     if (safeList.length > 0) facts[entityId] = safeList
   }
   return { theme, locale, facts }
+}
+
+const validEntityID = (value: unknown, theme: GameTheme): value is string =>
+  typeof value === 'string' && (theme === 'geography' ? /^[A-Z]{3}$/ : /^(?=.{1,60}$)[a-z0-9]+(?:-[a-z0-9]+)*$/).test(value)
+
+export function publicChallenge(value: unknown, theme: GameTheme): ChallengeBoard {
+  if (!record(value) || !isChallengeCode(value.code) || value.theme !== theme
+    || !isGameDifficulty(value.difficulty) || typeof value.expires_at !== 'string' || !value.expires_at.trim()) {
+    throw new Error('Invalid challenge payload')
+  }
+  return {
+    code: value.code,
+    theme,
+    difficulty: value.difficulty,
+    board: publicBoard(value.board, theme, true),
+    expiresAt: value.expires_at,
+  }
+}
+
+export function publicReview(value: unknown, theme: GameTheme): SessionReview {
+  if (!record(value) || value.theme !== theme
+    || (value.modality !== 'daily' && value.modality !== 'practice' && value.modality !== 'challenge')
+    || !Array.isArray(value.examples) || value.examples.length !== 9) {
+    throw new Error('Invalid review payload')
+  }
+  const examples = value.examples.map(list => {
+    if (!Array.isArray(list) || list.length > 5 || !list.every(id => validEntityID(id, theme))) {
+      throw new Error('Invalid review examples')
+    }
+    return list as string[]
+  })
+  let rarity: (CellRarity | null)[] | undefined
+  if (value.rarity !== undefined) {
+    if (!Array.isArray(value.rarity) || value.rarity.length !== 9) {
+      throw new Error('Invalid review rarity')
+    }
+    rarity = value.rarity.map(entry => {
+      if (entry === null) return null
+      if (!record(entry)
+        || !validEntityID(entry.entity_id, theme)
+        || typeof entry.pick_count !== 'number' || !Number.isSafeInteger(entry.pick_count) || entry.pick_count <= 0
+        || typeof entry.total_picks !== 'number' || !Number.isSafeInteger(entry.total_picks) || entry.total_picks < entry.pick_count
+        || typeof entry.percentage !== 'number' || !Number.isSafeInteger(entry.percentage) || entry.percentage < 1 || entry.percentage > 100) {
+        throw new Error('Invalid cell rarity')
+      }
+      return {
+        entityId: entry.entity_id,
+        pickCount: entry.pick_count,
+        totalPicks: entry.total_picks,
+        percentage: entry.percentage,
+      }
+    })
+  }
+  return {
+    theme,
+    modality: value.modality,
+    examples,
+    ...(rarity ? { rarity } : {}),
+  }
 }

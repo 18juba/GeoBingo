@@ -23,7 +23,16 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   app: {
     head: {
-      link: [{ rel: 'preload', href: '/fonts/Jersey15-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }],
+      meta: [
+        { name: 'theme-color', content: '#0c0f1a' },
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+      ],
+      link: [
+        { rel: 'preload', href: '/fonts/Jersey15-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' },
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'apple-touch-icon', href: '/images/pwa-192.png' },
+      ],
     },
   },
   routeRules: {
@@ -32,13 +41,14 @@ export default defineNuxtConfig({
     '/reportar': { prerender: true },
     '/ranking': { prerender: true },
     '/rodadas': { prerender: true },
+    '/passaporte': { prerender: true },
     '/configuracoes': { prerender: true },
   },
   nitro: {
     compressPublicAssets: true,
     prerender: {
       crawlLinks: false,
-      routes: ['/', '/reportar', '/ranking', '/rodadas', '/configuracoes'],
+      routes: ['/', '/reportar', '/ranking', '/rodadas', '/passaporte', '/configuracoes'],
     },
   },
 })

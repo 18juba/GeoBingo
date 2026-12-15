@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { publicBoard, publicFacts, publicResult, submissionMatrix, isGameDate, normalizePlayerName } from '../shared/game-contract'
+import { publicBoard, publicChallenge, publicFacts, publicResult, publicReview, submissionMatrix, isChallengeCode, isGameDate, normalizePlayerName } from '../shared/game-contract'
 import { safeEntityImage } from '../server/utils/game-session'
 const category = { slug: 'europe', label: 'Europa', group_key: 'continent', rule_type: 'secret', rule_value: 'hidden', candidates: ['AAA'] }
 test('board projection never exposes internal rules or solutions', () => {
@@ -71,4 +71,37 @@ test('facts projection strips extra fields and rejects malformed payloads', () =
     locale: 'pt-BR',
     facts: { BRA: [{ id: 1, entity_id: 'ARG', category: 'capital', fact_text: 'Mismatch', source: 'derived' }] },
   }, 'geography', 'pt-BR')).toThrow()
+})
+test('challenge and review projections enforce schemas and strip private fields', () => {
+  expect(isChallengeCode('ABCD2345')).toBe(true)
+  expect(isChallengeCode('bad-code!')).toBe(false)
+  const challenge = publicChallenge({
+    code: 'ABCD2345',
+    theme: 'geography',
+    difficulty: 'medium',
+    expires_at: '2026-12-22T00:00:00Z',
+    snapshot: 'secret',
+    board: { theme: 'geography', rows: Array(3).fill(category), columns: Array(3).fill(category) },
+  }, 'geography')
+  expect(challenge.code).toBe('ABCD2345')
+  expect(JSON.stringify(challenge)).not.toMatch(/secret|snapshot|hidden/)
+
+  const review = publicReview({
+    theme: 'geography',
+    modality: 'daily',
+    examples: Array.from({ length: 9 }, () => ['BRA', 'ARG']),
+    rarity: [
+      { entity_id: 'BRA', pick_count: 2, total_picks: 10, percentage: 20 },
+      null, null, null, null, null, null, null, null,
+    ],
+  }, 'geography')
+  expect(review.examples[0]).toEqual(['BRA', 'ARG'])
+  expect(review.rarity?.[0]).toEqual({ entityId: 'BRA', pickCount: 2, totalPicks: 10, percentage: 20 })
+  expect(() => publicReview({ theme: 'geography', modality: 'daily', examples: [['BRA']] }, 'geography')).toThrow()
+  expect(() => publicReview({
+    theme: 'geography',
+    modality: 'daily',
+    examples: Array.from({ length: 9 }, () => ['BRA']),
+    rarity: [{ entity_id: 'BRA', pick_count: 15, total_picks: 10, percentage: 150 }, ...Array(8).fill(null)],
+  }, 'geography')).toThrow()
 })

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { H3Event } from 'h3'
-import { publicBoard, publicResult, record } from '../../shared/game-contract'
+import { isChallengeCode, publicBoard, publicResult, record } from '../../shared/game-contract'
 import type { GameSession } from '../../shared/game-contract'
 import type { GameTheme } from '../../shared/game-themes'
 import { gameAPI, isSecureRequest } from './game-api'
@@ -43,10 +43,15 @@ const CATALOG_TTL_MS = 60_000
 const catalogCache = new Map<string, CachedCatalog>()
 
 export function projectSession(value: unknown, theme: GameTheme): GameSession {
-  if (!record(value) || !validToken(value.id) || value.theme !== theme || (value.modality !== 'daily' && value.modality !== 'practice')
+  if (!record(value) || !validToken(value.id) || value.theme !== theme
+    || (value.modality !== 'daily' && value.modality !== 'practice' && value.modality !== 'challenge')
     || !validCount(value.attempts) || !validCount(value.duration_ms) || typeof value.won !== 'boolean'
     || !Array.isArray(value.matrix) || value.matrix.length !== 3
     || !value.matrix.every(row => Array.isArray(row) && row.length === 3 && row.every(id => id === '' || validAnswer(id, theme)))) {
+    throw createError({ statusCode: 502 })
+  }
+  const challengeCode = isChallengeCode(value.challenge_code) ? value.challenge_code : undefined
+  if (value.challenge_code !== undefined && value.challenge_code !== '' && !challengeCode) {
     throw createError({ statusCode: 502 })
   }
   const finished = typeof value.finished === 'boolean'
@@ -63,8 +68,9 @@ export function projectSession(value: unknown, theme: GameTheme): GameSession {
   try {
     return {
       match: matchForToken(value.id),
-      board: publicBoard(value.board, theme, value.modality === 'practice'),
+      board: publicBoard(value.board, theme, value.modality !== 'daily'),
       modality: value.modality,
+      ...(challengeCode ? { challengeCode } : {}),
       matrix: value.matrix,
       attempts: value.attempts,
       durationMs: value.duration_ms,

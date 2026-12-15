@@ -389,6 +389,370 @@ export const messages: Record<string, [string, string]> = {
     'Mostly includes non-independent territories and a few states with special international status.',
     'Reúne principalmente territorios no independientes y algunos estados con estatus internacional especial.',
   ],
+  'Escolha entre desafio diário, treino ou desafio entre amigos.': [
+    'Choose daily challenge, practice, or challenge a friend.',
+    'Elige desafío diario, práctica o desafiar a un amigo.',
+  ],
+  'Desafiar amigo': ['Challenge a friend', 'Desafiar a un amigo'],
+  'Desafio': ['Challenge', 'Desafío'],
+  'Código do amigo (opcional)': ['Friend code (optional)', 'Código del amigo (opcional)'],
+  'Deixe vazio para criar novo link': ['Leave blank to create a new link', 'Déjalo vacío para crear un enlace nuevo'],
+  'Criar desafio': ['Create challenge', 'Crear desafío'],
+  'Entrar no desafio': ['Join challenge', 'Unirse al desafío'],
+  'Código de desafio inválido.': ['Invalid challenge code.', 'Código de desafío no válido.'],
+  'Não foi possível criar o desafio agora.': ['Could not create the challenge right now.', 'No se pudo crear el desafío ahora.'],
+  'Desafio não encontrado ou expirado.': ['Challenge not found or expired.', 'Desafío no encontrado o expirado.'],
+  'Copiar link': ['Copy link', 'Copiar enlace'],
+  'Link copiado!': ['Link copied!', '¡Enlace copiado!'],
+  'Compartilhar': ['Share', 'Compartir'],
+  'Resultado copiado!': ['Result copied!', '¡Resultado copiado!'],
+  'Raridade média': ['Average rarity', 'Rareza media'],
+  'Escolhido por {pct}% dos jogadores hoje': ['Picked by {pct}% of players today', 'Elegido por el {pct}% de los jugadores hoy'],
+  'Ver respostas possíveis': ['Show valid answers', 'Ver respuestas posibles'],
+  'Exemplos válidos: {examples}.': ['Valid examples: {examples}.', 'Ejemplos válidos: {examples}.'],
+  'Clique em uma casa vermelha para ver o motivo e exemplos válidos.': ['Click a red cell to see the reason and valid examples.', 'Haz clic en una casilla roja para ver el motivo y ejemplos válidos.'],
+  '+1 país novo carimbado no seu Passaporte.': ['+1 new country stamped in your Passport.', '+1 país nuevo sellado en tu Pasaporte.'],
+  '+{count} países novos carimbados no seu Passaporte.': ['+{count} new countries stamped in your Passport.', '+{count} países nuevos sellados en tu Pasaporte.'],
+  'Passaporte': ['Passport', 'Pasaporte'],
+  'Acerte países nas partidas para carimbar sua bandeira e desbloquear curiosidades.': ['Guess countries correctly to stamp their flag and unlock facts.', 'Acierta países en las partidas para sellar su bandera y desbloquear curiosidades.'],
+  'Descobertos': ['Discovered', 'Descubiertos'],
+  'Sequência atual': ['Current streak', 'Racha actual'],
+  'Melhor sequência': ['Best streak', 'Mejor racha'],
+  'Vitórias no diário': ['Daily wins', 'Victorias diarias'],
+  'Apenas descobertos': ['Discovered only', 'Solo descubiertos'],
+  'Filtrar por continente': ['Filter by continent', 'Filtrar por continente'],
+  'Todos': ['All', 'Todos'],
+  'Ver curiosidades': ['View facts', 'Ver curiosidades'],
+  'País bloqueado': ['Locked country', 'País bloqueado'],
+  'Curiosidades desbloqueadas sobre este país.': ['Unlocked fun facts about this country.', 'Curiosidades desbloqueadas sobre este país.'],
+  'Fechar': ['Close', 'Cerrar'],
+  'Descoberto em {date}': ['Discovered on {date}', 'Descubierto el {date}'],
+  'Carregando curiosidades…': ['Loading facts…', 'Cargando curiosidades…'],
+  'Não foi possível carregar as curiosidades agora.': ['Could not load facts right now.', 'No se pudieron cargar las curiosidades ahora.'],
+  'Efeitos sonoros': ['Sound effects', 'Efectos de sonido'],
+  'Sons sutis em 8-bit ao escolher, acertar ou concluir a cartela.': ['Subtle 8-bit sounds when picking, matching, or finishing the board.', 'Sonidos sutiles en 8-bit al elegir, acertar o completar el cartón.'],
+  'Volume dos efeitos': ['Effects volume', 'Volumen de efectos'],
+  // New geography categories
+  'Membro da União Africana': ['African Union member', 'Miembro de la Unión Africana'],
+  'Espaço Schengen': ['Schengen Area', 'Espacio Schengen'],
+  'Membro da Liga Árabe': ['Arab League member', 'Miembro de la Liga Árabe'],
+  'Membro do G20': ['G20 member', 'Miembro del G20'],
+  'Membro da OPEP': ['OPEC member', 'Miembro de la OPEP'],
+  'Membro da ASEAN': ['ASEAN member', 'Miembro de la ASEAN'],
+  'Membro do BRICS': ['BRICS member', 'Miembro de los BRICS'],
+  'Membro do G7': ['G7 member', 'Miembro del G7'],
+  'Caribe': ['Caribbean', 'Caribe'],
+  'África Oriental': ['Eastern Africa', 'África Oriental'],
+  'África Ocidental': ['Western Africa', 'África Occidental'],
+  'Ásia Ocidental': ['Western Asia', 'Asia Occidental'],
+  'Norte da Europa': ['Northern Europe', 'Norte de Europa'],
+  'Sudeste Asiático': ['Southeast Asia', 'Sudeste Asiático'],
+  'Sul da Europa': ['Southern Europe', 'Sur de Europa'],
+  'Polinésia': ['Polynesia', 'Polinesia'],
+  'Monarquia': ['Monarchy', 'Monarquía'],
+  'República': ['Republic', 'República'],
+  'Estado federal': ['Federal state', 'Estado federal'],
+  // Rotating conceptual hints (existing + new categories)
+  'Lembre-se de países insulares africanos, do Magrebe ao norte e das repúblicas do interior continental.': [
+    'Remember African island nations, the northern Maghreb, and inland republics.',
+    'Recuerda las naciones insulares africanas, el Magreb al norte y las repúblicas del interior.',
+  ],
+  'Considere também pequenos estados costeiros, monarquias do Golfo e nações montanhosas do Himalaia.': [
+    'Also consider small coastal states, Gulf monarchies, and Himalayan mountain nations.',
+    'Considera también pequeños estados costeros, monarquías del Golfo y naciones del Himalaya.',
+  ],
+  'A região abrange da península Ibérica e Escandinávia até o Cáucaso e ilhas do Mediterrâneo.': [
+    'The region stretches from the Iberian Peninsula and Scandinavia to the Caucasus and Mediterranean islands.',
+    'La región abarca desde la península ibérica y Escandinavia hasta el Cáucaso e islas del Mediterráneo.',
+  ],
+  'Muitos países caribenhos e territórios insulares contam nesta região — ótimos para cruzar com idioma ou tamanho.': [
+    'Many Caribbean countries and island territories count here — great for pairing with language or size clues.',
+    'Muchos países caribeños y territorios insulares cuentan aquí — ideales para cruzar con idioma o tamaño.',
+  ],
+  'Considere países andinos, do Cone Sul, das Guianas e territórios do Atlântico Sul.': [
+    'Consider Andean nations, the Southern Cone, the Guianas, and South Atlantic territories.',
+    'Considera países andinos, del Cono Sur, las Guayanas y territorios del Atlántico Sur.',
+  ],
+  'Inclui tanto grandes massas terrestres quanto microestados formados por atóis no Pacífico.': [
+    'Includes both large landmasses and tiny Pacific microstates formed by coral atolls.',
+    'Incluye tanto grandes masas terrestres como microestados formados por atolones en el Pacífico.',
+  ],
+  'Lembre-se de que vários arquipélagos do Caribe e do Pacífico adotam esse idioma oficialmente.': [
+    'Remember that many Caribbean and Pacific archipelagos use this language officially.',
+    'Recuerda que varios archipiélagos del Caribe y del Pacífico usan este idioma oficialmente.',
+  ],
+  'Diversas ilhas do Índico e do Pacífico também mantêm esse idioma como oficial.': [
+    'Several Indian and Pacific Ocean islands also maintain this as an official language.',
+    'Varias islas del Índico y del Pacífico también mantienen este idioma como oficial.',
+  ],
+  'Além da América do Sul e Central, há nações insulares caribenhas com esse idioma oficial.': [
+    'Beyond South and Central America, Caribbean island nations also use this language officially.',
+    'Además de Sudamérica y Centroamérica, hay naciones insulares caribeñas con este idioma oficial.',
+  ],
+  'Também aparece em arquipélagos do Oceano Índico e na península Arábica.': [
+    'It is also official across the Arabian Peninsula and Indian Ocean archipelagos.',
+    'También es oficial en la península arábiga y en archipiélagos del océano Índico.',
+  ],
+  'Inclui nações insulares atlânticas, países da África austral e ocidental e um país no Sudeste Asiático.': [
+    'Includes Atlantic island states, southern and western African nations, and one country in Southeast Asia.',
+    'Incluye naciones insulares atlánticas, países de África austral y occidental y un país del Sudeste Asiático.',
+  ],
+  'Também circula oficialmente em departamentos ultramarinos situados fora da Europa.': [
+    'It is also official currency in overseas departments located outside Europe.',
+    'También circula oficialmente en departamentos de ultramar situados fuera de Europa.',
+  ],
+  'Pense em países da América Central, América do Sul e Micronésia que dolarizaram sua moeda.': [
+    'Think of nations in Central America, South America, and Micronesia that adopted this currency.',
+    'Piensa en países de Centroamérica, Sudamérica y Micronesia que adoptaron esta moneda.',
+  ],
+  'Inclui também alguns países africanos que ingressaram posteriormente, sem passado colonial britânico.': [
+    'Also includes a few African nations that joined later without British colonial history.',
+    'Incluye también algunos países africanos que ingresaron después sin pasado colonial británico.',
+  ],
+  'Fique atento a países alpinos, nórdicos e dos Bálcãs que optaram por ficar fora do bloco.': [
+    'Watch out for Alpine, Nordic, and Balkan countries that chose to remain outside the bloc.',
+    'Atento a países alpinos, nórdicos y balcánicos que optaron por quedarse fuera del bloque.',
+  ],
+  'Inclui também países nórdicos recentes na aliança e uma nação transcontinental no Mediterrâneo oriental.': [
+    'Also includes newer Nordic members and a transcontinental nation on the eastern Mediterranean.',
+    'Incluye también miembros nórdicos recientes y una nación transcontinental del Mediterráneo oriental.',
+  ],
+  'Além da maioria europeia, conta com membros latino-americanos e economias avançadas do Pacífico.': [
+    'Alongside its European majority, it includes Latin American members and advanced Pacific economies.',
+    'Además de la mayoría europea, cuenta con miembros latinoamericanos y economías avanzadas del Pacífico.',
+  ],
+  'Organização continental que reúne praticamente todos os estados soberanos da África.': [
+    'Continental organization bringing together nearly all sovereign states in Africa.',
+    'Organización continental que reúne a casi todos los estados soberanos de África.',
+  ],
+  'Abrange tanto países do norte africano quanto arquipélagos africanos no Atlântico e no Índico.': [
+    'Covers both North African nations and African archipelagos in the Atlantic and Indian Oceans.',
+    'Abarca tanto países del norte africano como archipiélagos africanos en el Atlántico y el Índico.',
+  ],
+  'Área europeia de livre circulação sem controles internos de fronteira; não coincide exatamente com a União Europeia.': [
+    'European passport-free travel zone; its membership does not match the European Union exactly.',
+    'Zona europea de libre circulación sin controles internos; no coincide exactamente con la Unión Europea.',
+  ],
+  'Inclui alguns países europeus fora da UE e exclui certos membros insulares do bloco.': [
+    'Includes a few non-EU European nations while excluding certain island EU members.',
+    'Incluye algunos países europeos fuera de la UE y excluye a ciertos miembros insulares del bloque.',
+  ],
+  'Bloco regional de países do norte da África, Chifre da África e Oriente Médio ligados por laços culturais e linguísticos.': [
+    'Regional bloc across North Africa, the Horn of Africa, and the Middle East united by cultural and linguistic ties.',
+    'Bloque regional del norte de África, el Cuerno de África y Oriente Medio unido por lazos culturales y lingüísticos.',
+  ],
+  'Estende-se do Atlântico norte-africano até o Golfo Pérsico e ilhas do Oceano Índico.': [
+    'Stretches from North Africa’s Atlantic coast to the Persian Gulf and Indian Ocean islands.',
+    'Se extiende desde la costa atlántica norteafricana hasta el golfo Pérsico e islas del Índico.',
+  ],
+  'Grupo das maiores economias mundiais presentes nos cinco continentes.': [
+    'Forum of the world’s largest economies spanning five continents.',
+    'Grupo de las mayores economías mundiales presentes en los cinco continentes.',
+  ],
+  'Reúne grandes potências industriais e grandes economias emergentes das Américas, Ásia, Europa e África.': [
+    'Brings together major industrial powers and large emerging economies across the Americas, Asia, Europe, and Africa.',
+    'Reúne grandes potencias industriales y economías emergentes de América, Asia, Europa y África.',
+  ],
+  'Organização de grandes países exportadores de petróleo na África, no Oriente Médio e na América do Sul.': [
+    'Organization of major oil-exporting nations across Africa, the Middle East, and South America.',
+    'Organización de grandes países exportadores de petróleo en África, Oriente Medio y Sudamérica.',
+  ],
+  'Pense em economias petrolíferas do Golfo Pérsico, do norte e oeste africanos e do norte sul-americano.': [
+    'Think of petroleum economies in the Persian Gulf, North and West Africa, and northern South America.',
+    'Piensa en economías petroleras del golfo Pérsico, el norte y oeste de África y el norte sudamericano.',
+  ],
+  'Associação de nações do Sudeste Asiático, combinando países continentais e grandes arquipélagos.': [
+    'Association of Southeast Asian nations combining mainland countries and major archipelagos.',
+    'Asociación de naciones del Sudeste Asiático que combina países continentales y grandes archipiélagos.',
+  ],
+  'Inclui tanto grandes populações tropicais quanto uma próspera cidade-estado e um sultanato insular.': [
+    'Includes large tropical populations alongside a prosperous city-state and an island sultanate.',
+    'Incluye grandes poblaciones tropicales junto a una próspera ciudad-estado y un sultanato insular.',
+  ],
+  'Grupo de grandes economias emergentes que começou com cinco membros e foi ampliado recentemente.': [
+    'Grouping of major emerging economies that started with five members and recently expanded.',
+    'Grupo de grandes economías emergentes que comenzó con cinco miembros y se amplió recientemente.',
+  ],
+  'Reúne grandes nações da América do Sul, Eurásia, Ásia, África e Oriente Médio.': [
+    'Unites major nations across South America, Eurasia, Asia, Africa, and the Middle East.',
+    'Reúne grandes naciones de Sudamérica, Eurasia, Asia, África y Oriente Medio.',
+  ],
+  'Fórum restrito de sete grandes economias industrializadas da América do Norte, Europa e Ásia.': [
+    'Small forum of seven major industrialized economies across North America, Europe, and Asia.',
+    'Foro restringido de siete grandes economías industrializadas de Norteamérica, Europa y Asia.',
+  ],
+  'São poucas opções — pense nas maiores economias tradicionais do hemisfério norte.': [
+    'Only a few candidates fit — think of the largest traditional economies of the Northern Hemisphere.',
+    'Son pocas opciones — piensa en las mayores economías tradicionales del hemisferio norte.',
+  ],
+  'Região insular entre as Américas, com dezenas de estados independentes e territórios ultramarinos.': [
+    'Island region between the Americas with dozens of sovereign states and overseas territories.',
+    'Región insular entre las Américas con decenas de estados soberanos y territorios de ultramar.',
+  ],
+  'Combina heranças linguísticas inglesa, espanhola, francesa e neerlandesa em ilhas tropicais.': [
+    'Blends English, Spanish, French, and Dutch linguistic heritage across tropical islands.',
+    'Combina herencias lingüísticas inglesa, española, francesa y neerlandesa en islas tropicales.',
+  ],
+  'Abrange o Chifre da África, a região dos Grandes Lagos e arquipélagos tropicais do Oceano Índico.': [
+    'Covers the Horn of Africa, the Great Lakes region, and tropical Indian Ocean archipelagos.',
+    'Abarca el Cuerno de África, la región de los Grandes Lagos y archipiélagos tropicales del Índico.',
+  ],
+  'Reúne tanto países costeiros voltados ao Índico quanto nações interiores de planalto.': [
+    'Unites Indian Ocean coastal nations as well as landlocked highland countries.',
+    'Reúne tanto países costeros del Índico como naciones interiores de meseta.',
+  ],
+  'Estende-se do Sahel ao Golfo da Guiné, com grande diversidade entre países francófonos, anglófonos e lusófonos.': [
+    'Stretches from the Sahel to the Gulf of Guinea with French-, English-, and Portuguese-speaking nations.',
+    'Se extiende del Sahel al golfo de Guinea, con países francófonos, anglófonos y lusófonos.',
+  ],
+  'Inclui ainda um arquipélago atlântico ao largo da costa ocidental africana.': [
+    'Also includes an Atlantic archipelago off the western coast of Africa.',
+    'Incluye además un archipiélago atlántico frente a la costa occidental africana.',
+  ],
+  'Engloba o Oriente Médio, a península Arábica, o Levante e países do Cáucaso.': [
+    'Encompasses the Middle East, Arabian Peninsula, Levant, and Caucasus nations.',
+    'Engloba Oriente Medio, la península arábiga, el Levante y países del Cáucaso.',
+  ],
+  'Região de encontro entre mares interiores, desertos extensos e montanhas elevadas.': [
+    'A crossroads of inland seas, vast deserts, and high mountain ranges.',
+    'Región de encuentro entre mares interiores, extensos desiertos y altas montañas.',
+  ],
+  'Inclui os países nórdicos, as repúblicas bálticas e as ilhas britânicas no Atlântico Norte.': [
+    'Includes the Nordic countries, Baltic republics, and North Atlantic islands.',
+    'Incluye los países nórdicos, las repúblicas bálticas y las islas británicas en el Atlántico Norte.',
+  ],
+  'Muitos países dessa sub-região ficam em altas latitudes e possuem costas recortadas ou arquipélagos.': [
+    'Many countries here lie at high latitudes with indented coastlines or archipelagos.',
+    'Muchos países de esta subregión están en altas latitudes con costas recortadas o archipiélagos.',
+  ],
+  'Situa-se entre o sul da Ásia, o leste asiático e a Oceania, dividindo-se entre península continental e milhares de ilhas.': [
+    'Lies between South Asia, East Asia, and Oceania, split between a peninsula and thousands of islands.',
+    'Se sitúa entre Asia meridional, Asia oriental y Oceanía, entre península continental y miles de islas.',
+  ],
+  'Abriga grandes arquipélagos vulcânicos e países cortados pelo rio Mekong.': [
+    'Home to major volcanic archipelagos and mainland nations crossed by the Mekong River.',
+    'Alberga grandes archipiélagos volcánicos y países recorridos por el río Mekong.',
+  ],
+  'Abrange as penínsulas Ibérica, Itálica e Balcânica, além de ilhas e microestados mediterrâneos.': [
+    'Covers the Iberian, Italian, and Balkan peninsulas plus Mediterranean islands and microstates.',
+    'Abarca las penínsulas ibérica, itálica y balcánica, además de islas y microestados mediterráneos.',
+  ],
+  'Muitos países dessa sub-região são banhados pelo Mar Mediterrâneo ou pelo Adriático.': [
+    'Many countries in this subregion border the Mediterranean or Adriatic seas.',
+    'Muchos países de esta subregión están bañados por el mar Mediterráneo o el Adriático.',
+  ],
+  'Grande triângulo oceânico no Pacífico central e sul, repleto de ilhas vulcânicas e atóis de coral.': [
+    'Vast central and southern Pacific triangle filled with volcanic islands and coral atolls.',
+    'Gran triángulo oceánico del Pacífico central y sur, lleno de islas volcánicas y atolones de coral.',
+  ],
+  'Inclui nações independentes e territórios próximos à Linha Internacional de Data.': [
+    'Includes sovereign nations and territories near the International Date Line.',
+    'Incluye naciones independientes y territorios cercanos a la línea internacional de cambio de fecha.',
+  ],
+  'Estados que mantêm um monarca como chefe de Estado, seja em monarquias constitucionais, parlamentares ou absolutas.': [
+    'States with a monarch as head of state, across constitutional, parliamentary, or absolute systems.',
+    'Estados que mantienen un monarca como jefe de Estado, en sistemas constitucionales, parlamentarios o absolutos.',
+  ],
+  'Lembre-se dos reinos europeus, sultanatos e emirados asiáticos e dos reinos da Commonwealth.': [
+    'Remember European kingdoms, Asian sultanates and emirates, and Commonwealth realms.',
+    'Recuerda los reinos europeos, sultanatos y emiratos asiáticos y los reinos de la Mancomunidad.',
+  ],
+  'Países cuja chefia de Estado não é hereditária, adotando sistemas presidencialistas, semipresidencialistas ou parlamentares.': [
+    'Countries without a hereditary head of state, using presidential, semi-presidential, or parliamentary systems.',
+    'Países cuya jefatura de Estado no es hereditaria, con sistemas presidencialistas o parlamentarios.',
+  ],
+  'É a forma de governo mais comum nas Américas, na África e em grande parte da Europa e Ásia.': [
+    'The most common form of government across the Americas, Africa, and much of Europe and Asia.',
+    'Es la forma de gobierno más común en América, África y gran parte de Europa y Asia.',
+  ],
+  'Nações organizadas em estados, províncias, cantões ou repúblicas autônomas sob uma constituição federal.': [
+    'Nations organized into states, provinces, cantons, or republics under a federal constitution.',
+    'Naciones organizadas en estados, provincias, cantones o repúblicas bajo una constitución federal.',
+  ],
+  'Frequente em países de grande extensão territorial ou forte diversidade regional e linguística.': [
+    'Common among territorially vast nations or countries with strong regional and linguistic diversity.',
+    'Frecuente en países de gran extensión territorial o con marcada diversidad regional y lingüística.',
+  ],
+  'Além do mundo britânico e caribenho, inclui grandes países insulares do leste e sudeste asiático.': [
+    'Beyond Commonwealth and Caribbean nations, it includes major East and Southeast Asian island countries.',
+    'Además del mundo británico y caribeño, incluye grandes países insulares de Asia oriental y sudoriental.',
+  ],
+  'Quase todo o continente americano — com poucas exceções no norte sul-americano e Caribe — usa essa mão.': [
+    'Nearly all of the Americas — with a few Caribbean and northern South American exceptions — drive this way.',
+    'Casi todo el continente americano — salvo pocas excepciones en el Caribe y el norte sudamericano — conduce así.',
+  ],
+  'Na América do Sul há apenas dois exemplos; já na Ásia Central e na África interior existem vários.': [
+    'South America has only two examples, whereas Central Asia and inland Africa have many.',
+    'En Sudamérica solo hay dos ejemplos, mientras que en Asia Central y el interior africano abundan.',
+  ],
+  'Mesmo países com faixas litorâneas muito curtas em golfos ou mares abertos entram nessa categoria.': [
+    'Even countries with very short coastlines along gulfs or open seas qualify here.',
+    'Incluso países con franjas costeras muy cortas en golfos o mares abiertos entran aquí.',
+  ],
+  'Também abrange toda a América do Norte e Central, além da metade norte da África.': [
+    'Also covers all of North and Central America plus the northern half of Africa.',
+    'También abarca toda Norteamérica y Centroamérica, además de la mitad norte de África.',
+  ],
+  'Atenção a países cortados pela Linha do Equador: o que conta é o lado do centro geográfico.': [
+    'Watch countries crossed by the Equator: what counts is which side their geographic center lies on.',
+    'Atento a países cruzados por el ecuador: cuenta el lado donde se ubica su centro geográfico.',
+  ],
+  'Inclui também a maior parte da Europa continental e do Oriente Médio.': [
+    'Also includes most of continental Europe and the Middle East.',
+    'Incluye también la mayor parte de Europa continental y Oriente Medio.',
+  ],
+  'Lembre-se de países atlânticos europeus e do extremo oeste africano que também ficam a oeste de Greenwich.': [
+    'Remember Atlantic European nations and far-western African countries west of Greenwich too.',
+    'Recuerda los países atlánticos europeos y del extremo oeste africano situados al oeste de Greenwich.',
+  ],
+  'Vários países de área pequena, mas muito populosos na Europa e Ásia, ultrapassam essa marca.': [
+    'Several compact yet densely populated countries in Europe and Asia cross this mark.',
+    'Varios países de poca superficie pero muy poblados en Europa y Asia superan esa marca.',
+  ],
+  'Há também países extensos e pouco povoados na Ásia, África e Oceania abaixo dessa faixa.': [
+    'Some vast, sparsely populated nations in Asia, Africa, and Oceania also fall below this line.',
+    'También hay países extensos y poco poblados en Asia, África y Oceanía por debajo de esa cifra.',
+  ],
+  'Na América do Sul e na África há diversos exemplos amplos acima desse tamanho.': [
+    'South America and Africa offer many broad territories above this size.',
+    'En Sudamérica y África hay numerosos ejemplos extensos por encima de ese tamaño.',
+  ],
+  'A maior parte dos países da Europa, América Central, Caribe e Oceania se encaixa aqui.': [
+    'Most nations in Europe, Central America, the Caribbean, and Oceania fit this category.',
+    'La mayoría de los países de Europa, Centroamérica, el Caribe y Oceanía encajan aquí.',
+  ],
+  'Costuma incluir grandes países continentais e nações centrais da Europa, África e Ásia.': [
+    'Often includes major continental nations and centrally located countries in Europe, Africa, and Asia.',
+    'Suele incluir grandes países continentales y naciones centrales de Europa, África y Asia.',
+  ],
+  'Pense nas maiores extensões continentais da Europa, Ásia, África e América do Sul.': [
+    'Think of the broadest continental crossroads in Europe, Asia, Africa, and South America.',
+    'Piensa en las mayores encrucijadas continentales de Europa, Asia, África y Sudamérica.',
+  ],
+  'Arquipélagos extensos no Pacífico e grandes potências continentais costumam cumprir essa regra.': [
+    'Wide Pacific archipelagos and large continental powers often meet this condition.',
+    'Extensos archipiélagos del Pacífico y grandes potencias continentales suelen cumplir esta regla.',
+  ],
+  'São pouquíssimos países no mundo — lembre-se tanto dos gigantes continentais quanto dos que têm territórios ultramarinos.': [
+    'Very few nations qualify — remember both vast continental states and countries with overseas territories.',
+    'Muy pocos países la cumplen — recuerda tanto a gigantes continentales como a países con territorios de ultramar.',
+  ],
+  'Inclui desde grandes potências até pequenos estados soberanos insulares e microestados europeus.': [
+    'Ranges from major powers to tiny sovereign island states and European microstates.',
+    'Abarca desde grandes potencias hasta pequeños estados soberanos insulares y microestados europeos.',
+  ],
+  'Muitos ficam no Caribe, no Atlântico Sul, no Pacífico ou em regiões polares.': [
+    'Many lie in the Caribbean, the South Atlantic, the Pacific, or polar regions.',
+    'Muchos se encuentran en el Caribe, el Atlántico Sur, el Pacífico o regiones polares.',
+  ],
+  'Quase todo país independente do catálogo cumpre esta condição.': [
+    'Nearly every sovereign nation in the catalog meets this condition.',
+    'Casi todos los países independientes del catálogo cumplen esta condición.',
+  ],
+  'Inclui territórios ultramarinos, dependências insulares e observadores permanentes.': [
+    'Includes overseas territories, island dependencies, and permanent observer states.',
+    'Incluye territorios de ultramar, dependencias insulares y observadores permanentes.',
+  ],
 }
 
 export function translate(locale: Locale, key: string, values: Record<string, string | number> = {}) {

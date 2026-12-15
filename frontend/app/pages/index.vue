@@ -38,6 +38,7 @@ const creditsOpen = ref(false)
           <MenuButton play-icon @click="introOpen = true">{{ t('Jogar') }}</MenuButton>
           <MenuButton to="/rodadas">{{ t('Cartelas passadas') }}</MenuButton>
           <MenuButton to="/ranking">{{ t('Ranking de hoje') }}</MenuButton>
+          <MenuButton to="/passaporte">{{ t('Passaporte') }}</MenuButton>
         </nav>
 
         <div class="mt-6 flex w-[410px] max-w-full items-center justify-center gap-2 max-[900px]:w-[min(410px,100%)] max-[480px]:mt-4 short-desktop:mt-4">
