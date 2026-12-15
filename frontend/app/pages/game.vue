@@ -547,14 +547,13 @@ onBeforeUnmount(() => {
           {{ t(session?.modality === 'practice' ? 'Treino' : requestedDate ? 'Cartela' : 'Cartela do dia') }}
           <small v-if="requestedDate && displayDate" class="text-[.7em] text-[var(--color-ink-muted)]"> · {{ displayDate }}</small>
         </h1>
-        <div class="ml-auto flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(18px,1.5vw,22px)] text-[var(--color-accent)] tabular-nums max-[600px]:order-3 max-[600px]:ml-0 max-[600px]:text-[18px]">
+        <div class="ml-auto flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(18px,1.5vw,22px)] text-[var(--color-accent)] tabular-nums max-[600px]:ml-0 max-[600px]:w-full max-[600px]:text-[18px]">
           <span class="max-[480px]:max-w-[140px] max-[480px]:truncate [overflow-wrap:anywhere]">{{ name || t('Jogador') }}</span>
           <span v-if="football" class="text-[var(--color-ink-muted)]">· {{ t(themeLabels[theme]) }}</span>
           <span class="text-[var(--color-ink-subtle)]" aria-hidden="true">·</span>
           <span data-live-ignore class="text-white">{{ time }}</span>
           <span v-if="board && phase === 'play'" class="rounded bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[0.88em] text-[var(--color-accent-soft)]" :aria-label="t('{count} de 9 casas preenchidas', { count })">{{ count }}/9</span>
         </div>
-        <LanguageSelector class="game-language max-[600px]:order-4 max-[600px]:ml-auto" subtle />
       </header>
       <p v-if="loading" role="status" class="board-notice mt-6 grid justify-items-start gap-4 leading-[1.4]">{{ t('Carregando cartela…') }}</p>
       <div v-else-if="loadError" class="board-notice mt-6 grid justify-items-start gap-4 leading-[1.4]">

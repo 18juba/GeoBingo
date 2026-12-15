@@ -2,8 +2,14 @@
 import { difficulties, themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameDifficulty, GameTheme } from '#shared/game-themes'
 
-const choiceStyle = 'flex min-h-12 cursor-pointer flex-col items-start justify-center gap-0.5 rounded-lg border-2 border-[#42465e] bg-[#242639] px-4 py-3 text-left hover:border-[#626b96] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] aria-checked:border-[var(--color-accent)] aria-checked:bg-[#273344] aria-checked:text-[var(--color-accent-soft)] motion-safe:transition-[background-color,border-color] motion-safe:duration-150 short-dialog:min-h-11 short-dialog:px-3 short-dialog:py-2'
-const pillStyle = 'min-h-11 cursor-pointer rounded-md border-2 border-[#42465e] bg-[#242639] px-3.5 py-1.5 text-[22px] leading-[1.1] hover:border-[#626b96] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] aria-checked:border-[var(--color-accent)] aria-checked:bg-[#273344] aria-checked:text-[var(--color-accent-soft)] motion-safe:transition-[background-color,border-color] motion-safe:duration-150'
+const choiceStyle = 'flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-[#42465e] bg-[#242639] px-4 py-3 text-center hover:border-[#626b96] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] aria-checked:border-[var(--color-accent)] aria-checked:bg-[#273344] aria-checked:text-[var(--color-accent-soft)] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 short-dialog:min-h-11 short-dialog:px-3 short-dialog:py-2'
+const pillBase = 'min-h-11 cursor-pointer rounded-md border-2 px-3.5 py-1.5 text-[22px] leading-[1.1] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150'
+const difficultyStyles: Record<GameDifficulty, string> = {
+  any: 'border-[#42465e] bg-[#242639] text-[var(--color-ink)] hover:border-[#626b96] aria-checked:border-[var(--color-accent)] aria-checked:bg-[#273344] aria-checked:text-[var(--color-accent-soft)]',
+  easy: 'border-[#476640] bg-[#242639] text-[#cce6c1] hover:border-[#78ab59] aria-checked:border-[#78ab59] aria-checked:bg-[#223828] aria-checked:text-[#c5f1b4]',
+  medium: 'border-[#786534] bg-[#242639] text-[#ebd999] hover:border-[#e0b84c] aria-checked:border-[#e0b84c] aria-checked:bg-[#3a311c] aria-checked:text-[#f6de8a]',
+  hard: 'border-[#75434c] bg-[#242639] text-[#f0c0c4] hover:border-[#e57373] aria-checked:border-[#f29999] aria-checked:bg-[#512832] aria-checked:text-[#ffc7c7]',
+}
 
 const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()
@@ -134,21 +140,19 @@ async function enter(resume = false) {
             @click="modality = 'daily'"
             @keydown="moveRadio($event, ['daily', 'practice'] as const, modality, v => modality = v)">
             <span class="text-[27px] leading-[1.1] short-dialog:text-[24px]">{{ t('Desafio diário') }}</span>
-            <span class="font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">{{ t('Cartela de hoje') }}</span>
           </button>
           <button :class="choiceStyle" type="button" role="radio"
             :aria-checked="modality === 'practice'" :tabindex="modality === 'practice' ? 0 : -1"
             @click="modality = 'practice'"
             @keydown="moveRadio($event, ['daily', 'practice'] as const, modality, v => modality = v)">
             <span class="text-[27px] leading-[1.1] short-dialog:text-[24px]">{{ t('Treino') }}</span>
-            <span class="font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">{{ t('Livre por dificuldade') }}</span>
           </button>
         </div>
 
         <fieldset v-if="modality === 'practice'" class="grid gap-2">
           <legend class="text-[22px] text-[var(--color-accent)]">{{ t('Dificuldade') }}</legend>
           <div class="flex flex-wrap gap-2" role="radiogroup" :aria-label="t('Dificuldade')">
-            <button v-for="option in difficulties" :key="option" :class="pillStyle" type="button"
+            <button v-for="option in difficulties" :key="option" :class="[pillBase, difficultyStyles[option]]" type="button"
               role="radio" :aria-checked="difficulty === option" :tabindex="difficulty === option ? 0 : -1"
               @click="difficulty = option"
               @keydown="moveRadio($event, difficulties, difficulty, v => difficulty = v)">

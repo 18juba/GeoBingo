@@ -4,7 +4,7 @@ import type { GameTheme } from '#shared/game-themes'
 import { normalizeCountry } from '~/utils/countries'
 
 const { t, formatDay } = useI18n()
-useSeoMeta({ title: () => 'GeoBingo · ' + t('Cartelas anteriores') })
+useSeoMeta({ title: () => 'GeoBingo · ' + t('Cartelas passadas') })
 const api = useGameApi()
 const theme = ref<GameTheme>('geography')
 const query = ref('')
@@ -86,14 +86,14 @@ onBeforeUnmount(() => request?.abort())
     <WorldBackLink chevron />
     <WorldSplit>
       <template #menu>
-        <h1 class="mb-4 text-[clamp(40px,5.2vw,58px)] leading-[1.05] font-normal short-desktop:mb-3 short-desktop:text-[clamp(38px,7.5svh,54px)]">{{ t('Pesquisar cartelas') }}</h1>
+        <h1 class="mb-4 text-[clamp(40px,5.2vw,58px)] leading-[1.05] font-normal short-desktop:mb-3 short-desktop:text-[clamp(38px,7.5svh,54px)]">{{ t('Cartelas passadas') }}</h1>
         <ThemeButtons v-model="theme" />
         <DatePicker
           :model-value="visibleDate || ''"
           v-model:query="query"
           :available-dates="dates"
           :placeholder="t(showTheme ? 'Tema ou data' : 'Data')"
-          :aria-label="t('Pesquisar cartelas')"
+          :aria-label="t('Cartelas passadas')"
           :disabled="loading"
           @update:model-value="selectedDate = $event"
           @select="pickDate"

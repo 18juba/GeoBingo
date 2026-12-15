@@ -40,9 +40,7 @@ function afterLeave() {
     <div class="modal-navigation">
       <ModalDismiss :label="t('Voltar ao menu')" :to="cancellable ? undefined : '/'" @dismiss="cancellable && (open = false)" />
     </div>
-    <form id="intro-name-form" class="dialog-scroll grid min-h-0 gap-5 overflow-auto px-9 pt-6 pb-5 max-[600px]:px-5 max-[600px]:pt-5 short-dialog:gap-3.5" @submit.prevent="begin">
-      <h2 id="name-title" class="text-[clamp(34px,4.2vw,48px)] leading-[1.05] font-normal">{{ t('Entrar na partida') }}</h2>
-
+    <form id="intro-name-form" class="dialog-scroll grid min-h-0 gap-5 overflow-auto px-9 pt-6 pb-6 max-[600px]:px-5 max-[600px]:pt-5 max-[600px]:pb-5 short-dialog:gap-3.5" @submit.prevent="begin">
       <div class="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] px-3.5 py-2.5 text-[20px] leading-[1.15] text-[var(--color-accent-soft)]">
         <span>{{ t('Pista da linha') }}</span>
         <span aria-hidden="true" class="text-[var(--color-ink-subtle)]">+</span>
@@ -63,9 +61,6 @@ function afterLeave() {
           :placeholder="t('Seu nome ou apelido')"
           class="block min-h-[54px] w-full rounded-md border-2 border-[var(--color-accent)] bg-[var(--color-surface-input)] px-4 py-2 text-[28px] leading-[1.1] text-white placeholder:text-[#9599af] focus:border-[var(--color-focus)] focus:outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
         >
-        <p class="font-[var(--font-body)] text-[14px] text-[var(--color-ink-subtle)]">
-          {{ t(session ? 'O relógio inicia ao começar.' : 'Exibido no ranking · O relógio inicia ao começar.') }}
-        </p>
       </div>
     </form>
     <div class="flex flex-wrap items-center gap-3 border-t border-[var(--color-border-subtle)] px-9 py-4 max-[600px]:px-5">

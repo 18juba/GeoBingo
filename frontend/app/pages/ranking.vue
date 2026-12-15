@@ -4,7 +4,7 @@ import type { Leaderboard } from '#shared/game-contract'
 import { durationLabel } from '~/utils/game-display'
 
 const { t, formatDay } = useI18n()
-useSeoMeta({ title: () => 'GeoBingo · ' + t('Ranking diário') })
+useSeoMeta({ title: () => 'GeoBingo · ' + t('Ranking de hoje') })
 const api = useGameApi()
 const theme = ref<GameTheme>('geography')
 const day = ref('')
@@ -46,7 +46,7 @@ onBeforeUnmount(() => request?.abort())
     <WorldBackLink chevron />
     <WorldSplit>
       <template #menu>
-        <h1 class="mb-2 text-[clamp(48px,7vw,78px)] leading-[1.02] font-normal short-desktop:text-[clamp(42px,9svh,68px)]">{{ t('Ranking') }}</h1>
+        <h1 class="mb-2 text-[clamp(48px,7vw,78px)] leading-[1.02] font-normal short-desktop:text-[clamp(42px,9svh,68px)]">{{ t('Ranking de hoje') }}</h1>
         <p v-if="day" class="mb-5 text-[24px] text-[var(--color-accent)] short-desktop:mb-3">{{ formatDay(day, true) }}</p>
         <ThemeButtons v-model="theme" class="mt-2" />
         <WorldNotice v-if="loading" role="status">{{ t('Carregando ranking…') }}</WorldNotice>
@@ -58,7 +58,7 @@ onBeforeUnmount(() => request?.abort())
 
       <section
         class="ranking-view min-h-[340px] max-[900px]:min-h-[220px]"
-        :aria-label="day ? t('Ranking de {day}', { day: formatDay(day) }) : t('Ranking')"
+        :aria-label="day ? t('Ranking de {day}', { day: formatDay(day) }) : t('Ranking de hoje')"
       >
         <template v-if="!loading && !error">
           <div v-if="!ranking.length" class="flex min-h-[260px] flex-col items-center justify-center gap-4 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-8 text-center">

@@ -97,8 +97,13 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     assert.equal(new URL(page.url()).pathname, '/game')
     assert.match(await page.locator('.cell').first().innerText(), /Brasil/)
 
-    // Switching language keeps country IDs, answers, player and running timer.
-    await page.locator('.game-language').getByRole('button', { name: 'English (United States)', exact: true }).click()
+    // Switch language via the main menu selector and resume keeping answers, player and timer.
+    await page.locator('.back').click()
+    const exitToSwitch = page.getByRole('dialog')
+    await exitToSwitch.getByRole('button', { name: 'Sair para o menu' }).click()
+    await page.getByRole('button', { name: 'English (United States)', exact: true }).click()
+    await page.getByRole('button', { name: 'Play', exact: true }).click()
+    await page.getByRole('button', { name: 'Resume game', exact: true }).click()
     await page.getByRole('heading', { name: 'Daily board' }).waitFor()
     assert.match(await page.locator('.cell').first().innerText(), /Brazil/)
     assert.match(await page.locator('header').innerText(), /QA GeoBingo/)
@@ -127,10 +132,10 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     assert.equal(rects[0].y, rects[1].y)
     assert.ok(rects[0].right < rects[1].x && rects.every(rect => rect.scroll <= rect.client + 1))
     if (screenshotDir) { await mkdir(screenshotDir, { recursive: true }); await page.screenshot({ path: `${screenshotDir}/exit-${width}.png` }) }
-    await exit.getByRole('button', { name: 'Keep playing' }).click()
-    await exit.waitFor({ state: 'hidden' })
-
-    await page.locator('.game-language').getByRole('button', { name: 'Español (España)' }).click()
+    await exit.getByRole('button', { name: 'Leave to menu' }).click()
+    await page.getByRole('button', { name: 'Español (España)' }).click()
+    await page.getByRole('button', { name: 'Jugar', exact: true }).click()
+    await page.getByRole('button', { name: 'Retomar partida', exact: true }).click()
     await page.getByRole('heading', { name: 'Cartón del día' }).waitFor()
     const used = new Set(['br', 'af'])
     for (let i = 2; i < 9; i++) {
