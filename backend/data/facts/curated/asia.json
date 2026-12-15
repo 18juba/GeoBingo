@@ -1,0 +1,2812 @@
+[
+  {
+    "entity_id": "AFG",
+    "fact_key": "curated-dari-pashto",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language:Dari",
+      "language:Pashto",
+      "timezones"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q889",
+      "https://en.wikipedia.org/wiki/Afghanistan"
+    ],
+    "text": {
+      "pt-BR": "O Afeganistão é o único país da Ásia com dari e pashto como idiomas oficiais — falados junto ao turcomeno — e adota o fuso fracionado UTC+04:30.",
+      "en-US": "Afghanistan is the only country in Asia with Dari and Pashto as official languages—spoken alongside Turkmen—and uses the half-hour UTC+04:30 time zone.",
+      "es-ES": "Afganistán es el único país de Asia con el darí y el pastún como idiomas oficiales, junto al turcomano, y adopta el huso fraccionado UTC+04:30."
+    }
+  },
+  {
+    "entity_id": "AFG",
+    "fact_key": "curated-hindu-kush",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "landlocked"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q889",
+      "https://en.wikipedia.org/wiki/Afghanistan"
+    ],
+    "text": {
+      "pt-BR": "País sem saída para o mar, o Afeganistão tem suas planícies separadas pela cordilheira do Hindu Kush e atinge 7.492 metros no Monte Noshaq.",
+      "en-US": "Landlocked Afghanistan has its northern and southwestern plains divided by the Hindu Kush mountain range and rises to 7,492 meters at Mount Noshaq.",
+      "es-ES": "País sin salida al mar, Afganistán tiene sus llanuras divididas por la cordillera del Hindu Kush y alcanza los 7.492 metros en el monte Noshaq."
+    }
+  },
+  {
+    "entity_id": "AFG",
+    "fact_key": "curated-paleolithic-crossroads",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q889",
+      "https://en.wikipedia.org/wiki/Afghanistan"
+    ],
+    "text": {
+      "pt-BR": "Situado no cruzamento histórico entre a Ásia Central e o Sul da Ásia, o território do Afeganistão registra presença humana desde o Paleolítico Médio.",
+      "en-US": "Positioned at the historic crossroads of Central and South Asia, Afghanistan preserves evidence of human habitation dating back to the Middle Paleolithic.",
+      "es-ES": "Situado en la encrucijada histórica entre Asia Central y el sur de Asia, el territorio de Afganistán conserva presencia humana desde el Paleolítico Medio."
+    }
+  },
+  {
+    "entity_id": "ARE",
+    "fact_key": "curated-dubai-abudhabi",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q878",
+      "https://en.wikipedia.org/wiki/United_Arab_Emirates"
+    ],
+    "text": {
+      "pt-BR": "Embora Abu Dhabi seja a capital federal dos Emirados Árabes Unidos, Dubai é a maior cidade do país, cuja população já ultrapassa 11 milhões.",
+      "en-US": "Although Abu Dhabi serves as the federal capital of the United Arab Emirates, Dubai is the largest city in a nation of over 11 million people.",
+      "es-ES": "Aunque Abu Dabi es la capital federal de los Emiratos Árabes Unidos, Dubái es la ciudad más grande de un país que supera los 11 millones de habitantes."
+    }
+  },
+  {
+    "entity_id": "ARE",
+    "fact_key": "curated-seven-emirates",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q878",
+      "https://en.wikipedia.org/wiki/United_Arab_Emirates"
+    ],
+    "text": {
+      "pt-BR": "Formados em 1971 no extremo leste da Península Arábica, os Emirados Árabes Unidos reúnem sete emirados federados sob a capital Abu Dhabi.",
+      "en-US": "Formed in 1971 at the eastern tip of the Arabian Peninsula, the United Arab Emirates unites seven federated emirates with Abu Dhabi as its capital.",
+      "es-ES": "Formados en 1971 en el extremo oriental de la península arábiga, los Emiratos Árabes Unidos agrupan siete emiratos federados con Abu Dabi como capital."
+    }
+  },
+  {
+    "entity_id": "ARE",
+    "fact_key": "curated-two-gulfs",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q878",
+      "https://en.wikipedia.org/wiki/United_Arab_Emirates"
+    ],
+    "text": {
+      "pt-BR": "Banhados pelo Golfo Pérsico e pelo Golfo de Omã, os Emirados Árabes Unidos fazem fronteira terrestre com Arábia Saudita e Omã e chegam a 1.911 m no Jebel Jais.",
+      "en-US": "Facing both the Persian Gulf and the Gulf of Oman, the United Arab Emirates shares land borders only with Saudi Arabia and Oman and peaks at 1,911 m on Jebel Jais.",
+      "es-ES": "Bañados por el golfo Pérsico y el golfo de Omán, los Emiratos Árabes Unidos limitan por tierra con Arabia Saudita y Omán y alcanzan 1.911 m en Jebel Jais."
+    }
+  },
+  {
+    "entity_id": "ARM",
+    "fact_key": "curated-aragats",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "landlocked"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q399",
+      "https://en.wikipedia.org/wiki/Armenia"
+    ],
+    "text": {
+      "pt-BR": "País sem saída para o mar na Ásia Ocidental, a Armênia ocupa terrenos montanhosos do Cáucaso e atinge 4.090 metros no Monte Aragats.",
+      "en-US": "A landlocked country in the Caucasus region of West Asia, Armenia spans mountainous highlands and climbs to 4,090 meters at Mount Aragats.",
+      "es-ES": "País sin salida al mar en Asia Occidental, Armenia se extiende sobre tierras altas del Cáucaso y alcanza los 4.090 metros en el monte Aragats."
+    }
+  },
+  {
+    "entity_id": "ARM",
+    "fact_key": "curated-armenian-language",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language:Armenian"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q399",
+      "https://en.wikipedia.org/wiki/Armenia"
+    ],
+    "text": {
+      "pt-BR": "Conhecida localmente como Hayastan, a Armênia é o único país da Ásia com o armênio — língua indo-europeia presente ali desde ao menos 600 a.C. — como idioma oficial.",
+      "en-US": "Known locally as Hayastan, Armenia is Asia's only country with Armenian as an official language—an Indo-European tongue rooted there since at least 600 BCE.",
+      "es-ES": "Conocida localmente como Hayastan, Armenia es el único país de Asia con el armenio como lengua oficial, un idioma indoeuropeo presente allí desde al menos 600 a. C."
+    }
+  },
+  {
+    "entity_id": "ARM",
+    "fact_key": "curated-urartu",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q399",
+      "https://en.wikipedia.org/wiki/Armenia"
+    ],
+    "text": {
+      "pt-BR": "No planalto da Armênia, no Cáucaso, o antigo reino de Urartu surgiu em 860 a.C., precedendo a Satrapia da Armênia no século VI a.C.",
+      "en-US": "In the Caucasus highlands of Armenia, the ancient state of Urartu emerged in 860 BCE before giving way to the Satrapy of Armenia in the 6th century BCE.",
+      "es-ES": "En las tierras altas de Armenia, en el Cáucaso, el antiguo reino de Urartu surgió en 860 a. C. antes de dar paso a la satrapía de Armenia en el siglo VI a. C."
+    }
+  },
+  {
+    "entity_id": "BGD",
+    "fact_key": "curated-offset-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q902",
+      "https://en.wikipedia.org/wiki/Bangladesh"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Bangladesh traz um grande círculo vermelho sobre fundo verde-escuro, posicionado ligeiramente deslocado em direção ao mastro.",
+      "en-US": "Bangladesh's flag places a large red circle against a dark green field, positioned slightly toward the hoist side rather than dead center.",
+      "es-ES": "La bandera de Bangladés muestra un gran círculo rojo sobre fondo verde oscuro, situado ligeramente desplazado hacia el asta en lugar del centro."
+    }
+  },
+  {
+    "entity_id": "BGD",
+    "fact_key": "curated-population-density",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Asia",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q902",
+      "https://en.wikipedia.org/wiki/Bangladesh"
+    ],
+    "text": {
+      "pt-BR": "Reunindo a oitava maior população do mundo em menos de 150 mil km², Bangladesh está entre os países mais densamente povoados do planeta.",
+      "en-US": "Holding the world's eighth-largest population within fewer than 150,000 km², Bangladesh is one of the most densely populated countries on Earth.",
+      "es-ES": "Con la octava mayor población del mundo concentrada en menos de 150.000 km², Bangladés es uno de los países más densamente poblados del planeta."
+    }
+  },
+  {
+    "entity_id": "BGD",
+    "fact_key": "curated-siliguri-borders",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q902",
+      "https://en.wikipedia.org/wiki/Bangladesh"
+    ],
+    "text": {
+      "pt-BR": "Cercado pela Índia em três lados e por Mianmar a sudeste, Bangladesh volta-se à Baía de Bengala e fica separado do Nepal e do Butão pelo Corredor de Siliguri.",
+      "en-US": "Bordered by India on three sides and Myanmar to the southeast, Bangladesh opens onto the Bay of Bengal and is separated from Nepal and Bhutan by the Siliguri Corridor.",
+      "es-ES": "Rodeado por la India en tres frentes y por Myanmar al sureste, Bangladés se abre a la bahía de Bengala y queda separado de Nepal y Bután por el corredor de Siliguri."
+    }
+  },
+  {
+    "entity_id": "BHR",
+    "fact_key": "curated-archipelago",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q398",
+      "https://en.wikipedia.org/wiki/Bahrain"
+    ],
+    "text": {
+      "pt-BR": "Arquipélago do Golfo Pérsico com 33 ilhas naturais e 50 artificiais, o Bahrein é o terceiro menor país da Ásia, atrás apenas das Maldivas e de Singapura.",
+      "en-US": "An archipelago of 33 natural and 50 artificial islands in the Persian Gulf, Bahrain is Asia's third-smallest country after the Maldives and Singapore.",
+      "es-ES": "Archipiélago del golfo Pérsico con 33 islas naturales y 50 artificiales, Baréin es el tercer país más pequeño de Asia tras Maldivas y Singapur."
+    }
+  },
+  {
+    "entity_id": "BHR",
+    "fact_key": "curated-king-fahd-causeway",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q398",
+      "https://en.wikipedia.org/wiki/Bahrain"
+    ],
+    "text": {
+      "pt-BR": "Embora seja um país insular sem fronteiras terrestres, o Bahrein é conectado por via rodoviária ao nordeste da Arábia Saudita pela Ponte Rei Fahd.",
+      "en-US": "Despite being an island nation with no land borders, Bahrain is physically linked to northeastern Saudi Arabia by the King Fahd Causeway.",
+      "es-ES": "Pese a ser un país insular sin fronteras terrestres, Baréin está conectado con la costa noreste de Arabia Saudita mediante la calzada del Rey Fahd."
+    }
+  },
+  {
+    "entity_id": "BHR",
+    "fact_key": "curated-serrated-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q398",
+      "https://en.wikipedia.org/wiki/Bahrain"
+    ],
+    "text": {
+      "pt-BR": "Na bandeira do Bahrein, uma faixa branca junto ao mastro separa-se do campo vermelho por cinco triângulos brancos que formam uma linha serrilhada.",
+      "en-US": "Bahrain's flag divides a white hoist band from its red field with five adjoining white triangles that form a distinctive serrated edge.",
+      "es-ES": "En la bandera de Baréin, una franja blanca junto al asta se separa del campo rojo mediante cinco triángulos blancos que trazan una línea dentada."
+    }
+  },
+  {
+    "entity_id": "BRN",
+    "fact_key": "curated-abode-of-peace",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "currency:BND",
+      "currency:SGD",
+      "language:Malay"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q921",
+      "https://en.wikipedia.org/wiki/Brunei"
+    ],
+    "text": {
+      "pt-BR": "Chamado oficialmente Brunei Darussalam (Morada da Paz), o sultanato tem o malaio como idioma oficial e utiliza tanto o dólar de Brunei quanto o de Singapura.",
+      "en-US": "Officially named Brunei Darussalam (Abode of Peace), the sultanate uses Malay as its official language and circulates both the Brunei and Singapore dollars.",
+      "es-ES": "Llamado oficialmente Brunéi Darussalam (Morada de la Paz), el sultanato tiene el malayo como idioma oficial y utiliza tanto el dólar de Brunéi como el de Singapur."
+    }
+  },
+  {
+    "entity_id": "BRN",
+    "fact_key": "curated-borneo-sovereign",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q921",
+      "https://en.wikipedia.org/wiki/Brunei"
+    ],
+    "text": {
+      "pt-BR": "Brunei é o único Estado soberano localizado inteiramente na ilha de Bornéu, cujo restante é dividido entre Malásia e Indonésia.",
+      "en-US": "Brunei is the only sovereign state located entirely on the island of Borneo, which it shares with the larger territories of Malaysia and Indonesia.",
+      "es-ES": "Brunéi es el único Estado soberano situado por completo en la isla de Borneo, cuyo resto se reparten Malasia e Indonesia."
+    }
+  },
+  {
+    "entity_id": "BRN",
+    "fact_key": "curated-limbang-split",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q921",
+      "https://en.wikipedia.org/wiki/Brunei"
+    ],
+    "text": {
+      "pt-BR": "Voltado ao Mar da China Meridional, Brunei é totalmente cercado em terra pelo estado malaio de Sarawak e dividido em duas partes pelo distrito de Limbang.",
+      "en-US": "Facing the South China Sea, Brunei is completely enclosed on land by Malaysia's Sarawak state and split into two sections by the Limbang district.",
+      "es-ES": "Abierto al mar de la China Meridional, Brunéi está rodeado en tierra por el estado malasio de Sarawak y dividido en dos por el distrito de Limbang."
+    }
+  },
+  {
+    "entity_id": "BTN",
+    "fact_key": "curated-dragon-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q917",
+      "https://en.wikipedia.org/wiki/Bhutan"
+    ],
+    "text": {
+      "pt-BR": "A bandeira do Butão é dividida diagonalmente em triângulos amarelo e laranja, atravessados por um dragão branco que segura quatro joias nas garras.",
+      "en-US": "Bhutan's flag is split diagonally into yellow and orange triangles, featuring a white dragon clutching four jewels in its claws along the dividing line.",
+      "es-ES": "La bandera de Bután se divide en diagonal en dos triángulos amarillo y naranja, cruzados por un dragón blanco que sostiene cuatro joyas en sus garras."
+    }
+  },
+  {
+    "entity_id": "BTN",
+    "fact_key": "curated-dzongkha-druk-yul",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language:Dzongkha"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q917",
+      "https://en.wikipedia.org/wiki/Bhutan"
+    ],
+    "text": {
+      "pt-BR": "Conhecido localmente como Druk Yul, o Butão é o único país da Ásia com o dzongkha como idioma oficial e tem o budismo Vajrayana como religião de Estado.",
+      "en-US": "Known locally as Druk Yul, Bhutan is the only country in Asia with Dzongkha as its official language and recognizes Vajrayana Buddhism as its state religion.",
+      "es-ES": "Conocido localmente como Druk Yul, Bután es el único país de Asia con el dzongkha como lengua oficial y tiene el budismo vajrayana como religión estatal."
+    }
+  },
+  {
+    "entity_id": "BTN",
+    "fact_key": "curated-eastern-himalayas",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "landlocked"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q917",
+      "https://en.wikipedia.org/wiki/Bhutan"
+    ],
+    "text": {
+      "pt-BR": "Encravado no Himalaia Oriental entre Índia e China, o Butão passa de planícies subtropicais no sul a picos acima de 7.000 m, liderados pelo Gangkhar Puensum (7.570 m).",
+      "en-US": "Nestled in the Eastern Himalayas between India and China, Bhutan rises from lush southern plains to peaks over 7,000 m, topped by Gangkhar Puensum (7,570 m).",
+      "es-ES": "Enclavado en el Himalaya oriental entre India y China, Bután asciende desde llanuras subtropicales en el sur hasta cumbres de más de 7.000 m, lideradas por Gangkhar Puensum (7.570 m)."
+    }
+  },
+  {
+    "entity_id": "CCK",
+    "fact_key": "curated-cocos-malays",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "language:English",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q36004",
+      "https://en.wikipedia.org/wiki/Cocos_%28Keeling%29_Islands"
+    ],
+    "text": {
+      "pt-BR": "Embora seja território externo da Austrália com o inglês como idioma oficial, os cerca de 600 habitantes das Ilhas Cocos são em sua maioria malaios de Cocos, que falam um dialeto do malaio.",
+      "en-US": "Though an Australian external territory with English as its official language, the roughly 600 residents of the Cocos Islands are mostly Cocos Malays who speak a Malay dialect.",
+      "es-ES": "Aunque es territorio externo de Australia con el inglés como idioma oficial, sus cerca de 600 habitantes son en su mayoría malayos de Cocos que hablan un dialecto malayo."
+    }
+  },
+  {
+    "entity_id": "CCK",
+    "fact_key": "curated-coral-atolls",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q36004",
+      "https://en.wikipedia.org/wiki/Cocos_%28Keeling%29_Islands"
+    ],
+    "text": {
+      "pt-BR": "As Ilhas Cocos (Keeling) formam dois atóis no Oceano Índico com 27 ilhas de coral em apenas 14 km², das quais só West Island e Home Island são habitadas.",
+      "en-US": "The Cocos (Keeling) Islands form two Indian Ocean atolls of 27 coral islands totaling just 14 km², of which only West Island and Home Island are inhabited.",
+      "es-ES": "Las Islas Cocos (Keeling) forman dos atolones en el océano Índico con 27 islas de coral en solo 14 km², de las cuales únicamente West Island y Home Island están habitadas."
+    }
+  },
+  {
+    "entity_id": "CCK",
+    "fact_key": "curated-dual-name",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "non-independent",
+      "timezones"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q36004",
+      "https://en.wikipedia.org/wiki/Cocos_%28Keeling%29_Islands"
+    ],
+    "text": {
+      "pt-BR": "Incorporadas à Austrália em 1955, as Ilhas Cocos adotaram nome duplo para preservar as designações históricas Cocos e Keeling, e operam no fuso UTC+06:30.",
+      "en-US": "Incorporated into Australia in 1955, the territory adopted its dual name to reflect both historic labels—Cocos and Keeling—and observes the UTC+06:30 time zone.",
+      "es-ES": "Incorporadas a Australia en 1955, las islas adoptaron su nombre doble para reflejar las denominaciones históricas Cocos y Keeling, y siguen el huso UTC+06:30."
+    }
+  },
+  {
+    "entity_id": "CHN",
+    "fact_key": "curated-beijing-shanghai",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q148",
+      "https://en.wikipedia.org/wiki/China"
+    ],
+    "text": {
+      "pt-BR": "Lar de mais de 1,4 bilhão de pessoas — cerca de 17% da população mundial —, a China tem Pequim como capital, enquanto Xangai é sua maior área urbana.",
+      "en-US": "Home to over 1.4 billion people—about 17% of the global population—China has Beijing as its capital, while Shanghai is its most populous urban area.",
+      "es-ES": "Hogar de más de 1.400 millones de personas —cerca del 17% de la población mundial—, China tiene a Pekín como capital, mientras Shanghái es su mayor área urbana."
+    }
+  },
+  {
+    "entity_id": "CHN",
+    "fact_key": "curated-landscapes-everest",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q148",
+      "https://en.wikipedia.org/wiki/China"
+    ],
+    "text": {
+      "pt-BR": "Maior país da Ásia, a China abrange o Himalaia — incluindo o Monte Everest (8.848,86 m) — além de desertos, planaltos e as bacias dos rios Yangtzé e Amarelo.",
+      "en-US": "Asia's largest country spans the Himalayas—including Mount Everest at 8,848.86 meters—alongside vast deserts, plateaus, and the Yangtze and Yellow river basins.",
+      "es-ES": "El país más extenso de Asia abarca el Himalaya —incluido el monte Everest (8.848,86 m)—, además de desiertos, mesetas y las cuencas de los ríos Yangtsé y Amarillo."
+    }
+  },
+  {
+    "entity_id": "CHN",
+    "fact_key": "curated-single-timezone",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Asia",
+      "timezones"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q148",
+      "https://en.wikipedia.org/wiki/China"
+    ],
+    "text": {
+      "pt-BR": "Apesar de cobrir mais de 9,6 milhões de km² no leste e interior asiáticos, a China adota um único fuso horário oficial em todo o território: UTC+08:00.",
+      "en-US": "Despite spanning more than 9.6 million km² across East Asia, China operates on a single official time zone nationwide: UTC+08:00.",
+      "es-ES": "Pese a abarcar más de 9,6 millones de km² en Asia Oriental, China funciona con un único huso horario oficial en todo su territorio: UTC+08:00."
+    }
+  },
+  {
+    "entity_id": "CXR",
+    "fact_key": "curated-christmas-1643",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q31063",
+      "https://en.wikipedia.org/wiki/Christmas_Island"
+    ],
+    "text": {
+      "pt-BR": "Avistada pela primeira vez por europeus em 1615, a Ilha Christmas recebeu seu nome ao ser reencontrada no dia de Natal de 1643 pelo capitão William Mynors.",
+      "en-US": "First sighted by Europeans in 1615, Christmas Island received its name when Captain William Mynors encountered it on Christmas Day in 1643.",
+      "es-ES": "Avistada por primera vez por europeos en 1615, la Isla de Navidad recibió su nombre cuando el capitán William Mynors llegó a ella el día de Navidad de 1643."
+    }
+  },
+  {
+    "entity_id": "CXR",
+    "fact_key": "curated-closer-to-java",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q31063",
+      "https://en.wikipedia.org/wiki/Christmas_Island"
+    ],
+    "text": {
+      "pt-BR": "Território externo da Austrália com 135 km² e pico em Murray Hill (361 m), a Ilha Christmas fica a 350 km de Java e Sumatra, mas a 1.550 km da Austrália continental.",
+      "en-US": "An Australian external territory of 135 km² peaking at Murray Hill (361 m), Christmas Island lies 350 km south of Java and Sumatra but 1,550 km from mainland Australia.",
+      "es-ES": "Territorio externo australiano de 135 km² que alcanza 361 m en Murray Hill, la Isla de Navidad está a 350 km de Java y Sumatra, frente a 1.550 km de Australia."
+    }
+  },
+  {
+    "entity_id": "CXR",
+    "fact_key": "curated-island-endemism",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q31063",
+      "https://en.wikipedia.org/wiki/Christmas_Island"
+    ],
+    "text": {
+      "pt-BR": "O isolamento geográfico e o histórico de pouca intervenção humana geraram alto grau de endemismo na flora e na fauna da Ilha Christmas, atraindo cientistas.",
+      "en-US": "Geographic isolation and minimal human disturbance fostered high levels of endemic flora and fauna on Christmas Island, drawing scientists and naturalists.",
+      "es-ES": "El aislamiento geográfico y la escasa alteración humana propiciaron un alto nivel de endemismo en la flora y fauna de la Isla de Navidad, de gran interés científico."
+    }
+  },
+  {
+    "entity_id": "GEO",
+    "fact_key": "curated-ancient-winemaking",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q230",
+      "https://en.wikipedia.org/wiki/Georgia_%28country%29"
+    ],
+    "text": {
+      "pt-BR": "Habitada desde a pré-história na encruzilhada entre Europa Oriental e Ásia Ocidental, a Geórgia abriga os vestígios mais antigos conhecidos de produção de vinho.",
+      "en-US": "Inhabited since prehistory at the intersection of Eastern Europe and West Asia, Georgia is home to the world's earliest known archaeological sites of winemaking.",
+      "es-ES": "Habitada desde la prehistoria en la encrucijada entre Europa del Este y Asia Occidental, Georgia alberga los vestigios más antiguos conocidos de elaboración de vino."
+    }
+  },
+  {
+    "entity_id": "GEO",
+    "fact_key": "curated-kartvelian-language",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language:Georgian"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q230",
+      "https://en.wikipedia.org/wiki/Georgia_%28country%29"
+    ],
+    "text": {
+      "pt-BR": "Chamada localmente de Sakartvelo, a Geórgia tem como idioma oficial o georgiano, língua da família cartvélica sem parentesco conhecido com nenhuma outra no mundo.",
+      "en-US": "Known natively as Sakartvelo, Georgia has Georgian as its official language—part of the Kartvelian family, which has no known relation to any other language family.",
+      "es-ES": "Llamada localmente Sakartvelo, Georgia tiene como lengua oficial el georgiano, miembro de la familia kartveliana sin parentesco conocido con ninguna otra familia lingüística."
+    }
+  },
+  {
+    "entity_id": "GEO",
+    "fact_key": "curated-shkhara-caucasus",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q230",
+      "https://en.wikipedia.org/wiki/Georgia_%28country%29"
+    ],
+    "text": {
+      "pt-BR": "Estendendo-se da costa leste do Mar Negro às montanhas do Cáucaso, a Geórgia atinge 5.193 metros no Monte Shkhara, seu ponto culminante.",
+      "en-US": "Stretching from the eastern coast of the Black Sea into the Caucasus Mountains, Georgia reaches its highest point at 5,193-meter Mount Shkhara.",
+      "es-ES": "Situada entre la costa oriental del mar Negro y las montañas del Cáucaso, Georgia alcanza su punto más alto en el monte Shkhara, de 5.193 metros."
+    }
+  },
+  {
+    "entity_id": "HKG",
+    "fact_key": "curated-1997-handover",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q8646",
+      "https://en.wikipedia.org/wiki/Hong_Kong"
+    ],
+    "text": {
+      "pt-BR": "Estabelecida como colônia britânica a partir de 1841 — e ampliada em 1898 por um arrendamento de 99 anos dos Novos Territórios —, Hong Kong retornou à China em 1997.",
+      "en-US": "Established as a British colony from 1841—and expanded in 1898 via a 99-year lease of the New Territories—Hong Kong was handed over to China in 1997.",
+      "es-ES": "Establecida como colonia británica desde 1841 —y ampliada en 1898 mediante un arriendo de 99 años de los Nuevos Territorios—, Hong Kong pasó a China en 1997."
+    }
+  },
+  {
+    "entity_id": "HKG",
+    "fact_key": "curated-high-density",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q8646",
+      "https://en.wikipedia.org/wiki/Hong_Kong"
+    ],
+    "text": {
+      "pt-BR": "Com cerca de 7,5 milhões de moradores em pouco mais de 1.100 km², Hong Kong figura como a quarta região mais densamente povoada do mundo.",
+      "en-US": "Packing roughly 7.5 million residents into just over 1,100 km², Hong Kong ranks as the fourth-most densely populated region in the world.",
+      "es-ES": "Con alrededor de 7,5 millones de habitantes en poco más de 1.100 km², Hong Kong ocupa el cuarto lugar entre las regiones más densamente pobladas del mundo."
+    }
+  },
+  {
+    "entity_id": "HKG",
+    "fact_key": "curated-three-areas",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q8646",
+      "https://en.wikipedia.org/wiki/Hong_Kong"
+    ],
+    "text": {
+      "pt-BR": "Na costa sul da China, logo ao sul de Shenzhen, Hong Kong divide-se entre a Ilha de Hong Kong, Kowloon e os Novos Territórios, chegando a 957 m em Tai Mo Shan.",
+      "en-US": "On China's southern coast just south of Shenzhen, Hong Kong comprises Hong Kong Island, Kowloon, and the New Territories, peaking at 957 meters on Tai Mo Shan.",
+      "es-ES": "En la costa sur de China, justo al sur de Shenzhen, Hong Kong abarca la isla de Hong Kong, Kowloon y los Nuevos Territorios, y alcanza 957 m en Tai Mo Shan."
+    }
+  },
+  {
+    "entity_id": "IDN",
+    "fact_key": "curated-biodiversity-puncak",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q252",
+      "https://en.wikipedia.org/wiki/Indonesia"
+    ],
+    "text": {
+      "pt-BR": "As extensas florestas tropicais e ecossistemas marinhos da Indonésia abrigam uma das maiores biodiversidades da Terra, com relevo que chega a 4.884 m no Puncak Jaya.",
+      "en-US": "Indonesia's extensive tropical forests and marine ecosystems support some of Earth's highest biodiversity, while its terrain climbs to 4,884 meters at Puncak Jaya.",
+      "es-ES": "Los extensos bosques tropicales y ecosistemas marinos de Indonesia sostienen una de las mayores biodiversidades del planeta, con cumbres de hasta 4.884 m en Puncak Jaya."
+    }
+  },
+  {
+    "entity_id": "IDN",
+    "fact_key": "curated-largest-archipelago",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q252",
+      "https://en.wikipedia.org/wiki/Indonesia"
+    ],
+    "text": {
+      "pt-BR": "Espalhada por mais de 17.000 ilhas entre os oceanos Índico e Pacífico — incluindo Java, Sumatra e Celebes —, a Indonésia é o maior Estado arquipelágico do mundo.",
+      "en-US": "Spread across more than 17,000 islands between the Indian and Pacific oceans—including Sumatra, Java, and Sulawesi—Indonesia is the world's largest archipelagic state.",
+      "es-ES": "Repartida en más de 17.000 islas entre los océanos Índico y Pacífico —incluidas Sumatra, Java y Célebes—, Indonesia es el mayor Estado archipelágico del mundo."
+    }
+  },
+  {
+    "entity_id": "IDN",
+    "fact_key": "curated-maritime-kingdoms",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q252",
+      "https://en.wikipedia.org/wiki/Indonesia"
+    ],
+    "text": {
+      "pt-BR": "Com fósseis humanos e pinturas rupestres pré-históricas, o arquipélago indonésio integrou rotas marítimas desde o 1º milênio a.C. e abrigou reinos hindus, budistas e islâmicos.",
+      "en-US": "Rich in prehistoric fossils and cave art, the Indonesian archipelago joined maritime trade networks by the first millennium BCE and fostered Hindu, Buddhist, and Islamic states.",
+      "es-ES": "Con fósiles humanos y pinturas rupestres prehistóricas, el archipiélago indonesio se unió al comercio marítimo en el I milenio a. C. y albergó reinos hindúes, budistas e islámicos."
+    }
+  },
+  {
+    "entity_id": "IND",
+    "fact_key": "curated-ashoka-chakra",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q668",
+      "https://en.wikipedia.org/wiki/India"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da Índia combina faixas horizontais em açafrão, branco e verde com a Ashoka Chakra no centro: uma roda azul-marinho de vinte e quatro raios.",
+      "en-US": "India's tricolor flag pairs saffron, white, and green horizontal bands with the navy-blue Ashoka Chakra—a twenty-four-spoke wheel—at its center.",
+      "es-ES": "La bandera tricolor de la India combina franjas horizontales de color azafrán, blanco y verde con el Ashoka Chakra en el centro: una rueda azul marino de veinticuatro radios."
+    }
+  },
+  {
+    "entity_id": "IND",
+    "fact_key": "curated-indus-valley",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q668",
+      "https://en.wikipedia.org/wiki/India"
+    ],
+    "text": {
+      "pt-BR": "A vida sedentária surgiu na bacia ocidental do rio Indo há cerca de 9.000 anos, evoluindo para a antiga Civilização do Vale do Indo no terceiro milênio a.C.",
+      "en-US": "Settled life emerged along the western Indus river basin about 9,000 years ago, evolving into the ancient Indus Valley Civilization in the third millennium BCE.",
+      "es-ES": "La vida sedentaria surgió en la cuenca occidental del río Indo hace unos 9.000 años y dio origen a la civilización del valle del Indo en el tercer milenio a. C."
+    }
+  },
+  {
+    "entity_id": "IND",
+    "fact_key": "curated-kanchenjunga-seas",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q668",
+      "https://en.wikipedia.org/wiki/India"
+    ],
+    "text": {
+      "pt-BR": "Banhada pelo Mar Arábico, pela Baía de Bengala e pelo Oceano Índico, a Índia cobre 3,29 milhões de km² e alcança 8.586 metros no monte Kanchenjunga.",
+      "en-US": "Bounded by the Arabian Sea, the Bay of Bengal, and the Indian Ocean, India covers 3.29 million km² and reaches 8,586 meters at Kanchenjunga.",
+      "es-ES": "Bañada por el mar Arábigo, la bahía de Bengala y el océano Índico, la India abarca 3,29 millones de km² y alcanza los 8.586 metros en el Kanchenjunga."
+    }
+  },
+  {
+    "entity_id": "IOT",
+    "fact_key": "curated-chagos-atolls",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q43448",
+      "https://en.wikipedia.org/wiki/British_Indian_Ocean_Territory"
+    ],
+    "text": {
+      "pt-BR": "O Território Britânico do Oceano Índico engloba os sete atóis do Arquipélago de Chagos, somando mais de 1.000 pequenas ilhas em apenas 60 km² de terra.",
+      "en-US": "The British Indian Ocean Territory comprises the seven atolls of the Chagos Archipelago, gathering over 1,000 mostly tiny islands into just 60 km² of land.",
+      "es-ES": "El Territorio Británico del Océano Índico abarca los siete atolones del archipiélago de Chagos, con más de 1.000 pequeñas islas que suman apenas 60 km² de tierra."
+    }
+  },
+  {
+    "entity_id": "IOT",
+    "fact_key": "curated-diego-garcia",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q43448",
+      "https://en.wikipedia.org/wiki/British_Indian_Ocean_Territory"
+    ],
+    "text": {
+      "pt-BR": "Com 27 km², Diego Garcia é a maior e mais meridional ilha do Arquipélago de Chagos e abriga uma instalação militar conjunta do Reino Unido e dos Estados Unidos.",
+      "en-US": "Covering 27 km², Diego Garcia is the largest and southernmost island of the Chagos Archipelago and hosts a joint United Kingdom–United States military facility.",
+      "es-ES": "Con 27 km², Diego García es la isla más grande y meridional del archipiélago de Chagos y alberga una instalación militar conjunta del Reino Unido y Estados Unidos."
+    }
+  },
+  {
+    "entity_id": "IOT",
+    "fact_key": "curated-usd-right-drive",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": [
+      "currency:USD",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q43448",
+      "https://en.wikipedia.org/wiki/British_Indian_Ocean_Territory"
+    ],
+    "text": {
+      "pt-BR": "Embora seja um território ultramarino britânico administrado a distância de Londres, o Território Britânico do Oceano Índico usa o dólar americano e circula pela direita.",
+      "en-US": "Though administered remotely from London as a British Overseas Territory, the British Indian Ocean Territory uses the US dollar as currency and drives on the right.",
+      "es-ES": "Aunque se administra a distancia desde Londres como territorio británico de ultramar, el Territorio Británico del Océano Índico usa el dólar estadounidense y circula por la derecha."
+    }
+  },
+  {
+    "entity_id": "IRN",
+    "fact_key": "curated-caspian-damavand",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q794",
+      "https://en.wikipedia.org/wiki/Iran"
+    ],
+    "text": {
+      "pt-BR": "Estendendo-se do Mar Cáspio ao norte aos golfos Pérsico e de Omã ao sul, o Irã faz fronteira com sete países e ultrapassa 5.600 metros no Monte Damavand.",
+      "en-US": "Stretching from the Caspian Sea in the north to the Persian Gulf and Gulf of Oman in the south, Iran borders seven countries and rises over 5,600 meters at Mount Damavand.",
+      "es-ES": "Entre el mar Caspio al norte y los golfos Pérsico y de Omán al sur, Irán limita con siete países y supera los 5.600 metros en el monte Damavand."
+    }
+  },
+  {
+    "entity_id": "IRN",
+    "fact_key": "curated-persia-achaemenid",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q794",
+      "https://en.wikipedia.org/wiki/Iran"
+    ],
+    "text": {
+      "pt-BR": "Historicamente conhecido como Pérsia, o Irã abriga uma das civilizações contínuas mais antigas do mundo, unificada pelos medos e transformada no Império Aquemênida por Ciro, o Grande.",
+      "en-US": "Historically known as Persia, Iran is home to one of the world's oldest continuous civilizations, unified under the Medes and expanded into the Achaemenid Empire by Cyrus the Great.",
+      "es-ES": "Conocido históricamente como Persia, Irán alberga una de las civilizaciones continuas más antiguas del mundo, unificada por los medos y expandida por Ciro el Grande en el Imperio aqueménida."
+    }
+  },
+  {
+    "entity_id": "IRN",
+    "fact_key": "curated-persian-timezone",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language:Persian",
+      "timezones"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q794",
+      "https://en.wikipedia.org/wiki/Iran"
+    ],
+    "text": {
+      "pt-BR": "O Irã é o único país da Ásia com o persa como idioma oficial e adota um fuso horário fracionado incomum: UTC+03:30.",
+      "en-US": "Iran is the only country in Asia with Persian as its official language and observes an unusual half-hour time zone offset, UTC+03:30.",
+      "es-ES": "Irán es el único país de Asia con el persa como lengua oficial y utiliza un inusual huso horario fraccionado: UTC+03:30."
+    }
+  },
+  {
+    "entity_id": "IRQ",
+    "fact_key": "curated-aramaic-kurdish",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language:Aramaic",
+      "language:Arabic",
+      "language:Kurdish"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q796",
+      "https://en.wikipedia.org/wiki/Iraq"
+    ],
+    "text": {
+      "pt-BR": "Além do árabe, o Iraque reconhece o aramaico e o curdo central como línguas oficiais, sendo o único país da Ásia a oficializar ambos os idiomas.",
+      "en-US": "Alongside Arabic, Iraq recognizes Aramaic and Central Kurdish as official languages, making it the only country in Asia to grant both official status.",
+      "es-ES": "Además del árabe, Irak reconoce el arameo y el kurdo central como lenguas oficiales, siendo el único país de Asia que otorga estatus oficial a ambos."
+    }
+  },
+  {
+    "entity_id": "IRQ",
+    "fact_key": "curated-cradle-inventions",
+    "category": "science",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q796",
+      "https://en.wikipedia.org/wiki/Iraq"
+    ],
+    "text": {
+      "pt-BR": "Conhecida como berço da civilização, a região mesopotâmica do atual Iraque impulsionou os primeiros sistemas de escrita, a roda, o barco a vela, a matemática e códigos de leis.",
+      "en-US": "Known as the cradle of civilization, ancient Mesopotamia in modern Iraq contributed to the earliest writing systems, the wheel, sailboats, mathematics, and codified law.",
+      "es-ES": "Conocida como cuna de la civilización, la Mesopotamia del actual Irak impulsó los primeros sistemas de escritura, la rueda, el barco de vela, las matemáticas y códigos legales."
+    }
+  },
+  {
+    "entity_id": "IRQ",
+    "fact_key": "curated-mesopotamia",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q796",
+      "https://en.wikipedia.org/wiki/Iraq"
+    ],
+    "text": {
+      "pt-BR": "Entre os rios Tigre e Eufrates, o Iraque abriga a antiga Mesopotâmia, onde floresceram civilizações como Suméria, Acádia, Babilônia e Assíria.",
+      "en-US": "Between the Tigris and Euphrates rivers, Iraq encompasses ancient Mesopotamia, where early civilizations such as Sumer, Akkad, Babylonia, and Assyria arose.",
+      "es-ES": "Entre los ríos Tigris y Éufrates, Irak abarca la antigua Mesopotamia, donde florecieron civilizaciones como Sumeria, Acad, Babilonia y Asiria."
+    }
+  },
+  {
+    "entity_id": "ISR",
+    "fact_key": "curated-hebrew-language",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language:Arabic",
+      "language:Hebrew"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q801",
+      "https://en.wikipedia.org/wiki/Israel"
+    ],
+    "text": {
+      "pt-BR": "Israel é o único país da Ásia com o hebraico como idioma oficial, convivendo com o árabe ao longo dessa faixa costeira da Ásia Ocidental.",
+      "en-US": "Israel is the only country in Asia with Hebrew as an official language, spoken alongside Arabic across this coastal strip of West Asia.",
+      "es-ES": "Israel es el único país de Asia con el hebreo como lengua oficial, idioma que convive con el árabe en esta franja costera de Asia Occidental."
+    }
+  },
+  {
+    "entity_id": "ISR",
+    "fact_key": "curated-magen-david-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q801",
+      "https://en.wikipedia.org/wiki/Israel"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Israel exibe um hexagrama azul — a Estrela de Davi (Magen David) — centralizado em fundo branco entre duas faixas azuis horizontais.",
+      "en-US": "Israel's flag displays a blue hexagram—the Star of David (Magen David)—centered on a white field between two horizontal blue stripes.",
+      "es-ES": "La bandera de Israel muestra un hexagrama azul —la estrella de David (Maguén David)— centrado sobre un fondo blanco entre dos franjas azules horizontales."
+    }
+  },
+  {
+    "entity_id": "ISR",
+    "fact_key": "curated-three-seas",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q801",
+      "https://en.wikipedia.org/wiki/Israel"
+    ],
+    "text": {
+      "pt-BR": "No Levante Meridional, Israel banha-se no Mar Mediterrâneo a oeste, alcança o Mar Vermelho no extremo sul e margeia a leste a depressão do Mar Morto, o ponto emerso mais baixo do planeta.",
+      "en-US": "In the Southern Levant, Israel meets the Mediterranean Sea to the west, reaches the Red Sea at its southern tip, and borders the Dead Sea depression—Earth's lowest land point—to the east.",
+      "es-ES": "En el Levante meridional, Israel se abre al mar Mediterráneo al oeste, llega al mar Rojo en el sur y bordea al este la depresión del mar Muerto, el punto de tierra firme más bajo del planeta."
+    }
+  },
+  {
+    "entity_id": "JOR",
+    "fact_key": "curated-iron-age-kingdoms",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q810",
+      "https://en.wikipedia.org/wiki/Jordan"
+    ],
+    "text": {
+      "pt-BR": "Habitada desde o Paleolítico, a região histórica da Transjordânia abrigou durante a Idade do Ferro três antigos reinos: Amom, Moabe e Edom.",
+      "en-US": "Inhabited since the Paleolithic era, historic Transjordan was home during the Iron Age to three ancient kingdoms: Ammon, Moab, and Edom.",
+      "es-ES": "Habitada desde el Paleolítico, la región histórica de Transjordania albergó durante la Edad del Hierro tres antiguos reinos: Amón, Moab y Edom."
+    }
+  },
+  {
+    "entity_id": "JOR",
+    "fact_key": "curated-jordan-rift",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q810",
+      "https://en.wikipedia.org/wiki/Jordan"
+    ],
+    "text": {
+      "pt-BR": "Na fronteira oeste da Jordânia, o rio Jordão corre pelo Vale do Rift até o Mar Morto, enquanto uma estreita costa a sudoeste abre-se para o Golfo de Aqaba, no Mar Vermelho.",
+      "en-US": "Along Jordan's western border, the Jordan River flows through the Jordan Rift Valley into the Dead Sea, while a short southwestern coast opens onto the Red Sea's Gulf of Aqaba.",
+      "es-ES": "En la frontera oeste de Jordania, el río Jordán recorre el valle del Rift hasta el mar Muerto, mientras una breve costa suroccidental se abre al golfo de Áqaba, en el mar Rojo."
+    }
+  },
+  {
+    "entity_id": "JOR",
+    "fact_key": "curated-seven-pointed-star",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q810",
+      "https://en.wikipedia.org/wiki/Jordan"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da Jordânia combina faixas horizontais em preto, branco e verde com um triângulo vermelho no mastro que traz uma estrela branca de sete pontas.",
+      "en-US": "Jordan's flag combines horizontal black, white, and green bands with a red hoist triangle bearing a distinctive seven-pointed white star at its center.",
+      "es-ES": "La bandera de Jordania combina franjas horizontales negra, blanca y verde con un triángulo rojo junto al asta coronado por una estrella blanca de siete puntas."
+    }
+  },
+  {
+    "entity_id": "JPN",
+    "fact_key": "curated-mountainous-fuji",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17",
+      "https://en.wikipedia.org/wiki/Japan"
+    ],
+    "text": {
+      "pt-BR": "Cerca de 75% do Japão é montanhoso e densamente florestado — culminando no Monte Fuji, com mais de 3.770 metros —, concentrando cidades e agricultura nas planícies costeiras do leste.",
+      "en-US": "About 75% of Japan is mountainous and heavily forested—crowned by Mount Fuji at over 3,770 meters—concentrating agriculture and urban life along its eastern coastal plains.",
+      "es-ES": "Cerca del 75% de Japón es montañoso y boscoso —coronado por el monte Fuji, de más de 3.770 metros—, lo que concentra ciudades y cultivos en las llanuras costeras orientales."
+    }
+  },
+  {
+    "entity_id": "JPN",
+    "fact_key": "curated-nippon-prefectures",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language:Japanese"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17",
+      "https://en.wikipedia.org/wiki/Japan"
+    ],
+    "text": {
+      "pt-BR": "Chamado localmente de Nippon ou Nihon, o Japão divide-se em 47 prefeituras e oito regiões tradicionais, sendo o único país da Ásia com o japonês como idioma oficial.",
+      "en-US": "Known natively as Nippon or Nihon, Japan is divided into 47 administrative prefectures and eight traditional regions, and is Asia's only country with Japanese as its official language.",
+      "es-ES": "Llamado localmente Nippon o Nihon, Japón se divide en 47 prefecturas y ocho regiones tradicionales, y es el único país de Asia con el japonés como lengua oficial."
+    }
+  },
+  {
+    "entity_id": "JPN",
+    "fact_key": "curated-pacific-archipelago",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17",
+      "https://en.wikipedia.org/wiki/Japan"
+    ],
+    "text": {
+      "pt-BR": "No Pacífico ao largo da Ásia Oriental, o arquipélago do Japão reúne quatro grandes ilhas e mais de 14.000 ilhas menores entre os mares do Japão, de Okhotsk e da China Oriental.",
+      "en-US": "Off East Asia in the Pacific Ocean, the Japanese archipelago consists of four major islands and over 14,000 smaller islands framed by the Seas of Japan, Okhotsk, and East China.",
+      "es-ES": "En el Pacífico frente a Asia Oriental, el archipiélago de Japón reúne cuatro islas principales y más de 14.000 islas menores entre los mares de Japón, Ojotsk y China Oriental."
+    }
+  },
+  {
+    "entity_id": "KAZ",
+    "fact_key": "curated-astana-almaty",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q232",
+      "https://en.wikipedia.org/wiki/Kazakhstan"
+    ],
+    "text": {
+      "pt-BR": "O Cazaquistão transferiu sua capital para Astana em 1997, mas Almaty — antiga sede do governo — segue como a maior cidade e principal polo cultural e econômico do país.",
+      "en-US": "Kazakhstan moved its national capital to Astana in 1997, yet former capital Almaty remains the country's largest city and main cultural and economic center.",
+      "es-ES": "Kazajistán trasladó su capital a Astaná en 1997, aunque la antigua capital Almaty sigue siendo la ciudad más grande y el principal centro cultural y económico del país."
+    }
+  },
+  {
+    "entity_id": "KAZ",
+    "fact_key": "curated-largest-landlocked",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Asia",
+      "landlocked"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q232",
+      "https://en.wikipedia.org/wiki/Kazakhstan"
+    ],
+    "text": {
+      "pt-BR": "Estendendo-se da Ásia Central até uma faixa da Europa Oriental e banhado pelo Mar Cáspio, o Cazaquistão é o nono maior país do mundo e o maior sem saída para o oceano.",
+      "en-US": "Spanning Central Asia into Eastern Europe with a coastline on the Caspian Sea, Kazakhstan is the world's ninth-largest country and its largest landlocked nation.",
+      "es-ES": "A caballo entre Asia Central y una franja de Europa del Este con costa en el mar Caspio, Kazajistán es el noveno país más grande del mundo y el mayor sin salida al océano."
+    }
+  },
+  {
+    "entity_id": "KAZ",
+    "fact_key": "curated-steppe-eagle-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q232",
+      "https://en.wikipedia.org/wiki/Kazakhstan"
+    ],
+    "text": {
+      "pt-BR": "A bandeira azul-turquesa do Cazaquistão exibe uma águia-das-estepes dourada sob um sol de 32 raios, ladeados junto ao mastro pelo padrão ornamental koshkar-muiz.",
+      "en-US": "Kazakhstan's turquoise flag displays a golden steppe eagle soaring beneath a 32-ray sun, bordered near the hoist by a golden traditional koshkar-muiz ornament.",
+      "es-ES": "La bandera turquesa de Kazajistán muestra un águila esteparia dorada bajo un sol de 32 rayos, flanqueados junto al asta por la cenefa ornamental koshkar-muiz."
+    }
+  },
+  {
+    "entity_id": "KGZ",
+    "fact_key": "curated-silk-road",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q813",
+      "https://en.wikipedia.org/wiki/Kyrgyzstan"
+    ],
+    "text": {
+      "pt-BR": "Situado no antigo cruzamento de civilizações ao longo da Rota da Seda, o atual Quirguistão foi povoado por nômades túrquicos após a ascensão do Primeiro Grão-Canato Túrquico.",
+      "en-US": "Located at a historic crossroads along the Silk Road, modern Kyrgyzstan was settled by Turkic nomadic peoples following the rise of the First Turkic Khaganate.",
+      "es-ES": "Situado en una histórica encrucijada de la Ruta de la Seda, el actual Kirguistán fue poblado por pueblos nómadas túrquicos tras el auge del Primer Kanato Túrquico."
+    }
+  },
+  {
+    "entity_id": "KGZ",
+    "fact_key": "curated-tian-shan-pamir",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "landlocked"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q813",
+      "https://en.wikipedia.org/wiki/Kyrgyzstan"
+    ],
+    "text": {
+      "pt-BR": "Encravado nas cordilheiras Tian Shan e Pamir, na Ásia Central, o Quirguistão não tem saída para o mar e atinge 7.439 metros no pico Jengish Chokusu.",
+      "en-US": "Set across the Tian Shan and Pamir mountain ranges of Central Asia, landlocked Kyrgyzstan climbs to 7,439 meters at Jengish Chokusu.",
+      "es-ES": "Enclavado en las cordilleras Tian Shan y Pamir de Asia Central, Kirguistán carece de salida al mar y alcanza los 7.439 metros en el pico Jengish Chokusu."
+    }
+  },
+  {
+    "entity_id": "KGZ",
+    "fact_key": "curated-tunduk-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q813",
+      "https://en.wikipedia.org/wiki/Kyrgyzstan"
+    ],
+    "text": {
+      "pt-BR": "A bandeira vermelha do Quirguistão centraliza um sol amarelo de quarenta raios que envolve a representação estilizada de um tunduk.",
+      "en-US": "Kyrgyzstan's red flag centers a yellow sun with forty rays enclosing a stylized depiction of a traditional tunduk.",
+      "es-ES": "La bandera roja de Kirguistán centra un sol amarillo de cuarenta rayos que rodea la representación estilizada de un tunduk."
+    }
+  },
+  {
+    "entity_id": "KHM",
+    "fact_key": "curated-angkor-wat-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q424",
+      "https://en.wikipedia.org/wiki/Cambodia"
+    ],
+    "text": {
+      "pt-BR": "A bandeira do Camboja traz faixas horizontais em azul, vermelho e azul com a silhueta branca do complexo de templos de Angkor Wat centralizada na faixa vermelha.",
+      "en-US": "Cambodia's blue, red, and blue horizontal flag displays a white depiction of the Angkor Wat temple complex centered on its red band.",
+      "es-ES": "La bandera de Camboya presenta franjas horizontales azul, roja y azul con una silueta blanca del complejo de templos de Angkor Wat en el centro."
+    }
+  },
+  {
+    "entity_id": "KHM",
+    "fact_key": "curated-khmer-language",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language:Khmer"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q424",
+      "https://en.wikipedia.org/wiki/Cambodia"
+    ],
+    "text": {
+      "pt-BR": "O Camboja é o único país da Ásia com o khmer como idioma oficial, falado por uma população majoritariamente de etnia khmer e tradição budista.",
+      "en-US": "Cambodia is the only country in Asia with Khmer as its official language, spoken by an ethnic Khmer majority with a predominantly Buddhist heritage.",
+      "es-ES": "Camboya es el único país de Asia con el jemer como lengua oficial, hablado por una población mayoritariamente de etnia jemer y tradición budista."
+    }
+  },
+  {
+    "entity_id": "KHM",
+    "fact_key": "curated-tonle-sap",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q424",
+      "https://en.wikipedia.org/wiki/Cambodia"
+    ],
+    "text": {
+      "pt-BR": "A extensa planície central do Camboja é moldada pela confluência do rio Mekong com o Tonlé Sap, o maior lago do Sudeste Asiático.",
+      "en-US": "Cambodia's low-lying central plain is shaped by the confluence of the Mekong River and Tonlé Sap, the largest lake in Southeast Asia.",
+      "es-ES": "La extensa llanura central de Camboya está moldeada por la confluencia del río Mekong y el Tonlé Sap, el lago más grande del Sudeste Asiático."
+    }
+  },
+  {
+    "entity_id": "KOR",
+    "fact_key": "curated-seoul-metro",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q884",
+      "https://en.wikipedia.org/wiki/South_Korea"
+    ],
+    "text": {
+      "pt-BR": "Cerca de metade dos mais de 51 milhões de habitantes da Coreia do Sul vive na região metropolitana de Seul, a nona mais populosa do planeta.",
+      "en-US": "Roughly half of South Korea's more than 51 million residents live in the Seoul metropolitan area, the world's ninth-most populous urban agglomeration.",
+      "es-ES": "Alrededor de la mitad de los más de 51 millones de habitantes de Corea del Sur reside en el área metropolitana de Seúl, la novena más poblada del mundo."
+    }
+  },
+  {
+    "entity_id": "KOR",
+    "fact_key": "curated-taegeuk-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q884",
+      "https://en.wikipedia.org/wiki/South_Korea"
+    ],
+    "text": {
+      "pt-BR": "A bandeira branca da Coreia do Sul centraliza o círculo vermelho e azul do Taegeuk cercado por quatro trigramas pretos, um em cada canto.",
+      "en-US": "South Korea's white flag centers a red-and-blue Taegeuk circle framed by four black trigrams placed one in each corner.",
+      "es-ES": "La bandera blanca de Corea del Sur centra el círculo rojo y azul del Taegeuk rodeado por cuatro trigramas negros situados en cada esquina."
+    }
+  },
+  {
+    "entity_id": "KOR",
+    "fact_key": "curated-three-kingdoms",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q884",
+      "https://en.wikipedia.org/wiki/South_Korea"
+    ],
+    "text": {
+      "pt-BR": "Habitada desde o Paleolítico Inferior, a Península da Coreia viu antigos Estados se consolidarem a partir do século I a.C. nos reinos rivais de Goguryeo, Baekje e Silla.",
+      "en-US": "Inhabited since the Lower Paleolithic, the Korean Peninsula saw early polities consolidate from the first century BCE into the rival kingdoms of Goguryeo, Baekje, and Silla.",
+      "es-ES": "Habitada desde el Paleolítico Inferior, la península de Corea vio consolidarse desde el siglo I a. C. los antiguos reinos rivales de Goguryeo, Baekje y Silla."
+    }
+  },
+  {
+    "entity_id": "KWT",
+    "fact_key": "curated-expatriate-majority",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q817",
+      "https://en.wikipedia.org/wiki/Kuwait"
+    ],
+    "text": {
+      "pt-BR": "Estrangeiros vindos de mais de 100 países representam acima de 70% dos cerca de 4,8 milhões de habitantes do Kuwait, onde cidadãos locais são menos de 30%.",
+      "en-US": "Foreign nationals from over 100 countries make up more than 70% of Kuwait's roughly 4.8 million residents, while Kuwaiti citizens account for under 30%.",
+      "es-ES": "Los extranjeros procedentes de más de 100 países superan el 70% de los cerca de 4,8 millones de habitantes de Kuwait, mientras los ciudadanos locales representan menos del 30%."
+    }
+  },
+  {
+    "entity_id": "KWT",
+    "fact_key": "curated-persian-gulf-head",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q817",
+      "https://en.wikipedia.org/wiki/Kuwait"
+    ],
+    "text": {
+      "pt-BR": "Situado no extremo norte do Golfo Pérsico entre Iraque e Arábia Saudita, o Kuwait soma cerca de 500 km de litoral e terreno baixo que chega a apenas 140 m na Crista Mutla.",
+      "en-US": "Situated at the head of the Persian Gulf between Iraq and Saudi Arabia, Kuwait has about 500 km of coastline and low terrain peaking at just 140 meters on Mutla Ridge.",
+      "es-ES": "Situado en el extremo norte del golfo Pérsico entre Irak y Arabia Saudita, Kuwait cuenta con unos 500 km de costa y un relieve bajo que alcanza solo 140 m en la cresta Mutla."
+    }
+  },
+  {
+    "entity_id": "KWT",
+    "fact_key": "curated-trapezoid-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q817",
+      "https://en.wikipedia.org/wiki/Kuwait"
+    ],
+    "text": {
+      "pt-BR": "A bandeira do Kuwait une faixas horizontais verde, branca e vermelha a um trapézio preto junto ao mastro que ocupa um quarto da largura total.",
+      "en-US": "Kuwait's flag pairs horizontal green, white, and red stripes with a black trapezoid anchored along the hoist edge spanning a quarter of the flag's width.",
+      "es-ES": "La bandera de Kuwait combina franjas horizontales verde, blanca y roja con un trapecio negro junto al asta que abarca una cuarta parte de su anchura."
+    }
+  },
+  {
+    "entity_id": "LAO",
+    "fact_key": "curated-only-landlocked",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q819",
+      "https://en.wikipedia.org/wiki/Laos"
+    ],
+    "text": {
+      "pt-BR": "O Laos é o único país sem saída para o mar no Sudeste Asiático, cercado por Mianmar, China, Vietnã, Camboja e Tailândia.",
+      "en-US": "Laos is the only landlocked country in Southeast Asia, bordered on all sides by Myanmar, China, Vietnam, Cambodia, and Thailand.",
+      "es-ES": "Laos es el único país sin salida al mar del Sudeste Asiático, rodeado por Myanmar, China, Vietnam, Camboya y Tailandia."
+    }
+  },
+  {
+    "entity_id": "LAO",
+    "fact_key": "curated-phou-bia",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q819",
+      "https://en.wikipedia.org/wiki/Laos"
+    ],
+    "text": {
+      "pt-BR": "O ponto mais alto do Laos é o monte Phou Bia, com 2.819 metros de altitude, destacando-se no relevo montanhoso do interior do Sudeste Asiático.",
+      "en-US": "Rising to 2,819 meters, Mount Phou Bia is the highest peak in Laos, towering over the mountainous interior of Mainland Southeast Asia.",
+      "es-ES": "El punto más alto de Laos es el monte Phou Bia, con 2.819 metros de altitud, que sobresale en el relieve montañoso del Sudeste Asiático continental."
+    }
+  },
+  {
+    "entity_id": "LAO",
+    "fact_key": "curated-unesco-heritage",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q819",
+      "https://en.wikipedia.org/wiki/Laos"
+    ],
+    "text": {
+      "pt-BR": "O Laos abriga três Patrimônios Mundiais da UNESCO: a cidade histórica de Luang Prabang, o complexo de templos de Vat Phou e a Planície dos Jarros.",
+      "en-US": "Laos preserves three UNESCO World Heritage Sites: the historic town of Luang Prabang, the temple complex of Vat Phou, and the Plain of Jars.",
+      "es-ES": "Laos alberga tres sitios Patrimonio Mundial de la UNESCO: la ciudad histórica de Luang Prabang, el complejo de templos de Vat Phou y la Llanura de las Jarras."
+    }
+  },
+  {
+    "entity_id": "LBN",
+    "fact_key": "curated-cedar-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q822",
+      "https://en.wikipedia.org/wiki/Lebanon"
+    ],
+    "text": {
+      "pt-BR": "A bandeira do Líbano traz um cedro-do-líbano verde centralizado sobre uma larga faixa branca, emoldurada por duas faixas horizontais vermelhas.",
+      "en-US": "Lebanon's national flag displays a green Lebanese cedar centered on a broad white horizontal band flanked by two narrower red stripes.",
+      "es-ES": "La bandera del Líbano muestra un cedro libanés verde centrado en una ancha franja blanca, flanqueada por dos franjas horizontales rojas."
+    }
+  },
+  {
+    "entity_id": "LBN",
+    "fact_key": "curated-levant-heights",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q822",
+      "https://en.wikipedia.org/wiki/Lebanon"
+    ],
+    "text": {
+      "pt-BR": "Situado no Levante entre o Mediterrâneo e a Península Arábica, o Líbano tem apenas 10.452 km², mas chega a 3.088 metros no pico Qurnat as Sawda'.",
+      "en-US": "Set in the Levant between the Mediterranean and the Arabian Peninsula, compact Lebanon spans just 10,452 square kilometers yet rises to 3,088 meters at Qurnat as Sawda'.",
+      "es-ES": "Situado en el Levante entre el Mediterráneo y la península arábiga, el Líbano ocupa apenas 10.452 km², pero alcanza 3.088 metros en el pico Qurnat as Sawda'."
+    }
+  },
+  {
+    "entity_id": "LBN",
+    "fact_key": "curated-phoenicia",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q822",
+      "https://en.wikipedia.org/wiki/Lebanon"
+    ],
+    "text": {
+      "pt-BR": "Habitado desde 5000 a.C., o território do Líbano foi o coração da antiga Fenícia entre 3200 e 539 a.C., civilização marítima que marcou o Mediterrâneo.",
+      "en-US": "Inhabited since 5000 BCE, Lebanon formed the heart of ancient Phoenicia from 3200 to 539 BCE, a maritime civilization spanning the Mediterranean Basin.",
+      "es-ES": "Habitado desde el 5000 a.C., el territorio del Líbano fue el núcleo de la antigua Fenicia entre el 3200 y el 539 a.C., civilización marítima del Mediterráneo."
+    }
+  },
+  {
+    "entity_id": "LKA",
+    "fact_key": "curated-ceylon-strait",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q854",
+      "https://en.wikipedia.org/wiki/Sri_Lanka"
+    ],
+    "text": {
+      "pt-BR": "Antigamente conhecido como Ceilão, o Sri Lanka é uma ilha no Oceano Índico separada da Índia pelo Golfo de Mannar e pelo Estreito de Palk.",
+      "en-US": "Formerly known as Ceylon, the island nation of Sri Lanka lies in the Indian Ocean, separated from India by the Gulf of Mannar and the Palk Strait.",
+      "es-ES": "Antiguamente conocido como Ceilán, el país insular de Sri Lanka se encuentra en el océano Índico, separado de la India por el golfo de Mannar y el estrecho de Palk."
+    }
+  },
+  {
+    "entity_id": "LKA",
+    "fact_key": "curated-lion-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q854",
+      "https://en.wikipedia.org/wiki/Sri_Lanka"
+    ],
+    "text": {
+      "pt-BR": "A bandeira do Sri Lanka exibe um leão dourado com uma espada kastane em painel bordô com quatro folhas de bo nos cantos, ao lado de faixas azul-petróleo e laranja.",
+      "en-US": "Sri Lanka's flag depicts a golden lion holding a Kastane sword on a maroon panel framed by four Bo leaves, alongside vertical teal and orange bands.",
+      "es-ES": "La bandera de Sri Lanka muestra un león dorado con una espada kastane sobre un panel granate con cuatro hojas de bo en las esquinas, junto a franjas verde azulado y naranja."
+    }
+  },
+  {
+    "entity_id": "LKA",
+    "fact_key": "curated-two-capitals",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q854",
+      "https://en.wikipedia.org/wiki/Sri_Lanka"
+    ],
+    "text": {
+      "pt-BR": "O Sri Lanka divide as funções de capital entre duas cidades vizinhas: Colombo sedia o Executivo e o Judiciário, enquanto Sri Jayawardenepura Kotte é a capital legislativa.",
+      "en-US": "Sri Lanka divides its capital duties between neighboring cities: Colombo serves as the executive and judicial hub, while Sri Jayawardenepura Kotte is the legislative capital.",
+      "es-ES": "Sri Lanka reparte su capitalidad entre dos ciudades vecinas: Colombo concentra el Ejecutivo y el Judicial, mientras que Sri Jayawardenepura Kotte es la capital legislativa."
+    }
+  },
+  {
+    "entity_id": "MAC",
+    "fact_key": "curated-density",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Asia",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q14773",
+      "https://en.wikipedia.org/wiki/Macau"
+    ],
+    "text": {
+      "pt-BR": "Espalhado por cerca de 33 km² entre uma península, as ilhas de Taipa e Coloane e o aterro de Cotai, Macau é a região mais densamente povoada do mundo.",
+      "en-US": "Spread across roughly 33 square kilometers of peninsula, the islands of Taipa and Coloane, and reclaimed Cotai, Macau is the most densely populated region in the world.",
+      "es-ES": "Con unos 33 km² entre una península, las islas de Taipa y Coloane y el terreno ganado al mar de Cotai, Macao es la región más densamente poblada del mundo."
+    }
+  },
+  {
+    "entity_id": "MAC",
+    "fact_key": "curated-portuguese-history",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q14773",
+      "https://en.wikipedia.org/wiki/Macau"
+    ],
+    "text": {
+      "pt-BR": "Arrendado a Portugal pela dinastia Ming como entreposto comercial em 1557, Macau passou a ser uma Região Administrativa Especial da China em 1999.",
+      "en-US": "First leased to Portugal by the Ming dynasty as a trading post in 1557, Macau became a Special Administrative Region of China in 1999.",
+      "es-ES": "Arrendado a Portugal por la dinastía Ming como enclave comercial en 1557, Macao pasó a ser una Región Administrativa Especial de China en 1999."
+    }
+  },
+  {
+    "entity_id": "MAC",
+    "fact_key": "curated-portuguese-language",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language:Portuguese",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q14773",
+      "https://en.wikipedia.org/wiki/Macau"
+    ],
+    "text": {
+      "pt-BR": "Ao lado do chinês, Macau mantém o português como idioma oficial no Leste Asiático, herança direta de mais de quatro séculos de presença portuguesa.",
+      "en-US": "Alongside Chinese, Macau preserves Portuguese as an official language in East Asia, a direct legacy of more than four centuries of Portuguese presence.",
+      "es-ES": "Junto con el chino, Macao conserva el portugués como idioma oficial en Asia Oriental, legado directo de más de cuatro siglos de presencia portuguesa."
+    }
+  },
+  {
+    "entity_id": "MDV",
+    "fact_key": "curated-atolls-equator",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q826",
+      "https://en.wikipedia.org/wiki/Maldives"
+    ],
+    "text": {
+      "pt-BR": "Situadas a cerca de 750 km do continente asiático no Oceano Índico, as Maldivas formam uma cadeia de 26 atóis que se estende através da linha do Equador.",
+      "en-US": "Lying roughly 750 kilometers from the Asian mainland in the Indian Ocean, the Maldives forms a chain of 26 atolls stretching across the equator.",
+      "es-ES": "Situadas a unos 750 km del continente asiático en el océano Índico, las Maldivas forman una cadena de 26 atolones que se extiende a ambos lados del ecuador."
+    }
+  },
+  {
+    "entity_id": "MDV",
+    "fact_key": "curated-kings-island",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q826",
+      "https://en.wikipedia.org/wiki/Maldives"
+    ],
+    "text": {
+      "pt-BR": "Habitadas há mais de 2.500 anos, as Maldivas têm como centro Malé, tradicionalmente chamada de \"Ilha do Rei\", sede das antigas dinastias reais do arquipélago.",
+      "en-US": "Inhabited for over 2,500 years, the Maldives centers on Malé, traditionally called the \"King's Island\" where the archipelago's ancient royal dynasties ruled.",
+      "es-ES": "Habitadas desde hace más de 2.500 años, las Maldivas tienen como centro a Malé, llamada tradicionalmente la \"Isla del Rey\", sede de antiguas dinastías reales."
+    }
+  },
+  {
+    "entity_id": "MDV",
+    "fact_key": "curated-low-elevation",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q826",
+      "https://en.wikipedia.org/wiki/Maldives"
+    ],
+    "text": {
+      "pt-BR": "As Maldivas possuem um dos relevos mais baixos do planeta: seu ponto culminante registrado em Villingili atinge apenas 5,1 metros acima do nível do mar.",
+      "en-US": "The Maldives has one of the lowest terrains on Earth, with its highest recorded point on Villingili reaching just 5.1 meters above sea level.",
+      "es-ES": "Las Maldivas presentan uno de los relieves más bajos del planeta, pues su punto más alto registrado en Villingili apenas alcanza 5,1 metros sobre el nivel del mar."
+    }
+  },
+  {
+    "entity_id": "MMR",
+    "fact_key": "curated-bagan-pyu",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q836",
+      "https://en.wikipedia.org/wiki/Myanmar"
+    ],
+    "text": {
+      "pt-BR": "Mianmar conserva as antigas cidades Pyu e Bagan, berço do Reino de Pagan fundado na década de 1050, ambos reconhecidos como Patrimônio Mundial da UNESCO.",
+      "en-US": "Myanmar preserves the ancient Pyu cities and Bagan, heart of the Pagan Kingdom founded in the 1050s, both inscribed as UNESCO World Heritage Sites.",
+      "es-ES": "Myanmar conserva las antiguas ciudades pyu y Bagan, cuna del Reino de Pagan fundado en la década de 1050, ambos declarados Patrimonio Mundial por la UNESCO."
+    }
+  },
+  {
+    "entity_id": "MMR",
+    "fact_key": "curated-mainland-largest",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q836",
+      "https://en.wikipedia.org/wiki/Myanmar"
+    ],
+    "text": {
+      "pt-BR": "Conhecido como Birmânia até 1989, Mianmar é o maior país em área do Sudeste Asiático continental e alcança 5.881 metros no pico Hkakabo Razi.",
+      "en-US": "Officially called Burma in English until 1989, Myanmar is the largest country by area in Mainland Southeast Asia and rises to 5,881 meters at Hkakabo Razi.",
+      "es-ES": "Conocido oficialmente como Birmania hasta 1989, Myanmar es el país más extenso del Sudeste Asiático continental y alcanza los 5.881 metros en el Hkakabo Razi."
+    }
+  },
+  {
+    "entity_id": "MMR",
+    "fact_key": "curated-naypyidaw-yangon",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q836",
+      "https://en.wikipedia.org/wiki/Myanmar"
+    ],
+    "text": {
+      "pt-BR": "Embora Naypyidaw seja a capital administrativa de Mianmar, a maior metrópole do país continua sendo Yangon, antigamente chamada de Rangum.",
+      "en-US": "Although Naypyidaw serves as Myanmar's national capital, the country's largest city remains Yangon, formerly known as Rangoon.",
+      "es-ES": "Aunque Naipyidó es la capital nacional de Myanmar, la ciudad más poblada del país sigue siendo Rangún, conocida internacionalmente como Yangon."
+    }
+  },
+  {
+    "entity_id": "MNG",
+    "fact_key": "curated-landlocked-steppe",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q711",
+      "https://en.wikipedia.org/wiki/Mongolia"
+    ],
+    "text": {
+      "pt-BR": "Coberta por estepes, montanhas e pelo Deserto de Gobi, a Mongólia é o maior país sem saída para o mar que não faz fronteira com nenhum mar interior.",
+      "en-US": "Spanning grassy steppes, northern mountains, and the Gobi Desert, Mongolia is the largest landlocked country that does not border an inland sea.",
+      "es-ES": "Cubierta de estepas, montañas y el desierto de Gobi, Mongolia es el mayor país sin litoral que tampoco bordea ningún mar interior."
+    }
+  },
+  {
+    "entity_id": "MNG",
+    "fact_key": "curated-nomadic-empires",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q711",
+      "https://en.wikipedia.org/wiki/Mongolia"
+    ],
+    "text": {
+      "pt-BR": "Impérios nômades sucessivos, dos Xiongnu aos canatos turcos e uigures, moldaram a Mongólia, memória preservada em sítios da UNESCO como o Vale do Orkhon.",
+      "en-US": "Successive nomadic empires, from the Xiongnu to Turkic and Uyghur khaganates, shaped Mongolia, reflected in UNESCO sites such as the Orkhon Valley.",
+      "es-ES": "Sucesivos imperios nómadas, desde los xiongnu hasta los kanatos túrquicos y uigures, forjaron Mongolia, legado visible en sitios UNESCO como el valle del Orjón."
+    }
+  },
+  {
+    "entity_id": "MNG",
+    "fact_key": "curated-sparsely-populated",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "capital",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q711",
+      "https://en.wikipedia.org/wiki/Mongolia"
+    ],
+    "text": {
+      "pt-BR": "A Mongólia é o Estado soberano menos densamente povoado do mundo, mas cerca de metade de seus moradores concentra-se na capital, Ulan Bator.",
+      "en-US": "Mongolia is the world's most sparsely populated sovereign state, yet roughly half of its residents live in the capital, Ulaanbaatar.",
+      "es-ES": "Mongolia es el Estado soberano con menor densidad de población del mundo, aunque cerca de la mitad de sus habitantes vive en la capital, Ulán Bator."
+    }
+  },
+  {
+    "entity_id": "MYS",
+    "fact_key": "curated-dual-capitals",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q833",
+      "https://en.wikipedia.org/wiki/Malaysia"
+    ],
+    "text": {
+      "pt-BR": "Na Malásia, Kuala Lumpur é a capital nacional e sede do Legislativo, enquanto Putrajaya funciona como capital administrativa federal, reunindo o Executivo e o Judiciário.",
+      "en-US": "In Malaysia, Kuala Lumpur is the national capital and legislative seat, while Putrajaya serves as the federal administrative capital for the executive and judiciary.",
+      "es-ES": "En Malasia, Kuala Lumpur es la capital nacional y sede del Legislativo, mientras que Putrajaya actúa como capital administrativa federal del Ejecutivo y el Judicial."
+    }
+  },
+  {
+    "entity_id": "MYS",
+    "fact_key": "curated-kinabalu-parks",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q833",
+      "https://en.wikipedia.org/wiki/Malaysia"
+    ],
+    "text": {
+      "pt-BR": "O monte Kinabalu (4.095 m), ponto mais alto da Malásia, integra o Parque Kinabalu, reconhecido pela UNESCO ao lado dos parques nacionais de Gunung Mulu e Niah.",
+      "en-US": "Mount Kinabalu (4,095 m), Malaysia's highest peak, anchors UNESCO-listed Kinabalu Park alongside Gunung Mulu and Niah national parks.",
+      "es-ES": "El monte Kinabalu (4.095 m), techo de Malasia, forma parte del Parque de Kinabalu, sitio UNESCO junto a los parques nacionales de Gunung Mulu y Niah."
+    }
+  },
+  {
+    "entity_id": "MYS",
+    "fact_key": "curated-two-regions",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q833",
+      "https://en.wikipedia.org/wiki/Malaysia"
+    ],
+    "text": {
+      "pt-BR": "Separada pelo Mar da China Meridional, a Malásia divide-se em duas regiões: a Malásia Peninsular, no continente asiático, e a Malásia Oriental, na ilha de Bornéu.",
+      "en-US": "Separated by the South China Sea, Malaysia spans two regions: Peninsular Malaysia on Mainland Southeast Asia and East Malaysia on the island of Borneo.",
+      "es-ES": "Dividida por el mar de la China Meridional, Malasia se extiende por dos regiones: Malasia Peninsular, en el continente, y Malasia Oriental, en la isla de Borneo."
+    }
+  },
+  {
+    "entity_id": "NPL",
+    "fact_key": "curated-himalayan-giants",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q837",
+      "https://en.wikipedia.org/wiki/Nepal"
+    ],
+    "text": {
+      "pt-BR": "O Nepal abriga oito das dez montanhas mais altas do mundo, encabeçadas pelo Monte Everest, que atinge 8.848,86 metros acima do nível do mar.",
+      "en-US": "Nepal contains eight of the world's ten highest mountains, crowned by Mount Everest at 8,848.86 meters, the highest point above sea level on Earth.",
+      "es-ES": "Nepal alberga ocho de las diez montañas más altas del mundo, encabezadas por el monte Everest, que se eleva a 8.848,86 metros sobre el nivel del mar."
+    }
+  },
+  {
+    "entity_id": "NPL",
+    "fact_key": "curated-timezone-45",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "timezones"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q837",
+      "https://en.wikipedia.org/wiki/Nepal"
+    ],
+    "text": {
+      "pt-BR": "O Nepal adota em todo o país o incomum fuso horário UTC+05:45, adiantando seus relógios em 45 minutos em relação às faixas de horas inteiras.",
+      "en-US": "Nepal observes the unusual UTC+05:45 time zone nationwide, setting its official clocks 45 minutes ahead of standard whole-hour offsets.",
+      "es-ES": "Nepal aplica en todo su territorio el inusual huso horario UTC+05:45, lo que sitúa sus relojes 45 minutos por delante de las horas enteras."
+    }
+  },
+  {
+    "entity_id": "NPL",
+    "fact_key": "curated-triangle-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q837",
+      "https://en.wikipedia.org/wiki/Nepal"
+    ],
+    "text": {
+      "pt-BR": "A bandeira do Nepal é a única bandeira nacional não quadrilátera de um país soberano, formada por dois triângulos carmesim com bordas azuis, sol e lua crescente.",
+      "en-US": "Nepal flies the world's only non-quadrilateral flag of a sovereign country, shaped as two stacked crimson triangles bearing white sun and crescent emblems.",
+      "es-ES": "La bandera de Nepal es la única bandera nacional no cuadrilátera de un país soberano, compuesta por dos triángulos carmesí con bordes azules, un sol y una media luna."
+    }
+  },
+  {
+    "entity_id": "OMN",
+    "fact_key": "curated-aflaj-frankincense",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q842",
+      "https://en.wikipedia.org/wiki/Oman"
+    ],
+    "text": {
+      "pt-BR": "O patrimônio da UNESCO em Omã inclui o tradicional sistema de irrigação Aflaj, o Forte de Bahla e os sítios históricos da Terra do Incenso.",
+      "en-US": "Oman's UNESCO World Heritage Sites include the traditional Aflaj irrigation system, historic Bahla Fort, and the ancient trade sites of the Land of Frankincense.",
+      "es-ES": "El patrimonio UNESCO de Omán abarca el tradicional sistema de riego Aflaj, el fuerte de Bahla y los sitios históricos de la Tierra del Incienso."
+    }
+  },
+  {
+    "entity_id": "OMN",
+    "fact_key": "curated-arabian-corner",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q842",
+      "https://en.wikipedia.org/wiki/Oman"
+    ],
+    "text": {
+      "pt-BR": "Localizado no sudeste da Península Arábica, entre o Mar Arábico e o Golfo de Omã, o sultanato é o terceiro maior país da península e atinge 3.018 metros no Jebel Shams.",
+      "en-US": "Occupying the southeastern Arabian Peninsula along the Arabian Sea and Gulf of Oman, Oman is the peninsula's third-largest nation and rises to 3,018 meters at Jebel Shams.",
+      "es-ES": "Situado en el sureste de la península arábiga entre el mar Arábigo y el golfo de Omán, el sultanato es el tercer país más grande de la península y llega a 3.018 metros en Jebel Shams."
+    }
+  },
+  {
+    "entity_id": "OMN",
+    "fact_key": "curated-exclaves",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q842",
+      "https://en.wikipedia.org/wiki/Oman"
+    ],
+    "text": {
+      "pt-BR": "Os exclaves omanenses de Musandam e Madha são cercados por terra pelos Emirados Árabes Unidos, deixando Musandam de frente para o Estreito de Ormuz.",
+      "en-US": "Oman's exclaves of Musandam and Madha are surrounded on land by the United Arab Emirates, placing Musandam directly along the Strait of Hormuz.",
+      "es-ES": "Los exclaves omaníes de Musandam y Madha están rodeados por tierra por los Emiratos Árabes Unidos, situando a Musandam frente al estrecho de Ormuz."
+    }
+  },
+  {
+    "entity_id": "PAK",
+    "fact_key": "curated-k2-peak",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q843",
+      "https://en.wikipedia.org/wiki/Pakistan"
+    ],
+    "text": {
+      "pt-BR": "O ponto mais alto do Paquistão é o K2, com 8.611 metros de altitude, erguendo-se nas cadeias montanhosas do norte próximas à fronteira com a China.",
+      "en-US": "Pakistan's highest point is K2 at 8,611 meters, towering above the northern mountain ranges near the country's border with China.",
+      "es-ES": "El punto más alto de Pakistán es el K2, con 8.611 metros de altitud, que se alza en las cordilleras septentrionales cerca de la frontera con China."
+    }
+  },
+  {
+    "entity_id": "PAK",
+    "fact_key": "curated-mohenjo-daro",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q843",
+      "https://en.wikipedia.org/wiki/Pakistan"
+    ],
+    "text": {
+      "pt-BR": "O Paquistão guarda sítios históricos reconhecidos pela UNESCO como a antiga Mohenjo-daro, Taxila, as ruínas budistas de Takht-i-Bahi e os Jardins de Shalamar em Lahore.",
+      "en-US": "Pakistan preserves major UNESCO heritage sites including ancient Mohenjo-daro, Taxila, the Buddhist ruins of Takht-i-Bahi, and Lahore's Fort and Shalamar Gardens.",
+      "es-ES": "Pakistán conserva sitios UNESCO destacados como la antigua Mohenjo-daro, Taxila, las ruinas budistas de Takht-i-Bahi y el Fuerte y Jardines de Shalamar en Lahore."
+    }
+  },
+  {
+    "entity_id": "PAK",
+    "fact_key": "curated-wakhan-corridor",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q843",
+      "https://en.wikipedia.org/wiki/Pakistan"
+    ],
+    "text": {
+      "pt-BR": "Apesar da proximidade com a Ásia Central, o Paquistão não faz fronteira terrestre com o Tajiquistão, pois o estreito Corredor de Wakhan, no Afeganistão, os separa.",
+      "en-US": "Despite lying close to Central Asia, Pakistan shares no land border with Tajikistan because Afghanistan's narrow Wakhan Corridor separates them.",
+      "es-ES": "Pese a su cercanía con Asia Central, Pakistán no limita por tierra con Tayikistán porque el estrecho corredor de Wakhan, en Afganistán, los separa."
+    }
+  },
+  {
+    "entity_id": "PHL",
+    "fact_key": "curated-archipelago",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q928",
+      "https://en.wikipedia.org/wiki/Philippines"
+    ],
+    "text": {
+      "pt-BR": "As Filipinas formam um arquipélago no Pacífico Ocidental com cerca de 7.641 ilhas, divididas de norte a sul em três grandes regiões: Luzon, Visayas e Mindanao.",
+      "en-US": "The Philippines is a western Pacific archipelago of about 7,641 islands grouped from north to south into three major divisions: Luzon, Visayas, and Mindanao.",
+      "es-ES": "Filipinas es un archipiélago del Pacífico occidental compuesto por unas 7.641 islas, agrupadas de norte a sur en tres grandes regiones: Luzón, Bisayas y Mindanao."
+    }
+  },
+  {
+    "entity_id": "PHL",
+    "fact_key": "curated-cordillera-terraces",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q928",
+      "https://en.wikipedia.org/wiki/Philippines"
+    ],
+    "text": {
+      "pt-BR": "Entre os Patrimônios Mundiais da UNESCO nas Filipinas estão os Terraços de Arroz das Cordilheiras Filipinas, a cidade histórica de Vigan e suas igrejas barrocas.",
+      "en-US": "UNESCO World Heritage Sites in the Philippines include the Rice Terraces of the Philippine Cordilleras, the historic city of Vigan, and its Baroque churches.",
+      "es-ES": "Entre los sitios Patrimonio Mundial de la UNESCO en Filipinas figuran las Terrazas de Arroz de las Cordilleras Filipinas, la ciudad histórica de Vigan y sus iglesias barrocas."
+    }
+  },
+  {
+    "entity_id": "PHL",
+    "fact_key": "curated-natural-wonders",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q928",
+      "https://en.wikipedia.org/wiki/Philippines"
+    ],
+    "text": {
+      "pt-BR": "Com seu ponto mais alto no monte Apo (2.954 m), as Filipinas também protegem sítios naturais da UNESCO como o Recife de Tubbataha e o Rio Subterrâneo de Puerto Princesa.",
+      "en-US": "Rising to 2,954 meters at Mount Apo, the Philippines also protects UNESCO natural sites including Tubbataha Reef and the Puerto Princesa Subterranean River.",
+      "es-ES": "Con su cumbre máxima en el monte Apo (2.954 m), Filipinas protege además sitios naturales de la UNESCO como el arrecife de Tubbataha y el río subterráneo de Puerto Princesa."
+    }
+  },
+  {
+    "entity_id": "PRK",
+    "fact_key": "curated-korean-dynasties",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q423",
+      "https://en.wikipedia.org/wiki/North_Korea"
+    ],
+    "text": {
+      "pt-BR": "Habitada desde o Paleolítico Inferior, a Península da Coreia passou pelos reinos de Silla e Balhae antes das longas dinastias Goryeo (918–1392) e Joseon (1392–1897).",
+      "en-US": "Inhabited since the Lower Paleolithic, the Korean Peninsula was shaped by the kingdoms of Silla and Balhae before the Goryeo (918–1392) and Joseon (1392–1897) dynasties.",
+      "es-ES": "Habitada desde el Paleolítico inferior, la península de Corea pasó por los reinos de Silla y Balhae antes de las dinastías Goryeo (918-1392) y Joseon (1392-1897)."
+    }
+  },
+  {
+    "entity_id": "PRK",
+    "fact_key": "curated-paektu-rivers",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q423",
+      "https://en.wikipedia.org/wiki/North_Korea"
+    ],
+    "text": {
+      "pt-BR": "Ocupando a metade norte da Península da Coreia, a Coreia do Norte chega a 2.744 metros no monte Paektu e faz fronteira com China e Rússia pelos rios Yalu e Tumen.",
+      "en-US": "Occupying the northern half of the Korean Peninsula, North Korea reaches 2,744 meters at Mount Paektu and meets China and Russia along the Yalu and Tumen rivers.",
+      "es-ES": "Situada en la mitad norte de la península de Corea, Corea del Norte alcanza 2.744 metros en el monte Paektu y limita con China y Rusia en los ríos Yalu y Tumen."
+    }
+  },
+  {
+    "entity_id": "PRK",
+    "fact_key": "curated-unesco-sites",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q423",
+      "https://en.wikipedia.org/wiki/North_Korea"
+    ],
+    "text": {
+      "pt-BR": "Os sítios reconhecidos pela UNESCO na Coreia do Norte reúnem os antigos túmulos de Goguryeo, os monumentos históricos de Kaesong e o monte Kumgang.",
+      "en-US": "North Korea's UNESCO World Heritage Sites encompass the ancient Goguryeo tombs, the historic monuments of Kaesong, and Mount Kumgang.",
+      "es-ES": "Los sitios declarados Patrimonio Mundial por la UNESCO en Corea del Norte reúnen las antiguas tumbas de Goguryeo, los monumentos históricos de Kaesong y el monte Kumgang."
+    }
+  },
+  {
+    "entity_id": "PSE",
+    "fact_key": "curated-archaeology",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q219060",
+      "https://en.wikipedia.org/wiki/Palestine"
+    ],
+    "text": {
+      "pt-BR": "Em uma histórica encruzilhada continental, a Palestina preserva sítios arqueológicos antigos reconhecidos pela UNESCO, como Tell es-Sultan e Tell Umm el-'Amr.",
+      "en-US": "Set at a historic continental crossroads, Palestine preserves ancient archaeological sites recognized by UNESCO, including Tell es-Sultan and Tell Umm el-'Amr.",
+      "es-ES": "En una histórica encrucijada continental, Palestina conserva antiguos yacimientos arqueológicos reconocidos por la UNESCO, como Tell es-Sultan y Tell Umm el-'Amr."
+    }
+  },
+  {
+    "entity_id": "PSE",
+    "fact_key": "curated-cultural-heritage",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q219060",
+      "https://en.wikipedia.org/wiki/Palestine"
+    ],
+    "text": {
+      "pt-BR": "O patrimônio cultural da Palestina na lista da UNESCO reúne a Igreja da Natividade, a Cidade Velha de Hebron e a paisagem de oliveiras e vinhedos de Battir.",
+      "en-US": "Palestine's UNESCO cultural heritage includes the Church of the Nativity, the Old City of Hebron, and Battir's Land of Olives and Vines cultural landscape.",
+      "es-ES": "El patrimonio cultural de Palestina inscrito por la UNESCO incluye la Iglesia de la Natividad, la Ciudad Vieja de Hebrón y el paisaje de olivos y viñedos de Battir."
+    }
+  },
+  {
+    "entity_id": "PSE",
+    "fact_key": "curated-levant-geography",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q219060",
+      "https://en.wikipedia.org/wiki/Palestine"
+    ],
+    "text": {
+      "pt-BR": "Localizada no sul do Levante, entre o Mar Mediterrâneo e o rio Jordão, a Palestina abrange a Cisjordânia e a Faixa de Gaza, culminando a 1.026 metros no monte Nabi Yunis.",
+      "en-US": "Located in the Southern Levant between the Mediterranean Sea and the Jordan River, Palestine spans the West Bank and Gaza Strip, reaching 1,026 meters at Mount Nabi Yunis.",
+      "es-ES": "Situada en el sur del Levante, entre el mar Mediterráneo y el río Jordán, Palestina comprende Cisjordania y la Franja de Gaza, y culmina a 1.026 metros en el monte Nabi Yunis."
+    }
+  },
+  {
+    "entity_id": "QAT",
+    "fact_key": "curated-desert-peninsula",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q846",
+      "https://en.wikipedia.org/wiki/Qatar"
+    ],
+    "text": {
+      "pt-BR": "Ocupando uma península desértica e plana no Golfo Pérsico, o Catar tem sua única fronteira terrestre com a Arábia Saudita e atinge apenas 103 metros no Qurayn Abu al Bawl.",
+      "en-US": "Occupying a flat desert peninsula in the Persian Gulf, Qatar shares its sole land border with Saudi Arabia and tops out at just 103 meters at Qurayn Abu al Bawl.",
+      "es-ES": "Catar ocupa una península desértica y llana en el golfo Pérsico, comparte su única frontera terrestre con Arabia Saudí y alcanza solo 103 metros en Qurayn Abu al Bawl."
+    }
+  },
+  {
+    "entity_id": "QAT",
+    "fact_key": "curated-doha-concentration",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q846",
+      "https://en.wikipedia.org/wiki/Qatar"
+    ],
+    "text": {
+      "pt-BR": "Mais de 80% da população do Catar vive na capital, Doha, enquanto o litoral preserva o sítio histórico de Zubarah, Patrimônio Mundial da UNESCO.",
+      "en-US": "Over 80% of Qatar's inhabitants live in its capital, Doha, while the coast preserves the historic site of Zubarah, a UNESCO World Heritage Site.",
+      "es-ES": "Más del 80% de los habitantes de Catar reside en la capital, Doha, mientras la costa conserva el enclave histórico de Zubarah, declarado Patrimonio Mundial por la UNESCO."
+    }
+  },
+  {
+    "entity_id": "QAT",
+    "fact_key": "curated-serrated-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q846",
+      "https://en.wikipedia.org/wiki/Qatar"
+    ],
+    "text": {
+      "pt-BR": "A bandeira do Catar combina uma faixa branca à esquerda e um campo bordô separados por uma linha serrilhada formada por nove triângulos brancos.",
+      "en-US": "Qatar's national flag pairs a white hoist band with a maroon field, separated by a serrated border made of nine white triangles.",
+      "es-ES": "La bandera de Catar combina una franja blanca al asta con un campo granate, separados por una línea dentada formada por nueve triángulos blancos."
+    }
+  },
+  {
+    "entity_id": "SAU",
+    "fact_key": "curated-arabian-expanse",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q851",
+      "https://en.wikipedia.org/wiki/Saudi_Arabia"
+    ],
+    "text": {
+      "pt-BR": "Maior país da Ásia Ocidental e décimo segundo maior do mundo, a Arábia Saudita cobre a maior parte da Península Arábica entre o Mar Vermelho e o Golfo Pérsico.",
+      "en-US": "The largest country in West Asia and twelfth-largest in the world, Saudi Arabia covers most of the Arabian Peninsula between the Red Sea and the Persian Gulf.",
+      "es-ES": "Arabia Saudí es el país más extenso de Asia Occidental y el duodécimo del mundo, abarcando la mayor parte de la península arábiga entre el mar Rojo y el golfo Pérsico."
+    }
+  },
+  {
+    "entity_id": "SAU",
+    "fact_key": "curated-mecca-heritage",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q851",
+      "https://en.wikipedia.org/wiki/Saudi_Arabia"
+    ],
+    "text": {
+      "pt-BR": "A Arábia Saudita abriga Meca e Medina, as duas cidades mais sagradas do Islã, além de oito sítios da UNESCO como Hegra, o Oásis de Al-Ahsa e o bairro histórico de Jeddah.",
+      "en-US": "Saudi Arabia is home to Mecca and Medina, Islam's two holiest cities, along with eight UNESCO World Heritage Sites such as Hegra, Al-Ahsa Oasis, and historic Jeddah.",
+      "es-ES": "Arabia Saudí alberga La Meca y Medina, las dos ciudades más sagradas del islam, además de ocho sitios UNESCO como Hegra, el oasis de Al-Ahsa y el casco antiguo de Yeda."
+    }
+  },
+  {
+    "entity_id": "SAU",
+    "fact_key": "curated-shahada-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q851",
+      "https://en.wikipedia.org/wiki/Saudi_Arabia"
+    ],
+    "text": {
+      "pt-BR": "A bandeira verde da Arábia Saudita estampa em branco a Shahada, em caligrafia árabe, posicionada acima de um sabre horizontal voltado para o mastro.",
+      "en-US": "Saudi Arabia's green flag displays the Shahada in white Arabic calligraphy directly above a horizontal white saber pointing toward the hoist.",
+      "es-ES": "La bandera verde de Arabia Saudí luce la Shahada en caligrafía árabe blanca sobre un sable blanco horizontal con la punta orientada hacia el asta."
+    }
+  },
+  {
+    "entity_id": "SGP",
+    "fact_key": "curated-botanic-gardens",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q334",
+      "https://en.wikipedia.org/wiki/Singapore"
+    ],
+    "text": {
+      "pt-BR": "Mesmo em um território compacto de 710 km², Singapura abriga o Jardim Botânico de Singapura, Patrimônio Mundial da UNESCO, e chega a 163,6 metros em Bukit Timah.",
+      "en-US": "Within its compact 710-square-kilometer footprint, Singapore preserves the UNESCO-listed Singapore Botanic Gardens and reaches 163.6 meters at Bukit Timah.",
+      "es-ES": "En su compacto territorio de 710 km², Singapur alberga el Jardín Botánico de Singapur, Patrimonio Mundial de la UNESCO, y alcanza 163,6 metros en Bukit Timah."
+    }
+  },
+  {
+    "entity_id": "SGP",
+    "fact_key": "curated-equator-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q334",
+      "https://en.wikipedia.org/wiki/Singapore"
+    ],
+    "text": {
+      "pt-BR": "Localizada a apenas 137 km ao norte da linha do Equador, na ponta da Península Malaia, a cidade-Estado de Singapura reúne uma ilha principal e mais de 60 ilhotas.",
+      "en-US": "Lying just 137 kilometers north of the equator off the Malay Peninsula, the island city-state of Singapore comprises a main island and more than 60 surrounding islets.",
+      "es-ES": "Situada a solo 137 km al norte del ecuador frente a la península malaya, la ciudad-Estado insular de Singapur abarca una isla principal y más de 60 islotes."
+    }
+  },
+  {
+    "entity_id": "SGP",
+    "fact_key": "curated-temasek-history",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q334",
+      "https://en.wikipedia.org/wiki/Singapore"
+    ],
+    "text": {
+      "pt-BR": "Conhecida na antiguidade como o entreposto marítimo de Temasek, Singapura foi fundada como porto comercial britânico por Stamford Raffles em 1819 e tornou-se independente em 1965.",
+      "en-US": "Known in early maritime history as the trading emporium of Temasek, Singapore became a British entrepôt under Stamford Raffles in 1819 and gained independence in 1965.",
+      "es-ES": "Conocida en sus orígenes marítimos como el emporio comercial de Temasek, Singapur se convirtió en enclave británico con Stamford Raffles en 1819 y se independizó en 1965."
+    }
+  },
+  {
+    "entity_id": "SYR",
+    "fact_key": "curated-ancient-cities",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q858",
+      "https://en.wikipedia.org/wiki/Syria"
+    ],
+    "text": {
+      "pt-BR": "A Síria conserva diversos núcleos urbanos milenares do Levante na lista da UNESCO, entre eles as cidades antigas de Damasco, Alepo e Bosra.",
+      "en-US": "Syria preserves several millennial urban centers of the Levant on the UNESCO World Heritage list, including the ancient cities of Damascus, Aleppo, and Bosra.",
+      "es-ES": "Siria conserva varios centros urbanos milenarios del Levante en la lista de la UNESCO, entre ellos las ciudades antiguas de Damasco, Alepo y Bosra."
+    }
+  },
+  {
+    "entity_id": "SYR",
+    "fact_key": "curated-levant-hermon",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q858",
+      "https://en.wikipedia.org/wiki/Syria"
+    ],
+    "text": {
+      "pt-BR": "Estendendo-se do Mediterrâneo Oriental para o interior do Levante, a Síria faz fronteira com cinco países e atinge 2.814 metros no monte Hermon.",
+      "en-US": "Stretching inland from the Eastern Mediterranean across the Levant, Syria borders five countries and reaches its highest point at Mount Hermon (2,814 m).",
+      "es-ES": "Extendida desde el Mediterráneo oriental hacia el interior del Levante, Siria limita con cinco países y alcanza su punto más alto en el monte Hermón (2.814 m)."
+    }
+  },
+  {
+    "entity_id": "SYR",
+    "fact_key": "curated-palmyra-fortresses",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q858",
+      "https://en.wikipedia.org/wiki/Syria"
+    ],
+    "text": {
+      "pt-BR": "O patrimônio arquitetônico da Síria reconhecido pela UNESCO vai das ruínas de Palmira às fortalezas medievais de Crac des Chevaliers e Qal'at Salah El-Din.",
+      "en-US": "Syria's UNESCO-listed architectural landmarks range from the ancient oasis ruins of Palmyra to the medieval fortresses of Crac des Chevaliers and Qal'at Salah El-Din.",
+      "es-ES": "El patrimonio arquitectónico sirio reconocido por la UNESCO abarca desde las ruinas de Palmira hasta las fortalezas medievales del Crac de los Caballeros y Qal'at Salah El-Din."
+    }
+  },
+  {
+    "entity_id": "THA",
+    "fact_key": "curated-historic-kingdoms",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q869",
+      "https://en.wikipedia.org/wiki/Thailand"
+    ],
+    "text": {
+      "pt-BR": "O legado arquitetônico da Tailândia inclui parques históricos tombados pela UNESCO como Sukhothai, Ayutthaya e a antiga cidade de Si Thep.",
+      "en-US": "Thailand's historic architectural heritage features UNESCO-listed parks and temple complexes at Sukhothai, Ayutthaya, and the ancient town of Si Thep.",
+      "es-ES": "El legado arquitectónico de Tailandia reúne parques históricos declarados Patrimonio Mundial por la UNESCO como Sukhothai, Ayutthaya y la antigua ciudad de Si Thep."
+    }
+  },
+  {
+    "entity_id": "THA",
+    "fact_key": "curated-seas-inthanon",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q869",
+      "https://en.wikipedia.org/wiki/Thailand"
+    ],
+    "text": {
+      "pt-BR": "Banhada pelo Golfo da Tailândia e pelo Mar de Andamão no Sudeste Asiático continental, a Tailândia tem seu ponto mais alto no pico Doi Inthanon, com 2.565 metros.",
+      "en-US": "Bordered by both the Gulf of Thailand and the Andaman Sea in Mainland Southeast Asia, Thailand reaches its highest elevation at Doi Inthanon (2,565 m).",
+      "es-ES": "Bañada por el golfo de Tailandia y el mar de Andamán en el Sudeste Asiático continental, Tailandia alcanza su punto más alto en el monte Doi Inthanon (2.565 m)."
+    }
+  },
+  {
+    "entity_id": "THA",
+    "fact_key": "curated-siam-antiquity",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q869",
+      "https://en.wikipedia.org/wiki/Thailand"
+    ],
+    "text": {
+      "pt-BR": "Antigamente chamada de Sião, a Tailândia tem vestígios arqueológicos de presença humana há pelo menos 40 mil anos, incluindo o sítio da UNESCO de Ban Chiang.",
+      "en-US": "Formerly known as Siam, Thailand has archaeological evidence of human habitation going back at least 40,000 years, including the UNESCO-listed site of Ban Chiang.",
+      "es-ES": "Conocida antiguamente como Siam, Tailandia cuenta con indicios arqueológicos de presencia humana desde hace al menos 40.000 años, incluido el sitio UNESCO de Ban Chiang."
+    }
+  },
+  {
+    "entity_id": "TJK",
+    "fact_key": "curated-crown-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q863",
+      "https://en.wikipedia.org/wiki/Tajikistan"
+    ],
+    "text": {
+      "pt-BR": "A bandeira do Tajiquistão traz faixas horizontais vermelha, branca e verde, com uma coroa dourada sob um arco de sete estrelas no centro da faixa branca.",
+      "en-US": "Tajikistan's red, white, and green horizontal flag displays a golden crown topped by an arc of seven five-pointed stars centered on the white stripe.",
+      "es-ES": "La bandera de Tayikistán presenta franjas horizontales roja, blanca y verde, con una corona dorada bajo un arco de siete estrellas en el centro de la franja blanca."
+    }
+  },
+  {
+    "entity_id": "TJK",
+    "fact_key": "curated-pamir-somoni",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q863",
+      "https://en.wikipedia.org/wiki/Tajikistan"
+    ],
+    "text": {
+      "pt-BR": "Sem saída para o mar na Ásia Central, o montanhoso Tajiquistão alcança 7.495 metros no pico Ismoil Somoni e abriga o Parque Nacional do Pamir, tombado pela UNESCO.",
+      "en-US": "Landlocked in Central Asia, mountainous Tajikistan rises to 7,495 meters at Ismoil Somoni Peak and safeguards the UNESCO-listed Pamir National Park.",
+      "es-ES": "Sin salida al mar en Asia Central, el montañoso Tayikistán se eleva hasta los 7.495 metros en el pico Ismail Samani y protege el Parque Nacional del Pamir, sitio UNESCO."
+    }
+  },
+  {
+    "entity_id": "TJK",
+    "fact_key": "curated-silk-road-sarazm",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q863",
+      "https://en.wikipedia.org/wiki/Tajikistan"
+    ],
+    "text": {
+      "pt-BR": "Palco das antigas civilizações do Oxo, sogdiana e bactriana, o Tajiquistão preserva sítios da UNESCO como Sarazm e o corredor Zarafshan-Karakum da Rota da Seda.",
+      "en-US": "Once part of the ancient Oxus, Sogdian, and Bactrian civilizations, Tajikistan preserves UNESCO sites including Sarazm and the Zarafshan-Karakum Silk Road corridor.",
+      "es-ES": "Escenario de las antiguas civilizaciones del Oxus, sogdiana y bactriana, Tayikistán conserva sitios UNESCO como Sarazm y el corredor Zarafshan-Karakum de la Ruta de la Seda."
+    }
+  },
+  {
+    "entity_id": "TKM",
+    "fact_key": "curated-carpet-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q874",
+      "https://en.wikipedia.org/wiki/Turkmenistan"
+    ],
+    "text": {
+      "pt-BR": "A bandeira verde do Turcomenistão traz uma faixa vertical vermelha ornamentada com cinco medalhões tradicionais de tapete acima de dois ramos de oliveira cruzados.",
+      "en-US": "Turkmenistan's green flag features a vertical red stripe displaying five traditional carpet guls stacked above two crossed olive branches.",
+      "es-ES": "La bandera verde de Turkmenistán incorpora una franja vertical roja decorada con cinco motivos tradicionales de alfombra sobre dos ramas de olivo cruzadas."
+    }
+  },
+  {
+    "entity_id": "TKM",
+    "fact_key": "curated-caspian-sparsity",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q874",
+      "https://en.wikipedia.org/wiki/Turkmenistan"
+    ],
+    "text": {
+      "pt-BR": "Banhado pelo Mar Cáspio a oeste, o Turcomenistão tem a menor população entre as repúblicas da Ásia Central e está entre os países menos densamente povoados da Ásia.",
+      "en-US": "Bordering the Caspian Sea to the west, Turkmenistan has the lowest population among the Central Asian republics and ranks among Asia's most sparsely populated nations.",
+      "es-ES": "Bañado al oeste por el mar Caspio, Turkmenistán tiene la población más reducida entre las repúblicas de Asia Central y figura entre los países menos densamente poblados de Asia."
+    }
+  },
+  {
+    "entity_id": "TKM",
+    "fact_key": "curated-merv-silk-road",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q874",
+      "https://en.wikipedia.org/wiki/Turkmenistan"
+    ],
+    "text": {
+      "pt-BR": "O Turcomenistão abriga Merv, uma das mais antigas cidades-oásis da Ásia Central e grande parada da Rota da Seda, reconhecida pela UNESCO junto a Nisa e Köneürgenç.",
+      "en-US": "Turkmenistan is home to Merv, one of Central Asia's oldest oasis cities and a major UNESCO-listed stop on the Silk Road alongside ancient Nisa and Köneürgenç.",
+      "es-ES": "Turkmenistán alberga Merv, una de las ciudades oasis más antiguas de Asia Central y gran parada de la Ruta de la Seda, declarada Patrimonio Mundial junto con Nisa y Köneürgenç."
+    }
+  },
+  {
+    "entity_id": "TWN",
+    "fact_key": "curated-formosa-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q865",
+      "https://en.wikipedia.org/wiki/Taiwan"
+    ],
+    "text": {
+      "pt-BR": "Historicamente conhecida como Formosa, Taiwan situa-se entre os mares da China Oriental e Meridional e reúne ao todo 168 ilhas no Pacífico Noroeste.",
+      "en-US": "Historically known as Formosa, Taiwan lies between the East and South China Seas in the northwestern Pacific and comprises 168 islands in total.",
+      "es-ES": "Conocida históricamente como Formosa, Taiwán se sitúa entre los mares de la China Oriental y Meridional y abarca un total de 168 islas en el Pacífico noroccidental."
+    }
+  },
+  {
+    "entity_id": "TWN",
+    "fact_key": "curated-western-plains",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "capital",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q865",
+      "https://en.wikipedia.org/wiki/Taiwan"
+    ],
+    "text": {
+      "pt-BR": "Com mais de 23 milhões de habitantes concentrados nas planícies ocidentais e na área de Taipé, Nova Taipé e Keelung, Taiwan está entre os lugares mais densamente povoados do mundo.",
+      "en-US": "With over 23 million residents concentrated on its western plains and around Taipei, New Taipei City, and Keelung, Taiwan is among the most densely populated places on Earth.",
+      "es-ES": "Con más de 23 millones de habitantes concentrados en sus llanuras occidentales y en torno a Taipéi, Nueva Taipéi y Keelung, Taiwán está entre los lugares más densamente poblados del mundo."
+    }
+  },
+  {
+    "entity_id": "TWN",
+    "fact_key": "curated-yushan-mountains",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q865",
+      "https://en.wikipedia.org/wiki/Taiwan"
+    ],
+    "text": {
+      "pt-BR": "Cadeias montanhosas dominam os dois terços orientais de Taiwan, culminando no pico principal de Yushan, com 3.952 metros de altitude.",
+      "en-US": "Rugged mountain ranges dominate the eastern two-thirds of Taiwan, culminating at Yushan Main Peak at 3,952 meters above sea level.",
+      "es-ES": "Las cordilleras dominan los dos tercios orientales de Taiwán y alcanzan su punto más alto en el pico principal de Yushan, con 3.952 metros de altitud."
+    }
+  },
+  {
+    "entity_id": "UZB",
+    "fact_key": "curated-doubly-landlocked",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q265",
+      "https://en.wikipedia.org/wiki/Uzbekistan"
+    ],
+    "text": {
+      "pt-BR": "O Uzbequistão é um dos únicos dois países duplamente sem saída para o mar do mundo, ao lado de Liechtenstein, exigindo cruzar ao menos duas fronteiras para chegar ao oceano.",
+      "en-US": "Uzbekistan is one of only two doubly landlocked countries on Earth, alongside Liechtenstein, requiring travelers to cross at least two borders to reach an open ocean.",
+      "es-ES": "Uzbekistán es uno de los únicos dos países doblemente sin salida al mar del mundo, junto con Liechtenstein, por lo que hay que cruzar al menos dos fronteras para llegar al océano."
+    }
+  },
+  {
+    "entity_id": "UZB",
+    "fact_key": "curated-silk-road-cities",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q265",
+      "https://en.wikipedia.org/wiki/Uzbekistan"
+    ],
+    "text": {
+      "pt-BR": "O Uzbequistão preserva cidades históricas lendárias da Rota da Seda tombadas pela UNESCO, como Samarcanda, o centro histórico de Bucara, Shahrisabz e Itchan Kala.",
+      "en-US": "Uzbekistan preserves fabled Silk Road cities inscribed by UNESCO, including Samarkand, the historic center of Bukhara, Shahrisabz, and Itchan Kala.",
+      "es-ES": "Uzbekistán conserva míticas ciudades históricas de la Ruta de la Seda declaradas Patrimonio Mundial, como Samarcanda, el centro histórico de Bujará, Shahrisabz e Itchan Kala."
+    }
+  },
+  {
+    "entity_id": "UZB",
+    "fact_key": "curated-uzbek-scripts",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q265",
+      "https://en.wikipedia.org/wiki/Uzbekistan"
+    ],
+    "text": {
+      "pt-BR": "País mais populoso da Ásia Central, com mais de 39 milhões de habitantes, o Uzbequistão tem como idioma oficial o uzbeque, escrito tanto no alfabeto latino quanto no cirílico.",
+      "en-US": "As Central Asia's most populous nation with over 39 million people, Uzbekistan uses Uzbek as its official language, written in both Latin and Cyrillic scripts.",
+      "es-ES": "País más poblado de Asia Central, con más de 39 millones de habitantes, Uzbekistán tiene como idioma oficial el uzbeko, escrito tanto en alfabeto latino como en cirílico."
+    }
+  },
+  {
+    "entity_id": "VNM",
+    "fact_key": "curated-halong-fansipan",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q881",
+      "https://en.wikipedia.org/wiki/Vietnam"
+    ],
+    "text": {
+      "pt-BR": "Entre os tesouros naturais do Vietnã estão a Baía de Hạ Long e o Parque Nacional Phong Nha-Kẻ Bàng, ambos da UNESCO, além do pico Fansipan, com mais de 3.140 metros.",
+      "en-US": "Vietnam's natural highlights include UNESCO-listed Hạ Long Bay and Phong Nha–Kẻ Bàng National Park, alongside Fansipan, the country's highest peak at over 3,140 meters.",
+      "es-ES": "Entre las maravillas naturales de Vietnam destacan la bahía de Hạ Long y el Parque Nacional Phong Nha-Kẻ Bàng, ambos de la UNESCO, junto al pico Fansipan, de más de 3.140 metros."
+    }
+  },
+  {
+    "entity_id": "VNM",
+    "fact_key": "curated-hanoi-hcmc",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q881",
+      "https://en.wikipedia.org/wiki/Vietnam"
+    ],
+    "text": {
+      "pt-BR": "Com mais de 102 milhões de habitantes, o Vietnã tem Hanói como capital nacional, enquanto a Cidade de Ho Chi Minh é sua maior metrópole.",
+      "en-US": "Home to more than 102 million residents, Vietnam has Hanoi as its national capital while Ho Chi Minh City is its largest metropolis.",
+      "es-ES": "Con más de 102 millones de habitantes, Vietnam tiene a Hanói como capital nacional, mientras que Ciudad Ho Chi Minh es su mayor metrópoli."
+    }
+  },
+  {
+    "entity_id": "VNM",
+    "fact_key": "curated-red-river-history",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q881",
+      "https://en.wikipedia.org/wiki/Vietnam"
+    ],
+    "text": {
+      "pt-BR": "Os primeiros Estados do Vietnã surgiram no delta do Rio Vermelho no primeiro milênio a.C., e após séculos de domínio imperial chinês desde 111 a.C., uma dinastia local emergiu em 939.",
+      "en-US": "Early Vietnamese states formed on the Red River Delta in the first millennium BCE, and after centuries of Chinese rule starting in 111 BCE, a local dynasty emerged in 939 CE.",
+      "es-ES": "Los primeros Estados de Vietnam surgieron en el delta del río Rojo en el primer milenio a.C., y tras siglos de dominio chino desde el 111 a.C., una dinastía propia surgió en el 939."
+    }
+  },
+  {
+    "entity_id": "YEM",
+    "fact_key": "curated-nabi-shuayb",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q805",
+      "https://en.wikipedia.org/wiki/Yemen"
+    ],
+    "text": {
+      "pt-BR": "Segundo maior país da Península Arábica em área e população, o Iêmen soma cerca de 2.000 km de litoral e chega a 3.666 metros no monte Jabal an Nabi Shu'ayb.",
+      "en-US": "The second-largest country on the Arabian Peninsula by area and population, Yemen has about 2,000 kilometers of coastline and rises to 3,666 meters at Jabal an Nabi Shu'ayb.",
+      "es-ES": "Segundo país más grande de la península arábiga en superficie y población, Yemen suma unos 2.000 km de costa y alcanza 3.666 metros en el monte Jabal an Nabi Shu'ayb."
+    }
+  },
+  {
+    "entity_id": "YEM",
+    "fact_key": "curated-saba-shibam",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q805",
+      "https://en.wikipedia.org/wiki/Yemen"
+    ],
+    "text": {
+      "pt-BR": "O patrimônio da UNESCO no Iêmen atravessa milênios, reunindo marcos do antigo Reino de Sabá e as cidades históricas de Shibam, Zabid e a Cidade Velha de Sanaa.",
+      "en-US": "Yemen's UNESCO World Heritage Sites span millennia of Arabian heritage, uniting landmarks of the ancient Kingdom of Saba with historic Shibam, Zabid, and Old Sana'a.",
+      "es-ES": "El patrimonio UNESCO de Yemen recorre milenios de historia árabe, desde vestigios del antiguo Reino de Saba hasta las ciudades históricas de Shibam, Zabid y la antigua Saná."
+    }
+  },
+  {
+    "entity_id": "YEM",
+    "fact_key": "curated-socotra-seas",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q805",
+      "https://en.wikipedia.org/wiki/Yemen"
+    ],
+    "text": {
+      "pt-BR": "No sul da Península Arábica, entre o Mar Vermelho, o Golfo de Áden e o Mar Arábico, o Iêmen abriga o arquipélago de Socotra, Patrimônio Natural da UNESCO.",
+      "en-US": "In southern Arabia along the Red Sea, Gulf of Aden, and Arabian Sea, Yemen includes the Socotra Archipelago, a UNESCO World Heritage Site.",
+      "es-ES": "En el sur de Arabia, entre el mar Rojo, el golfo de Adén y el mar Arábigo, Yemen comprende el archipiélago de Socotra, declarado Patrimonio Mundial por la UNESCO."
+    }
+  }
+]

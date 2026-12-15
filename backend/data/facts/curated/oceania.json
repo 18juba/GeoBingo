@@ -1,0 +1,1298 @@
+[
+  {
+    "entity_id": "ASM",
+    "fact_key": "curated-southernmost-us",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "non-independent", "south-hemisphere"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16641",
+      "https://en.wikipedia.org/wiki/American_Samoa"
+    ],
+    "text": {
+      "pt-BR": "A Samoa Americana é o território mais meridional dos Estados Unidos e um dos dois únicos territórios americanos ao sul do Equador, ao lado da desabitada Ilha Jarvis.",
+      "en-US": "American Samoa is the southernmost territory of the United States and one of only two U.S. territories south of the Equator, alongside uninhabited Jarvis Island.",
+      "es-ES": "Samoa Americana es el territorio más austral de Estados Unidos y uno de los dos únicos territorios estadounidenses al sur del ecuador, junto con la deshabitada isla Jarvis."
+    }
+  },
+  {
+    "entity_id": "ASM",
+    "fact_key": "curated-date-line",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "timezones"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16641",
+      "https://en.wikipedia.org/wiki/American_Samoa"
+    ],
+    "text": {
+      "pt-BR": "Embora fique a apenas 64 km da Samoa independente, a Samoa Americana está a leste da Linha Internacional de Data, no fuso UTC-11, um dia inteiro atrás da vizinha.",
+      "en-US": "Although it lies just 64 km from independent Samoa, American Samoa sits east of the International Date Line in UTC-11, a full day behind its neighbor.",
+      "es-ES": "Aunque está a solo 64 km de la Samoa independiente, Samoa Americana queda al este de la línea internacional de cambio de fecha, en UTC-11, un día entero detrás de su vecina."
+    }
+  },
+  {
+    "entity_id": "ASM",
+    "fact_key": "curated-rainforest-waters",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16641",
+      "https://en.wikipedia.org/wiki/American_Samoa"
+    ],
+    "text": {
+      "pt-BR": "Florestas tropicais cobrem 90% dos 199 km² de terra da Samoa Americana, mas suas águas territoriais somam 304.000 km², quase o tamanho da Nova Zelândia.",
+      "en-US": "Tropical rainforests cover 90% of American Samoa's 199 km² of land, yet its territorial waters span 304,000 km², roughly the size of New Zealand.",
+      "es-ES": "La selva tropical cubre el 90% de los 199 km² terrestres de Samoa Americana, pero sus aguas territoriales abarcan 304.000 km², casi la superficie de Nueva Zelanda."
+    }
+  },
+  {
+    "entity_id": "AUS",
+    "fact_key": "curated-flattest-driest",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q408",
+      "https://en.wikipedia.org/wiki/Australia"
+    ],
+    "text": {
+      "pt-BR": "Sexto maior país do mundo, a Austrália ocupa o continente habitado mais plano e mais seco da Terra, combinando desertos centrais e florestas tropicais costeiras.",
+      "en-US": "The sixth-largest country in the world, Australia spans Earth's flattest and driest inhabited continent, pairing vast central deserts with coastal rainforests.",
+      "es-ES": "Sexto país más grande del mundo, Australia ocupa el continente habitado más llano y seco de la Tierra, combinando vastos desiertos interiores con selvas costeras."
+    }
+  },
+  {
+    "entity_id": "AUS",
+    "fact_key": "curated-aboriginal-heritage",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "language"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q408",
+      "https://en.wikipedia.org/wiki/Australia"
+    ],
+    "text": {
+      "pt-BR": "Os povos aborígenes chegaram à Austrália há entre 50.000 e 65.000 anos, formando uma das culturas vivas mais antigas do planeta, com mais de 250 línguas históricas.",
+      "en-US": "Aboriginal Australians arrived 50,000 to 65,000 years ago, building one of the world's oldest living cultures with more than 250 distinct traditional languages.",
+      "es-ES": "Los pueblos aborígenes llegaron a Australia hace entre 50.000 y 65.000 años, forjando una de las culturas vivas más antiguas del planeta con más de 250 lenguas."
+    }
+  },
+  {
+    "entity_id": "AUS",
+    "fact_key": "curated-great-barrier-reef",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q408",
+      "https://en.wikipedia.org/wiki/Australia"
+    ],
+    "text": {
+      "pt-BR": "Na costa de Queensland, a Grande Barreira de Corais reúne mais de 2.900 recifes ao longo de 2.300 km e é a maior estrutura viva do planeta, protegida pela UNESCO.",
+      "en-US": "Off Queensland's coast, Australia's UNESCO-listed Great Barrier Reef spans over 2,300 km and 2,900 reefs, forming Earth's largest structure built by living organisms.",
+      "es-ES": "Frente a la costa de Queensland, la Gran Barrera de Coral se extiende más de 2.300 km con más de 2.900 arrecifes y es la mayor estructura viva del planeta."
+    }
+  },
+  {
+    "entity_id": "COK",
+    "fact_key": "curated-ocean-eez",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q26988",
+      "https://en.wikipedia.org/wiki/Cook_Islands"
+    ],
+    "text": {
+      "pt-BR": "As 15 ilhas das Ilhas Cook somam apenas 237 km² de terra firme, mas sua zona econômica exclusiva abrange quase 2 milhões de km² do Pacífico Sul.",
+      "en-US": "The 15 islands of the Cook Islands total just 237 km² of land, yet their Exclusive Economic Zone stretches across nearly 2 million km² of the South Pacific.",
+      "es-ES": "Las 15 islas de las Islas Cook suman apenas 237 km² de tierra firme, pero su zona económica exclusiva abarca casi 2 millones de km² del Pacífico Sur."
+    }
+  },
+  {
+    "entity_id": "COK",
+    "fact_key": "curated-free-association",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q26988",
+      "https://en.wikipedia.org/wiki/Cook_Islands"
+    ],
+    "text": {
+      "pt-BR": "Em livre associação com a Nova Zelândia desde 1965, as Ilhas Cook têm governo próprio e conduzem sua política externa, defesa e alfândega de forma independente.",
+      "en-US": "In free association with New Zealand since 1965, the self-governing Cook Islands conduct their own independent foreign policy, defense, and customs rules.",
+      "es-ES": "En libre asociación con Nueva Zelanda desde 1965, las Islas Cook gozan de autogobierno y dirigen de forma independiente su política exterior, defensa y aduanas."
+    }
+  },
+  {
+    "entity_id": "COK",
+    "fact_key": "curated-ring-of-stars",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q26988",
+      "https://en.wikipedia.org/wiki/Cook_Islands"
+    ],
+    "text": {
+      "pt-BR": "A bandeira das Ilhas Cook traz um círculo de 15 estrelas brancas sobre fundo azul, representando cada uma das ilhas do arquipélago liderado por Rarotonga.",
+      "en-US": "The Cook Islands flag displays a ring of 15 white stars on a blue field, representing each of the islands in the Polynesian archipelago centered on Rarotonga.",
+      "es-ES": "La bandera de las Islas Cook luce un anillo de 15 estrellas blancas sobre fondo azul que simboliza cada una de las islas del archipiélago encabezado por Rarotonga."
+    }
+  },
+  {
+    "entity_id": "FJI",
+    "fact_key": "curated-archipelago-distribution",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q712",
+      "https://en.wikipedia.org/wiki/Fiji"
+    ],
+    "text": {
+      "pt-BR": "Fiji reúne mais de 330 ilhas e 500 ilhotas na Melanésia, mas cerca de 87% da população vive concentrada nas duas ilhas principais, Viti Levu e Vanua Levu.",
+      "en-US": "Fiji comprises more than 330 islands and 500 islets in Melanesia, yet about 87% of its people live on just two main islands, Viti Levu and Vanua Levu.",
+      "es-ES": "Fiyi abarca más de 330 islas y 500 islotes en Melanesia, pero alrededor del 87% de su población se concentra en las dos islas mayores, Viti Levu y Vanua Levu."
+    }
+  },
+  {
+    "entity_id": "FJI",
+    "fact_key": "curated-levuka-unesco",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["capital", "continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q712",
+      "https://en.wikipedia.org/wiki/Fiji"
+    ],
+    "text": {
+      "pt-BR": "Localizada na ilha de Ovalau, a histórica cidade portuária de Levuka foi a primeira capital de Fiji até 1877 e hoje é Patrimônio Mundial da UNESCO.",
+      "en-US": "Located on Ovalau Island, the historic port town of Levuka served as Fiji's capital until 1877 and is now the country's UNESCO World Heritage Site.",
+      "es-ES": "Situada en la isla de Ovalau, la histórica ciudad portuaria de Levuka fue la capital de Fiyi hasta 1877 y hoy está declarada Patrimonio Mundial por la UNESCO."
+    }
+  },
+  {
+    "entity_id": "FJI",
+    "fact_key": "curated-fiji-hindi",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "language:English", "language:Fiji Hindi", "language:Fijian"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q712",
+      "https://en.wikipedia.org/wiki/Fiji"
+    ],
+    "text": {
+      "pt-BR": "Refletindo sua formação multicultural no Pacífico Sul, Fiji é o único país da Oceania que tem o hindi fijiano como idioma oficial, ao lado do fijiano e do inglês.",
+      "en-US": "Reflecting its multicultural South Pacific heritage, Fiji is the only country in Oceania where Fiji Hindi holds official status alongside Fijian and English.",
+      "es-ES": "Como reflejo de su sociedad multicultural en el Pacífico Sur, Fiyi es el único país de Oceanía con el hindi fiyiano como idioma oficial, junto al fiyiano y el inglés."
+    }
+  },
+  {
+    "entity_id": "FSM",
+    "fact_key": "curated-nan-madol",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q702",
+      "https://en.wikipedia.org/wiki/Federated_States_of_Micronesia"
+    ],
+    "text": {
+      "pt-BR": "Em Pohnpei, na Micronésia, as ruínas de Nan Madol — Patrimônio Mundial da UNESCO — formam uma antiga capital construída sobre 92 ilhotas artificiais ligadas por canais.",
+      "en-US": "Off Pohnpei in Micronesia, the UNESCO-listed ruins of Nan Madol form an ancient capital built atop 92 artificial stone islets linked by lagoon canals.",
+      "es-ES": "Frente a Pohnpei, en Micronesia, las ruinas de Nan Madol —Patrimonio Mundial de la UNESCO— conforman una antigua capital sobre 92 islotes artificiales unidos por canales."
+    }
+  },
+  {
+    "entity_id": "FSM",
+    "fact_key": "curated-ocean-span",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q702",
+      "https://en.wikipedia.org/wiki/Federated_States_of_Micronesia"
+    ],
+    "text": {
+      "pt-BR": "As cerca de 607 ilhas dos Estados Federados da Micronésia se estendem por quase 2.700 km no Pacífico e garantem ao país a 14ª maior zona econômica exclusiva do mundo.",
+      "en-US": "Spanning nearly 2,700 km across some 607 Pacific islands, the Federated States of Micronesia holds nearly 3 million km² of ocean, the world's 14th-largest EEZ.",
+      "es-ES": "Sus cerca de 607 islas se extienden casi 2.700 km en el Pacífico y otorgan a los Estados Federados de Micronesia la 14.ª mayor zona económica exclusiva del mundo."
+    }
+  },
+  {
+    "entity_id": "FSM",
+    "fact_key": "curated-four-states-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q702",
+      "https://en.wikipedia.org/wiki/Federated_States_of_Micronesia"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da Micronésia exibe quatro estrelas brancas em losango sobre azul-claro, simbolizando seus quatro estados federados: Yap, Chuuk, Pohnpei e Kosrae.",
+      "en-US": "Micronesia's light blue flag features four white stars arranged in a diamond, representing its four federated states: Yap, Chuuk, Pohnpei, and Kosrae.",
+      "es-ES": "La bandera de Micronesia muestra cuatro estrellas blancas en rombo sobre fondo azul claro que simbolizan sus cuatro estados federados: Yap, Chuuk, Pohnpei y Kosrae."
+    }
+  },
+  {
+    "entity_id": "GUM",
+    "fact_key": "curated-mount-lamlam",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16635",
+      "https://en.wikipedia.org/wiki/Guam"
+    ],
+    "text": {
+      "pt-BR": "O Monte Lamlam, em Guam, tem 406 metros de altitude, mas o desnível até o fundo da vizinha Fossa das Marianas é citado como o maior da Terra em distância tão curta.",
+      "en-US": "Guam's Mount Lamlam rises 406 meters above sea level, yet the drop to the nearby Mariana Trench is cited as Earth's greatest elevation change over such a short distance.",
+      "es-ES": "El monte Lamlam, en Guam, mide 406 metros, pero el desnivel hasta el fondo de la cercana fosa de las Marianas se cita como el mayor de la Tierra en tan corta distancia."
+    }
+  },
+  {
+    "entity_id": "GUM",
+    "fact_key": "curated-westernmost-us",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16635",
+      "https://en.wikipedia.org/wiki/Guam"
+    ],
+    "text": {
+      "pt-BR": "Guam é a maior ilha da Micronésia, a mais meridional do arquipélago das Marianas e o ponto mais ocidental sob soberania dos Estados Unidos.",
+      "en-US": "Guam is the largest island in Micronesia, the southernmost of the Mariana Islands, and the westernmost territory under United States sovereignty.",
+      "es-ES": "Guam es la isla más grande de Micronesia, la más austral del archipiélago de las Marianas y el territorio más occidental bajo soberanía de Estados Unidos."
+    }
+  },
+  {
+    "entity_id": "GUM",
+    "fact_key": "curated-guahan-dededo",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": ["capital", "continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16635",
+      "https://en.wikipedia.org/wiki/Guam"
+    ],
+    "text": {
+      "pt-BR": "Chamada Guåhan na língua chamorro, Guam tem sociedade multiétnica e sua localidade mais populosa é a vila de Dededo, não a capital Hagåtña.",
+      "en-US": "Known as Guåhan in the Chamorro language, multiethnic Guam has its largest population center in the village of Dededo rather than in its capital, Hagåtña.",
+      "es-ES": "Llamada Guåhan en lengua chamorra, la multiétnica Guam tiene su núcleo más poblado en la localidad de Dededo y no en su capital, Hagåtña."
+    }
+  },
+  {
+    "entity_id": "KIR",
+    "fact_key": "curated-earliest-timezone",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "timezones"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q710",
+      "https://en.wikipedia.org/wiki/Kiribati"
+    ],
+    "text": {
+      "pt-BR": "Com fusos que chegam a UTC+14 nas Ilhas da Linha, Kiribati adota o horário mais adiantado do planeta e é o primeiro país a entrar em cada novo dia.",
+      "en-US": "Spanning three time zones up to UTC+14 in the Line Islands, Kiribati observes Earth's earliest time zone and is the first nation to enter each new day.",
+      "es-ES": "Con tres husos horarios que alcanzan UTC+14 en las islas de la Línea, Kiribati tiene la hora más adelantada del planeta y es el primer país en iniciar cada día."
+    }
+  },
+  {
+    "entity_id": "KIR",
+    "fact_key": "curated-two-subregions",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q710",
+      "https://en.wikipedia.org/wiki/Kiribati"
+    ],
+    "text": {
+      "pt-BR": "Os 33 atóis e ilhas de Kiribati somam 811 km², mas se espalham por 3,5 milhões de km² do Pacífico, cruzando tanto a Micronésia quanto a Polinésia.",
+      "en-US": "Kiribati's 33 coral islands and atolls total just 811 km² of land yet scatter across 3.5 million km² of Pacific ocean, straddling both Micronesia and Polynesia.",
+      "es-ES": "Los 33 atolones e islas de Kiribati suman apenas 811 km² de tierra, pero se dispersan por 3,5 millones de km² del Pacífico entre Micronesia y Polinesia."
+    }
+  },
+  {
+    "entity_id": "KIR",
+    "fact_key": "curated-phoenix-unesco",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q710",
+      "https://en.wikipedia.org/wiki/Kiribati"
+    ],
+    "text": {
+      "pt-BR": "Em suas ilhas oceânicas remotas, Kiribati preserva a Área Protegida das Ilhas Fênix, Patrimônio Mundial da UNESCO, enquanto cerca de 90% da população vive nas Ilhas Gilbert.",
+      "en-US": "In its remote central Pacific reaches, Kiribati preserves the UNESCO-listed Phoenix Islands Protected Area, while roughly 90% of its people live in the Gilbert Islands.",
+      "es-ES": "En sus islas más remotas, Kiribati conserva el Área Protegida de las Islas Fénix, Patrimonio Mundial de la UNESCO, mientras cerca del 90% de la población vive en las islas Gilbert."
+    }
+  },
+  {
+    "entity_id": "MHL",
+    "fact_key": "curated-lagoon-nation",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q709",
+      "https://en.wikipedia.org/wiki/Marshall_Islands"
+    ],
+    "text": {
+      "pt-BR": "Com 29 atóis de coral nas cadeias Ratak e Ralik, as Ilhas Marshall têm 98,47% do território em águas de lagoa, a maior proporção de água de qualquer país soberano.",
+      "en-US": "Made of 29 coral atolls across the Ratak and Ralik chains, the Marshall Islands are 98.47% lagoon waters, the highest water-to-land ratio of any sovereign state.",
+      "es-ES": "Con 29 atolones en las cadenas Ratak y Ralik, las Islas Marshall son en un 98,47% lagunas marinas, la mayor proporción de agua de cualquier Estado soberano."
+    }
+  },
+  {
+    "entity_id": "MHL",
+    "fact_key": "curated-bikini-atoll",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q709",
+      "https://en.wikipedia.org/wiki/Marshall_Islands"
+    ],
+    "text": {
+      "pt-BR": "No norte da cadeia Ralik, o Atol de Bikini — hoje Patrimônio Mundial da UNESCO — teve seus moradores realocados após a Segunda Guerra para testes nucleares dos EUA.",
+      "en-US": "At the northern end of the Ralik Chain, UNESCO-listed Bikini Atoll saw its residents relocated after World War II when the United States used it as a nuclear test site.",
+      "es-ES": "En el norte de la cadena Ralik, el atolón Bikini —Patrimonio Mundial de la UNESCO— vio reubicados a sus habitantes tras la Segunda Guerra Mundial por pruebas nucleares de EE. UU."
+    }
+  },
+  {
+    "entity_id": "MHL",
+    "fact_key": "curated-low-atoll-nation",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q709",
+      "https://en.wikipedia.org/wiki/Marshall_Islands"
+    ],
+    "text": {
+      "pt-BR": "Um dos apenas quatro países formados integralmente por atóis — com Kiribati, Maldivas e Tuvalu —, as Ilhas Marshall têm seu ponto mais alto no Atol Likiep, a só 10 metros.",
+      "en-US": "One of only four nations built entirely on atolls alongside Kiribati, the Maldives, and Tuvalu, the Marshall Islands tops out at just 10 meters on Likiep Atoll.",
+      "es-ES": "Uno de los cuatro únicos países formados solo por atolones —junto con Kiribati, Maldivas y Tuvalu—, las Islas Marshall alcanzan apenas 10 metros de altura en el atolón Likiep."
+    }
+  },
+  {
+    "entity_id": "MNP",
+    "fact_key": "curated-fourteen-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16644",
+      "https://en.wikipedia.org/wiki/Northern_Mariana_Islands"
+    ],
+    "text": {
+      "pt-BR": "As Marianas Setentrionais reúnem as 14 ilhas ao norte do arquipélago das Marianas, enquanto Guam, a ilha mais ao sul, constitui um território americano separado.",
+      "en-US": "The Northern Mariana Islands encompass the 14 northern islands of the Mariana Archipelago, while southernmost Guam forms a separate U.S. territory.",
+      "es-ES": "Las Islas Marianas del Norte abarcan las 14 islas septentrionales del archipiélago de las Marianas, mientras que Guam, la más austral, es un territorio estadounidense aparte."
+    }
+  },
+  {
+    "entity_id": "MNP",
+    "fact_key": "curated-four-empires",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16644",
+      "https://en.wikipedia.org/wiki/Northern_Mariana_Islands"
+    ],
+    "text": {
+      "pt-BR": "Povoadas pelos chamorros há cerca de 3.500 anos, as Marianas Setentrionais passaram por domínios espanhol, alemão e japonês antes de se tornarem comunidade ligada aos EUA.",
+      "en-US": "First settled by ancestors of the Chamorro people about 3,500 years ago, the Northern Marianas passed under Spanish, German, and Japanese rule before becoming a U.S. commonwealth.",
+      "es-ES": "Pobladas por ancestros del pueblo chamorro hace unos 3.500 años, las Marianas del Norte estuvieron bajo dominio español, alemán y japonés antes de vincularse a Estados Unidos."
+    }
+  },
+  {
+    "entity_id": "MNP",
+    "fact_key": "curated-carolinian-language",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "language:Carolinian", "language:Chamorro", "language:English"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16644",
+      "https://en.wikipedia.org/wiki/Northern_Mariana_Islands"
+    ],
+    "text": {
+      "pt-BR": "As Marianas Setentrionais são o único território da Oceania a reconhecer oficialmente o caroliniano, falado ao lado do chamorro e do inglês.",
+      "en-US": "The Northern Mariana Islands are the only territory in Oceania that grants official status to Carolinian, spoken alongside Chamorro and English.",
+      "es-ES": "Las Islas Marianas del Norte son el único territorio de Oceanía donde el carolinio es idioma oficial, junto con el chamorro y el inglés."
+    }
+  },
+  {
+    "entity_id": "NCL",
+    "fact_key": "curated-sui-generis",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q33788",
+      "https://en.wikipedia.org/wiki/New_Caledonia"
+    ],
+    "text": {
+      "pt-BR": "Situada a 16.100 km da França metropolitana, a Nova Caledônia é uma coletividade sui generis com estatuto jurídico próprio inscrito em capítulo exclusivo da Constituição francesa.",
+      "en-US": "Lying 16,100 km from Metropolitan France, New Caledonia holds a unique sui generis status written into a dedicated chapter of the French Constitution.",
+      "es-ES": "Situada a 16.100 km de la Francia metropolitana, Nueva Caledonia es una colectividad sui generis con un estatuto exclusivo consagrado en la Constitución francesa."
+    }
+  },
+  {
+    "entity_id": "NCL",
+    "fact_key": "curated-nickel-reserves",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q33788",
+      "https://en.wikipedia.org/wiki/New_Caledonia"
+    ],
+    "text": {
+      "pt-BR": "A Nova Caledônia abriga cerca de 10% das reservas mundiais conhecidas de níquel, estimadas em mais de 7 milhões de toneladas, base histórica de sua economia.",
+      "en-US": "New Caledonia holds roughly 10% of the world's known nickel supply, around 7.1 million metric tons, making nickel mining a cornerstone of its economy.",
+      "es-ES": "Nueva Caledonia alberga alrededor del 10% de las reservas mundiales conocidas de níquel, unos 7,1 millones de toneladas, pilar histórico de su economía."
+    }
+  },
+  {
+    "entity_id": "NCL",
+    "fact_key": "curated-caillou-kanaky",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q33788",
+      "https://en.wikipedia.org/wiki/New_Caledonia"
+    ],
+    "text": {
+      "pt-BR": "Na Nova Caledônia, a ilha principal Grande Terre é apelidada de 'le Caillou' (a pedra), enquanto o nome Kanaky remete ao povo indígena kanak, 41% dos habitantes.",
+      "en-US": "Locals nickname New Caledonia's main island Grande Terre 'le Caillou' (the pebble), while the name Kanaky honors the indigenous Kanak people, who make up 41% of residents.",
+      "es-ES": "En Nueva Caledonia, la isla principal Grande Terre recibe el apodo de 'le Caillou' (la piedra), mientras que Kanaky reivindica al pueblo indígena kanak, el 41% de la población."
+    }
+  },
+  {
+    "entity_id": "NFK",
+    "fact_key": "curated-penal-settlement",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q31057",
+      "https://en.wikipedia.org/wiki/Norfolk_Island"
+    ],
+    "text": {
+      "pt-BR": "Habitada no passado por polinésios orientais que partiram antes da chegada europeia, a Ilha Norfolk funcionou como colônia penal britânica entre 1788 e 1855.",
+      "en-US": "Once settled by East Polynesians who departed before European arrival, Norfolk Island served as a British convict penal settlement between 1788 and 1855.",
+      "es-ES": "Poblada antaño por polinesios orientales que marcharon antes de la llegada europea, la isla de Norfolk funcionó como colonia penal británica entre 1788 y 1855."
+    }
+  },
+  {
+    "entity_id": "NFK",
+    "fact_key": "curated-three-island-territory",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:Oceania", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q31057",
+      "https://en.wikipedia.org/wiki/Norfolk_Island"
+    ],
+    "text": {
+      "pt-BR": "Situada no Pacífico a 1.412 km a leste da Austrália, entre a Nova Zelândia e a Nova Caledônia, a Ilha Norfolk forma seu território junto com as vizinhas Phillip e Nepean.",
+      "en-US": "Located 1,412 km east of mainland Australia between New Zealand and New Caledonia, Norfolk Island forms an external territory alongside neighboring Phillip and Nepean islands.",
+      "es-ES": "Ubicada a 1.412 km al este de Australia, entre Nueva Zelanda y Nueva Caledonia, la isla de Norfolk forma un territorio australiano junto con las vecinas islas Phillip y Nepean."
+    }
+  },
+  {
+    "entity_id": "NFK",
+    "fact_key": "curated-norfuk-language",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "language:English", "language:Norfuk"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q31057",
+      "https://en.wikipedia.org/wiki/Norfolk_Island"
+    ],
+    "text": {
+      "pt-BR": "Chamada localmente de Norf'k Ailen, a Ilha Norfolk é o único território da Oceania que tem o norfuk como língua oficial ao lado do inglês.",
+      "en-US": "Called Norf'k Ailen locally, Norfolk Island is the only territory in Oceania where the Norfuk language shares official status alongside English.",
+      "es-ES": "Llamada localmente Norf'k Ailen, la isla de Norfolk es el único territorio de Oceanía donde el idioma norfuk tiene estatus oficial junto al inglés."
+    }
+  },
+  {
+    "entity_id": "NIU",
+    "fact_key": "curated-rock-of-polynesia",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q34020",
+      "https://en.wikipedia.org/wiki/Niue"
+    ],
+    "text": {
+      "pt-BR": "Por ser uma das maiores ilhas de coral do planeta, Niue recebeu o apelido de 'A Rocha', derivado de seu nome tradicional 'Rocha da Polinésia'.",
+      "en-US": "As one of the world's largest coral islands, Niue earned the nickname 'The Rock' from its traditional 'Rock of Polynesia' name.",
+      "es-ES": "Al ser una de las mayores islas de coral del mundo, Niue recibe el apodo de 'La Roca', inspirado en su nombre tradicional de 'Roca de la Polinesia'."
+    }
+  },
+  {
+    "entity_id": "NIU",
+    "fact_key": "curated-polynesian-triangle",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q34020",
+      "https://en.wikipedia.org/wiki/Niue"
+    ],
+    "text": {
+      "pt-BR": "Niue ocupa o interior de um triângulo marítimo formado por Tonga, Samoa e Ilhas Cook, a cerca de 2.400 km a nordeste da Nova Zelândia.",
+      "en-US": "Niue sits inside a South Pacific triangle formed by Tonga, Samoa, and the Cook Islands, roughly 2,400 km northeast of New Zealand.",
+      "es-ES": "Niue se ubica dentro de un triángulo marítimo entre Tonga, Samoa y las Islas Cook, a unos 2.400 km al noreste de Nueva Zelanda."
+    }
+  },
+  {
+    "entity_id": "NIU",
+    "fact_key": "curated-free-association-niuean",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "language:Niuean", "non-independent", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q34020",
+      "https://en.wikipedia.org/wiki/Niue"
+    ],
+    "text": {
+      "pt-BR": "Com menos de 2.000 habitantes, Niue governa-se sem partidos políticos em livre associação com a Nova Zelândia e é o único lugar onde o niueano é idioma oficial.",
+      "en-US": "With fewer than 2,000 residents, Niue operates a non-partisan parliament in free association with New Zealand and is the only place where Niuean is an official language.",
+      "es-ES": "Con menos de 2.000 habitantes, Niue cuenta con un parlamento sin partidos en libre asociación con Nueva Zelanda y es el único lugar con el niuano como idioma oficial."
+    }
+  },
+  {
+    "entity_id": "NRU",
+    "fact_key": "curated-third-smallest",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "capital", "continent:Oceania", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q697",
+      "https://en.wikipedia.org/wiki/Nauru"
+    ],
+    "text": {
+      "pt-BR": "Com apenas 21 km², Nauru é o terceiro menor país do mundo em área e população e não tem capital formal definida em lei, usando o distrito de Yaren como sede de fato.",
+      "en-US": "Covering just 21 km², Nauru is the world's third-smallest sovereign country by area and has no official capital, using the district of Yaren as its de facto seat.",
+      "es-ES": "Con apenas 21 km², Nauru es el tercer país soberano más pequeño del mundo en superficie y carece de capital oficial, por lo que Yaren actúa como sede de facto."
+    }
+  },
+  {
+    "entity_id": "NRU",
+    "fact_key": "curated-equator-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q697",
+      "https://en.wikipedia.org/wiki/Nauru"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Nauru retrata sua posição geográfica: uma faixa dourada representa a Linha do Equador, e uma estrela branca de 12 pontas marca a ilha logo ao sul dela.",
+      "en-US": "Nauru's flag maps its exact location: a gold stripe represents the Equator across the blue Pacific, while a 12-pointed white star sits just below it.",
+      "es-ES": "La bandera de Nauru dibuja su ubicación: una franja dorada representa el ecuador sobre el azul del Pacífico y una estrella blanca de 12 puntas marca la isla justo al sur."
+    }
+  },
+  {
+    "entity_id": "NRU",
+    "fact_key": "curated-phosphate-economy",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q697",
+      "https://en.wikipedia.org/wiki/Nauru"
+    ],
+    "text": {
+      "pt-BR": "A economia de Nauru apoiou-se historicamente na mineração de fosfato; após o esgotamento das reservas primárias no fim da década de 2010, o país buscou diversificar receitas.",
+      "en-US": "Nauru's economy was historically built on phosphate mining; after primary reserves ran dry in the late 2010s, the island turned to fishing rights and other revenues.",
+      "es-ES": "La economía de Nauru dependió históricamente de la minería de fosfato; tras agotarse las reservas primarias a fines de la década de 2010, el país buscó diversificar ingresos."
+    }
+  },
+  {
+    "entity_id": "NZL",
+    "fact_key": "curated-last-settled",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q664",
+      "https://en.wikipedia.org/wiki/New_Zealand"
+    ],
+    "text": {
+      "pt-BR": "Chamada Aotearoa em maori, a Nova Zelândia reúne duas ilhas principais e mais de 700 menores, tendo sido a última grande massa de terra habitável povoada por seres humanos.",
+      "en-US": "Known as Aotearoa in Māori, New Zealand spans two main landmasses and over 700 smaller islands, and was the last large habitable land on Earth settled by humans.",
+      "es-ES": "Llamada Aotearoa en maorí, Nueva Zelanda abarca dos islas principales y más de 700 menores, y fue la última gran tierra habitable del planeta poblada por humanos."
+    }
+  },
+  {
+    "entity_id": "NZL",
+    "fact_key": "curated-sign-language",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "language:English", "language:Maori", "language:New Zealand Sign Language"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q664",
+      "https://en.wikipedia.org/wiki/New_Zealand"
+    ],
+    "text": {
+      "pt-BR": "Desde abril de 2006, a Nova Zelândia reconhece a Língua de Sinais da Nova Zelândia como idioma oficial nacional, ao lado do inglês e do maori.",
+      "en-US": "Since April 2006, New Zealand has recognized New Zealand Sign Language as an official national language alongside English and Māori.",
+      "es-ES": "Desde abril de 2006, Nueva Zelanda reconoce la lengua de signos neozelandesa como idioma oficial del país junto con el inglés y el maorí."
+    }
+  },
+  {
+    "entity_id": "NZL",
+    "fact_key": "curated-southern-alps",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q664",
+      "https://en.wikipedia.org/wiki/New_Zealand"
+    ],
+    "text": {
+      "pt-BR": "Moldada por soerguimento tectônico e vulcões, a Nova Zelândia abriga os Alpes do Sul, cujo pico mais alto é o Aoraki / Monte Cook, com 3.724 metros.",
+      "en-US": "Shaped by tectonic uplift and volcanism, New Zealand's Southern Alps reach their highest point at Aoraki / Mount Cook, standing 3,724 meters tall.",
+      "es-ES": "Modelada por el levantamiento tectónico y los volcanes, Nueva Zelanda alberga los Alpes del Sur, cuya cumbre máxima es el Aoraki / monte Cook, con 3.724 metros."
+    }
+  },
+  {
+    "entity_id": "PCN",
+    "fact_key": "curated-bounty-descendants",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q35672",
+      "https://en.wikipedia.org/wiki/Pitcairn_Islands"
+    ],
+    "text": {
+      "pt-BR": "Os moradores das Ilhas Pitcairn descendem de nove amotinados do HMS Bounty e doze mulheres taitianas, formando a menor população permanente de qualquer território.",
+      "en-US": "Pitcairn Islanders descend primarily from nine HMS Bounty mutineers and twelve Tahitian women, forming the smallest permanent population of any territory on Earth.",
+      "es-ES": "Los habitantes de las Islas Pitcairn descienden de nueve amotinados del HMS Bounty y doce mujeres tahitianas, y forman la menor población permanente de cualquier territorio."
+    }
+  },
+  {
+    "entity_id": "PCN",
+    "fact_key": "curated-henderson-island",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q35672",
+      "https://en.wikipedia.org/wiki/Pitcairn_Islands"
+    ],
+    "text": {
+      "pt-BR": "Das quatro ilhas do grupo Pitcairn, a desabitada Ilha Henderson responde por 86% da área terrestre total, enquanto toda a população vive apenas na pequena Ilha Pitcairn.",
+      "en-US": "Of the four islands in the Pitcairn group, uninhabited Henderson Island makes up 86% of the total land area, while every resident lives on Pitcairn Island alone.",
+      "es-ES": "De las cuatro islas del grupo Pitcairn, la deshabitada isla Henderson representa el 86% de la superficie terrestre, mientras que toda la población vive únicamente en la isla Pitcairn."
+    }
+  },
+  {
+    "entity_id": "PCN",
+    "fact_key": "curated-sole-pacific-bot",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q35672",
+      "https://en.wikipedia.org/wiki/Pitcairn_Islands"
+    ],
+    "text": {
+      "pt-BR": "Único Território Britânico Ultramarino no Pacífico, o arquipélago de Pitcairn fica tão isolado que sua vizinha habitada mais próxima, Mangareva, está a 688 km.",
+      "en-US": "The sole British Overseas Territory in the Pacific Ocean, the Pitcairn Islands are so remote that their nearest inhabited neighbor, Mangareva, lies 688 km away.",
+      "es-ES": "Único Territorio Británico de Ultramar en el Pacífico, las Islas Pitcairn están tan aisladas que su isla habitada más cercana, Mangareva, se halla a 688 km."
+    }
+  },
+  {
+    "entity_id": "PLW",
+    "fact_key": "curated-ngerulmud-capital",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": ["capital", "continent:Oceania", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q695",
+      "https://en.wikipedia.org/wiki/Palau"
+    ],
+    "text": {
+      "pt-BR": "Inaugurada como capital de Palau em 2006 na ilha Babeldaob, Ngerulmud não tem população fixa permanente, sendo a capital nacional menos populosa do mundo.",
+      "en-US": "Palau's capital Ngerulmud, moved to Babeldaob island in 2006, has no permanent fixed population, making it the least populous national capital in the world.",
+      "es-ES": "Convertida en capital de Palaos en 2006 en la isla de Babeldaob, Ngerulmud carece de población fija permanente y es la capital nacional menos poblada del mundo."
+    }
+  },
+  {
+    "entity_id": "PLW",
+    "fact_key": "curated-moon-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q695",
+      "https://en.wikipedia.org/wiki/Palau"
+    ],
+    "text": {
+      "pt-BR": "Embora lembre o sol nascente japonês, o círculo amarelo deslocado na bandeira azul-clara de Palau representa a lua cheia sobre as águas do Pacífico.",
+      "en-US": "Though often mistaken for a sun, the off-center golden disk on Palau's light blue flag represents the full moon shining over the Pacific Ocean.",
+      "es-ES": "Aunque suele confundirse con el sol, el disco dorado descentrado sobre el fondo azul claro de la bandera de Palaos representa la luna llena sobre el Pacífico."
+    }
+  },
+  {
+    "entity_id": "PLW",
+    "fact_key": "curated-caroline-rock-islands",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q695",
+      "https://en.wikipedia.org/wiki/Palau"
+    ],
+    "text": {
+      "pt-BR": "Formado por cerca de 340 ilhas no extremo oeste das Ilhas Carolinas, Palau protege a Lagoa Sul das Ilhas Rock, reconhecida como Patrimônio Mundial da UNESCO.",
+      "en-US": "Comprising roughly 340 islands at the western end of the Caroline Islands, Palau preserves the Rock Islands Southern Lagoon as a UNESCO World Heritage Site.",
+      "es-ES": "Integrado por unas 340 islas en el extremo oeste de las islas Carolinas, Palaos protege la Laguna Sur de las Islas Rock, declarada Patrimonio Mundial por la UNESCO."
+    }
+  },
+  {
+    "entity_id": "PNG",
+    "fact_key": "curated-language-diversity",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "language:Tok Pisin"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q691",
+      "https://en.wikipedia.org/wiki/Papua_New_Guinea"
+    ],
+    "text": {
+      "pt-BR": "A Papua-Nova Guiné é o país com maior diversidade linguística do mundo, reunindo mais de 800 línguas vivas, com o tok pisin atuando como língua franca nacional.",
+      "en-US": "Papua New Guinea is the most linguistically diverse country on Earth, with over 800 living languages spoken alongside Tok Pisin as a national lingua franca.",
+      "es-ES": "Papúa Nueva Guinea es el país con mayor diversidad lingüística del planeta, con más de 800 lenguas vivas y el tok pisin como lengua franca nacional."
+    }
+  },
+  {
+    "entity_id": "PNG",
+    "fact_key": "curated-shared-island-border",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": ["borders", "continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q691",
+      "https://en.wikipedia.org/wiki/Papua_New_Guinea"
+    ],
+    "text": {
+      "pt-BR": "Ocupando a metade oriental da ilha da Nova Guiné, a Papua-Nova Guiné divide sua única fronteira terrestre com a Indonésia e atinge 4.509 m no Monte Wilhelm.",
+      "en-US": "Occupying the eastern half of New Guinea, Papua New Guinea shares its sole land border with Indonesia and rises to 4,509 meters at Mount Wilhelm.",
+      "es-ES": "Al ocupar la mitad oriental de la isla de Nueva Guinea, Papúa Nueva Guinea comparte su única frontera terrestre con Indonesia y alcanza los 4.509 m en el monte Wilhelm."
+    }
+  },
+  {
+    "entity_id": "PNG",
+    "fact_key": "curated-bird-of-paradise-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q691",
+      "https://en.wikipedia.org/wiki/Papua_New_Guinea"
+    ],
+    "text": {
+      "pt-BR": "Dividida diagonalmente em preto e vermelho, a bandeira da Papua-Nova Guiné combina o Cruzeiro do Sul com a silhueta dourada de uma ave-do-paraíso-de-raggiana em voo.",
+      "en-US": "Split diagonally into black and red triangles, Papua New Guinea's flag pairs the Southern Cross constellation with a soaring golden Raggiana bird-of-paradise.",
+      "es-ES": "Dividida en diagonal en negro y rojo, la bandera de Papúa Nueva Guinea combina la constelación de la Cruz del Sur con un ave del paraíso de Raggiana dorada en vuelo."
+    }
+  },
+  {
+    "entity_id": "PYF",
+    "fact_key": "curated-five-archipelagos",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "timezones"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q30971",
+      "https://en.wikipedia.org/wiki/French_Polynesia"
+    ],
+    "text": {
+      "pt-BR": "A Polinésia Francesa reúne 121 ilhas e atóis espalhados por mais de 2.000 km em cinco arquipélagos e três fusos horários, incluindo o incomum UTC-09:30.",
+      "en-US": "French Polynesia comprises 121 islands and atolls scattered across over 2,000 km in five archipelagos, spanning three time zones including the rare UTC-09:30.",
+      "es-ES": "La Polinesia Francesa agrupa 121 islas y atolones repartidos por más de 2.000 km en cinco archipiélagos y tres husos horarios, incluido el inusual UTC-09:30."
+    }
+  },
+  {
+    "entity_id": "PYF",
+    "fact_key": "curated-overseas-country",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q30971",
+      "https://en.wikipedia.org/wiki/French_Polynesia"
+    ],
+    "text": {
+      "pt-BR": "Dentro da República Francesa, a Polinésia Francesa tem o título exclusivo de 'país ultramarino' e associa-se à União Europeia como território de ultramar.",
+      "en-US": "Within the French Republic, French Polynesia is France's sole designated 'overseas country' and is associated with the European Union as an overseas territory.",
+      "es-ES": "Dentro de la República Francesa, la Polinesia Francesa es el único territorio con el estatus de 'país de ultramar' y está asociada a la Unión Europea como territorio de ultramar."
+    }
+  },
+  {
+    "entity_id": "PYF",
+    "fact_key": "curated-marquesas-voyagers",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q30971",
+      "https://en.wikipedia.org/wiki/French_Polynesia"
+    ],
+    "text": {
+      "pt-BR": "Embora a maioria dos moradores viva nas Ilhas da Sociedade, a Polinésia Francesa abrange também as vulcânicas Ilhas Marquesas, povoadas no século X por navegadores polinésios.",
+      "en-US": "While most residents live in the Society Islands, French Polynesia also spans the volcanic Marquesas Islands, settled in the 10th century by West Polynesian voyagers.",
+      "es-ES": "Aunque la mayoría de la población vive en las islas de la Sociedad, la Polinesia Francesa incluye las volcánicas islas Marquesas, pobladas en el siglo X por navegantes polinesios."
+    }
+  },
+  {
+    "entity_id": "SLB",
+    "fact_key": "curated-east-rennell",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q685",
+      "https://en.wikipedia.org/wiki/Solomon_Islands"
+    ],
+    "text": {
+      "pt-BR": "Nas Ilhas Salomão, Rennell é o maior atol de coral elevado do mundo, e sua parte sul, East Rennell, é Patrimônio Mundial da UNESCO repleto de espécies endêmicas.",
+      "en-US": "In the Solomon Islands, Rennell is the world's largest raised coral atoll, and its southern third, East Rennell, is a UNESCO site rich in endemic species around Lake Tegano.",
+      "es-ES": "En las Islas Salomón, Rennell es el mayor atolón de coral elevado del mundo, y su sector sur, Rennell Este, es Patrimonio Mundial de la UNESCO con numerosas especies endémicas."
+    }
+  },
+  {
+    "entity_id": "SLB",
+    "fact_key": "curated-ancient-settlement",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q685",
+      "https://en.wikipedia.org/wiki/Solomon_Islands"
+    ],
+    "text": {
+      "pt-BR": "O arquipélago das Ilhas Salomão é habitado há cerca de 30.000 anos, tendo recebido depois navegadores da cultura lapita que ajudaram a moldar os povos locais.",
+      "en-US": "Human settlement in the Solomon Islands dates back around 30,000 years, later joined by Lapita voyagers who helped shape the islands' modern indigenous heritage.",
+      "es-ES": "Las Islas Salomón están pobladas desde hace unos 30.000 años y recibieron después a navegantes de la cultura lapita que forjaron la identidad indígena actual."
+    }
+  },
+  {
+    "entity_id": "SLB",
+    "fact_key": "curated-thousand-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q685",
+      "https://en.wikipedia.org/wiki/Solomon_Islands"
+    ],
+    "text": {
+      "pt-BR": "Compostas por seis ilhas principais e mais de 1.000 menores na Melanésia, as Ilhas Salomão têm em Guadalcanal sua maior ilha e alcançam 2.335 m no Monte Popomanaseu.",
+      "en-US": "Made up of six major islands and over 1,000 smaller ones in Melanesia, the Solomon Islands center on Guadalcanal and climb to 2,335 meters at Mount Popomanaseu.",
+      "es-ES": "Formadas por seis islas mayores y más de 1.000 menores en Melanesia, las Islas Salomón tienen en Guadalcanal su mayor isla y alcanzan los 2.335 m en el monte Popomanaseu."
+    }
+  },
+  {
+    "entity_id": "TKL",
+    "fact_key": "curated-three-atolls",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:Oceania", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q36823",
+      "https://en.wikipedia.org/wiki/Tokelau"
+    ],
+    "text": {
+      "pt-BR": "Menor território da Oceania em extensão terrestre, Tokelau é uma dependência da Nova Zelândia composta por apenas três atóis de coral: Atafu, Nukunonu e Fakaofo.",
+      "en-US": "The smallest territory in Oceania by land area, Tokelau is a New Zealand dependency consisting of just three tropical coral atolls: Atafu, Nukunonu, and Fakaofo.",
+      "es-ES": "Tokelau, el territorio más pequeño de Oceanía por superficie terrestre, es una dependencia de Nueva Zelanda formada por solo tres atolones de coral: Atafu, Nukunonu y Fakaofo."
+    }
+  },
+  {
+    "entity_id": "TKL",
+    "fact_key": "curated-north-wind-name",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "language:Tokelauan"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q36823",
+      "https://en.wikipedia.org/wiki/Tokelau"
+    ],
+    "text": {
+      "pt-BR": "Antes chamado de Ilhas da União, o nome Tokelau significa 'vento norte' ou 'norte-nordeste' na língua toquelauana, idioma oficial exclusivo desse território na Oceania.",
+      "en-US": "Formerly called the Union Islands, the name Tokelau means 'north wind' or 'north-northeast' in Tokelauan, an official language unique to the territory in Oceania.",
+      "es-ES": "Llamado antes islas de la Unión, el nombre Tokelau significa 'viento del norte' o 'nornoreste' en tokelauano, idioma oficial exclusivo de este territorio en Oceanía."
+    }
+  },
+  {
+    "entity_id": "TKL",
+    "fact_key": "curated-swains-island",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q36823",
+      "https://en.wikipedia.org/wiki/Tokelau"
+    ],
+    "text": {
+      "pt-BR": "A Ilha Swains (Olohega), parte geográfica do mesmo arquipélago de Tokelau, é alvo de disputa territorial, pois é administrada pelos EUA como parte da Samoa Americana.",
+      "en-US": "Swains Island (Olohega), geographically part of the Tokelau island chain, remains under territorial dispute because the United States administers it as part of American Samoa.",
+      "es-ES": "La isla Swains (Olohega), que pertenece geográficamente al mismo archipiélago que Tokelau, es objeto de disputa territorial al estar administrada por EE. UU. desde Samoa Americana."
+    }
+  },
+  {
+    "entity_id": "TLS",
+    "fact_key": "curated-lusophone-asia",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "language:Portuguese", "language:Tetum"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q574",
+      "https://en.wikipedia.org/wiki/Timor-Leste"
+    ],
+    "text": {
+      "pt-BR": "Colônia portuguesa do século XVI até 1975, o Timor-Leste mantém o português e o tétum como idiomas oficiais, sendo o único país soberano lusófono entre a Ásia e a Oceania.",
+      "en-US": "Under Portuguese colonial rule from the 16th century until 1975, Timor-Leste retains Portuguese and Tetum as official languages, uniquely among Asia-Pacific nations.",
+      "es-ES": "Colonia portuguesa desde el siglo XVI hasta 1975, Timor Oriental conserva el portugués y el tetun como idiomas oficiales, algo único entre los países soberanos de Asia y Oceanía."
+    }
+  },
+  {
+    "entity_id": "TLS",
+    "fact_key": "curated-oecusse-exclave",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": ["borders"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q574",
+      "https://en.wikipedia.org/wiki/Timor-Leste"
+    ],
+    "text": {
+      "pt-BR": "Além da metade leste da ilha de Timor e das ilhas Ataúro e Jaco, o Timor-Leste inclui o exclave costeiro de Oecusse, cercado pela Indonésia a noroeste.",
+      "en-US": "Alongside the eastern half of Timor and the islands of Atauro and Jaco, Timor-Leste includes the coastal exclave of Oecusse surrounded by Indonesia to the northwest.",
+      "es-ES": "Además de la mitad oriental de Timor y las islas de Atauro y Jaco, Timor Oriental incluye el exclave costero de Oecusse, rodeado por Indonesia al noroeste."
+    }
+  },
+  {
+    "entity_id": "TLS",
+    "fact_key": "curated-cultural-crossroads",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q574",
+      "https://en.wikipedia.org/wiki/Timor-Leste"
+    ],
+    "text": {
+      "pt-BR": "Povoado por grupos papuas e austronésios, o Timor-Leste reúne culturas ligadas tanto ao Sudeste Asiático quanto à Melanésia e chega a 2.963 m no Monte Tatamailau.",
+      "en-US": "Settled by Papuan and Austronesian peoples, Timor-Leste bridges Southeast Asian and Melanesian cultural worlds and rises to 2,963 meters at Mount Tatamailau.",
+      "es-ES": "Poblado por grupos papúes y austronesios, Timor Oriental entrelaza culturas del Sudeste Asiático y Melanesia, y alcanza los 2.963 metros en el monte Tatamailau."
+    }
+  },
+  {
+    "entity_id": "TON",
+    "fact_key": "curated-gateway-polynesia",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q678",
+      "https://en.wikipedia.org/wiki/Tonga"
+    ],
+    "text": {
+      "pt-BR": "Povoada pela cultura lapita há cerca de 3.000 anos, a ilha de Tongatapu fez de Tonga — ao lado de Samoa — uma das primeiras portas de entrada para o povoamento da Polinésia.",
+      "en-US": "Settled by Lapita navigators around 3,000 years ago, Tongatapu made Tonga—alongside Samoa—one of the earliest gateways into the settlement of Polynesia.",
+      "es-ES": "Poblada por navegantes de la cultura lapita hace unos 3.000 años, la isla de Tongatapu convirtió a Tonga —junto con Samoa— en una de las puertas iniciales hacia la Polinesia."
+    }
+  },
+  {
+    "entity_id": "TON",
+    "fact_key": "curated-kingdom-archipelago",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q678",
+      "https://en.wikipedia.org/wiki/Tonga"
+    ],
+    "text": {
+      "pt-BR": "O Reino de Tonga estende suas 171 ilhas — apenas 45 habitadas — por 700.000 km² do Pacífico Sul, mas cerca de 70% da população vive na ilha principal, Tongatapu.",
+      "en-US": "The Kingdom of Tonga scatters 171 islands—only 45 of them inhabited—across 700,000 km² of the South Pacific, yet 70% of residents live on Tongatapu.",
+      "es-ES": "El Reino de Tonga dispersa sus 171 islas —solo 45 habitadas— a lo largo de 700.000 km² del Pacífico Sur, aunque el 70% de su población vive en Tongatapu."
+    }
+  },
+  {
+    "entity_id": "TON",
+    "fact_key": "curated-maui-mythology",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q678",
+      "https://en.wikipedia.org/wiki/Tonga"
+    ],
+    "text": {
+      "pt-BR": "Na mitologia tradicional tonganesa, as ilhas de Tongatapu e 'Ata foram as primeiras terras pescadas das profundezas do oceano pelo semideus polinésio Maui.",
+      "en-US": "In traditional Tongan mythology, the islands of Tongatapu and 'Ata were the first lands hauled up from the depths of the ocean by the Polynesian hero Māui.",
+      "es-ES": "Según la mitología tradicional de Tonga, las islas de Tongatapu y 'Ata fueron las primeras tierras pescadas de las profundidades marinas por el héroe polinesio Maui."
+    }
+  },
+  {
+    "entity_id": "TUV",
+    "fact_key": "curated-dot-tv",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q672",
+      "https://en.wikipedia.org/wiki/Tuvalu"
+    ],
+    "text": {
+      "pt-BR": "O domínio de internet '.tv', designado a Tuvalu, tornou-se uma fonte relevante de receitas para o pequeno país polinésio por coincidir com a sigla de televisão.",
+      "en-US": "Tuvalu's internet country code domain, '.tv', became a valuable source of national revenue for the small Polynesian state because it doubles as the abbreviation for television.",
+      "es-ES": "El dominio de internet '.tv', asignado a Tuvalu, se convirtió en una importante fuente de ingresos para el pequeño país polinesio por coincidir con la sigla de televisión."
+    }
+  },
+  {
+    "entity_id": "TUV",
+    "fact_key": "curated-low-elevation",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q672",
+      "https://en.wikipedia.org/wiki/Tuvalu"
+    ],
+    "text": {
+      "pt-BR": "Espalhado por seis atóis e três ilhas de recife em cerca de 26 km², Tuvalu chega a só 4,6 metros de altitude em Niulakita, entre os países mais baixos do planeta.",
+      "en-US": "Spread across six atolls and three reef islands covering about 26 km², Tuvalu tops out at just 4.6 meters on Niulakita, ranking among Earth's lowest nations.",
+      "es-ES": "Repartido en seis atolones y tres islas de arrecife en unos 26 km², Tuvalu alcanza apenas 4,6 metros en Niulakita, figurando entre los países más bajos del mundo."
+    }
+  },
+  {
+    "entity_id": "TUV",
+    "fact_key": "curated-nine-stars-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q672",
+      "https://en.wikipedia.org/wiki/Tuvalu"
+    ],
+    "text": {
+      "pt-BR": "Adotada na independência em 1978, a bandeira azul-clara de Tuvalu exibe nove estrelas amarelas dispostas em alusão direta às nove ilhas que formam o arquipélago.",
+      "en-US": "Adopted upon independence in 1978, Tuvalu's light blue flag features nine yellow five-pointed stars representing the nine islands that make up the nation.",
+      "es-ES": "Adoptada al independizarse en 1978, la bandera azul claro de Tuvalu luce nueve estrellas amarillas de cinco puntas que representan las nueve islas del país."
+    }
+  },
+  {
+    "entity_id": "UMI",
+    "fact_key": "curated-pacific-and-caribbean",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16645",
+      "https://en.wikipedia.org/wiki/United_States_Minor_Outlying_Islands"
+    ],
+    "text": {
+      "pt-BR": "O código das Ilhas Menores Distantes dos EUA agrupa nove áreas insulares: oito espalhadas pelo Pacífico — como Midway, Wake e Palmyra — e uma no Mar do Caribe, a Ilha Navassa.",
+      "en-US": "The U.S. Minor Outlying Islands statistical group covers nine insular areas: eight across the Pacific—such as Midway, Wake, and Palmyra—and one in the Caribbean, Navassa Island.",
+      "es-ES": "Las Islas Ultramarinas Menores de Estados Unidos agrupan nueve áreas insulares: ocho en el Pacífico —como Midway, Wake y Palmyra— y una en el mar Caribe, la isla Navaza."
+    }
+  },
+  {
+    "entity_id": "UMI",
+    "fact_key": "curated-amelia-earhart",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16645",
+      "https://en.wikipedia.org/wiki/United_States_Minor_Outlying_Islands"
+    ],
+    "text": {
+      "pt-BR": "A remota Ilha Howland, parte das Ilhas Menores Distantes dos EUA, era o ponto de pouso que a aviadora Amelia Earhart buscava quando desapareceu em seu voo ao redor do mundo em 1937.",
+      "en-US": "Remote Howland Island, part of the U.S. Minor Outlying Islands, was the refueling stop Amelia Earhart was trying to reach when she vanished during her 1937 world flight.",
+      "es-ES": "La remota isla Howland, integrada en las Islas Ultramarinas Menores de EE. UU., era la escala que buscaba la aviadora Amelia Earhart al desaparecer en su vuelta al mundo en 1937."
+    }
+  },
+  {
+    "entity_id": "UMI",
+    "fact_key": "curated-midway-wake",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16645",
+      "https://en.wikipedia.org/wiki/United_States_Minor_Outlying_Islands"
+    ],
+    "text": {
+      "pt-BR": "O Atol Midway e a Ilha Wake, hoje abrigos de corais e aves marinhas, foram palcos de batalhas decisivas da Segunda Guerra Mundial e escalas vitais da aviação no Pacífico.",
+      "en-US": "Midway Atoll and Wake Island, rich in corals and seabirds, were the sites of pivotal World War II Pacific battles and served as key mid-20th-century aviation stopovers.",
+      "es-ES": "El atolón Midway y la isla Wake, ricos en corales y aves marinas, fueron escenario de batallas clave de la Segunda Guerra Mundial y escalas aéreas esenciales en el Pacífico."
+    }
+  },
+  {
+    "entity_id": "VUT",
+    "fact_key": "curated-condominium",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q686",
+      "https://en.wikipedia.org/wiki/Vanuatu"
+    ],
+    "text": {
+      "pt-BR": "Antes da independência em 1980, Vanuatu chamava-se Novas Hébridas e era governado em conjunto por França e Reino Unido sob um condomínio anglo-francês criado em 1906.",
+      "en-US": "Before independence in 1980, Vanuatu was called the New Hebrides and jointly ruled by France and the United Kingdom under an Anglo-French condominium created in 1906.",
+      "es-ES": "Antes de independizarse en 1980, Vanuatu se llamaba Nuevas Hébridas y fue administrado conjuntamente por Francia y el Reino Unido en un condominio anglofrancés desde 1906."
+    }
+  },
+  {
+    "entity_id": "VUT",
+    "fact_key": "curated-queiros-santo",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q686",
+      "https://en.wikipedia.org/wiki/Vanuatu"
+    ],
+    "text": {
+      "pt-BR": "Em 1606, uma expedição espanhola comandada pelo navegador português Fernandes de Queirós alcançou a maior ilha de Vanuatu e a batizou de La Austrialia del Espíritu Santo.",
+      "en-US": "In 1606, a Spanish expedition led by Portuguese navigator Fernandes de Queirós reached Vanuatu's largest island and named it La Austrialia del Espíritu Santo.",
+      "es-ES": "En 1606, una expedición española dirigida por el navegante portugués Fernández de Quirós llegó a la mayor isla de Vanuatu y la bautizó La Austrialia del Espíritu Santo."
+    }
+  },
+  {
+    "entity_id": "VUT",
+    "fact_key": "curated-tusk-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q686",
+      "https://en.wikipedia.org/wiki/Vanuatu"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Vanuatu combina faixas vermelha e verde divididas por um 'Y' amarelo e traz, no triângulo preto, uma presa de javali envolvendo duas folhas cruzadas de namele.",
+      "en-US": "Vanuatu's flag pairs red and green bands separated by a yellow Y-shape, with a black triangle centering a golden boar's tusk encircling two crossed namele leaves.",
+      "es-ES": "La bandera de Vanuatu combina franjas roja y verde separadas por una 'Y' amarilla y muestra, en un triángulo negro, un colmillo de jabalí rodeando dos hojas cruzadas de namele."
+    }
+  },
+  {
+    "entity_id": "WLF",
+    "fact_key": "curated-volcanic-collectivity",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q35555",
+      "https://en.wikipedia.org/wiki/Wallis_and_Futuna"
+    ],
+    "text": {
+      "pt-BR": "Coletividade ultramarina da França encravada entre Fiji, Samoa, Tonga e Tuvalu, Wallis e Futuna é formada por três ilhas tropicais vulcânicas principais e diversas ilhotas.",
+      "en-US": "A French overseas collectivity nestled between Fiji, Samoa, Tonga, and Tuvalu, Wallis and Futuna consists of three main volcanic tropical islands and tiny islets.",
+      "es-ES": "Colectividad de ultramar de Francia situada entre Fiyi, Samoa, Tonga y Tuvalu, Wallis y Futuna está formada por tres islas tropicales volcánicas principales y pequeños islotes."
+    }
+  },
+  {
+    "entity_id": "WLF",
+    "fact_key": "curated-mont-puke",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "capital", "continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q35555",
+      "https://en.wikipedia.org/wiki/Wallis_and_Futuna"
+    ],
+    "text": {
+      "pt-BR": "Com cerca de 142 km² de área terrestre na Polinésia, o território de Wallis e Futuna tem sua sede em Mata-Utu e alcança mais de 520 metros de altitude no Monte Puke.",
+      "en-US": "Covering roughly 142 km² of land in Polynesia, Wallis and Futuna has its capital at Mata-Utu and rises to over 520 meters at Mont Puke.",
+      "es-ES": "Con unos 142 km² de superficie terrestre en Polinesia, Wallis y Futuna tiene su capital en Mata-Utu y supera los 520 metros de altitud en el monte Puke."
+    }
+  },
+  {
+    "entity_id": "WLF",
+    "fact_key": "curated-eu-oct-demographics",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania", "currency:XPF", "non-independent", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q35555",
+      "https://en.wikipedia.org/wiki/Wallis_and_Futuna"
+    ],
+    "text": {
+      "pt-BR": "Território ultramarino associado à União Europeia que usa o franco CFP, Wallis e Futuna perdeu cerca de um quarto de sua população entre 2003 e 2023.",
+      "en-US": "An EU-associated overseas territory using the CFP franc, Wallis and Futuna saw its population shrink by roughly a quarter between 2003 and 2023.",
+      "es-ES": "Territorio de ultramar asociado a la Unión Europea que usa el franco CFP, Wallis y Futuna perdió cerca de una cuarta parte de su población entre 2003 y 2023."
+    }
+  },
+  {
+    "entity_id": "WSM",
+    "fact_key": "curated-lapita-cradle",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q683",
+      "https://en.wikipedia.org/wiki/Samoa"
+    ],
+    "text": {
+      "pt-BR": "O povo lapita descobriu e povoou o arquipélago de Samoa há cerca de 3.500 anos, dando origem à língua samoana e a uma das identidades culturais mais antigas da Polinésia.",
+      "en-US": "Lapita navigators discovered and settled the Samoan Islands around 3,500 years ago, developing the Samoan language and one of Polynesia's oldest distinct cultural identities.",
+      "es-ES": "El pueblo lapita descubrió y pobló las islas de Samoa hace unos 3.500 años, originando la lengua samoana y una de las identidades culturales más antiguas de Polinesia."
+    }
+  },
+  {
+    "entity_id": "WSM",
+    "fact_key": "curated-islands-silisili",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q683",
+      "https://en.wikipedia.org/wiki/Samoa"
+    ],
+    "text": {
+      "pt-BR": "Antes chamada Samoa Ocidental, Samoa reúne duas ilhas principais — Savai'i e Upolu —, duas ilhas menores habitadas e alcança 1.858 metros no Monte Silisili.",
+      "en-US": "Formerly known as Western Samoa, Samoa comprises two main islands—Savai'i and Upolu—alongside two smaller inhabited islands, reaching 1,858 meters at Mount Silisili.",
+      "es-ES": "Antes llamada Samoa Occidental, Samoa comprende dos islas principales —Savai'i y Upolu— y dos islas menores habitadas, alcanzando los 1.858 metros en el monte Silisili."
+    }
+  },
+  {
+    "entity_id": "WSM",
+    "fact_key": "curated-southern-cross-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": ["continent:Oceania"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q683",
+      "https://en.wikipedia.org/wiki/Samoa"
+    ],
+    "text": {
+      "pt-BR": "Diferente de vizinhos do Pacífico que mantêm a Union Jack, a bandeira vermelha de Samoa destaca estrelas brancas formando o Cruzeiro do Sul em um cantão azul.",
+      "en-US": "Unlike Pacific neighbors whose flags include the Union Jack, Samoa's red flag features white stars forming the Southern Cross inside a blue canton.",
+      "es-ES": "A diferencia de vecinos del Pacífico cuya bandera incluye la Union Jack, la bandera roja de Samoa destaca estrellas blancas formando la Cruz del Sur en un cantón azul."
+    }
+  }
+]

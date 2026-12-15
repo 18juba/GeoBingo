@@ -1,0 +1,242 @@
+[
+  {
+    "entity_id": "ATA",
+    "fact_key": "curated-polar-desert",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q51",
+      "https://en.wikipedia.org/wiki/Antarctica"
+    ],
+    "text": {
+      "pt-BR": "A Antártida é o continente mais frio, seco e ventoso do planeta, comportando-se como um imenso deserto polar com baixíssima precipitação no interior.",
+      "en-US": "Antarctica is Earth's coldest, driest, and windiest continent, functioning mainly as a vast polar desert with very little precipitation inland.",
+      "es-ES": "La Antártida es el continente más frío, seco y ventoso de la Tierra, y funciona como un inmenso desierto polar con muy escasas precipitaciones en el interior."
+    }
+  },
+  {
+    "entity_id": "ATA",
+    "fact_key": "curated-ice-sheet",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:Antarctica"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q51",
+      "https://en.wikipedia.org/wiki/Antarctica"
+    ],
+    "text": {
+      "pt-BR": "Quase toda a Antártida é coberta por uma calota de gelo com espessura média de 1,9 km, dando ao continente a maior altitude média da Terra.",
+      "en-US": "Most of Antarctica is covered by an ice sheet averaging 1.9 km thick, giving it the highest average elevation of any continent.",
+      "es-ES": "Casi toda la Antártida está cubierta por una capa de hielo de 1,9 km de espesor medio, lo que le otorga la mayor altitud media de todos los continentes."
+    }
+  },
+  {
+    "entity_id": "ATA",
+    "fact_key": "curated-vinson",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica", "south-hemisphere"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q51",
+      "https://en.wikipedia.org/wiki/Antarctica"
+    ],
+    "text": {
+      "pt-BR": "Abrangendo o Polo Sul geográfico, a Antártida é cerca de 40% maior que a Europa e tem no Maciço Vinson (4.892 m) seu ponto culminante.",
+      "en-US": "Containing the geographic South Pole, Antarctica is about 40% larger than Europe and reaches its highest point at Vinson Massif (4,892 m).",
+      "es-ES": "La Antártida alberga el Polo Sur geográfico, es alrededor de un 40% más extensa que Europa y alcanza su punto más alto en el macizo Vinson (4.892 m)."
+    }
+  },
+  {
+    "entity_id": "ATF",
+    "fact_key": "curated-archipelagos",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q129003",
+      "https://en.wikipedia.org/wiki/French_Southern_and_Antarctic_Lands"
+    ],
+    "text": {
+      "pt-BR": "As Terras Austrais e Antárticas Francesas reúnem arquipélagos vulcânicos remotos no Índico Sul, como Kerguelen e Crozet, além da Terra Adélia.",
+      "en-US": "The French Southern and Antarctic Lands unite remote southern Indian Ocean archipelagos such as Kerguelen and Crozet alongside Adélie Land.",
+      "es-ES": "Las Tierras Australes y Antárticas Francesas agrupan remotos archipiélagos volcánicos del Índico sur, como Kerguelen y Crozet, junto con la Tierra Adelia."
+    }
+  },
+  {
+    "entity_id": "ATF",
+    "fact_key": "curated-mont-ross",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q129003",
+      "https://en.wikipedia.org/wiki/French_Southern_and_Antarctic_Lands"
+    ],
+    "text": {
+      "pt-BR": "O ponto mais alto das Terras Austrais e Antárticas Francesas é o Monte Ross, um pico de 1.850 metros nas ilhas Kerguelen.",
+      "en-US": "The highest point in the French Southern and Antarctic Lands is Mont Ross, rising to 1,850 meters in the Kerguelen Islands.",
+      "es-ES": "El punto más alto de las Tierras Australes y Antárticas Francesas es el monte Ross, un pico de 1.850 metros en el archipiélago de Kerguelen."
+    }
+  },
+  {
+    "entity_id": "ATF",
+    "fact_key": "curated-scattered-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica", "language:French", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q129003",
+      "https://en.wikipedia.org/wiki/French_Southern_and_Antarctic_Lands"
+    ],
+    "text": {
+      "pt-BR": "Criado em 1955 como território ultramarino da França, o conjunto também engloba as Ilhas Esparsas ao redor de Madagascar, voltadas à pesquisa científica.",
+      "en-US": "Established in 1955 as a French overseas territory, the lands also include the Scattered Islands around Madagascar and host scientific research stations.",
+      "es-ES": "Creado en 1955 como territorio ultramarino de Francia, el conjunto también abarca las Islas Dispersas en torno a Madagascar, centradas en la investigación."
+    }
+  },
+  {
+    "entity_id": "BVT",
+    "fact_key": "curated-remotest",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q23408",
+      "https://en.wikipedia.org/wiki/Bouvet_Island"
+    ],
+    "text": {
+      "pt-BR": "A Ilha Bouvet, no Atlântico Sul, é considerada a ilha mais remota do planeta, ficando a mais de 1.700 km da costa mais próxima da Antártida.",
+      "en-US": "Located in the South Atlantic Ocean, Bouvet Island is the world's most remote island, lying over 1,700 km from the nearest Antarctic coast.",
+      "es-ES": "Situada en el Atlántico Sur, la isla Bouvet es la isla más remota del planeta y se encuentra a más de 1.700 km de la costa antártica más cercana."
+    }
+  },
+  {
+    "entity_id": "BVT",
+    "fact_key": "curated-glacier-crater",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q23408",
+      "https://en.wikipedia.org/wiki/Bouvet_Island"
+    ],
+    "text": {
+      "pt-BR": "Cerca de 93% da Ilha Bouvet é coberta por geleiras, e o centro da ilha consiste na cratera cheia de gelo de um vulcão inativo.",
+      "en-US": "About 93% of Bouvet Island is covered by a glacier, and the island's center is the ice-filled crater of an inactive volcano.",
+      "es-ES": "Alrededor del 93% de la isla Bouvet está cubierto por glaciares, y su centro corresponde al cráter relleno de hielo de un volcán inactivo."
+    }
+  },
+  {
+    "entity_id": "BVT",
+    "fact_key": "curated-norway-reserve",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q23408",
+      "https://en.wikipedia.org/wiki/Bouvet_Island"
+    ],
+    "text": {
+      "pt-BR": "Dependência desabitada da Noruega situada ao norte do paralelo 60° Sul, a Ilha Bouvet é protegida integralmente como reserva natural.",
+      "en-US": "An uninhabited dependency of Norway located north of 60°S latitude, Bouvet Island is protected as a nature reserve outside the Antarctic Treaty zone.",
+      "es-ES": "Dependencia deshabitada de Noruega situada al norte del paralelo 60° Sur, la isla Bouvet está protegida como reserva natural."
+    }
+  },
+  {
+    "entity_id": "HMD",
+    "fact_key": "curated-active-volcanoes",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q131198",
+      "https://en.wikipedia.org/wiki/Heard_Island_and_McDonald_Islands"
+    ],
+    "text": {
+      "pt-BR": "O território desabitado da Ilha Heard e Ilhas McDonald, no Índico Sul, abriga os únicos vulcões ativos sob soberania da Austrália.",
+      "en-US": "The uninhabited Territory of Heard Island and McDonald Islands in the southern Indian Ocean contains Australia's only active volcanoes.",
+      "es-ES": "El territorio deshabitado de las islas Heard y McDonald, en el Índico sur, alberga los únicos volcanes activos pertenecientes a Australia."
+    }
+  },
+  {
+    "entity_id": "HMD",
+    "fact_key": "curated-mawson-peak",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q131198",
+      "https://en.wikipedia.org/wiki/Heard_Island_and_McDonald_Islands"
+    ],
+    "text": {
+      "pt-BR": "Com 2.745 metros, o Pico Mawson na Ilha Heard é o ponto mais alto da Austrália fora do Território Antártico Australiano.",
+      "en-US": "Rising to 2,745 meters on Heard Island, Mawson Peak is Australia's highest mountain outside the Australian Antarctic Territory.",
+      "es-ES": "Con 2.745 metros de altura en la isla Heard, el pico Mawson es la montaña más alta de Australia fuera del Territorio Antártico Australiano."
+    }
+  },
+  {
+    "entity_id": "HMD",
+    "fact_key": "curated-kerguelen-plateau",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q131198",
+      "https://en.wikipedia.org/wiki/Heard_Island_and_McDonald_Islands"
+    ],
+    "text": {
+      "pt-BR": "Localizadas sobre o Platô de Kerguelen, a Ilha Heard e as Ilhas McDonald ficam a cerca de 4.000 km a sudoeste da Austrália continental.",
+      "en-US": "Situated on the submerged Kerguelen Plateau, Heard Island and the McDonald Islands lie roughly 4,000 km southwest of mainland Australia.",
+      "es-ES": "Ubicadas sobre la meseta submarina de Kerguelen, las islas Heard y McDonald se sitúan a unos 4.000 km al suroeste de la Australia continental."
+    }
+  },
+  {
+    "entity_id": "SGS",
+    "fact_key": "curated-mount-paget",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q35086",
+      "https://en.wikipedia.org/wiki/South_Georgia"
+    ],
+    "text": {
+      "pt-BR": "A montanhosa ilha da Geórgia do Sul estende-se por cerca de 170 km no Atlântico Sul e atinge 2.934 metros no cume do Monte Paget.",
+      "en-US": "Mountainous South Georgia stretches roughly 170 km across the South Atlantic and climbs to 2,934 meters at Mount Paget.",
+      "es-ES": "La montañosa isla Georgia del Sur se extiende unos 170 km en el Atlántico Sur y alcanza los 2.934 metros en la cima del monte Paget."
+    }
+  },
+  {
+    "entity_id": "SGS",
+    "fact_key": "curated-fjords",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q35086",
+      "https://en.wikipedia.org/wiki/South_Georgia"
+    ],
+    "text": {
+      "pt-BR": "Recortada por baías e fiordes na costa norte que servem de abrigos naturais, a Geórgia do Sul fica cerca de 1.400 km a leste das Ilhas Malvinas.",
+      "en-US": "Indented with bays and fjords along its northern coast that serve as natural harbors, South Georgia lies about 1,400 km east of the Falkland Islands.",
+      "es-ES": "Recortada por bahías y fiordos en su costa norte que actúan como puertos naturales, Georgia del Sur está a unos 1.400 km al este de las Malvinas."
+    }
+  },
+  {
+    "entity_id": "SGS",
+    "fact_key": "curated-uninhabited-history",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:Antarctica", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q35086",
+      "https://en.wikipedia.org/wiki/South_Georgia"
+    ],
+    "text": {
+      "pt-BR": "Avistada por europeus em 1675, a Geórgia do Sul nunca teve população indígena devido ao clima rigoroso e abriga hoje apenas equipes de pesquisa e administração.",
+      "en-US": "First sighted by Europeans in 1675, South Georgia had no indigenous population due to its harsh climate and today hosts only rotating staff and scientists.",
+      "es-ES": "Avistada por europeos en 1675, Georgia del Sur nunca tuvo población indígena por su clima extremo y hoy solo acoge a personal científico y administrativo."
+    }
+  }
+]

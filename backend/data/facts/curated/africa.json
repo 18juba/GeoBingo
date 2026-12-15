@@ -1,0 +1,3311 @@
+[
+  {
+    "entity_id": "AGO",
+    "fact_key": "curated-cabinda-exclave",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q916",
+      "https://en.wikipedia.org/wiki/Angola"
+    ],
+    "text": {
+      "pt-BR": "A província angolana de Cabinda é um exclave na costa atlântica, cercado em terra pela República do Congo e pela República Democrática do Congo.",
+      "en-US": "Angola's Cabinda province is an Atlantic coastal exclave bordered on land by the Republic of the Congo and the Democratic Republic of the Congo.",
+      "es-ES": "La provincia angoleña de Cabinda es un exclave en la costa atlántica rodeado por tierra por la República del Congo y la República Democrática del Congo."
+    }
+  },
+  {
+    "entity_id": "AGO",
+    "fact_key": "curated-flag-emblem",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q916",
+      "https://en.wikipedia.org/wiki/Angola"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Angola traz um emblema amarelo sobre faixas vermelha e preta, combinando meia engrenagem, um facão cruzado e uma estrela de cinco pontas.",
+      "en-US": "Angola's red-and-black flag displays a yellow central emblem combining half a cogwheel, a crossed machete, and a five-pointed star.",
+      "es-ES": "La bandera de Angola muestra sobre sus franjas roja y negra un emblema amarillo que combina media rueda dentada, un machete cruzado y una estrella de cinco puntas."
+    }
+  },
+  {
+    "entity_id": "AGO",
+    "fact_key": "curated-lusophone-scale",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Africa",
+      "language:Portuguese",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q916",
+      "https://en.wikipedia.org/wiki/Angola"
+    ],
+    "text": {
+      "pt-BR": "Angola é o segundo maior país de língua portuguesa do mundo em área e população, atrás apenas do Brasil, e o sétimo maior da África.",
+      "en-US": "Angola is the world's second-largest Portuguese-speaking country after Brazil in both area and population, and the seventh-largest in Africa.",
+      "es-ES": "Angola es el segundo país lusófono más grande del mundo tras Brasil, tanto en superficie como en población, y el séptimo mayor de África."
+    }
+  },
+  {
+    "entity_id": "BDI",
+    "fact_key": "curated-dual-capitals",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q967",
+      "https://en.wikipedia.org/wiki/Burundi"
+    ],
+    "text": {
+      "pt-BR": "O Burundi divide suas funções entre duas cidades principais: Gitega é a capital política, enquanto Bujumbura é a capital econômica e a maior cidade.",
+      "en-US": "Burundi divides its national roles between two main cities: Gitega is the political capital, while Bujumbura serves as the economic capital and largest city.",
+      "es-ES": "Burundi reparte sus funciones entre dos ciudades principales: Gitega es la capital política, mientras que Bujumbura es la capital económica y la ciudad más poblada."
+    }
+  },
+  {
+    "entity_id": "BDI",
+    "fact_key": "curated-historic-kingdom",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q967",
+      "https://en.wikipedia.org/wiki/Burundi"
+    ],
+    "text": {
+      "pt-BR": "Habitado há pelo menos 500 anos pelos povos twa, hutu e tutsi, o Burundi manteve-se como um reino independente por mais de dois séculos.",
+      "en-US": "Inhabited by the Twa, Hutu, and Tutsi peoples for at least 500 years, Burundi existed as an independent kingdom for more than two centuries.",
+      "es-ES": "Habitado desde hace al menos 500 años por los pueblos twa, hutu y tutsi, Burundi se mantuvo como un reino independiente durante más de dos siglos."
+    }
+  },
+  {
+    "entity_id": "BDI",
+    "fact_key": "curated-tanganyika-rift",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q967",
+      "https://en.wikipedia.org/wiki/Burundi"
+    ],
+    "text": {
+      "pt-BR": "Situado no Vale do Grande Rifte, na região dos Grandes Lagos africanos, o Burundi não tem saída para o mar e tem o Lago Tanganica em sua fronteira sudoeste.",
+      "en-US": "Located in the Great Rift Valley at the edge of the African Great Lakes, landlocked Burundi is bordered to the southwest by Lake Tanganyika.",
+      "es-ES": "Situado en el Gran Valle del Rift, en la región de los Grandes Lagos africanos, Burundi no tiene salida al mar y bordea el lago Tanganica al suroeste."
+    }
+  },
+  {
+    "entity_id": "BEN",
+    "fact_key": "curated-bight-of-benin",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q962",
+      "https://en.wikipedia.org/wiki/Benin"
+    ],
+    "text": {
+      "pt-BR": "A maior parte da população do Benim vive no litoral sul, às margens da Baía do Benim, que integra o Golfo da Guiné no Oceano Atlântico.",
+      "en-US": "Most of Benin's population lives along its southern coastline on the Bight of Benin, part of the Atlantic Ocean's Gulf of Guinea.",
+      "es-ES": "La mayor parte de la población de Benín reside en la costa sur, a orillas de la bahía de Benín, dentro del golfo de Guinea en el océano Atlántico."
+    }
+  },
+  {
+    "entity_id": "BEN",
+    "fact_key": "curated-cotonou-portonovo",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q962",
+      "https://en.wikipedia.org/wiki/Benin"
+    ],
+    "text": {
+      "pt-BR": "Embora Porto-Novo seja a capital oficial do Benim, a sede do governo fica em Cotonou, que também é a maior cidade e a capital econômica do país.",
+      "en-US": "Although Porto-Novo is Benin's official capital, the seat of government sits in Cotonou, the country's largest city and economic capital.",
+      "es-ES": "Aunque Porto-Novo es la capital oficial de Benín, la sede del gobierno se encuentra en Cotonú, la ciudad más poblada y capital económica del país."
+    }
+  },
+  {
+    "entity_id": "BEN",
+    "fact_key": "curated-dahomey-abomey",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q962",
+      "https://en.wikipedia.org/wiki/Benin"
+    ],
+    "text": {
+      "pt-BR": "Conhecido historicamente como Daomé, o Benim preserva os Palácios Reais de Abomey entre seus três sítios reconhecidos como Patrimônio Mundial pela UNESCO.",
+      "en-US": "Formerly known as Dahomey, Benin preserves the Royal Palaces of Abomey among its three UNESCO World Heritage sites.",
+      "es-ES": "Conocido antiguamente como Dahomey, Benín conserva los Palacios Reales de Abomey entre sus tres sitios declarados Patrimonio Mundial por la UNESCO."
+    }
+  },
+  {
+    "entity_id": "BFA",
+    "fact_key": "curated-iron-metallurgy",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q965",
+      "https://en.wikipedia.org/wiki/Burkina_Faso"
+    ],
+    "text": {
+      "pt-BR": "Burkina Faso abriga quatro sítios do Patrimônio Mundial da UNESCO, incluindo as Ruínas de Loropéni, a Corte Real de Tiébélé e antigos sítios de metalurgia do ferro.",
+      "en-US": "Burkina Faso holds four UNESCO World Heritage sites, including the Ruins of Loropéni, the Royal Court of Tiébélé, and ancient ferrous metallurgy sites.",
+      "es-ES": "Burkina Faso cuenta con cuatro sitios Patrimonio Mundial de la UNESCO, entre ellos las Ruinas de Loropéni, la Corte Real de Tiébélé y antiguos sitios de metalurgia del hierro."
+    }
+  },
+  {
+    "entity_id": "BFA",
+    "fact_key": "curated-tenakourou-borders",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q965",
+      "https://en.wikipedia.org/wiki/Burkina_Faso"
+    ],
+    "text": {
+      "pt-BR": "País sem litoral da África Ocidental, Burkina Faso faz fronteira com seis nações e atinge seu ponto mais alto no Monte Tenakourou, com 749 metros.",
+      "en-US": "A landlocked country in West Africa, Burkina Faso borders six neighbors and reaches its highest elevation at Mount Tenakourou at 749 meters.",
+      "es-ES": "País sin litoral de África occidental, Burkina Faso limita con seis naciones y alcanza su punto más alto en el monte Tenakourou, de 749 metros."
+    }
+  },
+  {
+    "entity_id": "BFA",
+    "fact_key": "curated-upper-volta-name",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q965",
+      "https://en.wikipedia.org/wiki/Burkina_Faso"
+    ],
+    "text": {
+      "pt-BR": "Antes conhecida como Alto Volta, Burkina Faso tem o povo mossi como maior grupo étnico, estabelecido na região nos séculos XI e XIII.",
+      "en-US": "Formerly known as Upper Volta, Burkina Faso has the Mossi as its largest ethnic group, who settled the area in the 11th and 13th centuries.",
+      "es-ES": "Conocida antiguamente como Alto Volta, Burkina Faso tiene como mayor grupo étnico al pueblo mossi, asentado en la región en los siglos XI y XIII."
+    }
+  },
+  {
+    "entity_id": "BWA",
+    "fact_key": "curated-kalahari-flat",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q963",
+      "https://en.wikipedia.org/wiki/Botswana"
+    ],
+    "text": {
+      "pt-BR": "De relevo majoritariamente plano, Botsuana tem cerca de 70% de seu território coberto pelo Deserto do Kalahari, no sul da África.",
+      "en-US": "Largely flat in topography, Botswana has roughly 70% of its territory covered by the Kalahari Desert in Southern Africa.",
+      "es-ES": "De relieve predominantemente llano, Botsuana tiene alrededor del 70% de su territorio ocupado por el desierto del Kalahari, en el sur de África."
+    }
+  },
+  {
+    "entity_id": "BWA",
+    "fact_key": "curated-okavango-tsodilo",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q963",
+      "https://en.wikipedia.org/wiki/Botswana"
+    ],
+    "text": {
+      "pt-BR": "Apesar da paisagem árida predominante, Botsuana abriga o Delta do Okavango e Tsodilo, ambos reconhecidos como Patrimônio Mundial pela UNESCO.",
+      "en-US": "Despite its arid landscape, Botswana is home to both the Okavango Delta and Tsodilo, two UNESCO World Heritage sites.",
+      "es-ES": "Pese a su paisaje árido, Botsuana alberga el delta del Okavango y Tsodilo, ambos declarados Patrimonio Mundial por la UNESCO."
+    }
+  },
+  {
+    "entity_id": "BWA",
+    "fact_key": "curated-sparse-population",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q963",
+      "https://en.wikipedia.org/wiki/Botswana"
+    ],
+    "text": {
+      "pt-BR": "Com área próxima a 582 mil km² e pouco mais de dois milhões de habitantes, Botsuana está entre os países menos densamente povoados do mundo.",
+      "en-US": "Spanning roughly 582,000 square kilometers with just over two million residents, Botswana is one of the most sparsely populated countries in the world.",
+      "es-ES": "Con una superficie cercana a los 582.000 kilómetros cuadrados y poco más de dos millones de habitantes, Botsuana es uno de los países menos densamente poblados del mundo."
+    }
+  },
+  {
+    "entity_id": "CAF",
+    "fact_key": "curated-bangui-border",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q929",
+      "https://en.wikipedia.org/wiki/Central_African_Republic"
+    ],
+    "text": {
+      "pt-BR": "Sem saída para o mar e cercada por seis vizinhos, a República Centro-Africana tem sua capital, Bangui, situada na fronteira sul com a República Democrática do Congo.",
+      "en-US": "Landlocked and bordered by six nations, the Central African Republic has its capital and largest city, Bangui, right on the southern border with the DR Congo.",
+      "es-ES": "Sin salida al mar y rodeada por seis países, la República Centroafricana tiene su capital, Bangui, situada en la frontera sur con la República Democrática del Congo."
+    }
+  },
+  {
+    "entity_id": "CAF",
+    "fact_key": "curated-sangha-parks",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q929",
+      "https://en.wikipedia.org/wiki/Central_African_Republic"
+    ],
+    "text": {
+      "pt-BR": "A República Centro-Africana preserva dois sítios naturais do Patrimônio Mundial da UNESCO: o Parque Nacional Manovo-Gounda St. Floris e o Trinacional Sangha.",
+      "en-US": "The Central African Republic preserves two UNESCO World Heritage natural sites: Manovo-Gounda St. Floris National Park and Sangha Trinational.",
+      "es-ES": "La República Centroafricana conserva dos sitios naturales Patrimonio Mundial de la UNESCO: el Parque Nacional Manovo-Gounda St. Floris y el Trinacional de la Sangha."
+    }
+  },
+  {
+    "entity_id": "CAF",
+    "fact_key": "curated-sango-heritage",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language",
+      "language:French"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q929",
+      "https://en.wikipedia.org/wiki/Central_African_Republic"
+    ],
+    "text": {
+      "pt-BR": "Antiga colônia francesa de Ubangui-Chari, a República Centro-Africana reúne cerca de 80 grupos étnicos e adota o sango como língua nacional ao lado do francês.",
+      "en-US": "Formerly the French colony of Ubangi-Shari, the Central African Republic is home to about 80 ethnic groups and uses Sango as a national language alongside French.",
+      "es-ES": "Antigua colonia francesa de Ubangui-Chari, la República Centroafricana reúne cerca de 80 grupos étnicos y tiene el sango como lengua nacional junto al francés."
+    }
+  },
+  {
+    "entity_id": "CIV",
+    "fact_key": "curated-linguistic-mosaic",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "language",
+      "language:French"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1008",
+      "https://en.wikipedia.org/wiki/Ivory_Coast"
+    ],
+    "text": {
+      "pt-BR": "Além do francês como idioma oficial, cerca de 78 línguas são faladas na Costa do Marfim, incluindo baoulé, diúla, bété e dan.",
+      "en-US": "Alongside French as its official language, around 78 languages are spoken across Ivory Coast, including Baoulé, Dyula, Bété, and Dan.",
+      "es-ES": "Además del francés como idioma oficial, en Costa de Marfil se hablan alrededor de 78 lenguas, entre ellas el baulé, el diula, el bété y el dan."
+    }
+  },
+  {
+    "entity_id": "CIV",
+    "fact_key": "curated-unesco-heritage",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1008",
+      "https://en.wikipedia.org/wiki/Ivory_Coast"
+    ],
+    "text": {
+      "pt-BR": "A Costa do Marfim soma cinco sítios do Patrimônio Mundial da UNESCO, entre eles a cidade histórica de Grand-Bassam e mesquitas em estilo sudanês no norte.",
+      "en-US": "Ivory Coast counts five UNESCO World Heritage sites, ranging from the historic town of Grand-Bassam to Sudanese-style mosques in the north.",
+      "es-ES": "Costa de Marfil suma cinco sitios Patrimonio Mundial de la UNESCO, entre ellos la ciudad histórica de Grand-Bassam y mezquitas de estilo sudanés en el norte."
+    }
+  },
+  {
+    "entity_id": "CIV",
+    "fact_key": "curated-yamoussoukro-abidjan",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "coast"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1008",
+      "https://en.wikipedia.org/wiki/Ivory_Coast"
+    ],
+    "text": {
+      "pt-BR": "Na Costa do Marfim, a capital oficial Yamoussoukro fica no centro do país, enquanto a cidade portuária de Abidjan é a maior cidade e o centro econômico.",
+      "en-US": "In Ivory Coast, the official capital Yamoussoukro sits in the center of the country, while the port city of Abidjan is the largest city and economic hub.",
+      "es-ES": "En Costa de Marfil, la capital oficial Yamusukro se ubica en el centro del país, mientras que la ciudad portuaria de Abiyán es la mayor urbe y centro económico."
+    }
+  },
+  {
+    "entity_id": "CMR",
+    "fact_key": "curated-dja-unesco",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1009",
+      "https://en.wikipedia.org/wiki/Cameroon"
+    ],
+    "text": {
+      "pt-BR": "Entre os sítios reconhecidos pela UNESCO em Camarões estão a Reserva Faunística de Dja, o Trinacional Sangha e o sítio de Diy-Gid-Biy.",
+      "en-US": "Cameroon's UNESCO World Heritage sites include the Dja Faunal Reserve, Sangha Trinational, and Diy-Gid-Biy.",
+      "es-ES": "Entre los sitios reconocidos por la UNESCO en Camerún se encuentran la Reserva de Fauna de Dja, el Trinacional de la Sangha y Diy-Gid-Biy."
+    }
+  },
+  {
+    "entity_id": "CMR",
+    "fact_key": "curated-languages-diversity",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "language",
+      "language:English",
+      "language:French"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1009",
+      "https://en.wikipedia.org/wiki/Cameroon"
+    ],
+    "text": {
+      "pt-BR": "Além de adotar o francês e o inglês como idiomas oficiais, Camarões reúne cerca de 250 línguas nativas faladas por sua população.",
+      "en-US": "Alongside its official languages of English and French, Cameroon is home to around 250 native languages spoken across the country.",
+      "es-ES": "Además de tener el francés y el inglés como idiomas oficiales, Camerún cuenta con unas 250 lenguas nativas habladas por su población."
+    }
+  },
+  {
+    "entity_id": "CMR",
+    "fact_key": "curated-mount-cameroon",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1009",
+      "https://en.wikipedia.org/wiki/Cameroon"
+    ],
+    "text": {
+      "pt-BR": "Situado na encruzilhada entre a África Ocidental e a Central, Camarões atinge seu ponto mais alto no Monte Camarões, com 4.040 metros de altitude.",
+      "en-US": "Positioned at the crossroads of West and Central Africa, Cameroon rises to its highest elevation at Mount Cameroon, reaching 4,040 meters.",
+      "es-ES": "Situado en la encrucijada entre África occidental y central, Camerún alcanza su punto más alto en el monte Camerún, con 4.040 metros de altitud."
+    }
+  },
+  {
+    "entity_id": "COD",
+    "fact_key": "curated-five-nature-parks",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q974",
+      "https://en.wikipedia.org/wiki/Democratic_Republic_of_the_Congo"
+    ],
+    "text": {
+      "pt-BR": "Todos os cinco sítios da UNESCO na República Democrática do Congo são áreas naturais, incluindo o Parque Nacional de Virunga e a Reserva de Vida Selvagem de Okapi.",
+      "en-US": "All five UNESCO World Heritage sites in the Democratic Republic of the Congo are parks and wildlife reserves, including Virunga National Park and Okapi Wildlife Reserve.",
+      "es-ES": "Los cinco sitios de la UNESCO en la República Democrática del Congo son parques y reservas naturales, incluidos Virunga y la Reserva de Fauna de Okapis."
+    }
+  },
+  {
+    "entity_id": "COD",
+    "fact_key": "curated-largest-francophone",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language",
+      "language:French",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q974",
+      "https://en.wikipedia.org/wiki/Democratic_Republic_of_the_Congo"
+    ],
+    "text": {
+      "pt-BR": "A República Democrática do Congo é o país francófono mais populoso do mundo e reúne mais de 200 línguas indígenas, sendo o lingala a mais falada.",
+      "en-US": "The Democratic Republic of the Congo is the world's most populous French-speaking country and is home to over 200 indigenous languages, led by Lingala.",
+      "es-ES": "La República Democrática del Congo es el país francófono más poblado del mundo y reúne más de 200 lenguas indígenas, con el lingala como la más hablada."
+    }
+  },
+  {
+    "entity_id": "COD",
+    "fact_key": "curated-mount-stanley-scale",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "borders",
+      "continent:Africa",
+      "timezones"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q974",
+      "https://en.wikipedia.org/wiki/Democratic_Republic_of_the_Congo"
+    ],
+    "text": {
+      "pt-BR": "Segundo maior país da África, a República Democrática do Congo faz fronteira com nove vizinhos, abrange dois fusos horários e culmina nos 5.109 metros do Monte Stanley.",
+      "en-US": "Africa's second-largest country, the Democratic Republic of the Congo borders nine neighbors, spans two time zones, and rises to 5,109 meters at Mount Stanley.",
+      "es-ES": "Segundo país más extenso de África, la República Democrática del Congo limita con nueve vecinos, abarca dos husos horarios y alcanza 5.109 metros en el monte Stanley."
+    }
+  },
+  {
+    "entity_id": "COG",
+    "fact_key": "curated-congo-brazzaville-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q971",
+      "https://en.wikipedia.org/wiki/Republic_of_the_Congo"
+    ],
+    "text": {
+      "pt-BR": "Frequentemente chamada de Congo-Brazzaville para diferenciá-la do país vizinho, a República do Congo traz na bandeira uma faixa diagonal amarela entre triângulos verde e vermelho.",
+      "en-US": "Often called Congo-Brazzaville to distinguish it from its neighbor, the Republic of the Congo flies a flag with a yellow diagonal band separating green and red triangles.",
+      "es-ES": "Llamada a menudo Congo-Brazzaville para distinguirla de su vecino, la República del Congo luce una bandera con una franja diagonal amarilla entre triángulos verde y rojo."
+    }
+  },
+  {
+    "entity_id": "COG",
+    "fact_key": "curated-historic-kingdoms",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q971",
+      "https://en.wikipedia.org/wiki/Republic_of_the_Congo"
+    ],
+    "text": {
+      "pt-BR": "Antes da colonização francesa no fim do século XIX, a República do Congo abrigou reinos históricos como Vungu, Tio e Loango, ligados à bacia do Rio Congo.",
+      "en-US": "Before late 19th-century French colonization, the Republic of the Congo was home to historic realms such as Vungu, Tio, and Loango along the Congo River basin.",
+      "es-ES": "Antes de la colonización francesa de fines del siglo XIX, la República del Congo albergó reinos históricos como Vungu, Tio y Loango en la cuenca del río Congo."
+    }
+  },
+  {
+    "entity_id": "COG",
+    "fact_key": "curated-odzala-sangha",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q971",
+      "https://en.wikipedia.org/wiki/Republic_of_the_Congo"
+    ],
+    "text": {
+      "pt-BR": "Localizada a oeste do Rio Congo, a República do Congo protege dois sítios naturais da UNESCO: o Parque Nacional de Odzala e o Trinacional Sangha.",
+      "en-US": "Located west of the Congo River, the Republic of the Congo protects two UNESCO World Heritage natural sites: Odzala National Park and Sangha Trinational.",
+      "es-ES": "Situada al oeste del río Congo, la República del Congo protege dos sitios naturales de la UNESCO: el Parque Nacional de Odzala y el Trinacional de la Sangha."
+    }
+  },
+  {
+    "entity_id": "COM",
+    "fact_key": "curated-historic-sultanates",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q970",
+      "https://en.wikipedia.org/wiki/Comoros"
+    ],
+    "text": {
+      "pt-BR": "As medinas dos sultanatos históricos das Comores integram o Patrimônio Mundial da UNESCO, enquanto o Monte Karthala se ergue a 2.361 metros no arquipélago.",
+      "en-US": "The Medinas of the Historic Sultanates of the Comoros form a UNESCO World Heritage site, while Mount Karthala rises to 2,361 meters across the archipelago.",
+      "es-ES": "Las medinas de los sultanatos históricos de las Comoras son Patrimonio Mundial de la UNESCO, mientras que el monte Karthala alcanza los 2.361 metros en el archipiélago."
+    }
+  },
+  {
+    "entity_id": "COM",
+    "fact_key": "curated-southern-arab-league",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "arab-league",
+      "coast",
+      "continent:Africa",
+      "south-hemisphere"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q970",
+      "https://en.wikipedia.org/wiki/Comoros"
+    ],
+    "text": {
+      "pt-BR": "Situadas no extremo norte do Canal de Moçambique, no Oceano Índico, as Comores são o único país da Liga Árabe localizado inteiramente no Hemisfério Sul.",
+      "en-US": "Located at the northern end of the Mozambique Channel in the Indian Ocean, the Comoros is the only Arab League country entirely in the Southern Hemisphere.",
+      "es-ES": "Situadas en el extremo norte del canal de Mozambique, en el océano Índico, las Comoras son el único país de la Liga Árabe ubicado por completo en el hemisferio sur."
+    }
+  },
+  {
+    "entity_id": "COM",
+    "fact_key": "curated-trilingual-heritage",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language",
+      "language:Arabic",
+      "language:French"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q970",
+      "https://en.wikipedia.org/wiki/Comoros"
+    ],
+    "text": {
+      "pt-BR": "As Comores reconhecem três idiomas oficiais — árabe, francês e comoriano —, sendo o único país da África a ter o comoriano como língua oficial.",
+      "en-US": "The Comoros recognizes three official languages—Arabic, French, and Comorian—making it the only African country with Comorian as an official language.",
+      "es-ES": "Las Comoras reconocen tres idiomas oficiales —árabe, francés y comorense—, y son el único país de África con el comorense como lengua oficial."
+    }
+  },
+  {
+    "entity_id": "CPV",
+    "fact_key": "curated-macaronesia-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1011",
+      "https://en.wikipedia.org/wiki/Cape_Verde"
+    ],
+    "text": {
+      "pt-BR": "Formado por dez ilhas vulcânicas a entre 600 e 850 km da África Ocidental, Cabo Verde integra a Macaronésia junto aos Açores, Madeira e Ilhas Canárias.",
+      "en-US": "Made up of ten volcanic islands lying 600 to 850 km off West Africa, Cabo Verde belongs to Macaronesia alongside the Azores, Madeira, and the Canary Islands.",
+      "es-ES": "Formado por diez islas volcánicas a entre 600 y 850 km de África occidental, Cabo Verde integra la Macaronesia junto a Azores, Madeira y las islas Canarias."
+    }
+  },
+  {
+    "entity_id": "CPV",
+    "fact_key": "curated-pico-do-fogo",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1011",
+      "https://en.wikipedia.org/wiki/Cape_Verde"
+    ],
+    "text": {
+      "pt-BR": "Batizado em referência à península de Cap-Vert, ponto mais ocidental da África continental, Cabo Verde culmina nos 2.829 metros do Pico do Fogo.",
+      "en-US": "Named after Cap-Vert, the westernmost point of continental Africa, Cabo Verde rises to its highest elevation at Pico do Fogo at 2,829 meters.",
+      "es-ES": "Nombrado por la península de Cap-Vert, el punto más occidental de África continental, Cabo Verde alcanza su máxima altitud en el Pico do Fogo, con 2.829 metros."
+    }
+  },
+  {
+    "entity_id": "CPV",
+    "fact_key": "curated-uninhabited-settlement",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "language:Portuguese"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1011",
+      "https://en.wikipedia.org/wiki/Cape_Verde"
+    ],
+    "text": {
+      "pt-BR": "Desabitado até o século XV, Cabo Verde abrigou um dos primeiros assentamentos europeus nos trópicos e preserva Cidade Velha como Patrimônio Mundial da UNESCO.",
+      "en-US": "Uninhabited until the 15th century, Cabo Verde became one of the earliest European settlements in the tropics and preserves Cidade Velha as a UNESCO World Heritage site.",
+      "es-ES": "Deshabitado hasta el siglo XV, Cabo Verde acogió uno de los primeros asentamientos europeos en los trópicos y conserva Cidade Velha como Patrimonio Mundial de la UNESCO."
+    }
+  },
+  {
+    "entity_id": "DJI",
+    "fact_key": "curated-afars-issas",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language:French"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q977",
+      "https://en.wikipedia.org/wiki/Djibouti"
+    ],
+    "text": {
+      "pt-BR": "Antes da independência em 1977, o Djibuti foi chamado de Somalilândia Francesa e, a partir de 1967, de Território Francês dos Afares e Issas.",
+      "en-US": "Before gaining independence in 1977, Djibouti was known as French Somaliland and, starting in 1967, as the French Territory of the Afars and the Issas.",
+      "es-ES": "Antes de independizarse en 1977, Yibuti se denominó Somalia Francesa y, a partir de 1967, Territorio Francés de los Afars y de los Issas."
+    }
+  },
+  {
+    "entity_id": "DJI",
+    "fact_key": "curated-land-of-punt",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q977",
+      "https://en.wikipedia.org/wiki/Djibouti"
+    ],
+    "text": {
+      "pt-BR": "Na Antiguidade, o território do atual Djibuti integrou a antiga Terra de Punt ao lado de regiões vizinhas do Chifre da África.",
+      "en-US": "In antiquity, the territory of modern Djibouti formed part of the ancient Land of Punt alongside neighboring regions of the Horn of Africa.",
+      "es-ES": "En la Antigüedad, el territorio del actual Yibuti formó parte de la antigua Tierra de Punt junto con regiones vecinas del Cuerno de África."
+    }
+  },
+  {
+    "entity_id": "DJI",
+    "fact_key": "curated-red-sea-railway",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q977",
+      "https://en.wikipedia.org/wiki/Djibouti"
+    ],
+    "text": {
+      "pt-BR": "Voltado para o Mar Vermelho e o Golfo de Áden, o Djibuti consolidou-se como porto estratégico no fim do século XIX graças à ferrovia que o ligou à Etiópia.",
+      "en-US": "Facing the Red Sea and the Gulf of Aden, Djibouti grew into a key regional port after a late 19th-century railway linked it to inland Ethiopia.",
+      "es-ES": "Abierto al mar Rojo y al golfo de Adén, Yibuti se consolidó como puerto estratégico a fines del siglo XIX gracias al ferrocarril que lo conectó con Etiopía."
+    }
+  },
+  {
+    "entity_id": "DZA",
+    "fact_key": "curated-largest-in-africa",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q262",
+      "https://en.wikipedia.org/wiki/Algeria"
+    ],
+    "text": {
+      "pt-BR": "Com cerca de 2,38 milhões de km², a Argélia é o maior país da África em extensão territorial e atinge 3.003 metros de altitude no Monte Tahat.",
+      "en-US": "Covering about 2.38 million square kilometers, Algeria is Africa's largest country by area and reaches an elevation of 3,003 meters at Mount Tahat.",
+      "es-ES": "Con unos 2,38 millones de kilómetros cuadrados, Argelia es el país más extenso de África y alcanza los 3.003 metros de altitud en el monte Tahat."
+    }
+  },
+  {
+    "entity_id": "DZA",
+    "fact_key": "curated-numidian-amazigh",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q262",
+      "https://en.wikipedia.org/wiki/Algeria"
+    ],
+    "text": {
+      "pt-BR": "A história da Argélia foi moldada por sociedades amazigues, como o reino dos númidas, além de influências fenícias, romanas, bizantinas, árabes e islâmicas.",
+      "en-US": "Algeria's heritage was shaped by indigenous Amazigh societies such as the Numidian kingdom, alongside Phoenician, Roman, Byzantine, Arab, and Islamic influences.",
+      "es-ES": "La historia de Argelia fue moldeada por sociedades amazigues, como el reino de los númidas, además de influencias fenicias, romanas, bizantinas, árabes e islámicas."
+    }
+  },
+  {
+    "entity_id": "DZA",
+    "fact_key": "curated-unesco-heritage-sites",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q262",
+      "https://en.wikipedia.org/wiki/Algeria"
+    ],
+    "text": {
+      "pt-BR": "Entre os sítios do Patrimônio Mundial da UNESCO na Argélia destacam-se a Casbá de Argel, Timgad, Djemila, Tipasa e Tassili n'Ajjer.",
+      "en-US": "Algeria's UNESCO World Heritage sites include the Casbah of Algiers, Timgad, Djemila, Tipasa, and Tassili n'Ajjer.",
+      "es-ES": "Entre los sitios Patrimonio Mundial de la UNESCO en Argelia destacan la Casba de Argel, Timgad, Djemila, Tipasa y Tassili n'Ajjer."
+    }
+  },
+  {
+    "entity_id": "EGY",
+    "fact_key": "curated-nile-cradle",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q79",
+      "https://en.wikipedia.org/wiki/Egypt"
+    ],
+    "text": {
+      "pt-BR": "Considerado um berço da civilização, o Egito remonta aos milênios VI a IV a.C. no Delta do Nilo, com avanços pioneiros na escrita, agricultura e urbanismo.",
+      "en-US": "Considered a cradle of civilization, Egypt traces its heritage along the Nile Delta to the 6th–4th millennia BCE, pioneering early writing, agriculture, and urbanization.",
+      "es-ES": "Considerado una cuna de la civilización, Egipto remonta su legado en el delta del Nilo a los milenios VI a IV a. C., pionero en escritura, agricultura y urbanismo."
+    }
+  },
+  {
+    "entity_id": "EGY",
+    "fact_key": "curated-sinai-transcontinental",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q79",
+      "https://en.wikipedia.org/wiki/Egypt"
+    ],
+    "text": {
+      "pt-BR": "O Egito é um país transcontinental que liga o nordeste da África ao sudoeste da Ásia pela Península do Sinai, entre o Mediterrâneo e o Mar Vermelho.",
+      "en-US": "Egypt is a transcontinental country spanning northeastern Africa and southwestern Asia via the Sinai Peninsula, between the Mediterranean and Red Seas.",
+      "es-ES": "Egipto es un país transcontinental que une el noreste de África con el suroeste de Asia a través de la península del Sinaí, entre el Mediterráneo y el mar Rojo."
+    }
+  },
+  {
+    "entity_id": "EGY",
+    "fact_key": "curated-unesco-monuments",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q79",
+      "https://en.wikipedia.org/wiki/Egypt"
+    ],
+    "text": {
+      "pt-BR": "Os sete sítios do Patrimônio Mundial da UNESCO no Egito incluem as pirâmides de Gizé a Dahshur, a antiga Tebas, os monumentos núbios de Abu Simbel e Wadi Al-Hitan.",
+      "en-US": "Egypt's seven UNESCO World Heritage sites include the pyramid fields from Giza to Dahshur, Ancient Thebes, the Nubian monuments of Abu Simbel, and Wadi Al-Hitan.",
+      "es-ES": "Los siete sitios Patrimonio Mundial de la UNESCO en Egipto incluyen las pirámides de Guiza a Dahshur, la antigua Tebas, los monumentos nubios de Abu Simbel y Wadi Al-Hitan."
+    }
+  },
+  {
+    "entity_id": "ERI",
+    "fact_key": "curated-asmara-modernist",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q986",
+      "https://en.wikipedia.org/wiki/Eritrea"
+    ],
+    "text": {
+      "pt-BR": "Asmara, capital da Eritreia, é reconhecida como Patrimônio Mundial da UNESCO por seu notável conjunto urbano de arquitetura modernista africana.",
+      "en-US": "Asmara, the capital of Eritrea, is recognized as a UNESCO World Heritage site under the title Asmara: A Modernist African City.",
+      "es-ES": "Asmara, la capital de Eritrea, está reconocida como Patrimonio Mundial de la UNESCO por su singular conjunto urbano de arquitectura modernista africana."
+    }
+  },
+  {
+    "entity_id": "ERI",
+    "fact_key": "curated-hominid-evolution",
+    "category": "science",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q986",
+      "https://en.wikipedia.org/wiki/Eritrea"
+    ],
+    "text": {
+      "pt-BR": "Vestígios de hominídeos datados de cerca de um milhão de anos encontrados na Eritreia tornam o país relevante para o estudo da evolução humana.",
+      "en-US": "Hominid remains dated to about one million years old have been found in Eritrea, making the area significant for studying human evolution.",
+      "es-ES": "Restos de homínidos datados en alrededor de un millón de años hallados en Eritrea convierten al país en un enclave relevante para estudiar la evolución humana."
+    }
+  },
+  {
+    "entity_id": "ERI",
+    "fact_key": "curated-red-sea-dahlak",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q986",
+      "https://en.wikipedia.org/wiki/Eritrea"
+    ],
+    "text": {
+      "pt-BR": "No Chifre da África, a Eritreia possui extensa costa no Mar Vermelho que inclui o Arquipélago de Dahlak e várias das Ilhas Hanish.",
+      "en-US": "In the Horn of Africa, Eritrea has an extensive Red Sea coastline that includes the Dahlak Archipelago and several of the Hanish Islands.",
+      "es-ES": "En el Cuerno de África, Eritrea cuenta con una extensa costa en el mar Rojo que abarca el archipiélago de Dahlak y varias de las islas Hanish."
+    }
+  },
+  {
+    "entity_id": "ESH",
+    "fact_key": "curated-atlantic-un-status",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Africa",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q6250",
+      "https://en.wikipedia.org/wiki/Western_Sahara"
+    ],
+    "text": {
+      "pt-BR": "Designado pela ONU como território não autônomo, o Saara Ocidental estende-se pela costa atlântica junto ao Marrocos, à Argélia e à Mauritânia.",
+      "en-US": "Designated by the United Nations as a non-self-governing territory, Western Sahara stretches along the Atlantic coast bordering Morocco, Algeria, and Mauritania.",
+      "es-ES": "Designado por la ONU como territorio no autónomo, el Sáhara Occidental se extiende por la costa atlántica junto a Marruecos, Argelia y Mauritania."
+    }
+  },
+  {
+    "entity_id": "ESH",
+    "fact_key": "curated-hassaniya-spanish",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language",
+      "language:Spanish"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q6250",
+      "https://en.wikipedia.org/wiki/Western_Sahara"
+    ],
+    "text": {
+      "pt-BR": "No noroeste da África, o Saara Ocidental registra o árabe hassaniya e o espanhol entre seus idiomas, reflexo da herança saariana e da antiga administração espanhola.",
+      "en-US": "In northwestern Africa, Western Sahara lists Hassaniya Arabic and Spanish among its languages, reflecting its Saharan heritage and its history as Spanish Sahara.",
+      "es-ES": "En el noroeste de África, el Sáhara Occidental registra el árabe hasaní y el español entre sus idiomas, reflejo de su herencia sahariana y de su etapa como Sáhara Español."
+    }
+  },
+  {
+    "entity_id": "ESH",
+    "fact_key": "curated-sparse-desert",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Africa",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q6250",
+      "https://en.wikipedia.org/wiki/Western_Sahara"
+    ],
+    "text": {
+      "pt-BR": "Formado sobretudo por planícies desérticas, o Saara Ocidental é o território menos densamente povoado da África e o segundo do mundo, atrás apenas da Groenlândia.",
+      "en-US": "Composed largely of desert flatlands, Western Sahara is the most sparsely populated territory in Africa and the second most sparsely populated in the world after Greenland.",
+      "es-ES": "Compuesto sobre todo por llanuras desérticas, el Sáhara Occidental es el territorio menos densamente poblado de África y el segundo del mundo tras Groenlandia."
+    }
+  },
+  {
+    "entity_id": "ETH",
+    "fact_key": "curated-human-origins",
+    "category": "science",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q115",
+      "https://en.wikipedia.org/wiki/Ethiopia"
+    ],
+    "text": {
+      "pt-BR": "A Etiópia ocupa papel central na história da humanidade, pois os primeiros seres humanos anatomicamente modernos surgiram no território do atual país.",
+      "en-US": "Ethiopia holds a landmark place in human history as the region where anatomically modern humans first emerged.",
+      "es-ES": "Etiopía ocupa un lugar clave en la historia de la humanidad, ya que los primeros seres humanos anatómicamente modernos surgieron en su actual territorio."
+    }
+  },
+  {
+    "entity_id": "ETH",
+    "fact_key": "curated-lalibela-axum",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q115",
+      "https://en.wikipedia.org/wiki/Ethiopia"
+    ],
+    "text": {
+      "pt-BR": "O patrimônio da UNESCO na Etiópia inclui as igrejas monolíticas de Lalibela, a antiga cidade de Axum, Fasil Ghebbi e os parques das Montanhas Simien e Bale.",
+      "en-US": "Ethiopia's UNESCO World Heritage sites include the monolithic churches of Lalibela, ancient Axum, Fasil Ghebbi, and the Simien and Bale Mountains parks.",
+      "es-ES": "El patrimonio de la UNESCO en Etiopía incluye las iglesias monolíticas de Lalibela, la antigua Axum, Fasil Ghebbi y los parques de los montes Simien y Bale."
+    }
+  },
+  {
+    "entity_id": "ETH",
+    "fact_key": "curated-tectonic-rift",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q115",
+      "https://en.wikipedia.org/wiki/Ethiopia"
+    ],
+    "text": {
+      "pt-BR": "O Rifte da África Oriental corta a Etiópia e divide o país entre as placas tectônicas Africana e Somali, passando a poucos quilômetros de Adis Abeba.",
+      "en-US": "The East African Rift runs through Ethiopia, splitting the country between the African and Somali tectonic plates just kilometers from Addis Ababa.",
+      "es-ES": "El Rift de África Oriental atraviesa Etiopía y divide el país entre las placas tectónicas Africana y Somalí, a pocos kilómetros de Adís Abeba."
+    }
+  },
+  {
+    "entity_id": "GAB",
+    "fact_key": "curated-commonwealth-opec",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "commonwealth",
+      "language:French",
+      "opec"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1000",
+      "https://en.wikipedia.org/wiki/Gabon"
+    ],
+    "text": {
+      "pt-BR": "Apesar de ter o francês como idioma oficial, o Gabão integra a Comunidade das Nações (Commonwealth) e também é membro da OPEP.",
+      "en-US": "Although French is its official language, Gabon is a member of the Commonwealth of Nations as well as OPEC.",
+      "es-ES": "Aunque el francés es su idioma oficial, Gabón forma parte de la Mancomunidad de Naciones (Commonwealth) y también es miembro de la OPEP."
+    }
+  },
+  {
+    "entity_id": "GAB",
+    "fact_key": "curated-equator-relief",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1000",
+      "https://en.wikipedia.org/wiki/Gabon"
+    ],
+    "text": {
+      "pt-BR": "Atravessado pela Linha do Equador na costa atlântica da África Central, o Gabão combina planícies litorâneas, os Montes de Cristal, o Maciço de Chaillu e savanas a leste.",
+      "en-US": "Straddling the Equator on Central Africa's Atlantic coast, Gabon spans coastal plains, the central Crystal Mountains and Chaillu Massif, and eastern savannas.",
+      "es-ES": "Atravesado por la línea del ecuador en la costa atlántica de África central, Gabón combina llanuras costeras, los montes de Cristal, el macizo de Chaillu y sabanas al este."
+    }
+  },
+  {
+    "entity_id": "GAB",
+    "fact_key": "curated-lope-ivindo",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1000",
+      "https://en.wikipedia.org/wiki/Gabon"
+    ],
+    "text": {
+      "pt-BR": "O Gabão protege dois sítios do Patrimônio Mundial da UNESCO: o Parque Nacional de Ivindo e a paisagem natural e cultural de Lopé-Okanda.",
+      "en-US": "Gabon preserves two UNESCO World Heritage sites: Ivindo National Park and the Ecosystem and Relict Cultural Landscape of Lopé-Okanda.",
+      "es-ES": "Gabón protege dos sitios Patrimonio Mundial de la UNESCO: el Parque Nacional de Ivindo y el ecosistema y paisaje cultural relicto de Lopé-Okanda."
+    }
+  },
+  {
+    "entity_id": "GHA",
+    "fact_key": "curated-black-star-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q117",
+      "https://en.wikipedia.org/wiki/Ghana"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Gana combina três faixas horizontais iguais em vermelho, dourado e verde com uma estrela negra de cinco pontas centralizada na faixa do meio.",
+      "en-US": "Ghana's flag combines three equal horizontal bands of red, gold, and green, centered with a five-pointed black star in the gold stripe.",
+      "es-ES": "La bandera de Ghana combina tres franjas horizontales iguales en rojo, dorado y verde, con una estrella negra de cinco puntas en el centro."
+    }
+  },
+  {
+    "entity_id": "GHA",
+    "fact_key": "curated-bonoman-dagbon",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q117",
+      "https://en.wikipedia.org/wiki/Ghana"
+    ],
+    "text": {
+      "pt-BR": "Entre os reinos mais antigos a surgir no território de Gana estão Bonoman, no sul, já existente no século XI, e o Reino de Dagbon, no norte.",
+      "en-US": "Among the earliest kingdoms to emerge in Ghana were Bonoman in the south, active by the 11th century, and the Kingdom of Dagbon in the north.",
+      "es-ES": "Entre los primeros reinos surgidos en Ghana destacan Bonoman en el sur, ya existente en el siglo XI, y el Reino de Dagbon en el norte."
+    }
+  },
+  {
+    "entity_id": "GHA",
+    "fact_key": "curated-forts-asante",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q117",
+      "https://en.wikipedia.org/wiki/Ghana"
+    ],
+    "text": {
+      "pt-BR": "Os dois sítios do Patrimônio Mundial da UNESCO em Gana preservam fortes e castelos costeiros além das construções tradicionais asante.",
+      "en-US": "Ghana's two UNESCO World Heritage sites preserve historic coastal forts and castles alongside traditional Asante buildings.",
+      "es-ES": "Los dos sitios Patrimonio Mundial de la UNESCO en Ghana conservan fuertes y castillos costeros junto con las construcciones tradicionales asante."
+    }
+  },
+  {
+    "entity_id": "GIN",
+    "fact_key": "curated-1958-independence",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Africa",
+      "language:French"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1006",
+      "https://en.wikipedia.org/wiki/Guinea"
+    ],
+    "text": {
+      "pt-BR": "Antiga Guiné Francesa, a Guiné tornou-se independente em 2 de outubro de 1958 e faz fronteira terrestre com seis países da África Ocidental.",
+      "en-US": "Formerly known as French Guinea, Guinea gained independence on October 2, 1958, and shares land borders with six West African nations.",
+      "es-ES": "Antigua Guinea Francesa, Guinea alcanzó su independencia el 2 de octubre de 1958 y comparte fronteras terrestres con seis países de África occidental."
+    }
+  },
+  {
+    "entity_id": "GIN",
+    "fact_key": "curated-guinea-conakry",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1006",
+      "https://en.wikipedia.org/wiki/Guinea"
+    ],
+    "text": {
+      "pt-BR": "A Guiné é frequentemente chamada de Guiné-Conacri, em referência à sua capital, para diferenciá-la da Guiné-Bissau e da Guiné Equatorial.",
+      "en-US": "Guinea is often called Guinea-Conakry, after its capital city, to distinguish it from Guinea-Bissau and Equatorial Guinea.",
+      "es-ES": "A Guinea se la suele llamar Guinea-Conakri, por su capital, para distinguirla de Guinea-Bisáu y Guinea Ecuatorial."
+    }
+  },
+  {
+    "entity_id": "GIN",
+    "fact_key": "curated-mount-nimba",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1006",
+      "https://en.wikipedia.org/wiki/Guinea"
+    ],
+    "text": {
+      "pt-BR": "O ponto mais alto da Guiné é o Monte Richard-Molard, com 1.752 metros, e o país abriga a Reserva Natural Integral do Monte Nimba, Patrimônio Mundial da UNESCO.",
+      "en-US": "Guinea's highest peak is Mount Richard-Molard at 1,752 meters, and the country protects the Mount Nimba Strict Nature Reserve, a UNESCO World Heritage site.",
+      "es-ES": "El punto más alto de Guinea es el monte Richard-Molard, de 1.752 metros, y el país alberga la Reserva Natural Integral del Monte Nimba, Patrimonio Mundial de la UNESCO."
+    }
+  },
+  {
+    "entity_id": "GMB",
+    "fact_key": "curated-gambia-river-shape",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1005",
+      "https://en.wikipedia.org/wiki/The_Gambia"
+    ],
+    "text": {
+      "pt-BR": "O formato estreito e alongado da Gâmbia acompanha as duas margens do trecho inferior do Rio Gâmbia até sua foz no Oceano Atlântico.",
+      "en-US": "The Gambia's narrow, elongated shape follows both banks of the lower Gambia River all the way to where it empties into the Atlantic Ocean.",
+      "es-ES": "La silueta estrecha y alargada de Gambia sigue ambas orillas del curso bajo del río Gambia hasta su desembocadura en el océano Atlántico."
+    }
+  },
+  {
+    "entity_id": "GMB",
+    "fact_key": "curated-smallest-mainland",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1005",
+      "https://en.wikipedia.org/wiki/The_Gambia"
+    ],
+    "text": {
+      "pt-BR": "A Gâmbia é o menor país da África continental e é cercada em terra inteiramente pelo Senegal, abrindo-se apenas para o Oceano Atlântico a oeste.",
+      "en-US": "The Gambia is the smallest country in mainland Africa, surrounded on land entirely by Senegal except along its western Atlantic coast.",
+      "es-ES": "Gambia es el país más pequeño de la África continental y está rodeada en tierra por completo por Senegal, salvo en su costa atlántica occidental."
+    }
+  },
+  {
+    "entity_id": "GMB",
+    "fact_key": "curated-stone-circles-unesco",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1005",
+      "https://en.wikipedia.org/wiki/The_Gambia"
+    ],
+    "text": {
+      "pt-BR": "Os dois sítios do Patrimônio Mundial da UNESCO na Gâmbia são os Círculos de Pedra da Senegâmbia e a Ilha Kunta Kinteh com seus locais associados.",
+      "en-US": "The Gambia's two UNESCO World Heritage sites are the Stone Circles of Senegambia and Kunta Kinteh Island and Related Sites.",
+      "es-ES": "Los dos sitios Patrimonio Mundial de la UNESCO en Gambia son los Círculos de Piedra de Senegambia y la isla Kunta Kinteh con sus lugares asociados."
+    }
+  },
+  {
+    "entity_id": "GNB",
+    "fact_key": "curated-bijagos-torin",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1007",
+      "https://en.wikipedia.org/wiki/Guinea-Bissau"
+    ],
+    "text": {
+      "pt-BR": "A Guiné-Bissau possui relevo baixo, culminando nos 262 metros do Monte Torin, e abriga a Reserva da Biosfera do Arquipélago dos Bijagós, reconhecida pela UNESCO.",
+      "en-US": "Guinea-Bissau has low-lying terrain peaking at 262 meters on Monte Torin, and is home to the UNESCO-recognized Bijagos Archipelago Biosphere Reserve.",
+      "es-ES": "Guinea-Bisáu presenta un relieve bajo, con su cima en los 262 metros del monte Torin, y alberga la Reserva de la Biosfera del Archipiélago de Bijagós, reconocida por la UNESCO."
+    }
+  },
+  {
+    "entity_id": "GNB",
+    "fact_key": "curated-bissau-name-origin",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1007",
+      "https://en.wikipedia.org/wiki/Guinea-Bissau"
+    ],
+    "text": {
+      "pt-BR": "Ao conquistar a independência em 1973–1974, a antiga Guiné Portuguesa acrescentou o nome da capital, Bissau, para evitar confusão com a vizinha Guiné.",
+      "en-US": "Upon independence in 1973–1974, former Portuguese Guinea added the name of its capital, Bissau, to avoid confusion with neighboring Guinea.",
+      "es-ES": "Tras su independencia en 1973-1974, la antigua Guinea Portuguesa añadió el nombre de su capital, Bisáu, para evitar confusiones con la vecina Guinea."
+    }
+  },
+  {
+    "entity_id": "GNB",
+    "fact_key": "curated-kaabu-mali-heritage",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1007",
+      "https://en.wikipedia.org/wiki/Guinea-Bissau"
+    ],
+    "text": {
+      "pt-BR": "Antes da colonização portuguesa, o território da Guiné-Bissau integrou o Império do Mali e o Reino de Kaabu, que perdurou em parte até o século XVIII.",
+      "en-US": "Before Portuguese colonization, the territory of Guinea-Bissau belonged to the Mali Empire and the Kingdom of Kaabu, parts of which endured into the 18th century.",
+      "es-ES": "Antes de la colonización portuguesa, el territorio de Guinea-Bisáu formó parte del Imperio de Malí y del Reino de Kaabu, que perduró en parte hasta el siglo XVIII."
+    }
+  },
+  {
+    "entity_id": "GNQ",
+    "fact_key": "curated-fang-and-bubi",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q983",
+      "https://en.wikipedia.org/wiki/Equatorial_Guinea"
+    ],
+    "text": {
+      "pt-BR": "Mais de 85% da população da Guiné Equatorial pertence ao povo fang, enquanto o povo bubi, nativo da ilha de Bioko, forma o segundo maior grupo étnico.",
+      "en-US": "More than 85% of Equatorial Guinea's population belongs to the Fang people, while the Bubi people, indigenous to Bioko Island, form the second-largest group.",
+      "es-ES": "Más del 85% de la población de Guinea Ecuatorial pertenece al pueblo fang, mientras que los bubis, indígenas de la isla de Bioko, son el segundo mayor grupo."
+    }
+  },
+  {
+    "entity_id": "GNQ",
+    "fact_key": "curated-name-and-pico-basile",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q983",
+      "https://en.wikipedia.org/wiki/Equatorial_Guinea"
+    ],
+    "text": {
+      "pt-BR": "Antiga Guiné Espanhola, a Guiné Equatorial recebeu o nome atual por sua posição próxima ao Equador e à região da Guiné, e atinge 3.011 metros no Pico Basilé.",
+      "en-US": "Formerly Spanish Guinea, Equatorial Guinea takes its name from its position near the Equator and the Guinea region, and rises to 3,011 meters at Pico Basilé.",
+      "es-ES": "Antigua Guinea Española, Guinea Ecuatorial debe su nombre a su ubicación cerca del ecuador y la región de Guinea, y alcanza los 3.011 metros en el pico Basilé."
+    }
+  },
+  {
+    "entity_id": "GNQ",
+    "fact_key": "curated-only-spanish-africa",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language",
+      "language:French",
+      "language:Portuguese",
+      "language:Spanish"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q983",
+      "https://en.wikipedia.org/wiki/Equatorial_Guinea"
+    ],
+    "text": {
+      "pt-BR": "A Guiné Equatorial é o único país da África com o espanhol como idioma oficial, compartilhando esse status também com o francês e o português.",
+      "en-US": "Equatorial Guinea is the only Spanish-speaking country in Africa, and it also lists French and Portuguese as official languages.",
+      "es-ES": "Guinea Ecuatorial es el único país de África con el español como idioma oficial, estatus que comparte también con el francés y el portugués."
+    }
+  },
+  {
+    "entity_id": "KEN",
+    "fact_key": "curated-maasai-shield-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q114",
+      "https://en.wikipedia.org/wiki/Kenya"
+    ],
+    "text": {
+      "pt-BR": "A bandeira do Quênia exibe um escudo maasai em vermelho, preto e branco sobreposto a duas lanças brancas cruzadas no centro de faixas preta, vermelha e verde.",
+      "en-US": "Kenya's flag places a red, black, and white Maasai shield over two crossed white spears at the center of black, red, and green horizontal bands.",
+      "es-ES": "La bandera de Kenia muestra un escudo masái rojo, negro y blanco sobre dos lanzas blancas cruzadas en el centro de franjas negra, roja y verde."
+    }
+  },
+  {
+    "entity_id": "KEN",
+    "fact_key": "curated-mombasa-lamu",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q114",
+      "https://en.wikipedia.org/wiki/Kenya"
+    ],
+    "text": {
+      "pt-BR": "Situada na Ilha de Mombaça, a cidade portuária de Mombaça é a mais antiga do Quênia, que também preserva sítios da UNESCO como a Cidade Velha de Lamu e o Forte Jesus.",
+      "en-US": "Located on Mombasa Island, the port city of Mombasa is Kenya's oldest city, while Kenya's UNESCO heritage sites include Lamu Old Town and Fort Jesus Museum.",
+      "es-ES": "Situada en la isla de Mombasa, la ciudad portuaria de Mombasa es la más antigua de Kenia, que también conserva sitios de la UNESCO como la ciudad vieja de Lamu y el Fuerte Jesús."
+    }
+  },
+  {
+    "entity_id": "KEN",
+    "fact_key": "curated-mount-kenya-unesco",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q114",
+      "https://en.wikipedia.org/wiki/Kenya"
+    ],
+    "text": {
+      "pt-BR": "Com 5.199 metros de altitude, o Monte Quênia é o ponto mais alto do país e integra o Parque Nacional do Monte Quênia, Patrimônio Mundial da UNESCO.",
+      "en-US": "Rising to 5,199 meters, Mount Kenya is the country's highest peak and forms the centerpiece of Mount Kenya National Park, a UNESCO World Heritage site.",
+      "es-ES": "Con 5.199 metros de altitud, el monte Kenia es la cumbre más alta del país y da nombre al Parque Nacional del Monte Kenia, Patrimonio Mundial de la UNESCO."
+    }
+  },
+  {
+    "entity_id": "LBR",
+    "fact_key": "curated-acs-origins",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1014",
+      "https://en.wikipedia.org/wiki/Liberia"
+    ],
+    "text": {
+      "pt-BR": "A Libéria teve origem no início do século XIX como um projeto da Sociedade Americana de Colonização voltado à emigração de afro-americanos dos Estados Unidos para a África.",
+      "en-US": "Liberia began in the early 19th century as a project of the American Colonization Society, which promoted the emigration of Black Americans from the United States to Africa.",
+      "es-ES": "Liberia surgió a principios del siglo XIX como un proyecto de la Sociedad Americana de Colonización para promover la emigración de afroamericanos desde Estados Unidos a África."
+    }
+  },
+  {
+    "entity_id": "LBR",
+    "fact_key": "curated-eleven-stripes-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1014",
+      "https://en.wikipedia.org/wiki/Liberia"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da Libéria apresenta onze faixas horizontais alternadas em vermelho e branco e um quadrado azul no cantão com uma única estrela branca de cinco pontas.",
+      "en-US": "Liberia's flag features eleven alternating red and white horizontal stripes with a blue canton bearing a single five-pointed white star.",
+      "es-ES": "La bandera de Liberia cuenta con once franjas horizontales alternas rojas y blancas y un cantón azul con una única estrella blanca de cinco puntas."
+    }
+  },
+  {
+    "entity_id": "LBR",
+    "fact_key": "curated-indigenous-languages",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "language",
+      "language:English"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1014",
+      "https://en.wikipedia.org/wiki/Liberia"
+    ],
+    "text": {
+      "pt-BR": "Embora o inglês seja o idioma oficial da Libéria, mais de 20 línguas indígenas são faladas no país, refletindo sua diversidade étnica e cultural.",
+      "en-US": "Although English is Liberia's official language, more than 20 indigenous languages are spoken across the country, reflecting its ethnic and cultural diversity.",
+      "es-ES": "Aunque el inglés es el idioma oficial de Liberia, en el país se hablan más de 20 lenguas indígenas que reflejan su diversidad étnica y cultural."
+    }
+  },
+  {
+    "entity_id": "LBY",
+    "fact_key": "curated-ancient-unesco-sites",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1016",
+      "https://en.wikipedia.org/wiki/Libya"
+    ],
+    "text": {
+      "pt-BR": "A Líbia abriga cinco sítios do Patrimônio Mundial da UNESCO: Leptis Magna, Cirene, Sabratha, a Cidade Velha de Ghadamès e Tadrart Acacus.",
+      "en-US": "Libya is home to five UNESCO World Heritage sites: Leptis Magna, Cyrene, Sabratha, the Old Town of Ghadamès, and Tadrart Acacus.",
+      "es-ES": "Libia alberga cinco sitios Patrimonio Mundial de la UNESCO: Leptis Magna, Cirene, Sabratha, la ciudad vieja de Gadamés y Tadrart Acacus."
+    }
+  },
+  {
+    "entity_id": "LBY",
+    "fact_key": "curated-berber-bronze-age",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1016",
+      "https://en.wikipedia.org/wiki/Libya"
+    ],
+    "text": {
+      "pt-BR": "No Magrebe, o território da Líbia é habitado por povos berberes desde o final da Idade do Bronze, ligados às antigas culturas iberomaurisiana e capsiana.",
+      "en-US": "In the Maghreb, Libya has been inhabited by Berber peoples since the late Bronze Age, descending from the earlier Iberomaurusian and Capsian cultures.",
+      "es-ES": "En el Magreb, el territorio de Libia ha estado habitado por pueblos bereberes desde finales de la Edad del Bronce, vinculados a las culturas iberomauritana y capsiense."
+    }
+  },
+  {
+    "entity_id": "LBY",
+    "fact_key": "curated-fourth-largest-africa",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "arab-league",
+      "area",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1016",
+      "https://en.wikipedia.org/wiki/Libya"
+    ],
+    "text": {
+      "pt-BR": "Com quase 1,8 milhão de km² junto ao Mediterrâneo no norte da África, a Líbia é o quarto maior país da África e do mundo árabe, e o 16º do planeta.",
+      "en-US": "Covering nearly 1.8 million square kilometers along the Mediterranean in North Africa, Libya is the fourth-largest country in Africa and the Arab world, and 16th worldwide.",
+      "es-ES": "Con casi 1,8 millones de kilómetros cuadrados junto al Mediterráneo norteafricano, Libia es el cuarto país más extenso de África y del mundo árabe, y el 16.º del planeta."
+    }
+  },
+  {
+    "entity_id": "LSO",
+    "fact_key": "curated-enclave-south-africa",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1013",
+      "https://en.wikipedia.org/wiki/Lesotho"
+    ],
+    "text": {
+      "pt-BR": "Completamente cercado pela África do Sul, o Lesoto é o maior dos três países soberanos do mundo que formam um enclave inteiramente dentro de outro Estado.",
+      "en-US": "Completely surrounded by South Africa, Lesotho is the largest of the world's three sovereign countries that exist as an enclave inside a single neighbor.",
+      "es-ES": "Rodeado por completo por Sudáfrica, Lesoto es el mayor de los tres Estados soberanos del mundo que constituyen un enclave íntegro dentro de otro país."
+    }
+  },
+  {
+    "entity_id": "LSO",
+    "fact_key": "curated-maloti-highest-peak",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1013",
+      "https://en.wikipedia.org/wiki/Lesotho"
+    ],
+    "text": {
+      "pt-BR": "Localizado nas Montanhas Maloti, o Lesoto abriga o pico mais alto da África Austral, o Thabana Ntlenyana, com 3.482 metros, e o Parque Maloti-Drakensberg, da UNESCO.",
+      "en-US": "Set in the Maloti Mountains, Lesotho holds southern Africa's highest peak, Thabana Ntlenyana at 3,482 meters, and includes the UNESCO-listed Maloti-Drakensberg Park.",
+      "es-ES": "Ubicado en las montañas Maloti, Lesoto alberga el pico más alto del sur de África, el Thabana Ntlenyana de 3.482 metros, y el Parque Maloti-Drakensberg de la UNESCO."
+    }
+  },
+  {
+    "entity_id": "LSO",
+    "fact_key": "curated-mokorotlo-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1013",
+      "https://en.wikipedia.org/wiki/Lesotho"
+    ],
+    "text": {
+      "pt-BR": "A bandeira do Lesoto exibe ao centro um mokorotlo preto — o tradicional chapéu do povo basotho — sobre faixas horizontais azul, branca e verde.",
+      "en-US": "Lesotho's flag centers a black mokorotlo—a traditional Basotho hat—against horizontal bands of blue, white, and green.",
+      "es-ES": "La bandera de Lesoto muestra en el centro un mokorotlo negro —el sombrero tradicional basoto— sobre franjas horizontales azul, blanca y verde."
+    }
+  },
+  {
+    "entity_id": "MAR",
+    "fact_key": "curated-paleolithic-tamazight",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language",
+      "language:Arabic"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1028",
+      "https://en.wikipedia.org/wiki/Morocco"
+    ],
+    "text": {
+      "pt-BR": "Habitado desde o Paleolítico, há mais de 300 mil anos, o Marrocos reconhece tanto o árabe quanto o tamazight padrão marroquino como idiomas oficiais.",
+      "en-US": "Inhabited since the Paleolithic era more than 300,000 years ago, Morocco recognizes both Arabic and Standard Moroccan Tamazight as official languages.",
+      "es-ES": "Habitado desde el Paleolítico, hace más de 300.000 años, Marruecos reconoce tanto el árabe como el tamazight estándar marroquí como idiomas oficiales."
+    }
+  },
+  {
+    "entity_id": "MAR",
+    "fact_key": "curated-two-seas-toubkal",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1028",
+      "https://en.wikipedia.org/wiki/Morocco"
+    ],
+    "text": {
+      "pt-BR": "No norte da África, o Marrocos é banhado tanto pelo Mar Mediterrâneo quanto pelo Oceano Atlântico e atinge 4.167 metros de altitude no Jbel Toubkal.",
+      "en-US": "In North Africa, Morocco has coastlines on both the Mediterranean Sea and the Atlantic Ocean and rises to 4,167 meters at Jbel Toubkal.",
+      "es-ES": "En el norte de África, Marruecos tiene costas tanto en el mar Mediterráneo como en el océano Atlántico y alcanza los 4.167 metros en el Jbel Toubkal."
+    }
+  },
+  {
+    "entity_id": "MAR",
+    "fact_key": "curated-unesco-medinas",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1028",
+      "https://en.wikipedia.org/wiki/Morocco"
+    ],
+    "text": {
+      "pt-BR": "Entre os sítios do Patrimônio Mundial da UNESCO no Marrocos destacam-se as medinas históricas de Fez, Marrakech e Essaouira, além de Volubilis e Aït Benhaddou.",
+      "en-US": "Morocco's UNESCO World Heritage sites include the historic medinas of Fez, Marrakech, and Essaouira, along with Volubilis and Aït Benhaddou.",
+      "es-ES": "Entre los sitios Patrimonio Mundial de la UNESCO en Marruecos destacan las medinas históricas de Fez, Marrakech y Esauira, además de Volubilis y Aït Benhaddou."
+    }
+  },
+  {
+    "entity_id": "MDG",
+    "fact_key": "curated-fourth-island",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1019",
+      "https://en.wikipedia.org/wiki/Madagascar"
+    ],
+    "text": {
+      "pt-BR": "Situado no Oceano Índico a sudeste da África, Madagascar é a quarta maior ilha e o segundo maior país insular do mundo, chegando a 2.876 m no monte Maromokotro.",
+      "en-US": "Located in the Indian Ocean off southeastern Africa, Madagascar is the world's fourth-largest island and second-largest island country, peaking at Maromokotro (2,876 m).",
+      "es-ES": "Situado en el océano Índico al sureste de África, Madagascar es la cuarta isla más grande y el segundo país insular del mundo, con su cima en Maromokotro (2.876 m)."
+    }
+  },
+  {
+    "entity_id": "MDG",
+    "fact_key": "curated-gondwana-endemic",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1019",
+      "https://en.wikipedia.org/wiki/Madagascar"
+    ],
+    "text": {
+      "pt-BR": "Separado da África há cerca de 180 milhões de anos e da Índia há 90 milhões, Madagascar é um país megadiverso com mais de 90% da fauna endêmica.",
+      "en-US": "Having split from Africa about 180 million years ago and from India around 90 million years ago, Madagascar is a megadiverse nation with over 90% endemic wildlife.",
+      "es-ES": "Separado de África hace unos 180 millones de años y de la India hace 90 millones, Madagascar es un país megadiverso con más del 90% de fauna endémica."
+    }
+  },
+  {
+    "entity_id": "MDG",
+    "fact_key": "curated-malagasy-language",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language",
+      "language:French"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1019",
+      "https://en.wikipedia.org/wiki/Madagascar"
+    ],
+    "text": {
+      "pt-BR": "Em toda a África, Madagascar é o único país que adota o malgaxe como idioma oficial, dividindo esse status com o francês na ilha.",
+      "en-US": "Across all of Africa, Madagascar is the only country with Malagasy as an official language, sharing official status with French.",
+      "es-ES": "En toda África, Madagascar es el único país con el malgache como idioma oficial, lengua que comparte ese estatus con el francés."
+    }
+  },
+  {
+    "entity_id": "MLI",
+    "fact_key": "curated-bambara-languages",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q912",
+      "https://en.wikipedia.org/wiki/Mali"
+    ],
+    "text": {
+      "pt-BR": "Refletindo a diversidade cultural da África Ocidental, o Mali reconhece 13 idiomas oficiais, tendo o bambara como primeira língua da maioria da população.",
+      "en-US": "Reflecting West Africa's linguistic diversity, Mali recognizes 13 official languages, with Bambara spoken as a first language by the majority of the population.",
+      "es-ES": "Como reflejo de la diversidad lingüística de África Occidental, Malí reconoce 13 idiomas oficiales, siendo el bambara la primera lengua de la mayoría de su población."
+    }
+  },
+  {
+    "entity_id": "MLI",
+    "fact_key": "curated-size-hombori",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q912",
+      "https://en.wikipedia.org/wiki/Mali"
+    ],
+    "text": {
+      "pt-BR": "Sem saída para o mar e com fronteira para sete vizinhos na África Ocidental, o Mali é o oitavo maior país africano e atinge 1.153 m no monte Hombori.",
+      "en-US": "Landlocked in West Africa and bordering seven countries, Mali is Africa's eighth-largest country and reaches its highest point at Mount Hombori (1,153 m).",
+      "es-ES": "Sin salida al mar y con frontera con siete vecinos en África Occidental, Malí es el octavo país más grande de África y alcanza los 1.153 m en el monte Hombori."
+    }
+  },
+  {
+    "entity_id": "MLI",
+    "fact_key": "curated-timbuktu-djenne",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q912",
+      "https://en.wikipedia.org/wiki/Mali"
+    ],
+    "text": {
+      "pt-BR": "O Mali preserva quatro sítios do Patrimônio Mundial da UNESCO, incluindo a histórica Timbuktu, as Antigas Cidades de Djenné, a Tumba de Askia e a Falésia de Bandiagara.",
+      "en-US": "Mali preserves four UNESCO World Heritage sites: historic Timbuktu, the Old Towns of Djenné, the Tomb of Askia, and the Bandiagara Escarpment.",
+      "es-ES": "Malí conserva cuatro sitios del Patrimonio Mundial de la UNESCO: la histórica Tombuctú, las antiguas ciudades de Djenné, la tumba de Askia y los acantilados de Bandiagara."
+    }
+  },
+  {
+    "entity_id": "MOZ",
+    "fact_key": "curated-channel-binga",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1029",
+      "https://en.wikipedia.org/wiki/Mozambique"
+    ],
+    "text": {
+      "pt-BR": "Separado de Madagascar e das Comores pelo Canal de Moçambique, o país abriga a histórica Ilha de Moçambique (UNESCO) e alcança 2.436 m no Monte Binga.",
+      "en-US": "Separated from Madagascar and the Comoros by the Mozambique Channel, Mozambique preserves the UNESCO-listed Island of Mozambique and peaks at Monte Binga (2,436 m).",
+      "es-ES": "Separado de Madagascar y las Comoras por el canal de Mozambique, el país alberga la histórica isla de Mozambique (UNESCO) y culmina en el monte Binga (2.436 m)."
+    }
+  },
+  {
+    "entity_id": "MOZ",
+    "fact_key": "curated-flag-emblem",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1029",
+      "https://en.wikipedia.org/wiki/Mozambique"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Moçambique traz um emblema singular no triângulo vermelho à esquerda: uma estrela amarela sob um livro branco aberto cruzado por um fuzil e uma enxada.",
+      "en-US": "Mozambique's flag displays a distinctive emblem inside its red hoist triangle: a yellow star beneath an open white book crossed by a rifle and a hoe.",
+      "es-ES": "La bandera de Mozambique luce un emblema singular en su triángulo rojo al asta: una estrella amarilla bajo un libro blanco abierto cruzado por un fusil y una azada."
+    }
+  },
+  {
+    "entity_id": "MOZ",
+    "fact_key": "curated-swahili-ports",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1029",
+      "https://en.wikipedia.org/wiki/Mozambique"
+    ],
+    "text": {
+      "pt-BR": "Entre os séculos VII e XI, portos suaílis floresceram no litoral de Moçambique e integraram o comércio do Índico muito antes da chegada de Vasco da Gama em 1498.",
+      "en-US": "Between the 7th and 11th centuries, Swahili port towns flourished along Mozambique's coast, joining Indian Ocean trade long before Vasco da Gama arrived in 1498.",
+      "es-ES": "Entre los siglos VII y XI, florecieron puertos suajilis en la costa de Mozambique que comerciaban por el Índico mucho antes de la llegada de Vasco da Gama en 1498."
+    }
+  },
+  {
+    "entity_id": "MRT",
+    "fact_key": "curated-ancient-name",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1025",
+      "https://en.wikipedia.org/wiki/Mauritania"
+    ],
+    "text": {
+      "pt-BR": "O nome da Mauritânia vem de Mauretania, designação latina de uma antiga região do Magrebe que ficava mais ao norte, entre o norte da Argélia e o Marrocos.",
+      "en-US": "Mauritania takes its name from Mauretania, the Latin name for an ancient Mediterranean Maghreb region located farther north across modern Algeria and Morocco.",
+      "es-ES": "El nombre de Mauritania procede de Mauretania, denominación latina de una antigua región del Magreb situada más al norte, entre el norte de Argelia y Marruecos."
+    }
+  },
+  {
+    "entity_id": "MRT",
+    "fact_key": "curated-sahara-extent",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1025",
+      "https://en.wikipedia.org/wiki/Mauritania"
+    ],
+    "text": {
+      "pt-BR": "Cerca de 90% da Mauritânia, 11º maior país da África, fica no Deserto do Saara, razão pela qual a maior parte da população vive no sul mais temperado e na costa.",
+      "en-US": "Roughly 90% of Mauritania—Africa's 11th-largest country—lies in the Sahara Desert, with most residents living in the temperate south or along the Atlantic coast.",
+      "es-ES": "Alrededor del 90% de Mauritania, undécimo país más extenso de África, pertenece al desierto del Sáhara, por lo que la mayoría habita el sur templado y la costa atlántica."
+    }
+  },
+  {
+    "entity_id": "MRT",
+    "fact_key": "curated-unesco-ksour",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1025",
+      "https://en.wikipedia.org/wiki/Mauritania"
+    ],
+    "text": {
+      "pt-BR": "Os dois sítios UNESCO da Mauritânia combinam arquitetura histórica e natureza: os antigos ksour de Ouadane, Chinguetti, Tichitt e Oualata e o Parque Nacional do Banco de Arguim.",
+      "en-US": "Mauritania's two UNESCO World Heritage sites span the ancient ksour of Ouadane, Chinguetti, Tichitt, and Oualata alongside Banc d'Arguin National Park.",
+      "es-ES": "Los dos sitios UNESCO de Mauritania reúnen patrimonio histórico y natural: los antiguos ksur de Uadán, Chingueti, Tichit y Ualata y el Parque Nacional del Banco de Arguin."
+    }
+  },
+  {
+    "entity_id": "MUS",
+    "fact_key": "curated-mascarene-unesco",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1027",
+      "https://en.wikipedia.org/wiki/Mauritius"
+    ],
+    "text": {
+      "pt-BR": "Integrante das Ilhas Mascarenhas junto com Rodrigues e Reunião, Maurício preserva dois sítios do Patrimônio Mundial da UNESCO: Aapravasi Ghat e Le Morne Brabant.",
+      "en-US": "Part of the Mascarene Islands alongside Rodrigues and Réunion, Mauritius preserves two UNESCO World Heritage sites: Aapravasi Ghat and Le Morne Brabant.",
+      "es-ES": "Parte de las islas Mascareñas junto con Rodrigues y Reunión, Mauricio conserva dos sitios del Patrimonio Mundial de la UNESCO: Aapravasi Ghat y Le Morne Brabant."
+    }
+  },
+  {
+    "entity_id": "MUS",
+    "fact_key": "curated-mauritian-creole",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language",
+      "language:English",
+      "language:French"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1027",
+      "https://en.wikipedia.org/wiki/Mauritius"
+    ],
+    "text": {
+      "pt-BR": "Em todo o continente africano, o crioulo mauriciano tem status oficial exclusivamente em Maurício, onde convive com o inglês e o francês.",
+      "en-US": "Across the African continent, Mauritian Creole holds official status exclusively in Mauritius, alongside English and French.",
+      "es-ES": "En todo el continente africano, el criollo mauriciano es lengua oficial únicamente en Mauricio, donde convive con el inglés y el francés."
+    }
+  },
+  {
+    "entity_id": "MUS",
+    "fact_key": "curated-ocean-eez",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1027",
+      "https://en.wikipedia.org/wiki/Mauritius"
+    ],
+    "text": {
+      "pt-BR": "Embora Maurício tenha apenas 2.040 km² de área terrestre distribuídos por ilhas no Índico, sua zona econômica exclusiva marítima chega a cerca de 2 milhões de km².",
+      "en-US": "Although Mauritius covers just 2,040 km² of land across its Indian Ocean islands, its exclusive economic zone spans roughly 2 million km² of ocean.",
+      "es-ES": "Aunque Mauricio abarca solo 2.040 km² de tierra firme entre sus islas del Índico, su zona económica exclusiva se extiende por unos 2 millones de km² de océano."
+    }
+  },
+  {
+    "entity_id": "MWI",
+    "fact_key": "curated-lake-chongoni",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1020",
+      "https://en.wikipedia.org/wiki/Malawi"
+    ],
+    "text": {
+      "pt-BR": "O patrimônio protegido pela UNESCO no Malawi reúne paisagens e registros antigos, como o Parque Nacional do Lago Malawi e a Área de Arte Rupestre de Chongoni.",
+      "en-US": "Malawi's UNESCO World Heritage sites highlight both nature and ancient art, spanning Lake Malawi National Park and the Chongoni Rock Art Area.",
+      "es-ES": "El patrimonio UNESCO de Malaui combina naturaleza y vestigios antiguos, desde el Parque Nacional del Lago Malaui hasta la zona de arte rupestre de Chongoni."
+    }
+  },
+  {
+    "entity_id": "MWI",
+    "fact_key": "curated-maravi-kingdoms",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1020",
+      "https://en.wikipedia.org/wiki/Malawi"
+    ],
+    "text": {
+      "pt-BR": "Povoado pelos akafula por volta do século X, o território do atual Malawi viu florescer a partir do século XVI reinos bantos como Maravi e Nkhamanga.",
+      "en-US": "Settled by the Akafula around the 10th century, the area of modern Malawi later saw Bantu kingdoms such as Maravi and Nkhamanga flourish from the 16th century.",
+      "es-ES": "Asentado por los akafula hacia el siglo X, el territorio del actual Malaui vio florecer desde el siglo XVI reinos bantúes como los de Maravi y Nkhamanga."
+    }
+  },
+  {
+    "entity_id": "MWI",
+    "fact_key": "curated-mulanje-massif",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1020",
+      "https://en.wikipedia.org/wiki/Malawi"
+    ],
+    "text": {
+      "pt-BR": "Sem saída para o mar e cercado por Zâmbia, Tanzânia e Moçambique no sudeste da África, o Malawi atinge seu ponto culminante nos 3.002 m do Maciço Mulanje.",
+      "en-US": "Landlocked in southeastern Africa between Zambia, Tanzania, and Mozambique, Malawi reaches its highest elevation at the 3,002-meter Mulanje Massif.",
+      "es-ES": "Sin salida al mar y rodeado por Zambia, Tanzania y Mozambique en el sureste de África, Malaui alcanza su punto más alto en los 3.002 m del macizo Mulanje."
+    }
+  },
+  {
+    "entity_id": "MYT",
+    "fact_key": "curated-eu-eurozone",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "currency:EUR",
+      "eu",
+      "language:French",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17063",
+      "https://en.wikipedia.org/wiki/Mayotte"
+    ],
+    "text": {
+      "pt-BR": "Como departamento e região ultramarina da França, Mayotte é uma região ultraperiférica da União Europeia e adota o euro no Oceano Índico ocidental.",
+      "en-US": "As an overseas department and region of France, Mayotte is an outermost region of the European Union and part of the eurozone in the western Indian Ocean.",
+      "es-ES": "Como departamento y región de ultramar de Francia, Mayotte es una región ultraperiférica de la Unión Europea y forma parte de la eurozona en el Índico occidental."
+    }
+  },
+  {
+    "entity_id": "MYT",
+    "fact_key": "curated-smallest-density",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Africa",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17063",
+      "https://en.wikipedia.org/wiki/Mayotte"
+    ],
+    "text": {
+      "pt-BR": "Com apenas 374 km² e ponto máximo de 660 m no monte Benara, Mayotte é o menor território africano em área, mas tem alta densidade demográfica, acima de 850 hab./km².",
+      "en-US": "Covering just 374 km² and peaking at Mount Benara (660 m), Mayotte is Africa's smallest territory by area yet is densely populated, with over 850 residents per km².",
+      "es-ES": "Con solo 374 km² y su cima en el monte Benara (660 m), Mayotte es el territorio africano más pequeño por superficie, pero supera los 850 habitantes por km²."
+    }
+  },
+  {
+    "entity_id": "MYT",
+    "fact_key": "curated-twin-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17063",
+      "https://en.wikipedia.org/wiki/Mayotte"
+    ],
+    "text": {
+      "pt-BR": "Situada no norte do Canal de Moçambique entre Madagascar e Moçambique, Mayotte é formada pelas ilhas principais de Grande-Terre e Petite-Terre, além de ilhotas vizinhas.",
+      "en-US": "Located in the northern Mozambique Channel between Madagascar and Mozambique, Mayotte consists of two main islands—Grande-Terre and Petite-Terre—plus surrounding islets.",
+      "es-ES": "Situada al norte del canal de Mozambique entre Madagascar y Mozambique, Mayotte consta de dos islas principales, Grande-Terre y Petite-Terre, junto a varios islotes."
+    }
+  },
+  {
+    "entity_id": "NAM",
+    "fact_key": "curated-caprivi-quadripoint",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1030",
+      "https://en.wikipedia.org/wiki/Namibia"
+    ],
+    "text": {
+      "pt-BR": "Pela estreita Faixa de Caprivi ao longo do rio Zambeze, perto de Kazungula, a Namíbia encontra Zâmbia e Botsuana e fica a menos de 200 metros do Zimbábue.",
+      "en-US": "Via its narrow Caprivi Strip along the Zambezi River near Kazungula, Namibia meets Zambia and Botswana while coming within 200 meters of Zimbabwe, nearly a quadripoint.",
+      "es-ES": "Por la estrecha franja de Caprivi junto al río Zambeze, cerca de Kazungula, Namibia limita con Zambia y Botsuana y queda a menos de 200 metros de Zimbabue."
+    }
+  },
+  {
+    "entity_id": "NAM",
+    "fact_key": "curated-driest-subsaharan",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1030",
+      "https://en.wikipedia.org/wiki/Namibia"
+    ],
+    "text": {
+      "pt-BR": "A Namíbia é o país mais seco da África subsaariana e protege dois sítios do Patrimônio Mundial da UNESCO: o Mar de Areia do Namibe e Twyfelfontein.",
+      "en-US": "Namibia is the driest country in sub-Saharan Africa and is home to two UNESCO World Heritage sites: the Namib Sand Sea and Twyfelfontein.",
+      "es-ES": "Namibia es el país más seco del África subsahariana y alberga dos sitios del Patrimonio Mundial de la UNESCO: el mar de arena del Namib y Twyfelfontein."
+    }
+  },
+  {
+    "entity_id": "NAM",
+    "fact_key": "curated-prehistoric-peoples",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1030",
+      "https://en.wikipedia.org/wiki/Namibia"
+    ],
+    "text": {
+      "pt-BR": "Habitada desde a pré-história pelos povos khoi, san, damara e nama, a Namíbia recebeu migrações bantas no século XIV e viu surgir reinos ovambos a partir de 1600.",
+      "en-US": "Inhabited since prehistoric times by the Khoi, San, Damara, and Nama peoples, Namibia saw Bantu arrivals around the 14th century and Owambo kingdoms from 1600.",
+      "es-ES": "Habitada desde la prehistoria por los pueblos khoi, san, damara y nama, Namibia recibió migraciones bantúes hacia el siglo XIV y reinos ovambo desde 1600."
+    }
+  },
+  {
+    "entity_id": "NER",
+    "fact_key": "curated-landlocked-sahara",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1032",
+      "https://en.wikipedia.org/wiki/Niger"
+    ],
+    "text": {
+      "pt-BR": "Com quase 1,27 milhão de km², o Níger é o sexto maior país africano e o segundo maior sem saída para o mar no continente, atrás do Chade, com mais de 80% no Saara.",
+      "en-US": "Covering nearly 1.27 million km², Niger is Africa's sixth-largest country and second-largest landlocked nation behind Chad, with over 80% of its area in the Sahara.",
+      "es-ES": "Con casi 1,27 millones de km², Níger es el sexto país más extenso de África y el segundo sin litoral tras Chad, con más del 80% de su territorio en el Sáhara."
+    }
+  },
+  {
+    "entity_id": "NER",
+    "fact_key": "curated-niger-river",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1032",
+      "https://en.wikipedia.org/wiki/Niger"
+    ],
+    "text": {
+      "pt-BR": "A população do Níger concentra-se em núcleos no sul e no oeste, onde a capital Niamey se ergue às margens do rio Níger, que dá nome ao país.",
+      "en-US": "Niger's population clusters mainly in the south and west, where the capital, Niamey, sits in the southwest corner along the namesake Niger River.",
+      "es-ES": "La población de Níger se concentra sobre todo en el sur y el oeste, donde la capital, Niamey, se asienta a orillas del río Níger, que da nombre al país."
+    }
+  },
+  {
+    "entity_id": "NER",
+    "fact_key": "curated-unesco-heritage",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1032",
+      "https://en.wikipedia.org/wiki/Niger"
+    ],
+    "text": {
+      "pt-BR": "O Níger protege três sítios do Patrimônio Mundial da UNESCO: o Centro Histórico de Agadez, a Reserva Natural de Aïr e Ténéré e o Complexo W-Arly-Pendjari.",
+      "en-US": "Niger is home to three UNESCO World Heritage sites: the Historic Center of Agadez, the Aïr and Ténéré National Nature Reserve, and the W-Arly-Pendjari Complex.",
+      "es-ES": "Níger conserva tres sitios del Patrimonio Mundial de la UNESCO: el centro histórico de Agadez, las reservas naturales de Aïr y Ténéré y el complejo W-Arly-Pendjari."
+    }
+  },
+  {
+    "entity_id": "NGA",
+    "fact_key": "curated-federal-states",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1033",
+      "https://en.wikipedia.org/wiki/Nigeria"
+    ],
+    "text": {
+      "pt-BR": "Estendendo-se do Sahel ao Golfo da Guiné, a Nigéria é uma república federal composta por 36 estados e pelo Território da Capital Federal, onde fica Abuja.",
+      "en-US": "Stretching from the Sahel to the Gulf of Guinea, Nigeria is a federal republic comprising 36 states plus the Federal Capital Territory, home to Abuja.",
+      "es-ES": "Extendida entre el Sahel y el golfo de Guinea, Nigeria es una república federal formada por 36 estados y el Territorio de la Capital Federal, sede de Abuya."
+    }
+  },
+  {
+    "entity_id": "NGA",
+    "fact_key": "curated-most-populous",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1033",
+      "https://en.wikipedia.org/wiki/Nigeria"
+    ],
+    "text": {
+      "pt-BR": "A Nigéria é o país mais populoso da África e o sexto do mundo, abrigando em Lagos uma das maiores regiões metropolitanas do planeta.",
+      "en-US": "Nigeria is Africa's most populous nation and the sixth-most populous worldwide, while Lagos ranks among the largest metropolitan areas on Earth.",
+      "es-ES": "Nigeria es el país más poblado de África y el sexto del mundo, y cuenta en Lagos con una de las mayores áreas metropolitanas del planeta."
+    }
+  },
+  {
+    "entity_id": "NGA",
+    "fact_key": "curated-sukur-osun",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1033",
+      "https://en.wikipedia.org/wiki/Nigeria"
+    ],
+    "text": {
+      "pt-BR": "O patrimônio cultural da Nigéria inclui os sítios UNESCO de Osun-Osogbo e Sukur, enquanto o relevo do país alcança 2.419 m no monte Chappal Waddi.",
+      "en-US": "Nigeria's cultural heritage includes the UNESCO World Heritage sites of Osun-Osogbo and Sukur, while its terrain rises to 2,419 meters at Chappal Waddi.",
+      "es-ES": "El patrimonio cultural de Nigeria incluye los sitios UNESCO de Osun-Osogbo y Sukur, mientras que su relieve culmina a 2.419 metros en el monte Chappal Waddi."
+    }
+  },
+  {
+    "entity_id": "REU",
+    "fact_key": "curated-french-eu",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "currency:EUR",
+      "eu",
+      "language:French",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17070",
+      "https://en.wikipedia.org/wiki/R%C3%A9union"
+    ],
+    "text": {
+      "pt-BR": "Apesar de situada a cerca de 679 km a leste de Madagascar, Reunião é departamento e região ultramarina da França, integrando a União Europeia e a zona do euro.",
+      "en-US": "Although located roughly 679 km east of Madagascar, Réunion is an overseas department and region of France, making it part of the European Union and the eurozone.",
+      "es-ES": "Aunque se ubica a unos 679 km al este de Madagascar, Reunión es un departamento y región de ultramar de Francia, por lo que integra la Unión Europea y la eurozona."
+    }
+  },
+  {
+    "entity_id": "REU",
+    "fact_key": "curated-ile-bourbon",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17070",
+      "https://en.wikipedia.org/wiki/R%C3%A9union"
+    ],
+    "text": {
+      "pt-BR": "Desabitada até o século XVII e chamada Île Bourbon antes de 1848, Reunião desenvolveu uma economia açucareira que reuniu populações de origem europeia, africana e asiática.",
+      "en-US": "Uninhabited until the 17th century and known as Île Bourbon before 1848, Réunion developed a sugar plantation economy that brought together European, African, and Asian communities.",
+      "es-ES": "Deshabitada hasta el siglo XVII y llamada isla Borbón antes de 1848, Reunión desarrolló una economía azucarera que reunió poblaciones de origen europeo, africano y asiático."
+    }
+  },
+  {
+    "entity_id": "REU",
+    "fact_key": "curated-piton-des-neiges",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17070",
+      "https://en.wikipedia.org/wiki/R%C3%A9union"
+    ],
+    "text": {
+      "pt-BR": "Parte das Ilhas Mascarenhas no Oceano Índico, Reunião fica 175 km a sudoeste de Maurício e eleva-se até 3.070 metros no Piton des Neiges.",
+      "en-US": "Part of the Mascarene Islands in the Indian Ocean, Réunion lies 175 km southwest of Mauritius and rises to 3,070 meters at Piton des Neiges.",
+      "es-ES": "Parte de las islas Mascareñas en el océano Índico, Reunión se sitúa a 175 km al suroeste de Mauricio y se eleva hasta los 3.070 metros en el Piton des Neiges."
+    }
+  },
+  {
+    "entity_id": "RWA",
+    "fact_key": "curated-kinyarwanda",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language",
+      "language:English",
+      "language:French"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1037",
+      "https://en.wikipedia.org/wiki/Rwanda"
+    ],
+    "text": {
+      "pt-BR": "Ruanda é o único país do continente africano que tem o quiniaruanda como idioma oficial, compartilhando esse papel com o inglês e o francês.",
+      "en-US": "Rwanda is the only African country with Kinyarwanda as an official language, sharing official status alongside English and French.",
+      "es-ES": "Ruanda es el único país de África que tiene el kiñaruanda como idioma oficial, estatus que comparte junto con el inglés y el francés."
+    }
+  },
+  {
+    "entity_id": "RWA",
+    "fact_key": "curated-nyungwe-highlands",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1037",
+      "https://en.wikipedia.org/wiki/Rwanda"
+    ],
+    "text": {
+      "pt-BR": "O clima tropical de altitude de Ruanda traz duas estações chuvosas e duas secas por ano, sustentando desde savanas no sudeste até a Floresta de Nyungwe (UNESCO).",
+      "en-US": "Rwanda's tropical highland climate brings two rainy and two dry seasons each year, supporting ecosystems from southeastern savannas to UNESCO-listed Nyungwe Forest.",
+      "es-ES": "El clima tropical de montaña de Ruanda presenta dos estaciones lluviosas y dos secas al año, sosteniendo desde sabanas en el sureste hasta el bosque de Nyungwe (UNESCO)."
+    }
+  },
+  {
+    "entity_id": "RWA",
+    "fact_key": "curated-virunga-karisimbi",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa",
+      "south-hemisphere"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1037",
+      "https://en.wikipedia.org/wiki/Rwanda"
+    ],
+    "text": {
+      "pt-BR": "Situada logo ao sul do Equador no Grande Vale do Rifte, Ruanda não tem saída para o mar, abriga vulcões da cadeia Virunga e atinge 4.507 m no monte Karisimbi.",
+      "en-US": "Set just south of the Equator in the Great Rift Valley, landlocked Rwanda features volcanoes of the Virunga chain and peaks at 4,507 meters on Mount Karisimbi.",
+      "es-ES": "Situada al sur del ecuador en el Gran Valle del Rift, Ruanda carece de litoral, alberga volcanes de la cadena Virunga y culmina a 4.507 m en el monte Karisimbi."
+    }
+  },
+  {
+    "entity_id": "SDN",
+    "fact_key": "curated-deriba-sanganeb",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1049",
+      "https://en.wikipedia.org/wiki/Sudan"
+    ],
+    "text": {
+      "pt-BR": "As paisagens naturais do Sudão vão da Caldeira de Deriba, ponto mais alto do país com 3.042 m, aos parques marinhos de Sanganeb e da Baía de Dungonab, sítio da UNESCO.",
+      "en-US": "Sudan's natural landmarks range from Deriba Caldera, its highest point at 3,042 meters, to the UNESCO-listed Sanganeb and Dungonab Bay marine national parks.",
+      "es-ES": "Los paisajes naturales de Sudán abarcan desde la caldera de Deriba, su cima con 3.042 metros, hasta los parques marinos de Sanganeb y la bahía de Dungonab (UNESCO)."
+    }
+  },
+  {
+    "entity_id": "SDN",
+    "fact_key": "curated-meroe-barkal",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1049",
+      "https://en.wikipedia.org/wiki/Sudan"
+    ],
+    "text": {
+      "pt-BR": "O Sudão preserva vestígios milenares reconhecidos pela UNESCO, incluindo os sítios arqueológicos da Ilha de Meroé e de Gebel Barkal, na região de Napata.",
+      "en-US": "Sudan preserves ancient landmarks recognized by UNESCO, including the archaeological sites of the Island of Meroe and Gebel Barkal in the Napatan region.",
+      "es-ES": "Sudán conserva vestigios milenarios reconocidos por la UNESCO, entre ellos los sitios arqueológicos de la isla de Meroe y Gebel Barkal, en la región de Napata."
+    }
+  },
+  {
+    "entity_id": "SDN",
+    "fact_key": "curated-third-largest",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1049",
+      "https://en.wikipedia.org/wiki/Sudan"
+    ],
+    "text": {
+      "pt-BR": "Com quase 1,89 milhão de km² no nordeste da África, o Sudão é o terceiro maior país do continente, fazendo fronteira com sete vizinhos além do Mar Vermelho.",
+      "en-US": "Covering nearly 1.89 million km² in northeastern Africa, Sudan is the continent's third-largest country, bordering seven nations as well as the Red Sea.",
+      "es-ES": "Con casi 1,89 millones de km² en el noreste de África, Sudán es el tercer país más extenso del continente y limita con siete naciones además del mar Rojo."
+    }
+  },
+  {
+    "entity_id": "SEN",
+    "fact_key": "curated-gambia-enclave",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1041",
+      "https://en.wikipedia.org/wiki/Senegal"
+    ],
+    "text": {
+      "pt-BR": "O Senegal quase envolve completamente a Gâmbia, cuja faixa estreita ao longo do rio Gâmbia separa a região sul senegalesa de Casamansa do restante do país.",
+      "en-US": "Senegal nearly surrounds The Gambia, whose narrow strip along the Gambia River separates Senegal's southern Casamance region from the rest of the country.",
+      "es-ES": "Senegal rodea casi por completo a Gambia, cuya estrecha franja a lo largo del río Gambia separa la región meridional senegalesa de Casamance del resto del país."
+    }
+  },
+  {
+    "entity_id": "SEN",
+    "fact_key": "curated-unesco-senegal",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1041",
+      "https://en.wikipedia.org/wiki/Senegal"
+    ],
+    "text": {
+      "pt-BR": "Entre os sítios da UNESCO no Senegal estão as ilhas históricas de Gorée e Saint-Louis, os Círculos Megalíticos da Senegâmbia e o Parque Nacional de Aves de Djoudj.",
+      "en-US": "Senegal's UNESCO World Heritage sites span the historic islands of Gorée and Saint-Louis, the Stone Circles of Senegambia, and Djoudj National Bird Sanctuary.",
+      "es-ES": "El patrimonio UNESCO de Senegal abarca las islas históricas de Gorea y Saint-Louis, los círculos megalíticos de Senegambia y el Parque Nacional de Aves de Djoudj."
+    }
+  },
+  {
+    "entity_id": "SEN",
+    "fact_key": "curated-westernmost-afroeurasia",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1041",
+      "https://en.wikipedia.org/wiki/Senegal"
+    ],
+    "text": {
+      "pt-BR": "Voltado para o Oceano Atlântico na África Ocidental, o Senegal é o país mais ocidental da massa continental africana e de toda a Afro-Eurásia.",
+      "en-US": "Facing the Atlantic Ocean in West Africa, Senegal is the westernmost country on the mainland of both Africa and Afro-Eurasia.",
+      "es-ES": "Asomado al océano Atlántico en África Occidental, Senegal es el país más occidental del continente africano y de toda la masa continental de Afro-Eurasia."
+    }
+  },
+  {
+    "entity_id": "SHN",
+    "fact_key": "curated-2009-constitution",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q192184",
+      "https://en.wikipedia.org/wiki/Saint_Helena%2C_Ascension_and_Tristan_da_Cunha"
+    ],
+    "text": {
+      "pt-BR": "Chamado de Santa Helena e Dependências até 1º de setembro de 2009, o território adotou uma nova constituição que deu status igual às suas três partes sob a Coroa.",
+      "en-US": "Known as Saint Helena and Dependencies until September 1, 2009, the territory adopted a constitution granting equal status to all three constituent islands under the Crown.",
+      "es-ES": "Llamado Santa Elena y Dependencias hasta el 1 de septiembre de 2009, el territorio aprobó una constitución que otorgó igual estatus a sus tres partes bajo la Corona."
+    }
+  },
+  {
+    "entity_id": "SHN",
+    "fact_key": "curated-queen-marys-peak",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q192184",
+      "https://en.wikipedia.org/wiki/Saint_Helena%2C_Ascension_and_Tristan_da_Cunha"
+    ],
+    "text": {
+      "pt-BR": "Embora some apenas 394 km² em meio ao Atlântico Sul, Santa Helena, Ascensão e Tristão da Cunha atinge 2.062 metros de altitude no Pico Queen Mary.",
+      "en-US": "Despite totaling just 394 km² in the South Atlantic, Saint Helena, Ascension and Tristan da Cunha rises to 2,062 meters at Queen Mary's Peak.",
+      "es-ES": "Pese a sumar apenas 394 km² en el Atlántico Sur, Santa Elena, Ascensión y Tristán de Acuña alcanza los 2.062 metros de altitud en el pico Reina María."
+    }
+  },
+  {
+    "entity_id": "SHN",
+    "fact_key": "curated-three-island-groups",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q192184",
+      "https://en.wikipedia.org/wiki/Saint_Helena%2C_Ascension_and_Tristan_da_Cunha"
+    ],
+    "text": {
+      "pt-BR": "Território britânico ultramarino no Atlântico Sul, Santa Helena, Ascensão e Tristão da Cunha reúne essas três unidades insulares, incluindo a ilha Gough.",
+      "en-US": "A British Overseas Territory in the South Atlantic, Saint Helena, Ascension and Tristan da Cunha unites those three island groups, including Gough Island.",
+      "es-ES": "Territorio británico de ultramar en el Atlántico Sur, Santa Elena, Ascensión y Tristán de Acuña agrupa esos tres conjuntos insulares, incluida la isla Gough."
+    }
+  },
+  {
+    "entity_id": "SLE",
+    "fact_key": "curated-bintumani-peak",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1044",
+      "https://en.wikipedia.org/wiki/Sierra_Leone"
+    ],
+    "text": {
+      "pt-BR": "Localizada na costa atlântica da África Ocidental entre a Guiné e a Libéria, Serra Leoa alcança seu ponto mais alto nos 1.945 metros do monte Bintumani.",
+      "en-US": "Located on the Atlantic coast of West Africa between Guinea and Liberia, Sierra Leone reaches its highest elevation at Mount Bintumani (1,945 m).",
+      "es-ES": "Situada en la costa atlántica de África Occidental entre Guinea y Liberia, Sierra Leona alcanza su punto más alto en los 1.945 metros del monte Bintumani."
+    }
+  },
+  {
+    "entity_id": "SLE",
+    "fact_key": "curated-savannah-rainforest",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1044",
+      "https://en.wikipedia.org/wiki/Sierra_Leone"
+    ],
+    "text": {
+      "pt-BR": "Com clima tropical, Serra Leoa reúne ecossistemas que vão de savanas a florestas tropicais, destacando-se áreas protegidas como o Parque Nacional de Gola.",
+      "en-US": "Shaped by a tropical climate, Sierra Leone spans ecosystems ranging from savannas to rainforests, including protected areas such as Gola National Park.",
+      "es-ES": "De clima tropical, Sierra Leona alberga ecosistemas que van desde sabanas hasta selvas tropicales, con áreas protegidas como el Parque Nacional de Gola."
+    }
+  },
+  {
+    "entity_id": "SLE",
+    "fact_key": "curated-tricolor-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1044",
+      "https://en.wikipedia.org/wiki/Sierra_Leone"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Serra Leoa exibe um desenho tricolor horizontal em faixas iguais de verde, branco e azul, sem brasões ou estrelas.",
+      "en-US": "Sierra Leone's national flag features a clean horizontal tricolor of equal green, white, and blue bands, without emblems or stars.",
+      "es-ES": "La bandera nacional de Sierra Leona presenta una tricolor horizontal de franjas iguales verde, blanca y azul, sin escudos ni estrellas."
+    }
+  },
+  {
+    "entity_id": "SOM",
+    "fact_key": "curated-longest-coastline",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1045",
+      "https://en.wikipedia.org/wiki/Somalia"
+    ],
+    "text": {
+      "pt-BR": "Estendendo-se pelo Chifre da África entre o Golfo de Áden e o Oceano Índico, a Somália é o país mais oriental e o de maior litoral da África continental.",
+      "en-US": "Stretching across the Horn of Africa between the Gulf of Aden and the Indian Ocean, Somalia is mainland Africa's easternmost country and has its longest coastline.",
+      "es-ES": "Extendida por el Cuerno de África entre el golfo de Adén y el océano Índico, Somalia es el país más oriental y el de mayor litoral del África continental."
+    }
+  },
+  {
+    "entity_id": "SOM",
+    "fact_key": "curated-somali-language",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language",
+      "language:Arabic"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1045",
+      "https://en.wikipedia.org/wiki/Somalia"
+    ],
+    "text": {
+      "pt-BR": "A Somália é o único país da África com o somali como idioma oficial, reconhecendo também o árabe, e figura entre as nações etnicamente mais homogêneas do continente.",
+      "en-US": "Somalia is the only African country with Somali as an official language, alongside Arabic, and is among the continent's most ethnically homogeneous nations.",
+      "es-ES": "Somalia es el único país africano con el somalí como idioma oficial, junto con el árabe, y figura entre las naciones más homogéneas étnicamente del continente."
+    }
+  },
+  {
+    "entity_id": "SOM",
+    "fact_key": "curated-white-star-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1045",
+      "https://en.wikipedia.org/wiki/Somalia"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da Somália tem um dos desenhos mais minimalistas da África, exibindo apenas uma grande estrela branca de cinco pontas sobre um fundo azul-claro.",
+      "en-US": "Somalia's national flag is one of Africa's most minimalist designs, featuring a single large five-pointed white star centered on a light blue field.",
+      "es-ES": "La bandera de Somalia destaca por su diseño minimalista en África, con una única gran estrella blanca de cinco puntas centrada sobre un fondo azul claro."
+    }
+  },
+  {
+    "entity_id": "SSD",
+    "fact_key": "curated-independence-2011",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q958",
+      "https://en.wikipedia.org/wiki/South_Sudan"
+    ],
+    "text": {
+      "pt-BR": "Proclamada em 9 de julho de 2011, a República do Sudão do Sul é o Estado soberano mais jovem do continente africano.",
+      "en-US": "Established on July 9, 2011, the Republic of South Sudan is the newest independent sovereign state on the African continent.",
+      "es-ES": "Proclamada el 9 de julio de 2011, la República de Sudán del Sur es el Estado soberano independiente más joven de África."
+    }
+  },
+  {
+    "entity_id": "SSD",
+    "fact_key": "curated-kinyeti-borders",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q958",
+      "https://en.wikipedia.org/wiki/South_Sudan"
+    ],
+    "text": {
+      "pt-BR": "Sem saída para o mar e cercado por seis países na África Oriental, o Sudão do Sul combina planaltos, savanas e montanhas que chegam a 3.187 m no monte Kinyeti.",
+      "en-US": "Landlocked in East Africa and bordered by six countries, South Sudan spans plateaus, floodplains, and forested mountains rising to 3,187 meters at Mount Kinyeti.",
+      "es-ES": "Sin salida al mar y rodeado por seis países en África Oriental, Sudán del Sur abarca mesetas, sabanas y montañas boscosas que alcanzan los 3.187 m en el monte Kinyeti."
+    }
+  },
+  {
+    "entity_id": "SSD",
+    "fact_key": "curated-nile-sudd",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q958",
+      "https://en.wikipedia.org/wiki/South_Sudan"
+    ],
+    "text": {
+      "pt-BR": "O sistema do rio Nilo corta o Sudão do Sul de sul a norte e alimenta o Sudd, uma imensa área alagada cercada por planícies e savanas no centro do país.",
+      "en-US": "Running south to north across South Sudan's center, the Nile River system feeds the Sudd, a vast inland swamp surrounded by plains and savannas.",
+      "es-ES": "El sistema del río Nilo cruza Sudán del Sur de sur a norte y alimenta el Sudd, un inmenso humedal interior rodeado de llanuras y sabanas en el centro del país."
+    }
+  },
+  {
+    "entity_id": "STP",
+    "fact_key": "curated-pico-sao-tome",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1039",
+      "https://en.wikipedia.org/wiki/S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe"
+    ],
+    "text": {
+      "pt-BR": "Apesar de ocupar menos de 1.000 km² próximo à Linha do Equador, São Tomé e Príncipe tem relevo vulcânico acidentado que sobe até 2.024 metros no Pico de São Tomé.",
+      "en-US": "Despite spanning under 1,000 km² near the Equator, the volcanic island nation of São Tomé and Príncipe climbs steeply to 2,024 meters at Pico de São Tomé.",
+      "es-ES": "Pese a ocupar menos de 1.000 km² cerca del ecuador, el país insular volcánico de Santo Tomé y Príncipe se eleva hasta los 2.024 metros en el pico de Santo Tomé."
+    }
+  },
+  {
+    "entity_id": "STP",
+    "fact_key": "curated-second-smallest",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Africa",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1039",
+      "https://en.wikipedia.org/wiki/S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe"
+    ],
+    "text": {
+      "pt-BR": "Formado por dois arquipélagos no Golfo da Guiné separados por cerca de 150 km, São Tomé e Príncipe é o segundo menor e segundo menos populoso país soberano da África.",
+      "en-US": "Built around two Gulf of Guinea archipelagos roughly 150 km apart, São Tomé and Príncipe is Africa's second-smallest and second-least populous sovereign country after Seychelles.",
+      "es-ES": "Formado por dos archipiélagos del golfo de Guinea separados por unos 150 km, Santo Tomé y Príncipe es el segundo país soberano más pequeño y menos poblado de África."
+    }
+  },
+  {
+    "entity_id": "STP",
+    "fact_key": "curated-volcanic-cocoa",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language:Portuguese"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1039",
+      "https://en.wikipedia.org/wiki/S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe"
+    ],
+    "text": {
+      "pt-BR": "Desabitado até a chegada dos navegadores portugueses em dezembro de 1470, o arquipélago vulcânico de São Tomé e Príncipe destacou-se no cultivo de açúcar, café e cacau.",
+      "en-US": "Uninhabited until Portuguese explorers reached it in December 1470, volcanic São Tomé and Príncipe used its fertile soils to cultivate sugar, coffee, and cocoa.",
+      "es-ES": "Deshabitado hasta la llegada de los navegantes portugueses en diciembre de 1470, el archipiélago volcánico de Santo Tomé y Príncipe cultivó azúcar, café y cacao."
+    }
+  },
+  {
+    "entity_id": "SWZ",
+    "fact_key": "curated-compact-highveld",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1050",
+      "https://en.wikipedia.org/wiki/Eswatini"
+    ],
+    "text": {
+      "pt-BR": "Medindo no máximo 200 km de norte a sul, Essuatíni é o segundo menor país da África continental, mas varia do planalto frio no pico Emlembe (1.862 m) às terras baixas secas.",
+      "en-US": "Spanning no more than 200 km north to south, landlocked Eswatini is continental Africa's second-smallest country, ranging from cool mountains at Emlembe (1,862 m) to dry lowveld.",
+      "es-ES": "Con un máximo de 200 km de norte a sur, Esuatini es el segundo país más pequeño del África continental, pero abarca desde el fresco altiplano en Emlembe (1.862 m) hasta tierras bajas secas."
+    }
+  },
+  {
+    "entity_id": "SWZ",
+    "fact_key": "curated-nguni-shield-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1050",
+      "https://en.wikipedia.org/wiki/Eswatini"
+    ],
+    "text": {
+      "pt-BR": "No centro da bandeira de Essuatíni, uma larga faixa vermelha exibe um escudo nguni preto e branco sobreposto a duas lanças e um bastão ornamentado com penas.",
+      "en-US": "At the center of Eswatini's flag, a broad red band displays a black-and-white Nguni shield placed horizontally over two spears and a feather-tasseled staff.",
+      "es-ES": "En el centro de la bandera de Esuatini, una ancha franja roja muestra un escudo nguni blanco y negro dispuesto sobre dos lanzas y un bastón adornado con plumas."
+    }
+  },
+  {
+    "entity_id": "SWZ",
+    "fact_key": "curated-two-capitals",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1050",
+      "https://en.wikipedia.org/wiki/Eswatini"
+    ],
+    "text": {
+      "pt-BR": "Antes conhecido como Suazilândia, o Reino de Essuatíni divide suas capitais: Mbabane é a sede do Executivo, enquanto Lobamba funciona como capital legislativa.",
+      "en-US": "Formerly known as Swaziland, the Kingdom of Eswatini splits its capitals: Mbabane serves as the executive capital, while Lobamba is the legislative capital.",
+      "es-ES": "Antes conocido como Suazilandia, el Reino de Esuatini divide sus capitales: Mbabane es la capital ejecutiva, mientras que Lobamba ejerce como sede legislativa."
+    }
+  },
+  {
+    "entity_id": "SYC",
+    "fact_key": "curated-115-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Africa",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1042",
+      "https://en.wikipedia.org/wiki/Seychelles"
+    ],
+    "text": {
+      "pt-BR": "Arquipélago de 115 ilhas no Oceano Índico a cerca de 1.500 km do continente africano, Seicheles é o menor e menos populoso país soberano da África.",
+      "en-US": "An archipelago of 115 Indian Ocean islands about 1,500 km east of mainland Africa, Seychelles is both the smallest and least populous sovereign African country.",
+      "es-ES": "Archipiélago de 115 islas en el océano Índico a unos 1.500 km del continente africano, Seychelles es el país soberano más pequeño y menos poblado de África."
+    }
+  },
+  {
+    "entity_id": "SYC",
+    "fact_key": "curated-aldabra-vallee",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1042",
+      "https://en.wikipedia.org/wiki/Seychelles"
+    ],
+    "text": {
+      "pt-BR": "Seicheles protege dois célebres sítios naturais do Patrimônio Mundial da UNESCO — Aldabra e Vallée de Mai — e atinge 905 m no Morne Seychellois.",
+      "en-US": "Seychelles protects two renowned UNESCO World Heritage natural sites—Aldabra and Vallée de Mai—while rising to 905 meters at Morne Seychellois.",
+      "es-ES": "Seychelles protege dos célebres sitios naturales del Patrimonio Mundial de la UNESCO, Aldabra y Vallée de Mai, y alcanza los 905 metros en Morne Seychellois."
+    }
+  },
+  {
+    "entity_id": "SYC",
+    "fact_key": "curated-radiating-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1042",
+      "https://en.wikipedia.org/wiki/Seychelles"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Seicheles destaca-se por cinco faixas oblíquas que se alargam em leque a partir do canto inferior esquerdo em azul, amarelo, vermelho, branco e verde.",
+      "en-US": "Seychelles' flag stands out for its five broadening oblique bands of blue, yellow, red, white, and green radiating from the lower hoist corner.",
+      "es-ES": "La bandera de Seychelles destaca por sus cinco franjas oblicuas en abanico de color azul, amarillo, rojo, blanco y verde que nacen en la esquina inferior al asta."
+    }
+  },
+  {
+    "entity_id": "TCD",
+    "fact_key": "curated-200-groups",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language",
+      "language:Arabic",
+      "language:French"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q657",
+      "https://en.wikipedia.org/wiki/Chad"
+    ],
+    "text": {
+      "pt-BR": "Lar de mais de 200 grupos étnicos e linguísticos, o Chade tem o francês e o árabe como idiomas oficiais, com o francês atuando como língua franca no governo e no ensino.",
+      "en-US": "Home to over 200 ethnic and linguistic groups, Chad uses French and Arabic as official languages, with French serving as the lingua franca of government and education.",
+      "es-ES": "Hogar de más de 200 grupos étnicos y lingüísticos, Chad adopta el francés y el árabe como idiomas oficiales, actuando el francés como lengua franca del gobierno y la educación."
+    }
+  },
+  {
+    "entity_id": "TCD",
+    "fact_key": "curated-largest-landlocked",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q657",
+      "https://en.wikipedia.org/wiki/Chad"
+    ],
+    "text": {
+      "pt-BR": "Com cerca de 1,28 milhão de km² na África Central, o Chade é o quinto maior país do continente e a maior nação sem saída para o mar na África, fazendo fronteira com seis países.",
+      "en-US": "Spanning about 1.28 million km² in Central Africa, Chad is the continent's fifth-largest country overall and its largest landlocked nation, bordering six neighbors.",
+      "es-ES": "Con alrededor de 1,28 millones de km² en África Central, Chad es el quinto país más extenso del continente y el mayor sin salida al mar de África, con seis vecinos."
+    }
+  },
+  {
+    "entity_id": "TCD",
+    "fact_key": "curated-ounianga-ennedi",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q657",
+      "https://en.wikipedia.org/wiki/Chad"
+    ],
+    "text": {
+      "pt-BR": "O Chade abriga dois sítios do Patrimônio Mundial da UNESCO — os Lagos de Ounianga e o Planalto de Ennedi — e alcança 3.445 metros no monte Emi Koussi.",
+      "en-US": "Chad preserves two UNESCO World Heritage sites—the Lakes of Ounianga and the Ennedi Plateau—and rises to its highest peak at Emi Koussi (3,445 m).",
+      "es-ES": "Chad alberga dos sitios del Patrimonio Mundial de la UNESCO, los lagos de Ounianga y la meseta de Ennedi, y alcanza los 3.445 metros en el monte Emi Koussi."
+    }
+  },
+  {
+    "entity_id": "TGO",
+    "fact_key": "curated-francophone-commonwealth",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language:French"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q945",
+      "https://en.wikipedia.org/wiki/Togo"
+    ],
+    "text": {
+      "pt-BR": "Embora tenha o francês como idioma oficial e adote o franco CFA da África Ocidental, o Togo também é membro da Comunidade das Nações (Commonwealth).",
+      "en-US": "Although French is its official language and it uses the West African CFA franc, Togo is also a member of the Commonwealth of Nations.",
+      "es-ES": "Aunque tiene el francés como idioma oficial y utiliza el franco CFA de África Occidental, Togo forma parte además de la Mancomunidad de Naciones (Commonwealth)."
+    }
+  },
+  {
+    "entity_id": "TGO",
+    "fact_key": "curated-koutammakou-agou",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q945",
+      "https://en.wikipedia.org/wiki/Togo"
+    ],
+    "text": {
+      "pt-BR": "O Togo abriga a paisagem cultural de Koutammakou, declarada Patrimônio Mundial pela UNESCO, e tem seu ponto mais alto nos 986 metros do monte Agou.",
+      "en-US": "Togo preserves the UNESCO World Heritage landscape of Koutammakou and reaches its highest point at Mount Agou, standing 986 meters tall.",
+      "es-ES": "Togo alberga el paisaje cultural de Koutammakou, declarado Patrimonio Mundial por la UNESCO, y alcanza su punto más alto en los 986 metros del monte Agou."
+    }
+  },
+  {
+    "entity_id": "TGO",
+    "fact_key": "curated-narrow-corridor",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q945",
+      "https://en.wikipedia.org/wiki/Togo"
+    ],
+    "text": {
+      "pt-BR": "Estendendo-se do Golfo da Guiné até Burkina Faso, o Togo tem menos de 115 km de largura entre Gana, a oeste, e o Benim, a leste.",
+      "en-US": "Extending northward from the Gulf of Guinea to Burkina Faso, Togo measures less than 115 km wide between Ghana to the west and Benin to the east.",
+      "es-ES": "Extendido hacia el norte desde el golfo de Guinea hasta Burkina Faso, Togo mide menos de 115 km de ancho entre Ghana al oeste y Benín al este."
+    }
+  },
+  {
+    "entity_id": "TUN",
+    "fact_key": "curated-atlas-sahara",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q948",
+      "https://en.wikipedia.org/wiki/Tunisia"
+    ],
+    "text": {
+      "pt-BR": "No Magrebe mediterrâneo, a Tunísia reúne o extremo leste da Cordilheira do Atlas e o limite norte do Saara, atingindo 1.544 m no Jebel ech Chambi.",
+      "en-US": "In North Africa's Maghreb, Tunisia encompasses the eastern end of the Atlas Mountains and the northern reaches of the Sahara, peaking at Jebel ech Chambi (1,544 m).",
+      "es-ES": "En el Magreb mediterráneo, Túnez reúne el extremo oriental de la cordillera del Atlas y el límite norte del Sáhara, culminando a 1.544 m en Jebel ech Chambi."
+    }
+  },
+  {
+    "entity_id": "TUN",
+    "fact_key": "curated-carthage-kairouan",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q948",
+      "https://en.wikipedia.org/wiki/Tunisia"
+    ],
+    "text": {
+      "pt-BR": "A Tunísia guarda os sítios arqueológicos de Cartago, que remontam ao século IX a.C., além da histórica Grande Mesquita de Cairuão.",
+      "en-US": "Tunisia preserves the archaeological sites of ancient Carthage, dating back to the 9th century BC, alongside the historic Great Mosque of Kairouan.",
+      "es-ES": "Túnez conserva los yacimientos arqueológicos de Cartago, que se remontan al siglo IX a. C., junto con la histórica Gran Mezquita de Kairuán."
+    }
+  },
+  {
+    "entity_id": "TUN",
+    "fact_key": "curated-el-jem-medinas",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q948",
+      "https://en.wikipedia.org/wiki/Tunisia"
+    ],
+    "text": {
+      "pt-BR": "O patrimônio arquitetônico da Tunísia na lista da UNESCO vai do anfiteatro romano de El Jem e da antiga Dougga às medinas históricas de Túnis e Sousse.",
+      "en-US": "Tunisia's UNESCO architectural heritage spans from the Roman amphitheater of El Jem and ancient Dougga to the historic medinas of Tunis and Sousse.",
+      "es-ES": "El patrimonio arquitectónico tunecino inscrito en la UNESCO abarca desde el anfiteatro romano de El Djem y la antigua Dougga hasta las medinas de Túnez y Susa."
+    }
+  },
+  {
+    "entity_id": "TZA",
+    "fact_key": "curated-fossils-kilwa",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q924",
+      "https://en.wikipedia.org/wiki/Tanzania"
+    ],
+    "text": {
+      "pt-BR": "Palco de importantes descobertas de fósseis de hominídeos, a Tanzânia também preserva sítios históricos da UNESCO como Stone Town, Kondoa e as ruínas de Kilwa Kisiwani.",
+      "en-US": "Known for major hominid fossil discoveries, Tanzania also preserves historic UNESCO sites including Stone Town, Kondoa's rock art, and the ruins of Kilwa Kisiwani.",
+      "es-ES": "Escenario de importantes hallazgos de fósiles de homínidos, Tanzania también conserva sitios históricos UNESCO como Stone Town, Kondoa y las ruinas de Kilwa Kisiwani."
+    }
+  },
+  {
+    "entity_id": "TZA",
+    "fact_key": "curated-kilimanjaro-serengeti",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q924",
+      "https://en.wikipedia.org/wiki/Tanzania"
+    ],
+    "text": {
+      "pt-BR": "A Tanzânia protege áreas naturais icônicas da UNESCO como o Serengeti, Ngorongoro e o Parque Nacional do Kilimanjaro, onde o pico Kibo atinge 5.895 metros.",
+      "en-US": "Tanzania protects iconic UNESCO natural areas including Serengeti National Park, Ngorongoro, and Kilimanjaro National Park, where Mount Kibo reaches 5,895 meters.",
+      "es-ES": "Tanzania protege áreas naturales emblemáticas de la UNESCO como el Serengueti, Ngorongoro y el Parque Nacional del Kilimanjaro, donde el pico Kibo alcanza 5.895 metros."
+    }
+  },
+  {
+    "entity_id": "TZA",
+    "fact_key": "curated-south-of-equator",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "population",
+      "south-hemisphere"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q924",
+      "https://en.wikipedia.org/wiki/Tanzania"
+    ],
+    "text": {
+      "pt-BR": "Localizada na região dos Grandes Lagos africanos, a Tanzânia é o quinto país mais populoso da África e o mais populoso situado inteiramente ao sul do Equador.",
+      "en-US": "Located in the African Great Lakes region, Tanzania is Africa's fifth-most populous nation and the most populous country situated entirely south of the Equator.",
+      "es-ES": "Situada en la región de los Grandes Lagos africanos, Tanzania es el quinto país más poblado de África y el más poblado ubicado íntegramente al sur del ecuador."
+    }
+  },
+  {
+    "entity_id": "UGA",
+    "fact_key": "curated-buganda-name",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1036",
+      "https://en.wikipedia.org/wiki/Uganda"
+    ],
+    "text": {
+      "pt-BR": "Historicamente conhecida como a Pérola da África, Uganda herda o nome do reino de Buganda, que abrange boa parte do sul do país, incluindo a capital Kampala.",
+      "en-US": "Historically nicknamed the Pearl of Africa, Uganda takes its name from the Buganda kingdom, which encompasses much of the south including the capital, Kampala.",
+      "es-ES": "Conocida históricamente como la Perla de África, Uganda toma su nombre del reino de Buganda, que abarca gran parte del sur del país, incluida la capital, Kampala."
+    }
+  },
+  {
+    "entity_id": "UGA",
+    "fact_key": "curated-lake-victoria-nile",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1036",
+      "https://en.wikipedia.org/wiki/Uganda"
+    ],
+    "text": {
+      "pt-BR": "Sem saída para o mar, Uganda situa-se na bacia do Nilo e nos Grandes Lagos africanos, dividindo grande parte do Lago Vitória com o Quênia e a Tanzânia.",
+      "en-US": "Landlocked Uganda sits within the Nile basin and the African Great Lakes region, sharing a substantial portion of Lake Victoria with Kenya and Tanzania.",
+      "es-ES": "Sin salida al mar, Uganda se ubica en la cuenca del Nilo y los Grandes Lagos africanos, y comparte una amplia porción del lago Victoria con Kenia y Tanzania."
+    }
+  },
+  {
+    "entity_id": "UGA",
+    "fact_key": "curated-rwenzori-bwindi",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1036",
+      "https://en.wikipedia.org/wiki/Uganda"
+    ],
+    "text": {
+      "pt-BR": "Os sítios naturais da UNESCO em Uganda incluem a Floresta Impenetrável de Bwindi e as Montanhas Rwenzori, onde o monte Stanley chega a 5.109 metros.",
+      "en-US": "Uganda's UNESCO natural heritage includes Bwindi Impenetrable National Park and the Rwenzori Mountains, where Mount Stanley climbs to 5,109 meters.",
+      "es-ES": "El patrimonio natural UNESCO de Uganda incluye el Parque Nacional de la Selva Impenetrable de Bwindi y los montes Rwenzori, donde el monte Stanley alcanza 5.109 metros."
+    }
+  },
+  {
+    "entity_id": "ZAF",
+    "fact_key": "curated-three-capitals",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q258",
+      "https://en.wikipedia.org/wiki/South_Africa"
+    ],
+    "text": {
+      "pt-BR": "A África do Sul divide seus poderes entre três capitais — Pretória (administrativa), Cidade do Cabo (legislativa) e Bloemfontein (judiciária) —, sendo Joanesburgo sua maior cidade.",
+      "en-US": "South Africa splits its government across three capitals—Pretoria (administrative), Cape Town (legislative), and Bloemfontein (judicial)—while Johannesburg is its largest city.",
+      "es-ES": "Sudáfrica reparte sus poderes entre tres capitales: Pretoria (administrativa), Ciudad del Cabo (legislativa) y Bloemfontein (judicial), mientras Johannesburgo es su mayor ciudad."
+    }
+  },
+  {
+    "entity_id": "ZAF",
+    "fact_key": "curated-two-oceans-lesotho",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q258",
+      "https://en.wikipedia.org/wiki/South_Africa"
+    ],
+    "text": {
+      "pt-BR": "País mais meridional da África, a África do Sul envolve completamente o Lesoto e estende 2.798 km de litoral ao longo dos oceanos Atlântico Sul e Índico.",
+      "en-US": "As Africa's southernmost country, South Africa completely encloses Lesotho and stretches along 2,798 km of coastline fronting both the South Atlantic and Indian oceans.",
+      "es-ES": "País más meridional de África, Sudáfrica rodea por completo a Lesoto y cuenta con 2.798 km de costas bañadas por los océanos Atlántico Sur e Índico."
+    }
+  },
+  {
+    "entity_id": "ZAF",
+    "fact_key": "curated-unesco-cradle-vredefort",
+    "category": "science",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q258",
+      "https://en.wikipedia.org/wiki/South_Africa"
+    ],
+    "text": {
+      "pt-BR": "Os 12 sítios UNESCO da África do Sul incluem marcos científicos e naturais como o Berço da Humanidade, a estrutura de impacto de Vredefort e a Região Florística do Cabo.",
+      "en-US": "South Africa's 12 UNESCO World Heritage sites include major scientific and natural landmarks such as the Cradle of Humankind, the Vredefort impact structure, and the Cape Floristic Region.",
+      "es-ES": "Los 12 sitios UNESCO de Sudáfrica abarcan hitos científicos y naturales como la Cuna de la Humanidad, la estructura de impacto de Vredefort y la Región Florística del Cabo."
+    }
+  },
+  {
+    "entity_id": "ZMB",
+    "fact_key": "curated-copperbelt-hubs",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q953",
+      "https://en.wikipedia.org/wiki/Zambia"
+    ],
+    "text": {
+      "pt-BR": "A população e a economia da Zâmbia concentram-se em dois polos principais: a capital Lusaka, no centro-sul, e a Província de Copperbelt, ao norte.",
+      "en-US": "Zambia's population and economic activity concentrate around two core hubs: the capital, Lusaka, in the south-central region and the northern Copperbelt Province.",
+      "es-ES": "La población y la actividad económica de Zambia se concentran en dos núcleos clave: la capital, Lusaka, en el centro-sur, y la provincia septentrional de Copperbelt."
+    }
+  },
+  {
+    "entity_id": "ZMB",
+    "fact_key": "curated-eight-borders",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q953",
+      "https://en.wikipedia.org/wiki/Zambia"
+    ],
+    "text": {
+      "pt-BR": "Sem saída para o mar na África Austral, a Zâmbia faz fronteira com oito países, incluindo breves encontros com a Namíbia, na Faixa de Caprivi, e com Botsuana, em Chobe.",
+      "en-US": "Landlocked in Southern Africa, Zambia borders eight countries, including narrow meeting points with Namibia along the Caprivi Strip and with Botswana at Chobe District.",
+      "es-ES": "Sin salida al mar en África Austral, Zambia limita con ocho países, incluidos breves encuentros con Namibia en la franja de Caprivi y con Botsuana en el distrito de Chobe."
+    }
+  },
+  {
+    "entity_id": "ZMB",
+    "fact_key": "curated-mosi-oa-tunya",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q953",
+      "https://en.wikipedia.org/wiki/Zambia"
+    ],
+    "text": {
+      "pt-BR": "A Zâmbia abriga o sítio da UNESCO Mosi-oa-Tunya / Cataratas Vitória e atinge sua maior altitude nos 2.339 metros do monte Mafinga Central.",
+      "en-US": "Zambia is home to the UNESCO World Heritage site of Mosi-oa-Tunya / Victoria Falls and reaches its highest point at Mafinga Central (2,339 m).",
+      "es-ES": "Zambia alberga el sitio UNESCO de Mosi-oa-Tunya / Cataratas Victoria y alcanza su mayor altitud en los 2.339 metros del monte Mafinga Central."
+    }
+  },
+  {
+    "entity_id": "ZWE",
+    "fact_key": "curated-great-zimbabwe",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q954",
+      "https://en.wikipedia.org/wiki/Zimbabwe"
+    ],
+    "text": {
+      "pt-BR": "Habitado há milênios pelos san e povoado por grupos bantos há cerca de 2.000 anos, o Zimbábue preserva ruínas UNESCO como o Grande Zimbábue e Khami.",
+      "en-US": "Long inhabited by the San and settled by Bantu peoples around 2,000 years ago, Zimbabwe preserves UNESCO archaeological sites including Great Zimbabwe and Khami.",
+      "es-ES": "Habitado durante milenios por los san y poblado por grupos bantúes hace unos 2.000 años, Zimbabue conserva ruinas UNESCO como el Gran Zimbabue y Khami."
+    }
+  },
+  {
+    "entity_id": "ZWE",
+    "fact_key": "curated-sixteen-languages",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa",
+      "language",
+      "language:English"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q954",
+      "https://en.wikipedia.org/wiki/Zimbabwe"
+    ],
+    "text": {
+      "pt-BR": "O Zimbábue reconhece 16 idiomas oficiais — entre eles inglês, xona, ndebele e a língua de sinais zimbabuense —, com xona e ndebele respondendo por cerca de 95% da população.",
+      "en-US": "Zimbabwe recognizes 16 official languages, including English, Shona, Northern Ndebele, and Zimbabwean Sign Language, with Shona and Ndebele forming about 95% of its people.",
+      "es-ES": "Zimbabue reconoce 16 idiomas oficiales —como inglés, shona, ndebele y la lengua de señas zimbabuense—, y los pueblos shona y ndebele suman cerca del 95% de su población."
+    }
+  },
+  {
+    "entity_id": "ZWE",
+    "fact_key": "curated-zambezi-limpopo",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q954",
+      "https://en.wikipedia.org/wiki/Zimbabwe"
+    ],
+    "text": {
+      "pt-BR": "Situado sem saída para o mar entre os rios Zambeze e Limpopo, o Zimbábue abriga sítios da UNESCO como as Colinas de Matobo e Mana Pools, culminando no monte Nyangani (2.592 m).",
+      "en-US": "Lying landlocked between the Zambezi and Limpopo rivers, Zimbabwe encompasses UNESCO sites such as Matobo Hills and Mana Pools and peaks at Mount Nyangani (2,592 m).",
+      "es-ES": "Enclavado sin litoral entre los ríos Zambeze y Limpopo, Zimbabue alberga sitios UNESCO como las colinas de Matobo y Mana Pools, y culmina en el monte Nyangani (2.592 m)."
+    }
+  }
+]

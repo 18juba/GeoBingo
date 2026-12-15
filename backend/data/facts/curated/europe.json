@@ -1,0 +1,3170 @@
+[
+  {
+    "entity_id": "ALA",
+    "fact_key": "curated-archipelago",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q5689",
+      "https://en.wikipedia.org/wiki/%C3%85land"
+    ],
+    "text": {
+      "pt-BR": "Na entrada do Golfo de Bótnia, no Mar Báltico, as Ilhas Åland somam cerca de 6.500 ilhas e ilhotas, das quais apenas 60 a 80 são habitadas, com 90% da população em Fasta Åland.",
+      "en-US": "At the entrance to the Gulf of Bothnia in the Baltic Sea, the Åland Islands span roughly 6,500 islands and skerries, only 60 to 80 inhabited, with 90% of residents on Fasta Åland.",
+      "es-ES": "A la entrada del golfo de Botnia, en el mar Báltico, las Islas Åland reúnen unas 6.500 islas e islotes, solo entre 60 y 80 habitados, con el 90% de la población en Fasta Åland."
+    }
+  },
+  {
+    "entity_id": "ALA",
+    "fact_key": "curated-demilitarized-autonomy",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Europe",
+      "non-independent",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q5689",
+      "https://en.wikipedia.org/wiki/%C3%85land"
+    ],
+    "text": {
+      "pt-BR": "Autônomas desde 1920, as Ilhas Åland formam uma região desmilitarizada da Finlândia e correspondem à menor região finlandesa tanto em área quanto em população.",
+      "en-US": "Autonomous since 1920, the Åland Islands form a demilitarized region of Finland and represent the country's smallest region in both area and population.",
+      "es-ES": "Autónomas desde 1920, las Islas Åland conforman una región desmilitarizada de Finlandia y son la región finlandesa más pequeña tanto en superficie como en población."
+    }
+  },
+  {
+    "entity_id": "ALA",
+    "fact_key": "curated-swedish-roslagen",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language",
+      "language:Swedish",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q5689",
+      "https://en.wikipedia.org/wiki/%C3%85land"
+    ],
+    "text": {
+      "pt-BR": "Embora pertençam à Finlândia, as Ilhas Åland têm o sueco como idioma oficial e ficam a apenas 38 km de mar aberto da costa sueca de Roslagen.",
+      "en-US": "Although part of Finland, the Åland Islands have Swedish as their official language and lie just 38 km of open water east of Sweden's Roslagen coast.",
+      "es-ES": "Aunque pertenecen a Finlandia, las Islas Åland tienen el sueco como idioma oficial y se sitúan a solo 38 km de mar abierto de la costa sueca de Roslagen."
+    }
+  },
+  {
+    "entity_id": "ALB",
+    "fact_key": "curated-adriatic-ionian",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q222",
+      "https://en.wikipedia.org/wiki/Albania"
+    ],
+    "text": {
+      "pt-BR": "Situada nos Balcãs, a Albânia é banhada pelos mares Adriático e Jônico no Mediterrâneo e abriga cadeias montanhosas que culminam nos 2.764 metros do Monte Korab.",
+      "en-US": "Located in the Balkans, Albania faces both the Adriatic and Ionian seas in the Mediterranean and rises across rugged mountain chains to 2,764 meters on Mount Korab.",
+      "es-ES": "Situada en los Balcanes, Albania se abre a los mares Adriático y Jónico en el Mediterráneo y recorre cordilleras escarpadas hasta los 2.764 metros del monte Korab."
+    }
+  },
+  {
+    "entity_id": "ALB",
+    "fact_key": "curated-double-headed-eagle",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q222",
+      "https://en.wikipedia.org/wiki/Albania"
+    ],
+    "text": {
+      "pt-BR": "Conhecida localmente como Shqipëri, a Albânia adota uma bandeira vermelha marcada ao centro pela silhueta de uma águia negra de duas cabeças.",
+      "en-US": "Locally known as Shqipëri, Albania flies a red national flag centered with the black silhouette of a double-headed eagle.",
+      "es-ES": "Conocida localmente como Shqipëri, Albania ondea una bandera roja presidida en el centro por la silueta negra de un águila bicéfala."
+    }
+  },
+  {
+    "entity_id": "ALB",
+    "fact_key": "curated-illyrian-antiquity",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q222",
+      "https://en.wikipedia.org/wiki/Albania"
+    ],
+    "text": {
+      "pt-BR": "Na Antiguidade, o território da atual Albânia foi habitado por tribos ilírias, como os ardieus e os taulâncios, além dos caônios estabelecidos no sudoeste.",
+      "en-US": "In antiquity, the territory of modern Albania was settled by Illyrian tribes such as the Ardiaei and Taulantians, alongside the Chaonians in the southwest.",
+      "es-ES": "En la Antigüedad, el territorio de la actual Albania estuvo habitado por tribus ilirias, como los ardieos y los taulantios, junto con los caonios en el suroeste."
+    }
+  },
+  {
+    "entity_id": "AND",
+    "fact_key": "curated-charter-1278",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q228",
+      "https://en.wikipedia.org/wiki/Andorra"
+    ],
+    "text": {
+      "pt-BR": "Com origens ligadas à tradição de Carlos Magno, Andorra passou à Diocese de Urgel em 988 e foi formalmente instituída por uma carta política em 1278.",
+      "en-US": "Traditionally linked to Charlemagne, Andorra passed to the Diocese of Urgell in 988 and was formally established as a polity by a charter in 1278.",
+      "es-ES": "Con orígenes vinculados por la tradición a Carlomagno, Andorra pasó a la diócesis de Urgel en 988 y se constituyó formalmente mediante una carta en 1278."
+    }
+  },
+  {
+    "entity_id": "AND",
+    "fact_key": "curated-coprincipality",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q228",
+      "https://en.wikipedia.org/wiki/Andorra"
+    ],
+    "text": {
+      "pt-BR": "Andorra é um coprincipado parlamentar chefiado conjuntamente por dois copríncipes: o bispo de Urgel, na Catalunha, e o presidente da França.",
+      "en-US": "Andorra is a parliamentary co-principality headed jointly by two co-princes: the Bishop of Urgell in Catalonia, Spain, and the President of France.",
+      "es-ES": "Andorra es un coprincipado parlamentario encabezado conjuntamente por dos copríncipes: el obispo de Urgel, en Cataluña, y el presidente de Francia."
+    }
+  },
+  {
+    "entity_id": "AND",
+    "fact_key": "curated-pyrenees-peak",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "borders",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q228",
+      "https://en.wikipedia.org/wiki/Andorra"
+    ],
+    "text": {
+      "pt-BR": "Encravada nos Pireneus orientais entre a França e a Espanha, Andorra ocupa apenas 468 km² sem saída para o mar, mas atinge 2.942 metros no pico Coma Pedrosa.",
+      "en-US": "Tucked into the eastern Pyrenees between France and Spain, landlocked Andorra covers just 468 km² yet climbs to 2,942 meters at Coma Pedrosa.",
+      "es-ES": "Enclavada en los Pirineos orientales entre Francia y España, Andorra ocupa apenas 468 km² sin salida al mar, pero alcanza los 2.942 metros en el pico Coma Pedrosa."
+    }
+  },
+  {
+    "entity_id": "AUT",
+    "fact_key": "curated-celtic-roman-roots",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q40",
+      "https://en.wikipedia.org/wiki/Austria"
+    ],
+    "text": {
+      "pt-BR": "Habitado desde o Paleolítico, o território austríaco foi ocupado por celtas por volta de 400 a.C. e anexado pelo Império Romano no fim do século I a.C.",
+      "en-US": "Inhabited since the Paleolithic period, modern-day Austria was settled by Celtic peoples around 400 BC and annexed by Rome in the late 1st century BC.",
+      "es-ES": "Habitado desde el Paleolítico, el actual territorio austriaco fue poblado por celtas hacia el 400 a. C. y anexionado por Roma a finales del siglo I a. C."
+    }
+  },
+  {
+    "entity_id": "AUT",
+    "fact_key": "curated-eastern-alps",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q40",
+      "https://en.wikipedia.org/wiki/Austria"
+    ],
+    "text": {
+      "pt-BR": "Situada nos Alpes Orientais, no coração da Europa Central, a Áustria não possui litoral e atinge seu ponto mais alto no pico Grossglockner, com 3.798 metros.",
+      "en-US": "Located in the Eastern Alps of Central Europe, landlocked Austria rises to its highest elevation at the Grossglockner peak, standing 3,798 meters tall.",
+      "es-ES": "Situada en los Alpes orientales de Europa Central, Austria carece de salida al mar y alcanza su punto más alto en el pico Grossglockner, de 3.798 metros."
+    }
+  },
+  {
+    "entity_id": "AUT",
+    "fact_key": "curated-vienna-state",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q40",
+      "https://en.wikipedia.org/wiki/Austria"
+    ],
+    "text": {
+      "pt-BR": "A Áustria é uma república federal organizada em nove estados, sendo que a capital Viena acumula o papel de cidade mais populosa e de estado federado próprio.",
+      "en-US": "Austria is a federal republic divided into nine states, with its capital Vienna serving simultaneously as both the most populous city and a state of its own.",
+      "es-ES": "Austria es una república federal dividida en nueve estados, y su capital, Viena, es a la vez la ciudad más poblada y uno de los propios estados federados."
+    }
+  },
+  {
+    "entity_id": "AZE",
+    "fact_key": "curated-caspian-caucasus",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q227",
+      "https://en.wikipedia.org/wiki/Azerbaijan"
+    ],
+    "text": {
+      "pt-BR": "Situado no Cáucaso do Sul, na divisa geográfica entre a Europa Oriental e a Ásia Ocidental, o Azerbaijão não tem saída para oceanos, mas é banhado pelo Mar Cáspio.",
+      "en-US": "Located in the South Caucasus where Eastern Europe meets Western Asia, landlocked Azerbaijan sits along the western shore of the Caspian Sea.",
+      "es-ES": "Situado en el Cáucaso Sur, en la frontera entre Europa Oriental y Asia Occidental, Azerbaiyán carece de salida al océano, pero limita al este con el mar Caspio."
+    }
+  },
+  {
+    "entity_id": "AZE",
+    "fact_key": "curated-caucasian-albania",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q227",
+      "https://en.wikipedia.org/wiki/Azerbaijan"
+    ],
+    "text": {
+      "pt-BR": "O território do Azerbaijão abrigou na Antiguidade a Albânia Caucasiana e integrou impérios persas até passar ao Império Russo por tratados firmados em 1813 e 1828.",
+      "en-US": "Anciently ruled by Caucasian Albania and later Persian empires, the territory north of the Aras passed to the Russian Empire under treaties signed in 1813 and 1828.",
+      "es-ES": "El territorio de Azerbaiyán formó parte en la Antigüedad de la Albania caucásica y de imperios persas hasta pasar al Imperio ruso mediante tratados en 1813 y 1828."
+    }
+  },
+  {
+    "entity_id": "AZE",
+    "fact_key": "curated-nakhchivan-exclave",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q227",
+      "https://en.wikipedia.org/wiki/Azerbaijan"
+    ],
+    "text": {
+      "pt-BR": "O Azerbaijão mantém uma fronteira terrestre com a Turquia por meio do exclave de Naquichevão, separado do restante do território principal azerbaijano.",
+      "en-US": "Azerbaijan shares a western land border with Turkey through its exclave of Nakhchivan, separated from the rest of the country's mainland territory.",
+      "es-ES": "Azerbaiyán comparte frontera terrestre al oeste con Turquía a través de su exclave de Najicheván, separado del resto del territorio principal."
+    }
+  },
+  {
+    "entity_id": "BEL",
+    "fact_key": "curated-botrange-lowlands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q31",
+      "https://en.wikipedia.org/wiki/Belgium"
+    ],
+    "text": {
+      "pt-BR": "Embora integre a região costeira de planícies voltada ao Mar do Norte, a Bélgica atinge 694 metros de altitude em seu ponto culminante, o Signal de Botrange.",
+      "en-US": "Although part of the flat coastal Low Countries along the North Sea, Belgium rises inland to its highest elevation of 694 meters at Signal de Botrange.",
+      "es-ES": "Aunque forma parte de las llanuras costeras abiertas al mar del Norte, Bélgica alcanza su punto más alto a 694 metros de altitud en Signal de Botrange."
+    }
+  },
+  {
+    "entity_id": "BEL",
+    "fact_key": "curated-high-density",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Europe",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q31",
+      "https://en.wikipedia.org/wiki/Belgium"
+    ],
+    "text": {
+      "pt-BR": "Localizada nas planícies costeiras dos Países Baixos históricos, a Bélgica tem cerca de 383 habitantes por km², a sexta maior densidade populacional da Europa.",
+      "en-US": "Set in the coastal lowland region known as the Low Countries, Belgium has a population density of about 383 people per km², ranking sixth in Europe.",
+      "es-ES": "Situada en las tierras bajas costeras de los Países Bajos históricos, Bélgica alcanza unos 383 habitantes por km², la sexta mayor densidad demográfica de Europa."
+    }
+  },
+  {
+    "entity_id": "BEL",
+    "fact_key": "curated-three-regions",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe",
+      "language"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q31",
+      "https://en.wikipedia.org/wiki/Belgium"
+    ],
+    "text": {
+      "pt-BR": "A Bélgica adota um federalismo linguístico e regional dividido em três regiões autônomas — Flandres, Valônia e Bruxelas-Capital — e três idiomas oficiais.",
+      "en-US": "Belgium operates a federal system built along regional and linguistic lines, uniting three autonomous regions—Flanders, Wallonia, and Brussels-Capital—with three official languages.",
+      "es-ES": "Bélgica cuenta con un sistema federal estructurado por regiones y lenguas, dividido en tres regiones autónomas —Flandes, Valonia y Bruselas-Capital— con tres idiomas oficiales."
+    }
+  },
+  {
+    "entity_id": "BGR",
+    "fact_key": "curated-ancient-crossroads",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q219",
+      "https://en.wikipedia.org/wiki/Bulgaria"
+    ],
+    "text": {
+      "pt-BR": "Entre os séculos VI e III a.C., o território búlgaro foi ponto de encontro e disputa entre trácios, persas, macedônios e celtas até ser absorvido por Roma em 45 d.C.",
+      "en-US": "Between the 6th and 3rd centuries BC, Bulgaria's lands were contested by Thracians, Persians, Macedonians, and Celts before the Roman Empire absorbed the region in 45 AD.",
+      "es-ES": "Entre los siglos VI y III a. C., el territorio búlgaro fue escenario de disputas entre tracios, persas, macedonios y celtas hasta su incorporación a Roma en el 45 d. C."
+    }
+  },
+  {
+    "entity_id": "BGR",
+    "fact_key": "curated-danube-black-sea",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Europe",
+      "eu"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q219",
+      "https://en.wikipedia.org/wiki/Bulgaria"
+    ],
+    "text": {
+      "pt-BR": "Estendendo-se do rio Danúbio à costa do Mar Negro, a Bulgária é o décimo maior país da União Europeia e chega a 2.925 metros de altitude no pico Musala.",
+      "en-US": "Stretching from south of the Danube River to the Black Sea coast, Bulgaria is the European Union's tenth-largest country and climbs to 2,925 meters at Musala.",
+      "es-ES": "Extendida desde el sur del Danubio hasta el mar Negro, Bulgaria es el décimo país más grande de la Unión Europea y alcanza los 2.925 metros en el pico Musala."
+    }
+  },
+  {
+    "entity_id": "BGR",
+    "fact_key": "curated-karanovo-neolithic",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q219",
+      "https://en.wikipedia.org/wiki/Bulgaria"
+    ],
+    "text": {
+      "pt-BR": "Por volta de 6200 a.C., populações neolíticas da cultura Karanovo fundaram no atual território da Bulgária um dos assentamentos mais antigos da região.",
+      "en-US": "Around 6200 BC, Neolithic communities of the Karanovo culture founded one of the earliest human settlements on the territory of modern-day Bulgaria.",
+      "es-ES": "Hacia el 6200 a. C., poblaciones neolíticas de la cultura de Karanovo fundaron en el actual territorio de Bulgaria uno de los asentamientos más antiguos de la región."
+    }
+  },
+  {
+    "entity_id": "BIH",
+    "fact_key": "curated-adriatic-strip",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q225",
+      "https://en.wikipedia.org/wiki/Bosnia_and_Herzegovina"
+    ],
+    "text": {
+      "pt-BR": "Quase inteiramente interiorana nos Balcãs, a Bósnia e Herzegovina mantém acesso direto ao Mar Adriático por meio de uma estreita faixa litorânea de apenas 20 km.",
+      "en-US": "Nearly enclosed inland on the Balkan Peninsula, Bosnia and Herzegovina retains direct access to the Adriatic Sea through a narrow 20 km stretch of coastline.",
+      "es-ES": "Casi rodeada por tierra en los Balcanes, Bosnia y Herzegovina conserva salida al mar Adriático gracias a una estrecha franja costera de apenas 20 km."
+    }
+  },
+  {
+    "entity_id": "BIH",
+    "fact_key": "curated-flag-geometry",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q225",
+      "https://en.wikipedia.org/wiki/Bosnia_and_Herzegovina"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da Bósnia e Herzegovina traz um triângulo amarelo sobre fundo azul margeado por estrelas brancas, com a primeira e a última cortadas ao meio nas bordas.",
+      "en-US": "Bosnia and Herzegovina's flag features a yellow right-angled triangle on a blue field lined with white stars, with the top and bottom stars bisected by the edges.",
+      "es-ES": "La bandera de Bosnia y Herzegovina muestra un triángulo amarillo sobre fondo azul bordeado de estrellas blancas, con la superior y la inferior cortadas por los bordes."
+    }
+  },
+  {
+    "entity_id": "BIH",
+    "fact_key": "curated-two-climates",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q225",
+      "https://en.wikipedia.org/wiki/Bosnia_and_Herzegovina"
+    ],
+    "text": {
+      "pt-BR": "Dominada pelos Alpes Dináricos e coroada pelo pico Maglić (2.386 m), a Bósnia e Herzegovina contrasta o clima continental da Bósnia com o mediterrâneo da Herzegovina.",
+      "en-US": "Dominated by the Dinaric Alps and topped by Mount Maglić (2,386 m), the country pairs continental winters in Bosnia with a Mediterranean climate in southern Herzegovina.",
+      "es-ES": "Dominada por los Alpes Dináricos y coronada por el monte Maglić (2.386 m), Bosnia y Herzegovina combina el clima continental de Bosnia con el mediterráneo de Herzegovina."
+    }
+  },
+  {
+    "entity_id": "BLR",
+    "fact_key": "curated-low-relief",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q184",
+      "https://en.wikipedia.org/wiki/Belarus"
+    ],
+    "text": {
+      "pt-BR": "Apesar de ocupar 207.600 km² no Leste Europeu sem saída para o mar, a Bielorrússia tem relevo bastante baixo: seu ponto culminante, a colina Dzyarzhynskaya, mede apenas 345 metros.",
+      "en-US": "Despite spanning 207,600 km² in landlocked Eastern Europe with a hemiboreal climate, Belarus has gentle terrain peaking at just 345 meters on Dzyarzhynskaya Hara.",
+      "es-ES": "Pese a abarcar 207.600 km² en la Europa Oriental sin salida al mar, Bielorrusia tiene un relieve muy bajo cuyo punto culminante, la colina Dzyarzhynskaya, mide solo 345 metros."
+    }
+  },
+  {
+    "entity_id": "BLR",
+    "fact_key": "curated-ornamental-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q184",
+      "https://en.wikipedia.org/wiki/Belarus"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da Bielorrússia incorpora junto à haste uma faixa vertical com padrão ornamental vermelho e branco, acompanhada por duas faixas horizontais em vermelho e verde.",
+      "en-US": "Belarus's flag features a vertical red-and-white ornamental pattern band along the hoist side, paired with two horizontal bands of red and green.",
+      "es-ES": "La bandera de Bielorrusia luce junto al asta una franja vertical con un motivo ornamental rojo y blanco, acompañada por dos bandas horizontales roja y verde."
+    }
+  },
+  {
+    "entity_id": "BLR",
+    "fact_key": "curated-polotsk-medieval",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q184",
+      "https://en.wikipedia.org/wiki/Belarus"
+    ],
+    "text": {
+      "pt-BR": "Durante grande parte da Idade Média, as terras da atual Bielorrússia foram governadas por cidades-Estado independentes, com destaque para o Principado de Polotsk.",
+      "en-US": "For most of the medieval period, the lands of modern-day Belarus were governed by independent city-states such as the Principality of Polotsk.",
+      "es-ES": "Durante gran parte de la Edad Media, las tierras de la actual Bielorrusia estuvieron regidas por ciudades-Estado independientes como el Principado de Pólotsk."
+    }
+  },
+  {
+    "entity_id": "CHE",
+    "fact_key": "curated-alps-plateau",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q39",
+      "https://en.wikipedia.org/wiki/Switzerland"
+    ],
+    "text": {
+      "pt-BR": "Dividida entre os Alpes Suíços, o Planalto Suíço e a Cordilheira do Jura, a Suíça chega a 4.634 metros na ponta Dufour, mas concentra a maioria da população no planalto.",
+      "en-US": "Split among the Swiss Alps, the Swiss Plateau, and the Jura Mountains, Switzerland climbs to 4,634 meters at Dufourspitze while most residents live on the plateau.",
+      "es-ES": "Dividida entre los Alpes suizos, la meseta suiza y la cordillera del Jura, Suiza alcanza los 4.634 metros en la punta Dufour, pero la mayoría vive en la meseta."
+    }
+  },
+  {
+    "entity_id": "CHE",
+    "fact_key": "curated-four-languages",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe",
+      "language"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q39",
+      "https://en.wikipedia.org/wiki/Switzerland"
+    ],
+    "text": {
+      "pt-BR": "Organizada em 26 cantões federados, a Suíça reúne quatro regiões linguísticas e culturais — alemã, francesa, italiana e romanche — com Berna como cidade federal.",
+      "en-US": "Organized into 26 cantons with Bern as its federal city, Switzerland unites four distinct linguistic and cultural regions: German, French, Italian, and Romansh.",
+      "es-ES": "Organizada en 26 cantones con Berna como ciudad federal, Suiza integra cuatro regiones lingüísticas y culturales: alemana, francesa, italiana y romanche."
+    }
+  },
+  {
+    "entity_id": "CHE",
+    "fact_key": "curated-square-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q39",
+      "https://en.wikipedia.org/wiki/Switzerland"
+    ],
+    "text": {
+      "pt-BR": "Diferente do formato retangular habitual, a bandeira da Suíça é quadrada e traz uma cruz branca centralizada sobre fundo vermelho.",
+      "en-US": "Unlike standard rectangular banners, the flag of Switzerland is square-shaped and features a centered white cross on a red field.",
+      "es-ES": "A diferencia del formato rectangular habitual, la bandera de Suiza es cuadrada y presenta una cruz blanca centrada sobre fondo rojo."
+    }
+  },
+  {
+    "entity_id": "CYP",
+    "fact_key": "curated-ancient-copper",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q229",
+      "https://en.wikipedia.org/wiki/Cyprus"
+    ],
+    "text": {
+      "pt-BR": "Habitado há cerca de 13.000 anos e com agricultura desde 8500 a.C., Chipre abrigou na Idade do Bronze a sociedade urbana de Alashiya, famosa por suas reservas de cobre.",
+      "en-US": "Settled around 13,000 years ago with farming by 8500 BC, Bronze Age Cyprus hosted the urbanized society of Alashiya, prized across the Mediterranean for its copper.",
+      "es-ES": "Habitado hace unos 13.000 años y con agricultura desde el 8500 a. C., Chipre albergó en la Edad del Bronce la sociedad urbana de Alashiya, célebre por su cobre."
+    }
+  },
+  {
+    "entity_id": "CYP",
+    "fact_key": "curated-map-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q229",
+      "https://en.wikipedia.org/wiki/Cyprus"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Chipre traz sobre fundo branco a silhueta da própria ilha em tom de cobre, posicionada acima de dois ramos verdes de oliveira cruzados.",
+      "en-US": "The flag of Cyprus displays a copper-colored silhouette of the island itself on a white field, positioned above two crossed green olive branches.",
+      "es-ES": "La bandera de Chipre muestra sobre fondo blanco la silueta de la propia isla en color cobre, situada encima de dos ramas verdes de olivo cruzadas."
+    }
+  },
+  {
+    "entity_id": "CYP",
+    "fact_key": "curated-mediterranean-third",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q229",
+      "https://en.wikipedia.org/wiki/Cyprus"
+    ],
+    "text": {
+      "pt-BR": "Situado no leste do Mediterrâneo, Chipre é a terceira maior e terceira mais populosa ilha desse mar, atingindo 1.952 metros em seu próprio Monte Olimpo.",
+      "en-US": "Lying in the eastern Mediterranean Sea, Cyprus is the Mediterranean's third-largest and third-most populous island, rising to 1,952 meters at its own Mount Olympus.",
+      "es-ES": "Ubicado en el Mediterráneo oriental, Chipre es la tercera isla más extensa y más poblada de este mar, y alcanza los 1.952 metros en su propio monte Olimpo."
+    }
+  },
+  {
+    "entity_id": "CZE",
+    "fact_key": "curated-bohemia-kingdom",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q213",
+      "https://en.wikipedia.org/wiki/Czech_Republic"
+    ],
+    "text": {
+      "pt-BR": "Historicamente conhecida como Boêmia, a região da atual República Tcheca originou um ducado no século IX, integrou o Sacro Império em 1002 e tornou-se reino em 1198.",
+      "en-US": "Historically known as Bohemia, modern Czechia traces its statehood to a 9th-century duchy under Great Moravia that became a kingdom within the Holy Roman Empire in 1198.",
+      "es-ES": "Conocida históricamente como Bohemia, la actual Chequia surgió como ducado en el siglo IX bajo la Gran Moravia y alcanzó el rango de reino en 1198."
+    }
+  },
+  {
+    "entity_id": "CZE",
+    "fact_key": "curated-flag-triangle",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q213",
+      "https://en.wikipedia.org/wiki/Czech_Republic"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da República Tcheca combina faixas horizontais branca e vermelha com um triângulo azul voltado para a haste que avança por dois quintos do pano.",
+      "en-US": "The flag of Czechia pairs horizontal white and red bands with a blue triangle at the hoist side reaching roughly two-fifths across the banner.",
+      "es-ES": "La bandera de Chequia combina dos franjas horizontales, blanca y roja, con un triángulo azul junto al asta que abarca dos quintas partes de su longitud."
+    }
+  },
+  {
+    "entity_id": "CZE",
+    "fact_key": "curated-snezka-hills",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q213",
+      "https://en.wikipedia.org/wiki/Czech_Republic"
+    ],
+    "text": {
+      "pt-BR": "Sem saída para o mar na Europa Central, a República Tcheca apresenta um território colinoso cercado por quatro vizinhos e atinge 1.603 metros no monte Sněžka.",
+      "en-US": "Landlocked in Central Europe among four neighbors, Czechia features a hilly landscape that reaches its highest elevation of 1,603 meters at Mount Sněžka.",
+      "es-ES": "Sin salida al mar en Europa Central y rodeada por cuatro vecinos, Chequia presenta un relieve de colinas que culmina a 1.603 metros en el monte Sněžka."
+    }
+  },
+  {
+    "entity_id": "DEU",
+    "fact_key": "curated-eu-most-populous",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "eu",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q183",
+      "https://en.wikipedia.org/wiki/Germany"
+    ],
+    "text": {
+      "pt-BR": "Organizada em 16 estados federados e com mais de 83 milhões de habitantes, a Alemanha é o país mais populoso da União Europeia.",
+      "en-US": "Organized into 16 constituent states with more than 83 million residents, Germany is the most populous member state of the European Union.",
+      "es-ES": "Organizada en 16 estados federados y con más de 83 millones de habitantes, Alemania es el Estado miembro más poblado de la Unión Europea."
+    }
+  },
+  {
+    "entity_id": "DEU",
+    "fact_key": "curated-polycentric-hubs",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q183",
+      "https://en.wikipedia.org/wiki/Germany"
+    ],
+    "text": {
+      "pt-BR": "Na Alemanha, as principais funções urbanas se distribuem por diferentes polos: Berlim é a capital, Frankfurt é o maior centro financeiro e o Vale do Ruhr forma a maior área urbana.",
+      "en-US": "Germany distributes its major urban roles across distinct hubs: Berlin is the capital and largest city, Frankfurt is the main financial center, and the Ruhr forms the largest urban area.",
+      "es-ES": "Alemania reparte sus grandes polos urbanos: Berlín es la capital y ciudad más poblada, Fráncfort es el principal centro financiero y el Ruhr conforma la mayor área urbana."
+    }
+  },
+  {
+    "entity_id": "DEU",
+    "fact_key": "curated-seas-to-alps",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q183",
+      "https://en.wikipedia.org/wiki/Germany"
+    ],
+    "text": {
+      "pt-BR": "O território alemão estende-se das costas dos mares do Norte e Báltico até os Alpes ao sul, onde alcança 2.962 metros de altitude no pico Zugspitze.",
+      "en-US": "Germany stretches from the North Sea and Baltic Sea coasts in the north to the Alps in the south, where the Zugspitze climbs to 2,962 meters.",
+      "es-ES": "Alemania se extiende desde las costas de los mares del Norte y Báltico hasta los Alpes al sur, donde el pico Zugspitze alcanza los 2.962 metros."
+    }
+  },
+  {
+    "entity_id": "DNK",
+    "fact_key": "curated-danish-realm",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "timezones"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q35",
+      "https://en.wikipedia.org/wiki/Denmark"
+    ],
+    "text": {
+      "pt-BR": "O Reino da Dinamarca reúne a Dinamarca metropolitana e os territórios autônomos das Ilhas Faroé e da Groenlândia, somando cerca de 1.400 ilhas, das quais 78 são habitadas.",
+      "en-US": "The Kingdom of Denmark unites metropolitan Denmark with the autonomous North Atlantic territories of the Faroe Islands and Greenland, spanning roughly 1,400 islands—78 of them inhabited.",
+      "es-ES": "El Reino de Dinamarca une la Dinamarca metropolitana con los territorios autónomos atlánticos de las Islas Feroe y Groenlandia, sumando unas 1.400 islas, 78 de ellas habitadas."
+    }
+  },
+  {
+    "entity_id": "DNK",
+    "fact_key": "curated-jutland-archipelago",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q35",
+      "https://en.wikipedia.org/wiki/Denmark"
+    ],
+    "text": {
+      "pt-BR": "País escandinavo mais ao sul, entre o Mar do Norte e o Mar Báltico, a Dinamarca metropolitana combina o norte da península da Jutlândia com um arquipélago de 406 ilhas.",
+      "en-US": "The southernmost Scandinavian country, sitting between the North Sea and the Baltic Sea, metropolitan Denmark pairs the Jutland peninsula with an archipelago of 406 islands.",
+      "es-ES": "País escandinavo más meridional, entre los mares del Norte y Báltico, la Dinamarca metropolitana combina la península de Jutlandia con un archipiélago de 406 islas."
+    }
+  },
+  {
+    "entity_id": "DNK",
+    "fact_key": "curated-mollehoj-flat",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q35",
+      "https://en.wikipedia.org/wiki/Denmark"
+    ],
+    "text": {
+      "pt-BR": "Com um relevo de planícies e colinas suaves voltadas ao mar, a Dinamarca tem em Møllehøj seu ponto mais alto, a apenas 171 metros acima do nível do mar.",
+      "en-US": "Marked by low-lying coastal terrain, Denmark reaches its highest elevation at Møllehøj, standing just 171 meters above sea level.",
+      "es-ES": "Con un relieve muy bajo junto al mar, Dinamarca alcanza su punto más alto en Møllehøj, a apenas 171 metros sobre el nivel del mar."
+    }
+  },
+  {
+    "entity_id": "ESP",
+    "fact_key": "curated-autonomous-communities",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Europe",
+      "eu"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q29",
+      "https://en.wikipedia.org/wiki/Spain"
+    ],
+    "text": {
+      "pt-BR": "Maior país do sul da Europa e dono do ponto mais meridional da Europa continental, a Espanha organiza-se em 17 comunidades autônomas e duas cidades autônomas.",
+      "en-US": "Southern Europe's largest country and home to mainland Europe's southernmost point, Spain is organized into 17 autonomous communities and two autonomous cities.",
+      "es-ES": "El país más extenso del sur de Europa, donde se halla el punto más meridional de la Europa continental, se organiza en 17 comunidades y dos ciudades autónomas."
+    }
+  },
+  {
+    "entity_id": "ESP",
+    "fact_key": "curated-coofficial-languages",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language",
+      "language:Spanish"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q29",
+      "https://en.wikipedia.org/wiki/Spain"
+    ],
+    "text": {
+      "pt-BR": "A diversidade linguística da Espanha reúne cinco idiomas com status oficial: espanhol, catalão, basco, galego e aranês, sendo quatro deles exclusivos do país na Europa.",
+      "en-US": "Spain's linguistic diversity spans five recognized official languages—Spanish, Catalan, Basque, Galician, and Aranese—four of them uniquely official in Europe.",
+      "es-ES": "La diversidad lingüística de España abarca cinco lenguas oficiales —español, catalán, euskera, gallego y aranés—, cuatro de ellas exclusivas del país en Europa."
+    }
+  },
+  {
+    "entity_id": "ESP",
+    "fact_key": "curated-two-continents",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q29",
+      "https://en.wikipedia.org/wiki/Spain"
+    ],
+    "text": {
+      "pt-BR": "Além da Península Ibérica e dos arquipélagos das Baleares e Canárias, a Espanha possui Ceuta e Melilla no norte da África, onde faz fronteira terrestre com o Marrocos.",
+      "en-US": "Beyond the Iberian Peninsula and the Balearic and Canary islands, Spain includes the North African autonomous cities of Ceuta and Melilla, sharing a land border with Morocco.",
+      "es-ES": "Además de la península ibérica y los archipiélagos balear y canario, España incluye las ciudades autónomas de Ceuta y Melilla en el norte de África, fronterizas con Marruecos."
+    }
+  },
+  {
+    "entity_id": "EST",
+    "fact_key": "curated-baltic-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q191",
+      "https://en.wikipedia.org/wiki/Estonia"
+    ],
+    "text": {
+      "pt-BR": "Além do território continental na margem leste do Mar Báltico, a Estônia engloba as grandes ilhas de Saaremaa e Hiiumaa e mais de 2.300 ilhas e ilhotas.",
+      "en-US": "Alongside its mainland along the eastern Baltic coast, Estonia comprises the large islands of Saaremaa and Hiiumaa plus more than 2,300 other islands and islets.",
+      "es-ES": "Además de su territorio continental en la costa oriental del Báltico, Estonia abarca las grandes islas de Saaremaa y Hiiumaa y más de 2.300 islas e islotes."
+    }
+  },
+  {
+    "entity_id": "EST",
+    "fact_key": "curated-finnic-language",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "eu",
+      "language",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q191",
+      "https://en.wikipedia.org/wiki/Estonia"
+    ],
+    "text": {
+      "pt-BR": "Entre os membros menos populosos da União Europeia, a Estônia tem como língua oficial o estoniano, idioma da família fínica falado pela maioria de seus quase 1,4 milhão de habitantes.",
+      "en-US": "Among the European Union's least populous states, Estonia uses Estonian—a language of the Finnic family—as the official tongue and mother language of most of its nearly 1.4 million people.",
+      "es-ES": "Entre los Estados menos poblados de la Unión Europea, Estonia tiene como lengua oficial el estonio, un idioma de la familia fínica hablado por la mayoría de sus casi 1,4 millones de habitantes."
+    }
+  },
+  {
+    "entity_id": "EST",
+    "fact_key": "curated-suur-munamagi",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q191",
+      "https://en.wikipedia.org/wiki/Estonia"
+    ],
+    "text": {
+      "pt-BR": "Com relevo predominantemente plano voltado ao Golfo da Finlândia e ao Mar Báltico, a Estônia atinge sua altitude máxima de 317 metros na colina Suur Munamägi.",
+      "en-US": "With largely low-lying terrain facing the Baltic Sea and the Gulf of Finland, Estonia reaches its highest elevation of 317 meters atop Suur Munamägi.",
+      "es-ES": "Con un relieve mayoritariamente llano frente al mar Báltico y el golfo de Finlandia, Estonia alcanza su cota máxima de 317 metros en la colina Suur Munamägi."
+    }
+  },
+  {
+    "entity_id": "FIN",
+    "fact_key": "curated-bilingual-nordic",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language",
+      "language:Swedish"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q33",
+      "https://en.wikipedia.org/wiki/Finland"
+    ],
+    "text": {
+      "pt-BR": "A Finlândia adota dois idiomas oficiais: o finlandês, língua materna de 83,5% da população, e o sueco, falado como língua materna por 5% dos habitantes.",
+      "en-US": "Finland recognizes two official languages: Finnish, the mother tongue of 83.5% of the population, and Swedish, spoken natively by 5% of residents.",
+      "es-ES": "Finlandia reconoce dos idiomas oficiales: el finés, lengua materna del 83,5% de la población, y el sueco, hablado de forma nativa por el 5% de los habitantes."
+    }
+  },
+  {
+    "entity_id": "FIN",
+    "fact_key": "curated-halti-expanse",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Europe",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q33",
+      "https://en.wikipedia.org/wiki/Finland"
+    ],
+    "text": {
+      "pt-BR": "Oitavo maior território da Europa, com 338.424 km² para cerca de 5,7 milhões de habitantes, a Finlândia atinge 1.361 metros de altitude no monte Halti.",
+      "en-US": "Europe's eighth-largest country at 338,424 km² for roughly 5.7 million residents, Finland rises to its highest elevation of 1,361 meters on Halti.",
+      "es-ES": "Octavo país más extenso de Europa, con 338.424 km² para unos 5,7 millones de habitantes, Finlandia alcanza su mayor altitud a 1.361 metros en el monte Halti."
+    }
+  },
+  {
+    "entity_id": "FIN",
+    "fact_key": "curated-two-gulfs-boreal",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q33",
+      "https://en.wikipedia.org/wiki/Finland"
+    ],
+    "text": {
+      "pt-BR": "Banhada pelo Golfo de Bótnia a oeste e pelo Golfo da Finlândia ao sul, a Finlândia passa de um clima continental úmido no sul para um clima boreal no norte.",
+      "en-US": "Flanked by the Gulf of Bothnia to the west and the Gulf of Finland to the south, Finland shifts from a humid continental climate in the south to boreal conditions in the north.",
+      "es-ES": "Bañada por el golfo de Botnia al oeste y el golfo de Finlandia al sur, Finlandia pasa de un clima continental húmedo en el sur a un clima boreal en el norte."
+    }
+  },
+  {
+    "entity_id": "FRA",
+    "fact_key": "curated-mont-blanc-coasts",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q142",
+      "https://en.wikipedia.org/wiki/France"
+    ],
+    "text": {
+      "pt-BR": "A França metropolitana vai do rio Reno ao Atlântico e do Mediterrâneo ao Canal da Mancha e ao Mar do Norte, culminando a 4.806 metros no Mont Blanc.",
+      "en-US": "Metropolitan France stretches from the Rhine to the Atlantic Ocean and from the Mediterranean to the English Channel and North Sea, rising to 4,806 meters at Mont Blanc.",
+      "es-ES": "La Francia metropolitana se extiende del Rin al Atlántico y del Mediterráneo al canal de la Mancha y el mar del Norte, culminando a 4.806 metros en el Mont Blanc."
+    }
+  },
+  {
+    "entity_id": "FRA",
+    "fact_key": "curated-overseas-global",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "timezones"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q142",
+      "https://en.wikipedia.org/wiki/France"
+    ],
+    "text": {
+      "pt-BR": "Além do território europeu, a França inclui cinco regiões ultramarinas e territórios espalhados pela América do Sul, Caribe, Atlântico Norte, Índico e Oceania.",
+      "en-US": "Beyond Western Europe, France encompasses five overseas integral regions and territories spanning South America, the Caribbean, the North Atlantic, the Indian Ocean, and Oceania.",
+      "es-ES": "Más allá de Europa Occidental, Francia abarca cinco regiones ultramarinas y territorios repartidos por Sudamérica, el Caribe, el Atlántico Norte, el Índico y Oceanía."
+    }
+  },
+  {
+    "entity_id": "FRA",
+    "fact_key": "curated-paris-eu-population",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe",
+      "eu",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q142",
+      "https://en.wikipedia.org/wiki/France"
+    ],
+    "text": {
+      "pt-BR": "Segundo país mais populoso da União Europeia, com mais de 69 milhões de habitantes em suas 18 regiões, a França concentra mais de 13 milhões só na área metropolitana de Paris.",
+      "en-US": "The European Union's second-most populous member with over 69 million people across 18 regions, France concentrates more than 13 million residents in the Paris metropolitan area.",
+      "es-ES": "Segundo país más poblado de la Unión Europea, con más de 69 millones de habitantes en sus 18 regiones, Francia concentra más de 13 millones solo en el área metropolitana de París."
+    }
+  },
+  {
+    "entity_id": "FRO",
+    "fact_key": "curated-faroese-icelandic",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q4628",
+      "https://en.wikipedia.org/wiki/Faroe_Islands"
+    ],
+    "text": {
+      "pt-BR": "Situadas entre a Islândia, a Noruega e a Escócia, as Ilhas Faroé têm como idioma oficial o feroês, língua parcialmente compreensível para falantes de islandês.",
+      "en-US": "Positioned between Iceland, Norway, and Scotland, the Faroe Islands have Faroese as their official language, which is partially mutually intelligible with Icelandic.",
+      "es-ES": "Situadas entre Islandia, Noruega y Escocia, las Islas Feroe tienen como idioma oficial el feroés, una lengua parcialmente inteligible con el islandés."
+    }
+  },
+  {
+    "entity_id": "FRO",
+    "fact_key": "curated-gulf-stream-fjords",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q4628",
+      "https://en.wikipedia.org/wiki/Faroe_Islands"
+    ],
+    "text": {
+      "pt-BR": "Território autônomo dinamarquês de fiordes, penhascos e poucas árvores no Atlântico Norte, as Ilhas Faroé têm temperaturas amenas o ano todo graças à Corrente do Golfo.",
+      "en-US": "An autonomous Danish archipelago of fjords, cliffs, and few trees in the North Atlantic, the Faroe Islands enjoy mild year-round temperatures warmed by the Gulf Stream.",
+      "es-ES": "Territorio autónomo danés de fiordos, acantilados y escasos árboles en el Atlántico Norte, las Islas Feroe disfrutan de temperaturas suaves todo el año gracias a la corriente del Golfo."
+    }
+  },
+  {
+    "entity_id": "FRO",
+    "fact_key": "curated-torshavn-sunshine",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q4628",
+      "https://en.wikipedia.org/wiki/Faroe_Islands"
+    ],
+    "text": {
+      "pt-BR": "Tórshavn, a capital das Ilhas Faroé, registra o menor número de horas de sol entre todas as cidades do mundo, com apenas 840 horas anuais.",
+      "en-US": "Tórshavn, the capital of the Faroe Islands, records the fewest hours of sunshine of any city in the world, averaging just 840 hours per year.",
+      "es-ES": "Tórshavn, la capital de las Islas Feroe, registra el menor número de horas de sol de cualquier ciudad del mundo, con apenas 840 horas al año."
+    }
+  },
+  {
+    "entity_id": "GBR",
+    "fact_key": "curated-five-seas-ben-nevis",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q145",
+      "https://en.wikipedia.org/wiki/United_Kingdom"
+    ],
+    "text": {
+      "pt-BR": "Cercado pelo Atlântico e pelos mares do Norte, Céltico, da Irlanda e Canal da Mancha, o Reino Unido tem seu ponto mais alto no monte Ben Nevis, com 1.345 metros.",
+      "en-US": "Surrounded by the Atlantic Ocean, North Sea, English Channel, Celtic Sea, and Irish Sea, the United Kingdom reaches its highest point at 1,345 meters on Ben Nevis.",
+      "es-ES": "Rodeado por el Atlántico y los mares del Norte, Céltico, de Irlanda y el canal de la Mancha, el Reino Unido alcanza su punto más alto en el monte Ben Nevis, con 1.345 metros."
+    }
+  },
+  {
+    "entity_id": "GBR",
+    "fact_key": "curated-four-capitals",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q145",
+      "https://en.wikipedia.org/wiki/United_Kingdom"
+    ],
+    "text": {
+      "pt-BR": "O Reino Unido reúne Inglaterra, Escócia, País de Gales e Irlanda do Norte: Londres é a capital nacional, enquanto Edimburgo, Cardiff e Belfast são as capitais locais.",
+      "en-US": "The United Kingdom unites England, Scotland, Wales, and Northern Ireland, with London as the UK capital alongside national capitals in Edinburgh, Cardiff, and Belfast.",
+      "es-ES": "El Reino Unido integra Inglaterra, Escocia, Gales e Irlanda del Norte: Londres es la capital estatal, mientras que Edimburgo, Cardiff y Belfast son las capitales nacionales."
+    }
+  },
+  {
+    "entity_id": "GBR",
+    "fact_key": "curated-union-jack",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q145",
+      "https://en.wikipedia.org/wiki/United_Kingdom"
+    ],
+    "text": {
+      "pt-BR": "A Union Jack, bandeira do Reino Unido, sobrepõe três cruzes em fundo azul: a cruz vermelha de São Jorge, a diagonal vermelha de São Patrício e a diagonal branca de Santo André.",
+      "en-US": "The UK's Union Jack layers three crosses over a blue field: the white-edged red cross of Saint George, the diagonal red cross of Saint Patrick, and the diagonal white cross of Saint Andrew.",
+      "es-ES": "La Union Jack del Reino Unido superpone tres cruces sobre fondo azul: la cruz roja de San Jorge, la diagonal roja de San Patricio y la diagonal blanca de San Andrés."
+    }
+  },
+  {
+    "entity_id": "GGY",
+    "fact_key": "curated-bailiwick-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25230",
+      "https://en.wikipedia.org/wiki/Guernsey"
+    ],
+    "text": {
+      "pt-BR": "Segunda maior das Ilhas do Canal, a 43 km da península normanda de Cotentin, Guernsey lidera um bailiado que reúne ainda cinco ilhas habitadas, como Alderney e Sark.",
+      "en-US": "The second-largest of the Channel Islands, lying 43 km west of Normandy's Cotentin Peninsula, Guernsey anchors a bailiwick encompassing five other inhabited islands including Alderney and Sark.",
+      "es-ES": "Segunda mayor de las islas del Canal, a 43 km de la península normanda de Cotentin, Guernsey encabeza un bailiazgo que abarca otras cinco islas habitadas, entre ellas Alderney y Sark."
+    }
+  },
+  {
+    "entity_id": "GGY",
+    "fact_key": "curated-guernesiais-crown",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language",
+      "language:English",
+      "language:French",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25230",
+      "https://en.wikipedia.org/wiki/Guernsey"
+    ],
+    "text": {
+      "pt-BR": "Dependência autônoma da Coroa Britânica, Guernsey conserva em seu legado linguístico o inglês, o francês e o normando local, conhecido como guernésiais.",
+      "en-US": "A self-governing British Crown Dependency, Guernsey reflects its Norman heritage through three recognized languages: English, French, and local Norman (Guernésiais).",
+      "es-ES": "Dependencia autónoma de la Corona británica, Guernsey conserva el inglés, el francés y el normando local, llamado guernésiais, como reflejo de su historia."
+    }
+  },
+  {
+    "entity_id": "GGY",
+    "fact_key": "curated-normandy-1204",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25230",
+      "https://en.wikipedia.org/wiki/Guernsey"
+    ],
+    "text": {
+      "pt-BR": "Parte do Ducado da Normandia até 1204, Guernsey separou-se do continente ao manter lealdade à coroa inglesa e passou a constituir um bailiado próprio em 1290.",
+      "en-US": "Part of the Duchy of Normandy until 1204, Guernsey split from mainland Normandy by staying loyal to the English crown and became a distinct bailiwick in 1290.",
+      "es-ES": "Parte del Ducado de Normandía hasta 1204, Guernsey se separó del continente al permanecer fiel a la corona inglesa y se organizó como bailiazgo propio en 1290."
+    }
+  },
+  {
+    "entity_id": "GIB",
+    "fact_key": "curated-almohad-watchtower",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1410",
+      "https://en.wikipedia.org/wiki/Gibraltar"
+    ],
+    "text": {
+      "pt-BR": "Fundada como torre de vigia permanente pelos almóadas em 1160, Gibraltar alternou o controle entre nasridas, castelhanos e merínidas no fim da Idade Média.",
+      "en-US": "Founded as a permanent watchtower by the Almohads in 1160, Gibraltar shifted hands among Nasrids, Castilians, and Marinids during the Late Middle Ages.",
+      "es-ES": "Fundada como atalaya permanente por los almohades en 1160, Gibraltar cambió de manos entre nazaríes, castellanos y benimerines en la Baja Edad Media."
+    }
+  },
+  {
+    "entity_id": "GIB",
+    "fact_key": "curated-right-hand-territory",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Europe",
+      "driving-side",
+      "non-independent",
+      "population",
+      "timezones"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1410",
+      "https://en.wikipedia.org/wiki/Gibraltar"
+    ],
+    "text": {
+      "pt-BR": "Território britânico ultramarino vizinho à Espanha, Gibraltar abriga cerca de 38 mil moradores aos pés do rochedo e adota a mão direita no trânsito e o fuso UTC+01:00.",
+      "en-US": "Bordering Spain with around 38,000 residents clustered at the foot of the Rock, this British Overseas Territory drives on the right and follows UTC+01:00 time.",
+      "es-ES": "Limítrofe con España y con unos 38.000 habitantes al pie del peñón, este territorio británico de ultramar circula por la derecha y usa el huso horario UTC+01:00."
+    }
+  },
+  {
+    "entity_id": "GIB",
+    "fact_key": "curated-strait-rock",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1410",
+      "https://en.wikipedia.org/wiki/Gibraltar"
+    ],
+    "text": {
+      "pt-BR": "Com apenas 6,8 km² perto do extremo sul da Península Ibérica, Gibraltar margeia o estreito entre o Mediterrâneo e o Atlântico, sob o imponente Rochedo de Gibraltar.",
+      "en-US": "Covering just 6.8 km² near the southern tip of the Iberian Peninsula, Gibraltar overlooks the strait linking the Mediterranean and Atlantic, dominated by the Rock of Gibraltar.",
+      "es-ES": "Con apenas 6,8 km² cerca del extremo sur de la península ibérica, Gibraltar se asoma al estrecho entre el Mediterráneo y el Atlántico, dominado por el peñón de Gibraltar."
+    }
+  },
+  {
+    "entity_id": "GRC",
+    "fact_key": "curated-mediterranean-coastline",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q41",
+      "https://en.wikipedia.org/wiki/Greece"
+    ],
+    "text": {
+      "pt-BR": "Com milhares de ilhas espalhadas dos Balcãs até a Ásia Menor — até 227 delas habitadas —, a Grécia possui o litoral mais extenso de toda a bacia do Mediterrâneo.",
+      "en-US": "With thousands of islands stretching from the Balkan Peninsula toward Asia Minor—up to 227 inhabited—Greece boasts the longest coastline in the Mediterranean basin.",
+      "es-ES": "Con miles de islas extendidas desde los Balcanes hasta Asia Menor —hasta 227 habitadas—, Grecia posee el litoral más extenso de toda la cuenca mediterránea."
+    }
+  },
+  {
+    "entity_id": "GRC",
+    "fact_key": "curated-mount-olympus",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q41",
+      "https://en.wikipedia.org/wiki/Greece"
+    ],
+    "text": {
+      "pt-BR": "Oficialmente chamada República Helênica, a Grécia ergue-se entre os mares Jônico e Egeu e atinge seu ponto mais alto no Monte Olimpo, com 2.918 metros de altitude.",
+      "en-US": "Officially the Hellenic Republic, Greece lies between the Ionian and Aegean seas and reaches its highest elevation of 2,918 meters atop Mount Olympus.",
+      "es-ES": "Llamada oficialmente República Helénica, Grecia se sitúa entre los mares Jónico y Egeo y alcanza su punto más alto en el monte Olimpo, con 2.918 metros."
+    }
+  },
+  {
+    "entity_id": "GRC",
+    "fact_key": "curated-nine-stripes-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q41",
+      "https://en.wikipedia.org/wiki/Greece"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da Grécia alterna nove faixas horizontais em azul e branco e destaca no canto superior esquerdo um quadrado azul com uma cruz branca.",
+      "en-US": "The flag of Greece alternates nine equal horizontal stripes of blue and white, anchored by a white cross inside a blue square in the upper hoist canton.",
+      "es-ES": "La bandera de Grecia alterna nueve franjas horizontales azules y blancas, coronadas en el cantón superior izquierdo por un cuadrado azul con una cruz blanca."
+    }
+  },
+  {
+    "entity_id": "HRV",
+    "fact_key": "curated-adriatic-archipelago",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q224",
+      "https://en.wikipedia.org/wiki/Croatia"
+    ],
+    "text": {
+      "pt-BR": "Ao longo da costa leste do Mar Adriático, o arquipélago da Croácia soma mais de 1.000 ilhas e ilhotas, constituindo o maior conjunto insular desse mar.",
+      "en-US": "Stretching along the eastern Adriatic Sea, the Croatian archipelago contains more than 1,000 islands and islets, the largest archipelago in the Adriatic.",
+      "es-ES": "A lo largo de la costa oriental del mar Adriático, el archipiélago croata reúne más de 1.000 islas e islotes, el mayor conjunto insular de ese mar."
+    }
+  },
+  {
+    "entity_id": "HRV",
+    "fact_key": "curated-four-regions-counties",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q224",
+      "https://en.wikipedia.org/wiki/Croatia"
+    ],
+    "text": {
+      "pt-BR": "Na transição entre a Europa Central e os Balcãs, a Croácia organiza-se em 20 condados distribuídos por quatro regiões históricas e culturais, liderados por Zagreb, Split e Rijeka.",
+      "en-US": "Bridging Central and Southeastern Europe, Croatia is organized into 20 counties spanning four historical and cultural regions, anchored by Zagreb, Split, Rijeka, and Osijek.",
+      "es-ES": "Puente entre Europa Central y el sureste europeo, Croacia se divide en 20 condados repartidos en cuatro regiones históricas y culturales, con Zagreb, Split y Rijeka como ejes."
+    }
+  },
+  {
+    "entity_id": "HRV",
+    "fact_key": "curated-mount-dinara",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q224",
+      "https://en.wikipedia.org/wiki/Croatia"
+    ],
+    "text": {
+      "pt-BR": "Com fronteiras terrestres com cinco países e divisa marítima com a Itália no Adriático, a Croácia atinge seu ponto mais alto no monte Dinara, a 1.831 metros de altitude.",
+      "en-US": "Sharing land borders with five nations and a maritime border with Italy across the Adriatic, Croatia climbs to its highest peak at 1,831 meters on Mount Dinara.",
+      "es-ES": "Con fronteras terrestres con cinco países y límite marítimo con Italia en el Adriático, Croacia alcanza su cima más alta en el monte Dinara, a 1.831 metros."
+    }
+  },
+  {
+    "entity_id": "HUN",
+    "fact_key": "curated-carpathian-danube",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q28",
+      "https://en.wikipedia.org/wiki/Hungary"
+    ],
+    "text": {
+      "pt-BR": "Estendendo-se pela Bacia dos Cárpatos e drenada pelo rio Danúbio, a Hungria é dominada por vastas planícies e tem no monte Kékes (1.014 m) seu ponto culminante.",
+      "en-US": "Spanning much of the Carpathian Basin within the Danube's drainage basin, landlocked Hungary is dominated by broad plains and peaks at 1,014 meters on Kékes.",
+      "es-ES": "Extendida por la cuenca de los Cárpatos y drenada por el Danubio, Hungría está dominada por extensas llanuras y alcanza los 1.014 metros en el monte Kékes."
+    }
+  },
+  {
+    "entity_id": "HUN",
+    "fact_key": "curated-non-indoeuropean",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q28",
+      "https://en.wikipedia.org/wiki/Hungary"
+    ],
+    "text": {
+      "pt-BR": "O húngaro é um dos poucos idiomas oficiais da Europa que não pertencem à família indo-europeia e tem status oficial exclusivamente na Hungria.",
+      "en-US": "Hungarian is one of the few official languages in Europe outside the Indo-European language family and holds national official status only in Hungary.",
+      "es-ES": "El húngaro es una de las pocas lenguas oficiales de Europa ajenas a la familia indoeuropea y solo posee estatus oficial nacional en Hungría."
+    }
+  },
+  {
+    "entity_id": "HUN",
+    "fact_key": "curated-seven-neighbors-1000",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q28",
+      "https://en.wikipedia.org/wiki/Hungary"
+    ],
+    "text": {
+      "pt-BR": "Com formação estatal que remonta ao ano 1000 no coração da Europa Central, a Hungria faz fronteira terrestre com sete países, da Áustria à Romênia e à Ucrânia.",
+      "en-US": "Tracing its statehood back to the year 1000 in Central Europe, Hungary shares land borders with seven countries, stretching from Austria to Ukraine and Romania.",
+      "es-ES": "Con un Estado que se remonta al año 1000 en Europa Central, Hungría limita por tierra con siete países, desde Austria hasta Ucrania y Rumanía."
+    }
+  },
+  {
+    "entity_id": "IMN",
+    "fact_key": "curated-lord-of-mann",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q9676",
+      "https://en.wikipedia.org/wiki/Isle_of_Man"
+    ],
+    "text": {
+      "pt-BR": "Dependência autônoma da Coroa Britânica no Mar da Irlanda, a Ilha de Man tem governo próprio, e o monarca britânico assume ali o título histórico de Senhor de Man.",
+      "en-US": "A self-governing British Crown Dependency in the Irish Sea, the Isle of Man has its own government, and the British monarch holds the distinct title Lord of Mann.",
+      "es-ES": "Dependencia autónoma de la Corona británica en el mar de Irlanda, la Isla de Man posee gobierno propio y el monarca británico ostenta allí el título de Señor de Man."
+    }
+  },
+  {
+    "entity_id": "IMN",
+    "fact_key": "curated-manx-goidelic",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language",
+      "language:English"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q9676",
+      "https://en.wikipedia.org/wiki/Isle_of_Man"
+    ],
+    "text": {
+      "pt-BR": "Influenciada por povos gaélicos desde o século V, a Ilha de Man originou o manês, idioma do ramo goidélico que hoje é língua oficial ao lado do inglês.",
+      "en-US": "Shaped by Gaelic settlement by the 5th century AD, the Isle of Man gave rise to Manx, a Goidelic language recognized as an official tongue alongside English.",
+      "es-ES": "Marcada por el asentamiento gaélico desde el siglo V, la Isla de Man dio origen al manés, una lengua goidélica reconocida como idioma oficial junto con el inglés."
+    }
+  },
+  {
+    "entity_id": "IMN",
+    "fact_key": "curated-mesolithic-snaefell",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q9676",
+      "https://en.wikipedia.org/wiki/Isle_of_Man"
+    ],
+    "text": {
+      "pt-BR": "Habitada desde antes de 6500 a.C. entre a Grã-Bretanha e a Irlanda, a Ilha de Man recebeu missionários ligados à tradição de São Patrício e culmina nos 621 metros do monte Snaefell.",
+      "en-US": "Inhabited since before 6500 BC between Great Britain and Ireland, the Isle of Man received Irish missionaries following Saint Patrick's teaching and rises to 621 meters at Snaefell.",
+      "es-ES": "Habitada desde antes del 6500 a. C. entre Gran Bretaña e Irlanda, la Isla de Man recibió misioneros de la tradición de san Patricio y culmina a 621 metros en el monte Snaefell."
+    }
+  },
+  {
+    "entity_id": "IRL",
+    "fact_key": "curated-five-sixths-island",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q27",
+      "https://en.wikipedia.org/wiki/Ireland"
+    ],
+    "text": {
+      "pt-BR": "Terceira maior ilha da Europa e vigésima do mundo, a Irlanda abriga em cinco sextos de sua área a República da Irlanda, que divide a ilha com a Irlanda do Norte.",
+      "en-US": "Europe's third-largest island and the world's twentieth-largest, Ireland is divided geopolitically, with the sovereign Republic of Ireland covering five-sixths of its territory.",
+      "es-ES": "Tercera mayor isla de Europa y vigésima del mundo, Irlanda alberga en cinco sextas partes de su superficie a la República de Irlanda, fronteriza con Irlanda del Norte."
+    }
+  },
+  {
+    "entity_id": "IRL",
+    "fact_key": "curated-irish-channels",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe",
+      "language"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q27",
+      "https://en.wikipedia.org/wiki/Ireland"
+    ],
+    "text": {
+      "pt-BR": "Separada da Grã-Bretanha pelo Canal do Norte, pelo Mar da Irlanda e pelo Canal de São Jorge, a Irlanda é o único país da Europa com o idioma irlandês como língua oficial.",
+      "en-US": "Separated from Great Britain by the North Channel, the Irish Sea, and St George's Channel, Ireland is the only European country with Irish as an official language.",
+      "es-ES": "Separada de Gran Bretaña por el canal del Norte, el mar de Irlanda y el canal de San Jorge, Irlanda es el único país europeo con el irlandés como idioma oficial."
+    }
+  },
+  {
+    "entity_id": "IRL",
+    "fact_key": "curated-ring-of-mountains",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q27",
+      "https://en.wikipedia.org/wiki/Ireland"
+    ],
+    "text": {
+      "pt-BR": "O relevo irlandês forma uma planície central cortada por rios navegáveis e cercada por montanhas baixas, cujo ponto mais alto é o Carrauntoohil, com 1.039 metros.",
+      "en-US": "Ireland's landscape consists of a central plain crossed by navigable rivers and ringed by relatively low mountains, rising to 1,039 meters at Carrauntoohil.",
+      "es-ES": "El relieve de Irlanda dibuja una llanura central surcada por ríos navegables y rodeada de montañas bajas, cuyo punto más alto es el Carrauntoohil, con 1.039 metros."
+    }
+  },
+  {
+    "entity_id": "ISL",
+    "fact_key": "curated-mid-atlantic-rift",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q189",
+      "https://en.wikipedia.org/wiki/Iceland"
+    ],
+    "text": {
+      "pt-BR": "Situada sobre a Dorsal Mesoatlântica, em uma fenda entre placas tectônicas da Europa e da América do Norte, a Islândia reúne gêiseres e erupções vulcânicas frequentes.",
+      "en-US": "Straddling the Mid-Atlantic Ridge along a tectonic plate rift between Europe and North America, Iceland is shaped by active geysers and frequent volcanic eruptions.",
+      "es-ES": "Asentada sobre la dorsal mesoatlántica, en una fractura entre las placas de Europa y Norteamérica, Islandia concentra géiseres y frecuentes erupciones volcánicas."
+    }
+  },
+  {
+    "entity_id": "ISL",
+    "fact_key": "curated-volcanic-glaciers",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q189",
+      "https://en.wikipedia.org/wiki/Iceland"
+    ],
+    "text": {
+      "pt-BR": "O interior da Islândia forma um planalto vulcânico de campos de lava, areia, montanhas e geleiras, atingindo 2.110 metros de altitude no pico Hvannadalshnúkur.",
+      "en-US": "Iceland's interior is a volcanic plateau of sand and lava fields, mountains, and glaciers feeding rivers to the sea, peaking at 2,110 meters on Hvannadalshnúkur.",
+      "es-ES": "El interior de Islandia conforma una meseta volcánica de campos de lava, arena, montañas y glaciares que culmina a 2.110 metros en el pico Hvannadalshnúkur."
+    }
+  },
+  {
+    "entity_id": "ISL",
+    "fact_key": "curated-westernmost-sparse",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q189",
+      "https://en.wikipedia.org/wiki/Iceland"
+    ],
+    "text": {
+      "pt-BR": "País mais ocidental e de menor densidade populacional da Europa, a Islândia concentra cerca de 35% de seus quase 395 mil habitantes apenas no município de Reykjavík.",
+      "en-US": "Europe's westernmost and most sparsely populated country, Iceland concentrates roughly 35% of its nearly 395,000 residents within the city of Reykjavík alone.",
+      "es-ES": "País más occidental y con menor densidad de población de Europa, Islandia concentra alrededor del 35% de sus casi 395.000 habitantes solo en la capital, Reikiavik."
+    }
+  },
+  {
+    "entity_id": "ITA",
+    "fact_key": "curated-islands-alps",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q38",
+      "https://en.wikipedia.org/wiki/Italy"
+    ],
+    "text": {
+      "pt-BR": "Dos Alpes ao Mediterrâneo, a Itália reúne uma península, quase 800 ilhas — como Sicília e Sardenha — e alcança 4.806 m no Monte Branco.",
+      "en-US": "Stretching from the Alps into the Mediterranean, Italy spans a peninsula and nearly 800 islands—notably Sicily and Sardinia—peaking at 4,806 m on Mont Blanc.",
+      "es-ES": "De los Alpes al Mediterráneo, Italia abarca una península y casi 800 islas —como Sicilia y Cerdeña—, alcanzando 4.806 m en el Mont Blanc."
+    }
+  },
+  {
+    "entity_id": "ITA",
+    "fact_key": "curated-roman-heritage",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q38",
+      "https://en.wikipedia.org/wiki/Italy"
+    ],
+    "text": {
+      "pt-BR": "Berço de antigos povos itálicos, a Itália foi o centro da República e do Império Romano, que governaram o mundo mediterrâneo por séculos.",
+      "en-US": "Home to ancient Italic peoples, the Italian Peninsula was the heartland of the Roman Republic and the Roman Empire, which ruled the Mediterranean for centuries.",
+      "es-ES": "Hogar de antiguos pueblos itálicos, la península italiana fue el corazón de la República y del Imperio romano, que dominaron el Mediterráneo durante siglos."
+    }
+  },
+  {
+    "entity_id": "ITA",
+    "fact_key": "curated-two-enclaves",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q38",
+      "https://en.wikipedia.org/wiki/Italy"
+    ],
+    "text": {
+      "pt-BR": "A Itália abriga dois microestados independentes inteiramente encravados em seu território peninsular: San Marino e a Cidade do Vaticano.",
+      "en-US": "Italy completely surrounds two independent microstates enclaved within its peninsula: San Marino and Vatican City.",
+      "es-ES": "Italia rodea por completo dos microestados independientes enclavados en su península: San Marino y la Ciudad del Vaticano."
+    }
+  },
+  {
+    "entity_id": "JEY",
+    "fact_key": "curated-autonomous-bailiwick",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "language:English",
+      "language:French",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q785",
+      "https://en.wikipedia.org/wiki/Jersey"
+    ],
+    "text": {
+      "pt-BR": "Oficialmente Bailiado de Jersey, essa Dependência da Coroa Britânica tem sistemas jurídico, fiscal e governamental próprios, além de inglês, francês e normando.",
+      "en-US": "Officially the Bailiwick of Jersey, this self-governing British Crown Dependency runs its own legal, fiscal, and governmental systems and recognizes English, French, and Norman.",
+      "es-ES": "Oficialmente Bailía de Jersey, esta Dependencia de la Corona británica posee sistemas jurídico, fiscal y de gobierno propios, junto con inglés, francés y normando."
+    }
+  },
+  {
+    "entity_id": "JEY",
+    "fact_key": "curated-channel-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q785",
+      "https://en.wikipedia.org/wiki/Jersey"
+    ],
+    "text": {
+      "pt-BR": "Situada a apenas 23 km da Península de Cotentin, no noroeste da França, Jersey é a maior das Ilhas do Canal e inclui ilhotas e rochedos desabitados.",
+      "en-US": "Lying just 23 km off France's Cotentin Peninsula, Jersey is the largest of the Channel Islands and also encompasses nearby uninhabited islets and rocks.",
+      "es-ES": "Situada a solo 23 km de la península francesa de Cotentin, Jersey es la mayor de las islas del Canal e incluye islotes y peñascos deshabitados."
+    }
+  },
+  {
+    "entity_id": "JEY",
+    "fact_key": "curated-normandy-crown",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q785",
+      "https://en.wikipedia.org/wiki/Jersey"
+    ],
+    "text": {
+      "pt-BR": "Historicamente ligada ao Ducado da Normandia, Jersey permaneceu fiel à Coroa inglesa após a perda da Normandia continental, mas nunca integrou o Reino da Inglaterra.",
+      "en-US": "Historically part of the Duchy of Normandy, Jersey stayed loyal to the English Crown when mainland Normandy was lost, yet never became part of the Kingdom of England.",
+      "es-ES": "Parte histórica del Ducado de Normandía, Jersey siguió fiel a la Corona inglesa al perderse la Normandía continental, pero nunca se integró en el Reino de Inglaterra."
+    }
+  },
+  {
+    "entity_id": "LIE",
+    "fact_key": "curated-alpine-principality",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q347",
+      "https://en.wikipedia.org/wiki/Liechtenstein"
+    ],
+    "text": {
+      "pt-BR": "Formado em 1719 e plenamente independente desde a dissolução da Confederação Germânica em 1866, Liechtenstein é um principado constitucional na Europa Central.",
+      "en-US": "Formed in 1719 and fully independent since the dissolution of the German Confederation in 1866, Liechtenstein remains a constitutional principality in Central Europe.",
+      "es-ES": "Formado en 1719 y plenamente independiente tras disolverse la Confederación Germánica en 1866, Liechtenstein es un principado constitucional de Europa Central."
+    }
+  },
+  {
+    "entity_id": "LIE",
+    "fact_key": "curated-doubly-landlocked",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Europe",
+      "landlocked"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q347",
+      "https://en.wikipedia.org/wiki/Liechtenstein"
+    ],
+    "text": {
+      "pt-BR": "Encravado nos Alpes entre Áustria e Suíça, Liechtenstein é um microestado duplamente sem saída para o mar, cercado apenas por vizinhos também sem litoral.",
+      "en-US": "Nestled in the Alps between Austria and Switzerland, Liechtenstein is a doubly landlocked microstate surrounded entirely by countries that also lack a coastline.",
+      "es-ES": "Enclavado en los Alpes entre Austria y Suiza, Liechtenstein es un microestado doblemente sin salida al mar, rodeado solo por países también sin litoral."
+    }
+  },
+  {
+    "entity_id": "LIE",
+    "fact_key": "curated-grauspitz-size",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q347",
+      "https://en.wikipedia.org/wiki/Liechtenstein"
+    ],
+    "text": {
+      "pt-BR": "Quarto menor país da Europa, com apenas 160 km², Liechtenstein possui relevo alpino acidentado que atinge 2.599 metros no pico Grauspitz.",
+      "en-US": "Europe's fourth-smallest country at just 160 km², Liechtenstein has rugged Alpine terrain that climbs to 2,599 meters at Mount Grauspitz.",
+      "es-ES": "Cuarto país más pequeño de Europa, con apenas 160 km², Liechtenstein presenta un relieve alpino que alcanza los 2.599 metros en el pico Grauspitz."
+    }
+  },
+  {
+    "entity_id": "LTU",
+    "fact_key": "curated-baltic-language",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language:Lithuanian"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q37",
+      "https://en.wikipedia.org/wiki/Lithuania"
+    ],
+    "text": {
+      "pt-BR": "A Lituânia é o único país onde o lituano é idioma oficial, preservando a herança das antigas tribos bálticas que habitam há milênios o sudeste do Mar Báltico.",
+      "en-US": "Lithuania is the only country with Lithuanian as an official language, carrying forward the heritage of ancient Baltic tribes along the southeastern Baltic shore.",
+      "es-ES": "Lituania es el único país con el lituano como idioma oficial, heredero de las antiguas tribus bálticas asentadas durante milenios en el sureste del mar Báltico."
+    }
+  },
+  {
+    "entity_id": "LTU",
+    "fact_key": "curated-baltic-terrain",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q37",
+      "https://en.wikipedia.org/wiki/Lithuania"
+    ],
+    "text": {
+      "pt-BR": "Mais meridional dos três países bálticos, a Lituânia margeia o Mar Báltico e apresenta relevo suave, cujo ponto mais alto é a Colina Aukštojas, com 294 metros.",
+      "en-US": "The southernmost of the three Baltic states, Lithuania lies along the eastern Baltic Sea and has gentle terrain peaking at just 294 meters on Aukštojas Hill.",
+      "es-ES": "El más meridional de los tres Estados bálticos, Lituania se asoma al mar Báltico oriental y posee un relieve suave que culmina a 294 metros en la colina Aukštojas."
+    }
+  },
+  {
+    "entity_id": "LTU",
+    "fact_key": "curated-unesco-heritage",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q37",
+      "https://en.wikipedia.org/wiki/Lithuania"
+    ],
+    "text": {
+      "pt-BR": "Os cinco sítios UNESCO da Lituânia reúnem o centro histórico de Vilnius, a arquitetura modernista de Kaunas, a reserva de Kernavė, o Istmo da Curlândia e o Arco de Struve.",
+      "en-US": "Lithuania's five UNESCO World Heritage sites span Vilnius Old Town, modernist Kaunas, the archaeological reserve of Kernavė, the Curonian Spit, and the Struve Geodetic Arc.",
+      "es-ES": "Los cinco sitios UNESCO de Lituania abarcan el casco antiguo de Vilna, la Kaunas modernista, la reserva de Kernavė, el istmo de Curlandia y el Arco Geodésico de Struve."
+    }
+  },
+  {
+    "entity_id": "LUX",
+    "fact_key": "curated-eu-court",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe",
+      "eu"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q32",
+      "https://en.wikipedia.org/wiki/Luxembourg"
+    ],
+    "text": {
+      "pt-BR": "A Cidade de Luxemburgo é uma das quatro sedes institucionais da União Europeia e abriga o Tribunal de Justiça da UE, a mais alta corte do bloco.",
+      "en-US": "Luxembourg City is one of the European Union's four institutional seats and hosts the Court of Justice of the European Union, the bloc's highest court.",
+      "es-ES": "La ciudad de Luxemburgo es una de las cuatro sedes institucionales de la Unión Europea y acoge el Tribunal de Justicia de la UE, su máxima corte."
+    }
+  },
+  {
+    "entity_id": "LUX",
+    "fact_key": "curated-fortifications-unesco",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q32",
+      "https://en.wikipedia.org/wiki/Luxembourg"
+    ],
+    "text": {
+      "pt-BR": "Sétimo menor país da Europa, Luxemburgo preserva bairros antigos e fortificações listados pela UNESCO na capital e tem quase metade da população formada por estrangeiros.",
+      "en-US": "Europe's seventh-smallest country, Luxembourg preserves UNESCO-listed old quarters and fortifications in its capital, while foreign nationals make up nearly half its population.",
+      "es-ES": "Séptimo país más pequeño de Europa, Luxemburgo conserva barrios antiguos y fortificaciones UNESCO en su capital y casi la mitad de sus residentes son extranjeros."
+    }
+  },
+  {
+    "entity_id": "LUX",
+    "fact_key": "curated-trilingual-roles",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "language:French",
+      "language:German",
+      "language:Luxembourgish"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q32",
+      "https://en.wikipedia.org/wiki/Luxembourg"
+    ],
+    "text": {
+      "pt-BR": "No Grão-Ducado de Luxemburgo, o luxemburguês é a língua nacional, o francês é o idioma exclusivo da legislação e o alemão se soma a ambos na administração.",
+      "en-US": "In the Grand Duchy of Luxembourg, Luxembourgish is the national language, French is the sole language of legislation, and German joins both in administration.",
+      "es-ES": "En el Gran Ducado de Luxemburgo, el luxemburgués es la lengua nacional, el francés es el único idioma legislativo y el alemán acompaña a ambos en la administración."
+    }
+  },
+  {
+    "entity_id": "LVA",
+    "fact_key": "curated-baltic-center",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q211",
+      "https://en.wikipedia.org/wiki/Latvia"
+    ],
+    "text": {
+      "pt-BR": "Situada entre a Estônia e a Lituânia na costa do Mar Báltico, a Letônia é o país central dos Bálticos e atinge apenas 312 metros em seu ponto mais alto, Gaiziņkalns.",
+      "en-US": "Positioned between Estonia and Lithuania on the Baltic Sea, Latvia is the central Baltic state and reaches just 312 meters at its highest point, Gaiziņkalns.",
+      "es-ES": "Situada entre Estonia y Lituania junto al mar Báltico, Letonia es el país central de los Bálticos y alcanza solo 312 metros en su punto más alto, Gaiziņkalns."
+    }
+  },
+  {
+    "entity_id": "LVA",
+    "fact_key": "curated-latvian-language",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "flag",
+      "language:Latvian"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q211",
+      "https://en.wikipedia.org/wiki/Latvia"
+    ],
+    "text": {
+      "pt-BR": "O letão é idioma oficial exclusivo da Letônia na Europa, república báltica proclamada em 1918 que também se distingue por sua bandeira vermelho-carmim com faixa branca.",
+      "en-US": "Latvian is an official language unique to Latvia in Europe, a Baltic republic proclaimed in 1918 and distinguished by its carmine-red flag with a thin white stripe.",
+      "es-ES": "El letón es un idioma oficial exclusivo de Letonia en Europa, república báltica proclamada en 1918 que se distingue por su bandera rojo carmín con franja blanca."
+    }
+  },
+  {
+    "entity_id": "LVA",
+    "fact_key": "curated-riga-kuldiga",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q211",
+      "https://en.wikipedia.org/wiki/Latvia"
+    ],
+    "text": {
+      "pt-BR": "A Letônia abriga três sítios do Patrimônio Mundial da UNESCO: o centro histórico de Riga (Vecrīga), a cidade antiga de Kuldīga e estações do Arco Geodésico de Struve.",
+      "en-US": "Latvia protects three UNESCO World Heritage sites: Riga's historic center (Vecrīga), the old town of Kuldīga, and survey stations of the Struve Geodetic Arc.",
+      "es-ES": "Letonia alberga tres sitios Patrimonio Mundial de la UNESCO: el centro histórico de Riga (Vecrīga), el casco antiguo de Kuldīga y puntos del Arco Geodésico de Struve."
+    }
+  },
+  {
+    "entity_id": "MCO",
+    "fact_key": "curated-density-size",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Europe",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q235",
+      "https://en.wikipedia.org/wiki/Monaco"
+    ],
+    "text": {
+      "pt-BR": "Com cerca de 2 km² na Riviera Francesa, Mônaco é o segundo menor Estado soberano do mundo, atrás apenas do Vaticano, e o país mais densamente povoado do planeta.",
+      "en-US": "Covering roughly 2 km² on the French Riviera, Monaco is the world's second-smallest sovereign state—after Vatican City—and its most densely populated.",
+      "es-ES": "Con unos 2 km² en la Riviera Francesa, Mónaco es el segundo Estado soberano más pequeño del mundo, tras el Vaticano, y el más densamente poblado del planeta."
+    }
+  },
+  {
+    "entity_id": "MCO",
+    "fact_key": "curated-monegasque-society",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "language:French",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q235",
+      "https://en.wikipedia.org/wiki/Monaco"
+    ],
+    "text": {
+      "pt-BR": "Menos de 10 mil dos cerca de 38 mil moradores de Mônaco têm nacionalidade monegasca; além do francês oficial, o italiano e o monegasco são amplamente falados.",
+      "en-US": "Fewer than 10,000 of Monaco's roughly 38,000 residents are Monégasque nationals; alongside official French, Italian and Monégasque are widely spoken and understood.",
+      "es-ES": "Menos de 10.000 de los cerca de 38.000 habitantes de Mónaco poseen nacionalidad monegasca; además del francés oficial, el italiano y el monegasco se hablan ampliamente."
+    }
+  },
+  {
+    "entity_id": "MCO",
+    "fact_key": "curated-shortest-coastline",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q235",
+      "https://en.wikipedia.org/wiki/Monaco"
+    ],
+    "text": {
+      "pt-BR": "Semi-enclave cercado pela França em três lados e banhado pelo Mediterrâneo ao sul, Mônaco possui o litoral nacional mais curto entre todos os países costeiros: 3,83 km.",
+      "en-US": "A semi-enclave bordered on three land sides by France and facing the Mediterranean to the south, Monaco has the shortest coastline of any coastal nation at 3.83 km.",
+      "es-ES": "Semienclave rodeado por Francia en tres lados y abierto al Mediterráneo al sur, Mónaco tiene la costa nacional más corta de cualquier país con litoral: 3,83 km."
+    }
+  },
+  {
+    "entity_id": "MDA",
+    "fact_key": "curated-principality-moldavia",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q217",
+      "https://en.wikipedia.org/wiki/Moldova"
+    ],
+    "text": {
+      "pt-BR": "Do século XIV até 1812, a maior parte da atual Moldávia integrou o Principado da Moldávia, passando depois a ser conhecida historicamente como Bessarábia.",
+      "en-US": "From the 14th century until 1812, most of modern Moldova belonged to the medieval Principality of Moldavia before becoming known historically as Bessarabia.",
+      "es-ES": "Desde el siglo XIV hasta 1812, la mayor parte de la actual Moldavia formó parte del Principado de Moldavia, pasando luego a conocerse históricamente como Besarabia."
+    }
+  },
+  {
+    "entity_id": "MDA",
+    "fact_key": "curated-romanian-landlocked",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "continent:Europe",
+      "landlocked",
+      "language:Romanian"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q217",
+      "https://en.wikipedia.org/wiki/Moldova"
+    ],
+    "text": {
+      "pt-BR": "País sem saída para o mar situado entre a Romênia e a Ucrânia, a Moldávia tem o romeno como idioma oficial e concentra sua vida cultural e comercial em Chișinău.",
+      "en-US": "A landlocked Eastern European country tucked between Romania and Ukraine, Moldova uses Romanian as its official language and centers its cultural life in Chișinău.",
+      "es-ES": "País sin salida al mar situado entre Rumanía y Ucrania, Moldavia tiene el rumano como idioma oficial y concentra su vida cultural y comercial en Chișinău."
+    }
+  },
+  {
+    "entity_id": "MDA",
+    "fact_key": "curated-struve-arc",
+    "category": "science",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q217",
+      "https://en.wikipedia.org/wiki/Moldova"
+    ],
+    "text": {
+      "pt-BR": "A Moldávia abriga um marco do Arco Geodésico de Struve, seu sítio do Patrimônio Mundial da UNESCO, em um relevo de colinas que atinge 430 m no monte Bălănești.",
+      "en-US": "Moldova preserves a station of the Struve Geodetic Arc, its UNESCO World Heritage site, across gently rolling terrain peaking at 430 meters on Bălănești Hill.",
+      "es-ES": "Moldavia conserva un punto del Arco Geodésico de Struve, su sitio Patrimonio Mundial de la UNESCO, en un terreno de colinas que culmina a 430 m en el cerro Bălănești."
+    }
+  },
+  {
+    "entity_id": "MKD",
+    "fact_key": "curated-macedonia-region",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe",
+      "landlocked"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q221",
+      "https://en.wikipedia.org/wiki/North_Macedonia"
+    ],
+    "text": {
+      "pt-BR": "Ocupando cerca de um terço setentrional da região geográfica da Macedônia, o país balcânico sem litoral concentra um quarto de sua população na capital Skopje.",
+      "en-US": "Covering roughly the northern third of the broader geographical region of Macedonia, this landlocked Balkan nation concentrates a quarter of its population in Skopje.",
+      "es-ES": "Abarcando aproximadamente el tercio norte de la región geográfica de Macedonia, este país balcánico sin litoral concentra una cuarta parte de su población en Skopie."
+    }
+  },
+  {
+    "entity_id": "MKD",
+    "fact_key": "curated-ohrid-beech",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q221",
+      "https://en.wikipedia.org/wiki/North_Macedonia"
+    ],
+    "text": {
+      "pt-BR": "A Macedônia do Norte protege o Patrimônio Natural e Cultural da região de Ohrid e florestas antigas de faias da UNESCO, além do Monte Korab, que chega a 2.764 m.",
+      "en-US": "North Macedonia safeguards the UNESCO-listed Ohrid region and ancient European beech forests, while its highest summit, Mount Korab, rises to 2,764 meters.",
+      "es-ES": "Macedonia del Norte protege el patrimonio natural y cultural de la región de Ohrid y hayedos milenarios de la UNESCO, además del monte Korab, de 2.764 metros."
+    }
+  },
+  {
+    "entity_id": "MKD",
+    "fact_key": "curated-sun-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q221",
+      "https://en.wikipedia.org/wiki/North_Macedonia"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da Macedônia do Norte exibe um sol dourado sobre fundo vermelho, com oito raios que se alargam desde o centro até as bordas do retângulo.",
+      "en-US": "The flag of North Macedonia features a golden-yellow sun centered on a red field, with eight broadening rays extending all the way to the banner's edges.",
+      "es-ES": "La bandera de Macedonia del Norte muestra un sol dorado sobre fondo rojo, con ocho rayos que se ensanchan desde el centro hasta los bordes del paño."
+    }
+  },
+  {
+    "entity_id": "MLT",
+    "fact_key": "curated-archipelago-density",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Europe",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q233",
+      "https://en.wikipedia.org/wiki/Malta"
+    ],
+    "text": {
+      "pt-BR": "Formada principalmente pelas ilhas de Malta e Gozo no Mediterrâneo central, Malta é o décimo menor país do mundo e o nono mais densamente povoado, quase uma cidade-estado.",
+      "en-US": "Centered on the islands of Malta and Gozo in the central Mediterranean, Malta is the world's tenth-smallest and ninth-most densely populated country, forming a single urban region.",
+      "es-ES": "Formada principalmente por las islas de Malta y Gozo en el Mediterráneo central, Malta es el décimo país más pequeño del mundo y el noveno más densamente poblado."
+    }
+  },
+  {
+    "entity_id": "MLT",
+    "fact_key": "curated-george-cross-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag",
+      "language:English",
+      "language:Maltese"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q233",
+      "https://en.wikipedia.org/wiki/Malta"
+    ],
+    "text": {
+      "pt-BR": "A bandeira branca e vermelha de Malta traz a Cruz de Jorge no canto superior junto ao mastro; o país adota o inglês e o maltês — único na Europa — como línguas oficiais.",
+      "en-US": "Malta's white-and-red vertical flag carries the red-edged George Cross in its upper hoist corner, and the island republic recognizes both Maltese and English as official languages.",
+      "es-ES": "La bandera blanca y roja de Malta luce la Cruz de Jorge en la esquina superior del asta, y la república insular tiene como idiomas oficiales el maltés y el inglés."
+    }
+  },
+  {
+    "entity_id": "MLT",
+    "fact_key": "curated-megalithic-unesco",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q233",
+      "https://en.wikipedia.org/wiki/Malta"
+    ],
+    "text": {
+      "pt-BR": "Apesar de seus 316 km², Malta abriga três sítios do Patrimônio Mundial da UNESCO: os Templos Megalíticos, o Hipogeu subterrâneo de Ħal Saflieni e a capital Valeta.",
+      "en-US": "Despite its compact 316 km² area, Malta holds three UNESCO World Heritage sites: the Megalithic Temples, the Hypogeum of Ħal Saflieni, and the capital Valletta.",
+      "es-ES": "Pese a sus apenas 316 km², Malta reúne tres sitios Patrimonio Mundial de la UNESCO: los Templos Megalíticos, el Hipogeo de Ħal Saflieni y la capital, La Valeta."
+    }
+  },
+  {
+    "entity_id": "MNE",
+    "fact_key": "curated-cetinje-podgorica",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q236",
+      "https://en.wikipedia.org/wiki/Montenegro"
+    ],
+    "text": {
+      "pt-BR": "Enquanto Podgorica é a capital e maior cidade de Montenegro, a histórica Cetinje mantém o título de Antiga Capital Real e principal centro cultural do país.",
+      "en-US": "While Podgorica serves as Montenegro's capital and largest city, historic Cetinje retains recognition as the country's Old Royal Capital and cultural center.",
+      "es-ES": "Mientras Podgorica es la capital y mayor ciudad de Montenegro, la histórica Cetinje conserva el título de Antigua Capital Real y centro cultural del país."
+    }
+  },
+  {
+    "entity_id": "MNE",
+    "fact_key": "curated-illyrians-duklja",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q236",
+      "https://en.wikipedia.org/wiki/Montenegro"
+    ],
+    "text": {
+      "pt-BR": "Antes da chegada dos povos eslavos nos séculos VI e VII, o atual território de Montenegro era habitado pelos ilírios e abrigou na Idade Média o principado de Dóclea.",
+      "en-US": "Before Slavic peoples arrived in the Balkans during the 6th and 7th centuries, present-day Montenegro was inhabited mainly by Illyrians and later hosted medieval Duklja.",
+      "es-ES": "Antes de la llegada de los eslavos en los siglos VI y VII, el actual Montenegro estuvo habitado por ilirios y albergó en la Alta Edad Media el principado de Doclea."
+    }
+  },
+  {
+    "entity_id": "MNE",
+    "fact_key": "curated-kotor-durmitor",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q236",
+      "https://en.wikipedia.org/wiki/Montenegro"
+    ],
+    "text": {
+      "pt-BR": "Da costa adriática às montanhas, Montenegro preserva a região histórica de Kotor, fortificações venezianas e o Parque Nacional Durmitor, chegando a 2.534 m em Zla Kolata.",
+      "en-US": "From the Adriatic coast to its inland peaks, Montenegro preserves UNESCO-listed Kotor, Venetian defense works, and Durmitor National Park, climbing to 2,534 m at Zla Kolata.",
+      "es-ES": "De la costa adriática a las montañas, Montenegro preserva Kotor, fortificaciones venecianas y el Parque Nacional Durmitor, declarados por la UNESCO, culminando en Zla Kolata (2.534 m)."
+    }
+  },
+  {
+    "entity_id": "NLD",
+    "fact_key": "curated-kingdom-caribbean",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q29999",
+      "https://en.wikipedia.org/wiki/Netherlands"
+    ],
+    "text": {
+      "pt-BR": "Informalmente chamados de Holanda, os Países Baixos são o maior dos quatro países constituintes do Reino dos Países Baixos, com doze províncias europeias e três municípios no Caribe.",
+      "en-US": "Informally known as Holland, the Netherlands is the largest of the Kingdom of the Netherlands' four constituent countries, uniting twelve European provinces and three Caribbean municipalities.",
+      "es-ES": "Conocidos informalmente como Holanda, los Países Bajos son el mayor de los cuatro países del Reino de los Países Bajos, con doce provincias europeas y tres municipios en el Caribe."
+    }
+  },
+  {
+    "entity_id": "NLD",
+    "fact_key": "curated-north-sea-scenery",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q29999",
+      "https://en.wikipedia.org/wiki/Netherlands"
+    ],
+    "text": {
+      "pt-BR": "Com fronteiras marítimas no Mar do Norte com Reino Unido, Alemanha e Bélgica, os Países Baixos atingem seu ponto culminante no Monte Scenery (870 m), em seus domínios caribenhos.",
+      "en-US": "Sharing North Sea maritime borders with the United Kingdom, Germany, and Belgium, the Netherlands reaches its highest point of 870 meters at Mount Scenery in its Caribbean territories.",
+      "es-ES": "Con fronteras marítimas en el mar del Norte con Reino Unido, Alemania y Bélgica, los Países Bajos alcanzan su cima más alta en el monte Scenery (870 m), en su territorio caribeño."
+    }
+  },
+  {
+    "entity_id": "NLD",
+    "fact_key": "curated-west-frisian",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "language:Dutch"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q29999",
+      "https://en.wikipedia.org/wiki/Netherlands"
+    ],
+    "text": {
+      "pt-BR": "Além do neerlandês como idioma oficial nacional, os Países Baixos reconhecem o frísio ocidental como segunda língua oficial na província da Frísia.",
+      "en-US": "Alongside Dutch as the national official language, the Netherlands recognizes West Frisian as a secondary official language in the province of Friesland.",
+      "es-ES": "Además del neerlandés como lengua oficial nacional, los Países Bajos reconocen el frisón occidental como segundo idioma oficial en la provincia de Frisia."
+    }
+  },
+  {
+    "entity_id": "NOR",
+    "fact_key": "curated-fjords-urnes",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q20",
+      "https://en.wikipedia.org/wiki/Norway"
+    ],
+    "text": {
+      "pt-BR": "Os bens da UNESCO na Noruega vão dos Fiordes do Oeste e das gravuras rupestres de Alta ao cais histórico de Bryggen e à Igreja de Madeira de Urnes.",
+      "en-US": "Norway's UNESCO World Heritage landmarks range from the West Norwegian Fjords and Alta rock carvings to Bergen's Bryggen wharf and the wooden Urnes Stave Church.",
+      "es-ES": "El patrimonio UNESCO de Noruega abarca desde los fiordos del oeste y el arte rupestre de Alta hasta el muelle histórico de Bryggen y la iglesia de madera de Urnes."
+    }
+  },
+  {
+    "entity_id": "NOR",
+    "fact_key": "curated-four-seas-galdhopiggen",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q20",
+      "https://en.wikipedia.org/wiki/Norway"
+    ],
+    "text": {
+      "pt-BR": "Da Península Escandinava até Svalbard e Jan Mayen, a Noruega banha-se no Skagerrak e nos mares do Norte, da Noruega e de Barents, culminando em Galdhøpiggen (2.469 m).",
+      "en-US": "Stretching from the Scandinavian Peninsula to Arctic Svalbard and Jan Mayen, Norway faces the Skagerrak, North, Norwegian, and Barents seas and peaks at Galdhøpiggen (2,469 m).",
+      "es-ES": "De la península escandinava a Svalbard y Jan Mayen, Noruega se asoma al Skagerrak y a los mares del Norte, de Noruega y de Barents, culminando en Galdhøpiggen (2.469 m)."
+    }
+  },
+  {
+    "entity_id": "NOR",
+    "fact_key": "curated-sami-written-forms",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q20",
+      "https://en.wikipedia.org/wiki/Norway"
+    ],
+    "text": {
+      "pt-BR": "A Noruega reconhece oficialmente duas normas escritas do norueguês — bokmål e nynorsk — além de três línguas indígenas sámi: setentrional, de Lule e meridional.",
+      "en-US": "Norway officially recognizes two written forms of Norwegian—Bokmål and Nynorsk—alongside three Indigenous Sami languages: Northern, Lule, and Southern Sami.",
+      "es-ES": "Noruega reconoce oficialmente dos normas escritas del noruego —bokmål y nynorsk— junto con tres lenguas indígenas sami: septentrional, de Lule y meridional."
+    }
+  },
+  {
+    "entity_id": "POL",
+    "fact_key": "curated-baltic-carpathians",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q36",
+      "https://en.wikipedia.org/wiki/Poland"
+    ],
+    "text": {
+      "pt-BR": "Estendendo-se do Mar Báltico ao norte até os Sudetos e os Cárpatos ao sul, a Polônia faz fronteira com sete países e atinge 2.501 metros no Monte Rysy.",
+      "en-US": "Stretching from the Baltic Sea in the north to the Sudetes and Carpathian Mountains in the south, Poland borders seven countries and peaks at 2,501 meters on Mount Rysy.",
+      "es-ES": "Extendiéndose desde el mar Báltico al norte hasta los Sudetes y los Cárpatos al sur, Polonia limita con siete países y alcanza los 2.501 metros en el monte Rysy."
+    }
+  },
+  {
+    "entity_id": "POL",
+    "fact_key": "curated-malbork-bialowieza",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q36",
+      "https://en.wikipedia.org/wiki/Poland"
+    ],
+    "text": {
+      "pt-BR": "Entre os sítios da UNESCO na Polônia estão o centro histórico de Cracóvia, o monumental Castelo de Malbork, as Igrejas da Paz e a antiga Floresta de Białowieża.",
+      "en-US": "Poland's UNESCO World Heritage landmarks include Kraków Old Town, monumental Malbork Castle, the timber-framed Churches of Peace, and the primeval Białowieża Forest.",
+      "es-ES": "El patrimonio UNESCO de Polonia incluye el casco antiguo de Cracovia, el monumental castillo de Malbork, las Iglesias de la Paz y el bosque primigenio de Białowieża."
+    }
+  },
+  {
+    "entity_id": "POL",
+    "fact_key": "curated-voivodeships-eu",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Europe",
+      "eu",
+      "language:Polish",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q36",
+      "https://en.wikipedia.org/wiki/Poland"
+    ],
+    "text": {
+      "pt-BR": "Dividida em dezesseis voivodias, a Polônia é o quinto país mais populoso e o sexto maior em área da União Europeia, sendo o único da Europa com o polonês oficial.",
+      "en-US": "Divided into sixteen voivodeships, Poland is the EU's fifth-most populous and sixth-largest member state, and the only country where Polish is official.",
+      "es-ES": "Dividida en dieciséis voivodatos, Polonia es el quinto país más poblado y el sexto más extenso de la Unión Europea, y el único Estado europeo con el polaco oficial."
+    }
+  },
+  {
+    "entity_id": "PRT",
+    "fact_key": "curated-maritime-archipelagos",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q45",
+      "https://en.wikipedia.org/wiki/Portugal"
+    ],
+    "text": {
+      "pt-BR": "Além do território ibérico que faz fronteira apenas com a Espanha, Portugal abrange os arquipélagos da Madeira e dos Açores e detém uma das maiores zonas econômicas exclusivas da Europa.",
+      "en-US": "Beyond its Iberian mainland bordering only Spain, Portugal includes the Atlantic archipelagos of Madeira and the Azores and holds one of Europe's largest exclusive economic zones.",
+      "es-ES": "Más allá de su territorio ibérico fronterizo solo con España, Portugal incluye Madeira y las Azores y posee una de las mayores zonas económicas exclusivas de Europa."
+    }
+  },
+  {
+    "entity_id": "PRT",
+    "fact_key": "curated-monasteries-coa",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q45",
+      "https://en.wikipedia.org/wiki/Portugal"
+    ],
+    "text": {
+      "pt-BR": "Os patrimônios da UNESCO em Portugal vão da arte rupestre pré-histórica do Vale do Côa e da região do Alto Douro aos mosteiros dos Jerônimos, da Batalha e de Alcobaça.",
+      "en-US": "Portugal's UNESCO World Heritage sites span prehistoric rock art in the Côa Valley, the Alto Douro region, and landmarks like the Jerónimos, Batalha, and Alcobaça monasteries.",
+      "es-ES": "El patrimonio UNESCO de Portugal abarca desde el arte rupestre prehistórico del valle del Côa y el Alto Duero hasta los monasterios de los Jerónimos, Batalha y Alcobaça."
+    }
+  },
+  {
+    "entity_id": "PRT",
+    "fact_key": "curated-pico-timezones",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language:Portuguese",
+      "timezones"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q45",
+      "https://en.wikipedia.org/wiki/Portugal"
+    ],
+    "text": {
+      "pt-BR": "Abrangendo dois fusos horários (UTC e UTC-1), Portugal atinge 2.351 metros no Monte Pico e é o único país da Europa onde o português é idioma oficial.",
+      "en-US": "Spanning two Atlantic time zones (UTC and UTC-1), Portugal climbs to 2,351 meters on Mount Pico and is the only European country with Portuguese as its official language.",
+      "es-ES": "Con dos husos horarios atlánticos (UTC y UTC-1), Portugal alcanza los 2.351 metros en la montaña del Pico y es el único país europeo con el portugués como idioma oficial."
+    }
+  },
+  {
+    "entity_id": "ROU",
+    "fact_key": "curated-danube-delta",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q218",
+      "https://en.wikipedia.org/wiki/Romania"
+    ],
+    "text": {
+      "pt-BR": "Situada no baixo curso do Danúbio junto ao Mar Negro, a Romênia protege o Delta do Danúbio e florestas antigas dos Cárpatos da UNESCO, culminando no pico Moldoveanu (2.544 m).",
+      "en-US": "Lying along the lower Danube and the Black Sea, Romania protects the UNESCO-listed Danube Delta and primeval Carpathian beech forests, peaking at 2,544 m on Moldoveanu Peak.",
+      "es-ES": "Situada en el curso bajo del Danubio junto al mar Negro, Rumanía protege el delta del Danubio y hayedos primigenios de los Cárpatos de la UNESCO, culminando en Moldoveanu (2.544 m)."
+    }
+  },
+  {
+    "entity_id": "ROU",
+    "fact_key": "curated-eu-danube-scale",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Europe",
+      "eu",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q218",
+      "https://en.wikipedia.org/wiki/Romania"
+    ],
+    "text": {
+      "pt-BR": "Com mais de 238 mil km² ao norte da Península Balcânica, a Romênia é o décimo segundo maior país da Europa em área e o sexto mais populoso da União Europeia.",
+      "en-US": "Covering over 238,000 km² north of the Balkan Peninsula, Romania is Europe's twelfth-largest country by area and the sixth-most populous member state of the European Union.",
+      "es-ES": "Con más de 238.000 km² al norte de la península balcánica, Rumanía es el duodécimo país más extenso de Europa y el sexto Estado miembro más poblado de la Unión Europea."
+    }
+  },
+  {
+    "entity_id": "ROU",
+    "fact_key": "curated-transylvania-maramures",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q218",
+      "https://en.wikipedia.org/wiki/Romania"
+    ],
+    "text": {
+      "pt-BR": "O patrimônio cultural da UNESCO na Romênia reúne fortalezas dácias nas montanhas Orăștie, a medieval Sighișoara, igrejas fortificadas da Transilvânia e igrejas de madeira de Maramureș.",
+      "en-US": "Romania's UNESCO cultural sites range from Dacian fortresses in the Orăștie Mountains to medieval Sighișoara, Transylvania's fortified village churches, and wooden churches in Maramureș.",
+      "es-ES": "El patrimonio cultural UNESCO de Rumanía abarca fortalezas dacias en los montes Orăștie, la medieval Sighișoara, iglesias fortificadas de Transilvania e iglesias de madera de Maramureș."
+    }
+  },
+  {
+    "entity_id": "RUS",
+    "fact_key": "curated-baikal-elbrus",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q159",
+      "https://en.wikipedia.org/wiki/Russia"
+    ],
+    "text": {
+      "pt-BR": "A geografia russa alcança 5.642 metros no Monte Elbrus e inclui patrimônios naturais da UNESCO como o Lago Baikal e as Montanhas Douradas de Altai.",
+      "en-US": "Russia's diverse geography climbs to 5,642 meters at Mount Elbrus and encompasses UNESCO natural World Heritage landmarks including Lake Baikal and the Golden Mountains of Altai.",
+      "es-ES": "La geografía rusa alcanza los 5.642 metros en el monte Elbrús e incluye sitios naturales de la UNESCO como el lago Baikal y las Montañas Doradas de Altái."
+    }
+  },
+  {
+    "entity_id": "RUS",
+    "fact_key": "curated-eleven-timezones",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "borders",
+      "continent:Europe",
+      "timezones"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q159",
+      "https://en.wikipedia.org/wiki/Russia"
+    ],
+    "text": {
+      "pt-BR": "Estendendo-se pela Europa Oriental e pelo norte da Ásia, a Rússia é o maior país do mundo em área, atravessando onze fusos horários e fazendo fronteira terrestre com quatorze nações.",
+      "en-US": "Stretching across Eastern Europe and North Asia, Russia is the world's largest country by area, spanning eleven time zones and sharing land borders with fourteen nations.",
+      "es-ES": "Extendiéndose por Europa Oriental y el norte de Asia, Rusia es el país más grande del mundo en superficie, abarca once husos horarios y limita por tierra con catorce países."
+    }
+  },
+  {
+    "entity_id": "RUS",
+    "fact_key": "curated-historic-unesco",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q159",
+      "https://en.wikipedia.org/wiki/Russia"
+    ],
+    "text": {
+      "pt-BR": "Entre os sítios históricos da Rússia na UNESCO estão a cidadela de Derbent, as Ilhas Solovetsky, a Lavra da Trindade de São Sérgio e a Igreja da Ascensão em Kolomenskoye.",
+      "en-US": "Russia's historic UNESCO sites include the citadel of Derbent, the Solovetsky Islands, the Trinity Lavra of St. Sergius, and the Church of the Ascension in Kolomenskoye.",
+      "es-ES": "El patrimonio histórico UNESCO de Rusia incluye la ciudadela de Derbent, las islas Solovetsky, la Laura de la Trinidad y San Sergio y la iglesia de la Ascensión en Kolómenskoye."
+    }
+  },
+  {
+    "entity_id": "SJM",
+    "fact_key": "curated-iso-grouping",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q842829",
+      "https://en.wikipedia.org/wiki/Svalbard_and_Jan_Mayen"
+    ],
+    "text": {
+      "pt-BR": "Svalbard e Jan Mayen é um agrupamento estatístico criado pela norma ISO 3166-1 que reúne duas jurisdições árticas da Noruega sem vínculo administrativo, sob o domínio .sj.",
+      "en-US": "Svalbard and Jan Mayen is an ISO 3166-1 statistical grouping of two remote Norwegian Arctic jurisdictions that share the .sj domain despite having no administrative link.",
+      "es-ES": "Svalbard y Jan Mayen es una agrupación estadística de la norma ISO 3166-1 que une dos jurisdicciones árticas noruegas sin vínculo administrativo bajo el dominio .sj."
+    }
+  },
+  {
+    "entity_id": "SJM",
+    "fact_key": "curated-jan-mayen-newtontoppen",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "non-independent",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q842829",
+      "https://en.wikipedia.org/wiki/Svalbard_and_Jan_Mayen"
+    ],
+    "text": {
+      "pt-BR": "Svalbard e Jan Mayen são as únicas partes integradas da Noruega fora dos condados; Jan Mayen não tem população permanente, e o pico Newtontoppen atinge 1.713 m.",
+      "en-US": "Svalbard and Jan Mayen are the only integrated parts of Norway outside its county system; remote Jan Mayen has no permanent residents, while Newtontoppen reaches 1,713 m.",
+      "es-ES": "Svalbard y Jan Mayen son las únicas partes integradas de Noruega fuera de sus condados; Jan Mayen carece de población permanente y el pico Newtontoppen alcanza 1.713 m."
+    }
+  },
+  {
+    "entity_id": "SJM",
+    "fact_key": "curated-svalbard-treaty",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "non-independent"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q842829",
+      "https://en.wikipedia.org/wiki/Svalbard_and_Jan_Mayen"
+    ],
+    "text": {
+      "pt-BR": "Embora o arquipélago ártico de Svalbard esteja sob soberania da Noruega, seu território obedece ao estatuto internacional especial definido pelo Tratado de Svalbard.",
+      "en-US": "Although the Arctic archipelago of Svalbard lies under Norwegian sovereignty, it is governed under the distinctive international status established by the Svalbard Treaty.",
+      "es-ES": "Aunque el archipiélago ártico de Svalbard está bajo soberanía noruega, se rige por el estatuto internacional especial establecido en el Tratado de Svalbard."
+    }
+  },
+  {
+    "entity_id": "SMR",
+    "fact_key": "curated-apennine-enclave",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "borders",
+      "continent:Europe",
+      "landlocked"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q238",
+      "https://en.wikipedia.org/wiki/San_Marino"
+    ],
+    "text": {
+      "pt-BR": "Totalmente encravado na Itália, San Marino tem pouco mais de 61 km², sendo o quinto menor país do mundo em área e o maior dos dois microestados da Península Itálica.",
+      "en-US": "Completely surrounded by Italy, landlocked San Marino covers just over 61 km², making it the world's fifth-smallest country and the larger of the Italian Peninsula's two microstates.",
+      "es-ES": "Completamente rodeado por Italia, San Marino ocupa poco más de 61 km², lo que lo convierte en el quinto país más pequeño del mundo y el mayor de los dos microestados de la península italiana."
+    }
+  },
+  {
+    "entity_id": "SMR",
+    "fact_key": "curated-founded-301",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q238",
+      "https://en.wikipedia.org/wiki/San_Marino"
+    ],
+    "text": {
+      "pt-BR": "Com fundação tradicional datada do ano 301 d.C., San Marino reivindica o título de Estado soberano existente mais antigo do mundo e de república constitucional mais antiga.",
+      "en-US": "Tracing its traditional founding to AD 301, San Marino claims to be both the world's oldest surviving sovereign state and its oldest constitutional republic.",
+      "es-ES": "Con una fundación tradicional datada en el año 301 d. C., San Marino reivindica ser el Estado soberano vigente más antiguo del mundo y la república constitucional más antigua."
+    }
+  },
+  {
+    "entity_id": "SMR",
+    "fact_key": "curated-monte-titano",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q238",
+      "https://en.wikipedia.org/wiki/San_Marino"
+    ],
+    "text": {
+      "pt-BR": "No alto do Monte Titano, nos Apeninos, o centro histórico da Cidade de San Marino é Patrimônio Mundial da UNESCO, embora Dogana seja o maior núcleo urbano do país.",
+      "en-US": "Perched atop Monte Titano in the Apennine Mountains, the historic center of the City of San Marino is a UNESCO World Heritage site, though Dogana is the country's largest settlement.",
+      "es-ES": "En la cima del monte Titano, en los Apeninos, el centro histórico de la Ciudad de San Marino es Patrimonio Mundial de la UNESCO, aunque Dogana es su mayor núcleo urbano."
+    }
+  },
+  {
+    "entity_id": "SRB",
+    "fact_key": "curated-medieval-kingdom",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q403",
+      "https://en.wikipedia.org/wiki/Serbia"
+    ],
+    "text": {
+      "pt-BR": "Habitada desde o Paleolítico e outrora parte do Império Romano, a Sérvia consolidou seu reino medieval em 1217 e atingiu seu apogeu territorial como Império Sérvio em 1346.",
+      "en-US": "Continuously inhabited since the Paleolithic and once part of the Roman Empire, Serbia formed its medieval kingdom in 1217 and reached its peak as the Serbian Empire in 1346.",
+      "es-ES": "Habitada desde el Paleolítico y antigua parte del Imperio romano, Serbia consolidó su reino medieval en 1217 y alcanzó su mayor extensión como Imperio serbio en 1346."
+    }
+  },
+  {
+    "entity_id": "SRB",
+    "fact_key": "curated-studenica-gamzigrad",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q403",
+      "https://en.wikipedia.org/wiki/Serbia"
+    ],
+    "text": {
+      "pt-BR": "Entre os sítios da UNESCO na Sérvia destacam-se o Mosteiro medieval de Studenica, o conjunto histórico de Stari Ras e Sopoćani e o sítio arqueológico de Gamzigrad.",
+      "en-US": "Serbia's UNESCO World Heritage landmarks include the medieval Studenica Monastery, the Stari Ras and Sopoćani complex, and the ancient archaeological site of Gamzigrad.",
+      "es-ES": "El patrimonio UNESCO de Serbia incluye el monasterio medieval de Studenica, el conjunto histórico de Stari Ras y Sopoćani y el yacimiento arqueológico de Gamzigrad."
+    }
+  },
+  {
+    "entity_id": "SRB",
+    "fact_key": "curated-tricolor-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "flag",
+      "landlocked"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q403",
+      "https://en.wikipedia.org/wiki/Serbia"
+    ],
+    "text": {
+      "pt-BR": "País sem saída para o mar entre a Europa Central e o sudeste europeu, a Sérvia adota uma bandeira tricolor horizontal vermelha, azul e branca com o brasão deslocado para o mastro.",
+      "en-US": "A landlocked country bridging Central and Southeastern Europe, Serbia flies a horizontal red, blue, and white tricolor with its national coat of arms offset toward the hoist.",
+      "es-ES": "País sin salida al mar entre Europa Central y el sureste europeo, Serbia luce una bandera tricolor horizontal roja, azul y blanca con el escudo desplazado hacia el asta."
+    }
+  },
+  {
+    "entity_id": "SVK",
+    "fact_key": "curated-karst-gerlachovsky",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "landlocked"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q214",
+      "https://en.wikipedia.org/wiki/Slovakia"
+    ],
+    "text": {
+      "pt-BR": "Majoritariamente montanhosa e sem saída para o mar na Europa Central, a Eslováquia chega a 2.655 m no pico Gerlachovský štít e protege as cavernas do Carste Eslovaco da UNESCO.",
+      "en-US": "Mostly mountainous and landlocked in Central Europe, Slovakia climbs to 2,655 meters at Gerlachovský štít and protects UNESCO-listed Slovak Karst caves and Carpathian beech forests.",
+      "es-ES": "Mayormente montañosa y sin salida al mar en Europa Central, Eslovaquia alcanza 2.655 m en el pico Gerlachovský štít y protege las cuevas del Karst Eslovaco de la UNESCO."
+    }
+  },
+  {
+    "entity_id": "SVK",
+    "fact_key": "curated-slavs-1993",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q214",
+      "https://en.wikipedia.org/wiki/Slovakia"
+    ],
+    "text": {
+      "pt-BR": "Povoada por eslavos nos séculos V e VI e parcialmente integrada ao Canato Avar no final do século VI, a atual República Eslovaca tornou-se independente em 1º de janeiro de 1993.",
+      "en-US": "Settled by Slavic peoples in the 5th and 6th centuries and partly tied to the Avar Khaganate, modern Slovakia became an independent republic on January 1, 1993.",
+      "es-ES": "Poblada por eslavos en los siglos V y VI y vinculada en parte al kanato ávaro, la actual República Eslovaca se constituyó como Estado independiente el 1 de enero de 1993."
+    }
+  },
+  {
+    "entity_id": "SVK",
+    "fact_key": "curated-spis-vlkolinec",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q214",
+      "https://en.wikipedia.org/wiki/Slovakia"
+    ],
+    "text": {
+      "pt-BR": "A Eslováquia preserva sítios da UNESCO como o Castelo de Spiš, a cidade mineira histórica de Banská Štiavnica, igrejas de madeira dos Cárpatos e o vilarejo de Vlkolínec.",
+      "en-US": "Slovakia preserves UNESCO World Heritage sites including monumental Spiš Castle, historic Banská Štiavnica, wooden Carpathian churches, and the traditional village of Vlkolínec.",
+      "es-ES": "Eslovaquia conserva sitios UNESCO como el castillo de Spiš, la ciudad minera histórica de Banská Štiavnica, iglesias de madera de los Cárpatos y la aldea de Vlkolínec."
+    }
+  },
+  {
+    "entity_id": "SVN",
+    "fact_key": "curated-adriatic-triglav",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q215",
+      "https://en.wikipedia.org/wiki/Slovenia"
+    ],
+    "text": {
+      "pt-BR": "Coberta sobretudo por montanhas e florestas, a Eslovênia chega a 2.864 metros no Monte Triglav, nos Alpes, e conta com um breve litoral de 46,6 km no Mar Adriático.",
+      "en-US": "Mostly mountainous and forested, Slovenia rises to 2,864 meters on Mount Triglav in the Alps while opening onto the Adriatic Sea along a compact 46.6-kilometer coastline.",
+      "es-ES": "Mayormente montañosa y boscosa, Eslovenia alcanza 2.864 metros en el monte Triglav, en los Alpes, y dispone de un breve litoral de 46,6 kilómetros en el mar Adriático."
+    }
+  },
+  {
+    "entity_id": "SVN",
+    "fact_key": "curated-skocjan-plecnik",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q215",
+      "https://en.wikipedia.org/wiki/Slovenia"
+    ],
+    "text": {
+      "pt-BR": "Os cinco patrimônios da UNESCO na Eslovênia incluem as Grutas de Škocjan, o legado do mercúrio em Idrija, palafitas pré-históricas alpinas e a obra urbana de Jože Plečnik em Liubliana.",
+      "en-US": "Slovenia's five UNESCO World Heritage sites span the underground Škocjan Caves, Idrija's mercury heritage, prehistoric Alpine pile dwellings, and Jože Plečnik's urban design in Ljubljana.",
+      "es-ES": "Los cinco sitios UNESCO de Eslovenia abarcan las cuevas de Škocjan, el patrimonio del mercurio de Idrija, palafitos prehistóricos alpinos y la obra urbana de Jože Plečnik en Liubliana."
+    }
+  },
+  {
+    "entity_id": "SVN",
+    "fact_key": "curated-slovene-crossroads",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Europe",
+      "language:Slovenian"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q215",
+      "https://en.wikipedia.org/wiki/Slovenia"
+    ],
+    "text": {
+      "pt-BR": "Situada entre Itália, Áustria, Hungria e Croácia, a Eslovênia combina influências alpinas, mediterrâneas e continentais e é o único país onde o esloveno é oficial.",
+      "en-US": "Bordered by Italy, Austria, Hungary, and Croatia, Slovenia blends Alpine, Mediterranean, and continental climates and is the only country where Slovene is an official language.",
+      "es-ES": "Situada entre Italia, Austria, Hungría y Croacia, Eslovenia combina influencias alpinas, mediterráneas y continentales y es el único país con el esloveno como idioma oficial."
+    }
+  },
+  {
+    "entity_id": "SWE",
+    "fact_key": "curated-laponia-falun",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q34",
+      "https://en.wikipedia.org/wiki/Sweden"
+    ],
+    "text": {
+      "pt-BR": "Os sítios da UNESCO na Suécia reúnem a região ártica da Lapônia, o Palácio de Drottningholm, a antiga mina de cobre de Falun, a paisagem agrícola de Öland e a Estação de Rádio de Grimeton.",
+      "en-US": "Sweden's UNESCO World Heritage sites span Arctic Laponia, Drottningholm Palace, the historic Falun copper mine, southern Öland's agricultural landscape, and Grimeton Radio Station.",
+      "es-ES": "Los sitios UNESCO de Suecia abarcan la región ártica de Laponia, el palacio de Drottningholm, la mina de cobre de Falun, el paisaje agrícola de Öland y la estación de radio de Grimeton."
+    }
+  },
+  {
+    "entity_id": "SWE",
+    "fact_key": "curated-nordic-largest",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "continent:Europe",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q34",
+      "https://en.wikipedia.org/wiki/Sweden"
+    ],
+    "text": {
+      "pt-BR": "Com mais de 450 mil km² na Península Escandinava, a Suécia é o maior e mais populoso país nórdico, sendo o quinto mais extenso da Europa e atingindo 2.097 m no Monte Kebnekaise.",
+      "en-US": "Covering over 450,000 km² on the Scandinavian Peninsula, Sweden is the largest and most populous Nordic nation, Europe's fifth-largest country, and peaks at 2,097 m on Kebnekaise.",
+      "es-ES": "Con más de 450.000 km² en la península escandinava, Suecia es el país nórdico más extenso y poblado, el quinto mayor de Europa y culmina a 2.097 m en el monte Kebnekaise."
+    }
+  },
+  {
+    "entity_id": "SWE",
+    "fact_key": "curated-urban-footprint",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "population"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q34",
+      "https://en.wikipedia.org/wiki/Sweden"
+    ],
+    "text": {
+      "pt-BR": "Cerca de 88% da população sueca vive em áreas urbanas — concentradas no centro e no sul —, mas essas cidades ocupam apenas 1,5% da superfície terrestre do país.",
+      "en-US": "Roughly 88% of Sweden's population lives in urban areas—mostly in the center and south—yet those urban areas occupy just 1.5% of the country's total land area.",
+      "es-ES": "Alrededor del 88% de los suecos vive en zonas urbanas, concentradas en el centro y el sur, aunque estas áreas apenas ocupan el 1,5% de la superficie terrestre del país."
+    }
+  },
+  {
+    "entity_id": "TUR",
+    "fact_key": "curated-anatolia-thrace",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q43",
+      "https://en.wikipedia.org/wiki/Turkey"
+    ],
+    "text": {
+      "pt-BR": "País transcontinental situado principalmente na Anatólia (Ásia Ocidental) e na Trácia Oriental (sudeste da Europa), a Turquia é banhada pelos mares Negro, Egeu e Mediterrâneo.",
+      "en-US": "A transcontinental country centered on Anatolia in West Asia with East Thrace in Southeast Europe, Turkey is bordered by the Black, Aegean, and Mediterranean seas.",
+      "es-ES": "País transcontinental ubicado principalmente en Anatolia (Asia Occidental) y con Tracia Oriental en el sureste de Europa, Turquía linda con los mares Negro, Egeo y Mediterráneo."
+    }
+  },
+  {
+    "entity_id": "TUR",
+    "fact_key": "curated-ankara-ararat",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q43",
+      "https://en.wikipedia.org/wiki/Turkey"
+    ],
+    "text": {
+      "pt-BR": "Fundada como república laica em 1923, a Turquia tem Ancara como capital e Istambul como maior cidade e centro econômico, atingindo 5.137 metros no Monte Ararat.",
+      "en-US": "Established as a secular republic in 1923, Turkey has Ankara as its capital—while Istanbul is its largest city and economic hub—and rises to 5,137 meters at Mount Ararat.",
+      "es-ES": "Fundada como república laica en 1923, Turquía tiene a Ankara como capital y a Estambul como mayor ciudad y motor económico, y alcanza los 5.137 metros en el monte Ararat."
+    }
+  },
+  {
+    "entity_id": "TUR",
+    "fact_key": "curated-gobekli-troy",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q43",
+      "https://en.wikipedia.org/wiki/Turkey"
+    ],
+    "text": {
+      "pt-BR": "Os sítios arqueológicos da UNESCO na Turquia atravessam milênios, desde os complexos pré-históricos de Göbekli Tepe e Çatalhöyük até Troia, Górdio, Arslantepe e o Monte Nemrut.",
+      "en-US": "Turkey's archaeological UNESCO World Heritage sites span millennia, from prehistoric Göbekli Tepe and Çatalhöyük to ancient Troy, Gordion, Arslantepe, and Mount Nemrut.",
+      "es-ES": "Los yacimientos arqueológicos UNESCO de Turquía abarcan milenios, desde los sitios prehistóricos de Göbekli Tepe y Çatalhöyük hasta Troya, Gordio, Arslantepe y el monte Nemrut."
+    }
+  },
+  {
+    "entity_id": "UKR",
+    "fact_key": "curated-hoverla-beech",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language:Ukrainian"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q212",
+      "https://en.wikipedia.org/wiki/Ukraine"
+    ],
+    "text": {
+      "pt-BR": "Atingindo 2.061 metros no Monte Hoverla, a Ucrânia protege florestas antigas de faias dos Cárpatos e marcos do Arco de Struve da UNESCO, e é o único país com o ucraniano oficial.",
+      "en-US": "Rising to 2,061 meters at Mount Hoverla, Ukraine protects UNESCO-listed Carpathian beech forests and Struve Geodetic Arc sites, and is the only country with official Ukrainian.",
+      "es-ES": "Alcanzando 2.061 metros en el monte Hoverla, Ucrania protege hayedos primigenios de los Cárpatos y puntos del Arco Geodésico de Struve, y es el único país con el ucraniano oficial."
+    }
+  },
+  {
+    "entity_id": "UKR",
+    "fact_key": "curated-second-largest-europe",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q212",
+      "https://en.wikipedia.org/wiki/Ukraine"
+    ],
+    "text": {
+      "pt-BR": "Com mais de 603 mil km² na Europa Oriental, a Ucrânia é o segundo maior país da Europa em área e possui litoral voltado tanto para o Mar Negro quanto para o Mar de Azov.",
+      "en-US": "Covering over 603,000 km² in Eastern Europe, Ukraine is Europe's second-largest country by area and opens onto both the Black Sea and the Sea of Azov.",
+      "es-ES": "Con más de 603.000 km² en Europa Oriental, Ucrania es el segundo país más extenso de Europa y cuenta con litoral tanto en el mar Negro como en el mar de Azov."
+    }
+  },
+  {
+    "entity_id": "UKR",
+    "fact_key": "curated-sophia-lviv-tserkvas",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q212",
+      "https://en.wikipedia.org/wiki/Ukraine"
+    ],
+    "text": {
+      "pt-BR": "Os bens da UNESCO na Ucrânia incluem a Catedral de Santa Sofia em Kiev, o centro histórico de Lviv, igrejas de madeira dos Cárpatos e a Residência dos Metropolitas da Bucovina e Dalmácia.",
+      "en-US": "Ukraine's UNESCO World Heritage landmarks include Saint Sophia Cathedral in Kyiv, the Old Town of Lviv, wooden Carpathian tserkvas, and the Residence of Bukovinian and Dalmatian Metropolitans.",
+      "es-ES": "Los sitios UNESCO de Ucrania incluyen la catedral de Santa Sofía en Kiev, el centro histórico de Leópolis, iglesias de madera de los Cárpatos y la Residencia de los Metropolitanos de Bucovina."
+    }
+  },
+  {
+    "entity_id": "UNK",
+    "fact_key": "curated-bilingual-euro",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "currency:EUR",
+      "language:Albanian",
+      "language:Serbian"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Kosovo",
+      "https://pt.wikipedia.org/wiki/Kosovo"
+    ],
+    "text": {
+      "pt-BR": "Com reconhecimento diplomático parcial, Kosovo adota o albanês e o sérvio como idiomas oficiais e utiliza o euro como moeda em seu território.",
+      "en-US": "Holding partial diplomatic recognition internationally, Kosovo recognizes both Albanian and Serbian as official languages and uses the euro as its currency.",
+      "es-ES": "Con reconocimiento diplomático parcial a nivel internacional, Kosovo reconoce el albanés y el serbio como idiomas oficiales y utiliza el euro como moneda."
+    }
+  },
+  {
+    "entity_id": "UNK",
+    "fact_key": "curated-high-plains-climate",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "landlocked"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Kosovo",
+      "https://pt.wikipedia.org/wiki/Kosovo"
+    ],
+    "text": {
+      "pt-BR": "Sem saída para o mar no sudeste da Europa, Kosovo combina planaltos elevados, colinas e montanhas acima de 2.500 metros, unindo influências climáticas continentais, mediterrâneas e alpinas.",
+      "en-US": "Landlocked in Southeastern Europe, Kosovo combines high plains, rolling hills, and mountains rising above 2,500 meters, blending continental, Mediterranean, and Alpine climate influences.",
+      "es-ES": "Sin salida al mar en el sureste de Europa, Kosovo combina mesetas elevadas, colinas y montañas de más de 2.500 metros, con influencias climáticas continentales, mediterráneas y alpinas."
+    }
+  },
+  {
+    "entity_id": "UNK",
+    "fact_key": "curated-pristina-urban-centers",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "borders",
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Kosovo",
+      "https://pt.wikipedia.org/wiki/Kosovo"
+    ],
+    "text": {
+      "pt-BR": "Cobrindo cerca de 10.900 km² entre Albânia, Montenegro, Macedônia do Norte e Sérvia, Kosovo tem em Pristina sua capital e reúne centros urbanos como Prizren, Peja, Ferizaj e Gjilan.",
+      "en-US": "Covering roughly 10,900 km² between Albania, Montenegro, North Macedonia, and Serbia, Kosovo has Pristina as its capital alongside major cities including Prizren, Peja, Ferizaj, and Gjilan.",
+      "es-ES": "Con unos 10.900 km² entre Albania, Montenegro, Macedonia del Norte y Serbia, Kosovo tiene su capital en Pristina junto a ciudades principales como Prizren, Peja, Ferizaj y Gjilan."
+    }
+  },
+  {
+    "entity_id": "VAT",
+    "fact_key": "curated-holy-see-history",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q237",
+      "https://en.wikipedia.org/wiki/Vatican_City"
+    ],
+    "text": {
+      "pt-BR": "Governada pela Santa Sé — entidade soberana observadora na ONU —, a Cidade do Vaticano nasceu em 1929, herdando a tradição temporal dos Estados Papais formados em 756.",
+      "en-US": "Governed by the Holy See—itself a sovereign entity under international law and a UN observer—Vatican City was established in 1929, succeeding the Papal States founded in 756.",
+      "es-ES": "Gobernada por la Santa Sede —entidad soberana observadora en la ONU—, la Ciudad del Vaticano se fundó en 1929 como sucesora temporal de los Estados Pontificios creados en 756."
+    }
+  },
+  {
+    "entity_id": "VAT",
+    "fact_key": "curated-smallest-unesco",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": [
+      "area",
+      "borders",
+      "continent:Europe",
+      "landlocked"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q237",
+      "https://en.wikipedia.org/wiki/Vatican_City"
+    ],
+    "text": {
+      "pt-BR": "Com apenas 0,44 km² encravados em Roma, a Cidade do Vaticano é o menor Estado soberano do mundo e tem todo o seu território listado como Patrimônio Mundial da UNESCO.",
+      "en-US": "Covering just 0.44 km² as an enclave inside Rome, Vatican City is the world's smallest sovereign state, and its entire territory is inscribed as a UNESCO World Heritage site.",
+      "es-ES": "Con solo 0,44 km² enclavados en Roma, la Ciudad del Vaticano es el Estado soberano más pequeño del mundo y todo su territorio figura como Patrimonio Mundial de la UNESCO."
+    }
+  },
+  {
+    "entity_id": "VAT",
+    "fact_key": "curated-square-flag-latin",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "flag",
+      "language:Latin"
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q237",
+      "https://en.wikipedia.org/wiki/Vatican_City"
+    ],
+    "text": {
+      "pt-BR": "O Vaticano tem uma bandeira quadrada amarela e branca com a Tiara Papal sobre duas chaves cruzadas e é o único Estado europeu com o latim como idioma oficial.",
+      "en-US": "Vatican City flies a square yellow-and-white flag bearing the Papal Tiara over two crossed keys, and is the only state in Europe with Latin as an official language.",
+      "es-ES": "La Ciudad del Vaticano ondea una bandera cuadrada amarilla y blanca con la tiara papal sobre dos llaves cruzadas y es el único Estado europeo con el latín como idioma oficial."
+    }
+  }
+]

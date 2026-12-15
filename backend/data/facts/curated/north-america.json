@@ -1,0 +1,1971 @@
+[
+  {
+    "entity_id": "ABW",
+    "fact_key": "curated-south-american-shelf",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q21203",
+      "https://en.wikipedia.org/wiki/Aruba"
+    ],
+    "text": {
+      "pt-BR": "Embora integrada ao Caribe, Aruba fica geologicamente sobre a plataforma continental da América do Sul, a apenas 29 km da península venezuelana de Paraguaná.",
+      "en-US": "Although part of the Caribbean region, Aruba sits geologically on the South American continental shelf, just 29 km north of Venezuela's Paraguaná Peninsula.",
+      "es-ES": "Aunque forma parte del Caribe, Aruba se asienta geológicamente sobre la plataforma continental sudamericana, a solo 29 km de la península venezolana de Paraguaná."
+    }
+  },
+  {
+    "entity_id": "ABW",
+    "fact_key": "curated-abc-constituent",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q21203",
+      "https://en.wikipedia.org/wiki/Aruba"
+    ],
+    "text": {
+      "pt-BR": "Em 1986, Aruba tornou-se um país constituinte autônomo do Reino dos Países Baixos e compõe as chamadas ilhas ABC ao lado de Bonaire e Curaçao.",
+      "en-US": "In 1986, Aruba became an autonomous constituent country within the Kingdom of the Netherlands, forming the Caribbean ABC islands alongside Bonaire and Curaçao.",
+      "es-ES": "En 1986, Aruba pasó a ser un país constituyente autónomo del Reino de los Países Bajos y conforma las islas ABC junto con Bonaire y Curazao."
+    }
+  },
+  {
+    "entity_id": "ABW",
+    "fact_key": "curated-papiamento-jamanota",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["language:Dutch", "language:Papiamento"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q21203",
+      "https://en.wikipedia.org/wiki/Aruba"
+    ],
+    "text": {
+      "pt-BR": "Além do neerlandês, Aruba adota o papiamento como idioma oficial, em uma ilha compacta de 32 km de extensão cujo ponto mais alto é o Monte Jamanota (188 m).",
+      "en-US": "Alongside Dutch, Aruba recognizes Papiamento as an official language across a compact 32-kilometer-long island that peaks at 188-meter Mount Jamanota.",
+      "es-ES": "Además del neerlandés, Aruba reconoce el papiamento como idioma oficial en una isla compacta de 32 km de largo cuya cumbre es el monte Jamanota (188 m)."
+    }
+  },
+  {
+    "entity_id": "AIA",
+    "fact_key": "curated-eel-name",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": ["area"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25228",
+      "https://en.wikipedia.org/wiki/Anguilla"
+    ],
+    "text": {
+      "pt-BR": "O nome de Anguilla vem da palavra italiana para \"enguia\", referência ao formato alongado de sua ilha principal, com cerca de 26 km de comprimento por até 5 km de largura.",
+      "en-US": "Anguilla takes its name from the Italian word for \"eel,\" reflecting the slender shape of its main island, which runs about 26 km long and at most 5 km wide.",
+      "es-ES": "El nombre de Anguila proviene de la palabra italiana para \"anguila\", en alusión a la silueta alargada de su isla principal, de unos 26 km de largo y hasta 5 km de ancho."
+    }
+  },
+  {
+    "entity_id": "AIA",
+    "fact_key": "curated-malliouhana",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25228",
+      "https://en.wikipedia.org/wiki/Anguilla"
+    ],
+    "text": {
+      "pt-BR": "Chamada de Malliouhana pelos povos indígenas aruaques, Anguilla preserva artefatos arqueológicos de migrantes sul-americanos datados de cerca de 1300 a.C.",
+      "en-US": "Originally called Malliouhana by Indigenous Arawakan speakers, Anguilla preserves artifacts left by early migrants from South America dating back to around 1300 BC.",
+      "es-ES": "Llamada Malliouhana por los pueblos indígenas arahuacos, Anguila conserva vestigios arqueológicos de migrantes sudamericanos datados alrededor del 1300 a. C."
+    }
+  },
+  {
+    "entity_id": "AIA",
+    "fact_key": "curated-leeward-cays",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25228",
+      "https://en.wikipedia.org/wiki/Anguilla"
+    ],
+    "text": {
+      "pt-BR": "Território ultramarino britânico no extremo norte das Ilhas de Sotavento, Anguilla fica logo ao norte de São Martinho e reúne várias ilhotas e cayos desabitados.",
+      "en-US": "One of the northernmost Leeward Islands in the Lesser Antilles, the British Overseas Territory of Anguilla lies directly north of Saint Martin and includes uninhabited cays.",
+      "es-ES": "Territorio británico de ultramar en el extremo norte de las Islas de Sotavento, Anguila se ubica justo al norte de San Martín y abarca varios cayos e islotes deshabitados."
+    }
+  },
+  {
+    "entity_id": "ATG",
+    "fact_key": "curated-nelsons-dockyard",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q781",
+      "https://en.wikipedia.org/wiki/Antigua_and_Barbuda"
+    ],
+    "text": {
+      "pt-BR": "O Estaleiro Naval de Antígua, centrado em Nelson's Dockyard e cercado por fortificações como Shirley Heights e Fort Berkeley, é Patrimônio Mundial da UNESCO.",
+      "en-US": "Antigua's Naval Dockyard, anchored by Nelson's Dockyard and fortified overlooks such as Shirley Heights and Fort Berkeley, is a UNESCO World Heritage Site.",
+      "es-ES": "El Astillero Naval de Antigua, articulado en torno a Nelson's Dockyard y fortificaciones como Shirley Heights y Fort Berkeley, es Patrimonio Mundial de la UNESCO."
+    }
+  },
+  {
+    "entity_id": "ATG",
+    "fact_key": "curated-mount-obama",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q781",
+      "https://en.wikipedia.org/wiki/Antigua_and_Barbuda"
+    ],
+    "text": {
+      "pt-BR": "Formado por Antígua, Barbuda e dezenas de ilhotas em relevo majoritariamente plano, o arquipélago atinge seu ponto mais alto no Monte Obama, a 402 metros.",
+      "en-US": "Mostly flat across Antigua, Barbuda, and dozens of smaller islets, the Caribbean nation reaches its highest elevation of 402 meters at Mount Obama.",
+      "es-ES": "Compuesto por Antigua, Barbuda y decenas de islotes de relieve mayormente llano, el archipiélago alcanza su cota máxima en el monte Obama, con 402 metros."
+    }
+  },
+  {
+    "entity_id": "ATG",
+    "fact_key": "curated-rising-sun-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q781",
+      "https://en.wikipedia.org/wiki/Antigua_and_Barbuda"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Antígua e Barbuda destaca um sol dourado nascente sobre faixas azul-clara e branca dentro de um triângulo invertido cercado de vermelho.",
+      "en-US": "Antigua and Barbuda's flag frames a rising golden sun over light blue and white bands inside a bold inverted triangle flanked by red.",
+      "es-ES": "La bandera de Antigua y Barbuda muestra un sol dorado naciente sobre franjas azul celeste y blanca dentro de un triángulo invertido flanqueado de rojo."
+    }
+  },
+  {
+    "entity_id": "BES",
+    "fact_key": "curated-special-municipalities",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q27561",
+      "https://en.wikipedia.org/wiki/Caribbean_Netherlands"
+    ],
+    "text": {
+      "pt-BR": "Criados em 2010, os Países Baixos Caribenhos reúnem Bonaire, Santo Eustáquio e Saba, administrados diretamente como três municípios especiais dos Países Baixos.",
+      "en-US": "Established in 2010, the Caribbean Netherlands unites Bonaire, Sint Eustatius, and Saba, governed directly as three special municipalities of the Netherlands.",
+      "es-ES": "Creado en 2010, el Caribe Neerlandés agrupa a Bonaire, San Eustaquio y Saba, administrados directamente como tres municipios especiales de los Países Bajos."
+    }
+  },
+  {
+    "entity_id": "BES",
+    "fact_key": "curated-split-archipelago",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q27561",
+      "https://en.wikipedia.org/wiki/Caribbean_Netherlands"
+    ],
+    "text": {
+      "pt-BR": "As três ilhas BES ficam em lados opostos do Caribe: Bonaire está próxima à costa da Venezuela, enquanto Santo Eustáquio e Saba ficam ao norte, perto de Sint Maarten.",
+      "en-US": "The three BES islands span opposite ends of the Caribbean: Bonaire sits off Venezuela's coast, while Sint Eustatius and Saba lie far north near Sint Maarten.",
+      "es-ES": "Las tres islas BES se ubican en extremos distintos del Caribe: Bonaire está junto a la costa de Venezuela, mientras que San Eustaquio y Saba se hallan al norte, cerca de Sint Maarten."
+    }
+  },
+  {
+    "entity_id": "BES",
+    "fact_key": "curated-usd-and-scenery",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": ["currency:USD", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q27561",
+      "https://en.wikipedia.org/wiki/Caribbean_Netherlands"
+    ],
+    "text": {
+      "pt-BR": "Apesar de serem municípios neerlandeses, Bonaire, Santo Eustáquio e Saba usam o dólar americano como moeda oficial, e Saba abriga o Monte Scenery (870 m).",
+      "en-US": "Despite being Dutch municipalities, Bonaire, Sint Eustatius, and Saba use the US dollar as official currency, and Saba rises to 870-meter Mount Scenery.",
+      "es-ES": "Pese a ser municipios neerlandeses, Bonaire, San Eustaquio y Saba utilizan el dólar estadounidense como moneda oficial, y Saba culmina en el monte Scenery (870 m)."
+    }
+  },
+  {
+    "entity_id": "BHS",
+    "fact_key": "curated-lucayan-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["coast", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q778",
+      "https://en.wikipedia.org/wiki/The_Bahamas"
+    ],
+    "text": {
+      "pt-BR": "No Arquipélago Lucaio, no Atlântico, as Bahamas reúnem 700 ilhas e mais de 2.500 cayos espalhados por cerca de 470.000 km² de espaço oceânico.",
+      "en-US": "Set in the Atlantic's Lucayan Archipelago, the Bahamas comprises 700 islands and over 2,500 cays scattered across roughly 470,000 km² of ocean space.",
+      "es-ES": "En el archipiélago de las Lucayas, en el Atlántico, Bahamas agrupa 700 islas y más de 2.500 cayos dispersos a lo largo de unos 470.000 km² de espacio oceánico."
+    }
+  },
+  {
+    "entity_id": "BHS",
+    "fact_key": "curated-guanahani-1492",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q778",
+      "https://en.wikipedia.org/wiki/The_Bahamas"
+    ],
+    "text": {
+      "pt-BR": "Habitada há séculos pelos indígenas lucaios, a ilha de San Salvador (Guanahaní), nas Bahamas, foi o local do primeiro desembarque de Cristóvão Colombo em 1492.",
+      "en-US": "Inhabited for centuries by the Indigenous Lucayan people, the Bahamian island of San Salvador (Guanahaní) was the site of Christopher Columbus's first landfall in 1492.",
+      "es-ES": "Habitada durante siglos por el pueblo indígena lucayo, la isla bahameña de San Salvador (Guanahaní) fue el lugar del primer desembarco de Cristóbal Colón en 1492."
+    }
+  },
+  {
+    "entity_id": "BHS",
+    "fact_key": "curated-mount-alvernia",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q778",
+      "https://en.wikipedia.org/wiki/The_Bahamas"
+    ],
+    "text": {
+      "pt-BR": "As Bahamas possuem um dos relevos mais baixos do mundo: seu ponto culminante, o Monte Alvernia, alcança apenas 63 metros acima do nível do mar.",
+      "en-US": "The Bahamas is exceptionally flat: its highest point, Mount Alvernia, rises just 63 meters above sea level.",
+      "es-ES": "Bahamas presenta uno de los relieves más bajos del mundo: su punto más elevado, el monte Alvernia, alcanza apenas 63 metros sobre el nivel del mar."
+    }
+  },
+  {
+    "entity_id": "BLM",
+    "fact_key": "curated-smallest-north-america",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25362",
+      "https://en.wikipedia.org/wiki/Saint_Barth%C3%A9lemy"
+    ],
+    "text": {
+      "pt-BR": "Com apenas 21 km² de área e ponto culminante no Morne du Vitet (286 m), São Bartolomeu é o menor território em extensão da América do Norte e do Caribe.",
+      "en-US": "Covering just 21 km² and peaking at 286-meter Morne du Vitet, Saint Barthélemy is the smallest territory by land area across North America and the Caribbean.",
+      "es-ES": "Con solo 21 km² de superficie y cima en el Morne du Vitet (286 m), San Bartolomé es el territorio más pequeño por extensión de Norteamérica y el Caribe."
+    }
+  },
+  {
+    "entity_id": "BLM",
+    "fact_key": "curated-french-collectivity",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": ["capital", "currency:EUR", "language:French", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25362",
+      "https://en.wikipedia.org/wiki/Saint_Barth%C3%A9lemy"
+    ],
+    "text": {
+      "pt-BR": "Popularmente conhecida como St. Barth, São Bartolomeu tornou-se coletividade ultramarina da França em 2007, tem Gustavia como capital e usa o euro.",
+      "en-US": "Widely known as St. Barts, Saint Barthélemy became a separate French overseas collectivity in 2007, using the euro with Gustavia as its capital.",
+      "es-ES": "Conocida popularmente como St. Barth, San Bartolomé se constituyó en colectividad de ultramar de Francia en 2007, tiene capital en Gustavia y utiliza el euro."
+    }
+  },
+  {
+    "entity_id": "BLM",
+    "fact_key": "curated-leeward-crossroads",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25362",
+      "https://en.wikipedia.org/wiki/Saint_Barth%C3%A9lemy"
+    ],
+    "text": {
+      "pt-BR": "A cerca de 30 km a sudeste de São Martinho, a ilha francesa de São Bartolomeu fica próxima às ilhas neerlandesas de Saba e Santo Eustáquio e ao norte de São Cristóvão e Neves.",
+      "en-US": "Lying about 30 km southeast of Saint Martin, French Saint Barthélemy sits right beside Dutch Saba and Sint Eustatius and just north of Saint Kitts and Nevis.",
+      "es-ES": "Situada unos 30 km al sureste de San Martín, la isla francesa de San Bartolomé linda marítimamente con las neerlandesas Saba y San Eustaquio y con San Cristóbal y Nieves."
+    }
+  },
+  {
+    "entity_id": "BLZ",
+    "fact_key": "curated-barrier-reef",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["coast", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q242",
+      "https://en.wikipedia.org/wiki/Belize"
+    ],
+    "text": {
+      "pt-BR": "Ao longo de seu litoral no Mar do Caribe, Belize abriga a Barreira de Corais de Belize, um vasto ecossistema marinho protegido como Patrimônio Mundial da UNESCO.",
+      "en-US": "Off its Caribbean coast, Belize safeguards the Belize Barrier Reef, a remarkable marine coral ecosystem recognized as a UNESCO World Heritage Site.",
+      "es-ES": "Frente a su costa caribeña, Belice protege la Barrera de Coral de Belice, un extraordinario ecosistema marino inscrito como Patrimonio Mundial de la UNESCO."
+    }
+  },
+  {
+    "entity_id": "BLZ",
+    "fact_key": "curated-english-central-america",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "language:Belize Kriol", "language:English"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q242",
+      "https://en.wikipedia.org/wiki/Belize"
+    ],
+    "text": {
+      "pt-BR": "Antiga Honduras Britânica e membro da CARICOM, Belize é o único país da América Central com o inglês como idioma oficial, falado ao lado do espanhol e do crioulo belizenho.",
+      "en-US": "Formerly British Honduras and a CARICOM member, Belize is the only Central American country with English as an official language, alongside Spanish and Belize Kriol.",
+      "es-ES": "Antigua Honduras Británica y miembro de la CARICOM, Belice es el único país de Centroamérica con el inglés como idioma oficial, junto con el español y el criollo beliceño."
+    }
+  },
+  {
+    "entity_id": "BLZ",
+    "fact_key": "curated-maya-legacy",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q242",
+      "https://en.wikipedia.org/wiki/Belize"
+    ],
+    "text": {
+      "pt-BR": "Muito antes da chegada europeia ao Golfo de Honduras em 1502, a civilização maia se espalhou pelo atual território de Belize entre 1500 a.C. e 300 d.C. e floresceu até cerca de 1200.",
+      "en-US": "Long before Europeans sailed along the Gulf of Honduras in 1502, Maya civilization expanded across modern Belize between 1500 BC and AD 300 and flourished until roughly 1200.",
+      "es-ES": "Mucho antes de la llegada europea al golfo de Honduras en 1502, la civilización maya se extendió por el actual Belice entre 1500 a. C. y 300 d. C. y floreció hasta hacia el año 1200."
+    }
+  },
+  {
+    "entity_id": "BMU",
+    "fact_key": "curated-atlantic-isolation",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q23635",
+      "https://en.wikipedia.org/wiki/Bermuda"
+    ],
+    "text": {
+      "pt-BR": "Muitas vezes confundidas com o Caribe, as Bermudas ficam na verdade no Atlântico Norte, tendo a Carolina do Norte, nos EUA, como terra mais próxima, a cerca de 1.035 km.",
+      "en-US": "Often mistaken for a Caribbean archipelago, Bermuda lies in the North Atlantic Ocean, with North Carolina in the United States as its closest land roughly 1,035 km away.",
+      "es-ES": "A menudo confundidas con el Caribe, las Bermudas se sitúan en el Atlántico Norte, con Carolina del Norte (Estados Unidos) como tierra más cercana a unos 1.035 km."
+    }
+  },
+  {
+    "entity_id": "BMU",
+    "fact_key": "curated-bridged-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q23635",
+      "https://en.wikipedia.org/wiki/Bermuda"
+    ],
+    "text": {
+      "pt-BR": "As Bermudas reúnem 181 ilhas em apenas 54 km², mas suas ilhas principais são ligadas por pontes que fazem o território parecer uma única massa de terra.",
+      "en-US": "Bermuda consists of 181 islands totaling just 54 km², yet bridges connect its main islands so seamlessly that they appear to form a single landmass.",
+      "es-ES": "Bermudas está formado por 181 islas que suman apenas 54 km², aunque varios puentes unen sus islas principales hasta darles el aspecto de una sola masa terrestre."
+    }
+  },
+  {
+    "entity_id": "BMU",
+    "fact_key": "curated-1612-settlement",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["capital", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q23635",
+      "https://en.wikipedia.org/wiki/Bermuda"
+    ],
+    "text": {
+      "pt-BR": "Estabelecidas permanentemente pelos ingleses em 1612, as Bermudas são um território ultramarino britânico com democracia parlamentar sediada na capital Hamilton.",
+      "en-US": "Permanently settled under English rule in 1612, Bermuda is a self-governing British Overseas Territory centered on its capital, Hamilton.",
+      "es-ES": "Asentadas de forma permanente bajo dominio inglés en 1612, las Bermudas son un territorio británico de ultramar con gobierno parlamentario y capital en Hamilton."
+    }
+  },
+  {
+    "entity_id": "BRB",
+    "fact_key": "curated-easternmost-caribbean",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q244",
+      "https://en.wikipedia.org/wiki/Barbados"
+    ],
+    "text": {
+      "pt-BR": "Localizada no Oceano Atlântico sobre o encontro das placas tectônicas Sul-Americana e do Caribe, Barbados é a ilha mais oriental de toda a região caribenha.",
+      "en-US": "Positioned in the Atlantic Ocean along the boundary of the South American and Caribbean tectonic plates, Barbados is the easternmost island of the Caribbean region.",
+      "es-ES": "Situada en el océano Atlántico sobre el límite de las placas tectónicas Sudamericana y del Caribe, Barbados es la isla más oriental de toda la región caribeña."
+    }
+  },
+  {
+    "entity_id": "BRB",
+    "fact_key": "curated-ichirouganaim",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q244",
+      "https://en.wikipedia.org/wiki/Barbados"
+    ],
+    "text": {
+      "pt-BR": "Chamada de Ichirouganaim pelos indígenas kalinago que a habitavam desde o século XIII, a ilha recebeu o nome \"Barbudos\" de navegadores espanhóis e já figurava em mapas de 1511.",
+      "en-US": "Originally named Ichirouganaim by Indigenous peoples including the Kalinago, Barbados was dubbed \"Barbudos\" by Spanish navigators and appeared on a map by 1511.",
+      "es-ES": "Llamada Ichirouganaim por los indígenas kalinago que la habitaban desde el siglo XIII, recibió el nombre de \"Barbudos\" por navegantes españoles y ya figuraba en mapas de 1511."
+    }
+  },
+  {
+    "entity_id": "BRB",
+    "fact_key": "curated-trident-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q244",
+      "https://en.wikipedia.org/wiki/Barbados"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Barbados traz a ponta de um tridente negro no centro de uma faixa dourada entre duas faixas azul-ultramar, símbolo ligado à história marítima da ilha.",
+      "en-US": "Barbados's flag displays the head of a black trident centered on a gold vertical band flanked by ultramarine stripes, reflecting the island's maritime identity.",
+      "es-ES": "La bandera de Barbados presenta la punta de un tridente negro en el centro de una franja dorada entre dos bandas azul ultramar, evocando la tradición marítima de la isla."
+    }
+  },
+  {
+    "entity_id": "CAN",
+    "fact_key": "curated-coastline-and-border",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "borders", "coast", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16",
+      "https://en.wikipedia.org/wiki/Canada"
+    ],
+    "text": {
+      "pt-BR": "Banhado pelos oceanos Atlântico, Pacífico e Ártico, o Canadá é o segundo maior país do mundo em área, tem o litoral mais extenso e divide com os EUA a maior fronteira terrestre do planeta.",
+      "en-US": "Touching the Atlantic, Pacific, and Arctic oceans, Canada is the world's second-largest country by area, holds the longest coastline on Earth, and shares the longest land border with the US.",
+      "es-ES": "Bañado por los océanos Atlántico, Pacífico y Ártico, Canadá es el segundo país más grande del mundo, posee la costa más larga y comparte con EE. UU. la mayor frontera terrestre."
+    }
+  },
+  {
+    "entity_id": "CAN",
+    "fact_key": "curated-unesco-parks",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16",
+      "https://en.wikipedia.org/wiki/Canada"
+    ],
+    "text": {
+      "pt-BR": "O Canadá protege grandes reservas naturais reconhecidas pela UNESCO, como os Parques das Montanhas Rochosas Canadenses, o Parque Provincial dos Dinossauros, Wood Buffalo e Gros Morne.",
+      "en-US": "Canada safeguards vast UNESCO World Heritage landscapes ranging from the Canadian Rocky Mountain Parks and Dinosaur Provincial Park to Wood Buffalo and Gros Morne.",
+      "es-ES": "Canadá protege grandes parques naturales declarados Patrimonio Mundial, como las Montañas Rocosas, el Parque Provincial de los Dinosaurios, Wood Buffalo y Gros Morne."
+    }
+  },
+  {
+    "entity_id": "CAN",
+    "fact_key": "curated-timezones-and-logan",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "timezones"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q16",
+      "https://en.wikipedia.org/wiki/Canada"
+    ],
+    "text": {
+      "pt-BR": "As dez províncias e três territórios do Canadá abrangem seis fusos horários — incluindo o raro deslocamento de meia hora em UTC-03:30 — e chegam a 5.959 metros no Monte Logan.",
+      "en-US": "Canada's ten provinces and three territories span six time zones — including the rare UTC-03:30 half-hour offset — and reach 5,959 meters at Mount Logan.",
+      "es-ES": "Las diez provincias y tres territorios de Canadá abarcan seis husos horarios —incluido el inusual desfase de media hora UTC-03:30— y culminan en el monte Logan, con 5.959 metros."
+    }
+  },
+  {
+    "entity_id": "CRI",
+    "fact_key": "curated-diquis-spheres",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q800",
+      "https://en.wikipedia.org/wiki/Costa_Rica"
+    ],
+    "text": {
+      "pt-BR": "A Costa Rica preserva assentamentos pré-colombianos da região de Diquís famosos por suas esferas de pedra esculpidas, reconhecidos como Patrimônio Mundial da UNESCO.",
+      "en-US": "Costa Rica preserves pre-Columbian chiefdom settlements in the Diquís region renowned for their sculpted stone spheres, inscribed as a UNESCO World Heritage Site.",
+      "es-ES": "Costa Rica conserva asentamientos precolombinos de la región de Diquís célebres por sus esferas de piedra esculpidas, declarados Patrimonio Mundial por la UNESCO."
+    }
+  },
+  {
+    "entity_id": "CRI",
+    "fact_key": "curated-cocos-island-ecuador",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["coast", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q800",
+      "https://en.wikipedia.org/wiki/Costa_Rica"
+    ],
+    "text": {
+      "pt-BR": "Graças ao Parque Nacional da Ilha do Coco, patrimônio da UNESCO no Oceano Pacífico, a Costa Rica compartilha uma fronteira marítima com o Equador.",
+      "en-US": "Through UNESCO-listed Cocos Island National Park out in the Pacific Ocean, Central American Costa Rica shares a maritime boundary with Ecuador.",
+      "es-ES": "Gracias al Parque Nacional Isla del Coco, sitio UNESCO situado en el océano Pacífico, Costa Rica comparte una frontera marítima con Ecuador."
+    }
+  },
+  {
+    "entity_id": "CRI",
+    "fact_key": "curated-chirripo-reserves",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["coast", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q800",
+      "https://en.wikipedia.org/wiki/Costa_Rica"
+    ],
+    "text": {
+      "pt-BR": "Banhada tanto pelo Caribe quanto pelo Pacífico, a Costa Rica ergue-se a 3.820 metros no Cerro Chirripó e protege áreas da UNESCO em Guanacaste e na Cordilheira de Talamanca.",
+      "en-US": "Bordered by both the Caribbean Sea and the Pacific Ocean, Costa Rica rises to 3,820 meters at Cerro Chirripó and protects UNESCO reserves in Guanacaste and Talamanca.",
+      "es-ES": "Bañada tanto por el mar Caribe como por el Pacífico, Costa Rica alcanza los 3.820 metros en el cerro Chirripó y resguarda reservas UNESCO en Guanacaste y Talamanca."
+    }
+  },
+  {
+    "entity_id": "CUB",
+    "fact_key": "curated-archipelago-size",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "coast", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q241",
+      "https://en.wikipedia.org/wiki/Cuba"
+    ],
+    "text": {
+      "pt-BR": "Situada no encontro do Mar do Caribe, do Golfo do México e do Atlântico, Cuba é o maior país caribenho em área e abrange 4.195 ilhas, ilhotas e cayos.",
+      "en-US": "Set where the Caribbean Sea, Gulf of Mexico, and Atlantic Ocean meet, Cuba is the Caribbean's largest country by area and encompasses 4,195 islands, islets, and cays.",
+      "es-ES": "Ubicada donde confluyen el mar Caribe, el golfo de México y el Atlántico, Cuba es el mayor país caribeño por superficie y comprende 4.195 islas, islotes y cayos."
+    }
+  },
+  {
+    "entity_id": "CUB",
+    "fact_key": "curated-unesco-cities",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q241",
+      "https://en.wikipedia.org/wiki/Cuba"
+    ],
+    "text": {
+      "pt-BR": "Os sítios da UNESCO em Cuba vão de centros históricos como Trinidad e Cienfuegos ao Castelo de San Pedro de la Roca e à paisagem agrícola do Vale de Viñales.",
+      "en-US": "Cuba's UNESCO World Heritage sites span historic cities like Trinidad and Cienfuegos, coastal fortifications such as Castillo de San Pedro de la Roca, and the Viñales Valley.",
+      "es-ES": "Los sitios UNESCO de Cuba abarcan centros históricos como Trinidad y Cienfuegos, fortalezas como el castillo de San Pedro de la Roca y el paisaje cultural del valle de Viñales."
+    }
+  },
+  {
+    "entity_id": "CUB",
+    "fact_key": "curated-turquino-parks",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q241",
+      "https://en.wikipedia.org/wiki/Cuba"
+    ],
+    "text": {
+      "pt-BR": "Com ponto mais alto no Pico Turquino (1.974 m), o leste de Cuba abriga parques nacionais tombados pela UNESCO, como Alejandro de Humboldt e Desembarco del Granma.",
+      "en-US": "Rising to 1,974 meters at Pico Turquino, eastern Cuba shelters UNESCO-listed natural sites including Alexander von Humboldt and Desembarco del Granma national parks.",
+      "es-ES": "Con cumbre máxima en el pico Turquino (1.974 m), el oriente cubano alberga parques naturales declarados Patrimonio Mundial como Alejandro de Humboldt y Desembarco del Granma."
+    }
+  },
+  {
+    "entity_id": "CUW",
+    "fact_key": "curated-willemstad-unesco",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": ["capital", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25279",
+      "https://en.wikipedia.org/wiki/Cura%C3%A7ao"
+    ],
+    "text": {
+      "pt-BR": "O centro histórico e a zona portuária de Willemstad, capital de Curaçao, são Patrimônio Mundial da UNESCO por seu conjunto urbano e arquitetônico colonial.",
+      "en-US": "The historic inner city and harbor of Willemstad, Curaçao's capital, form a UNESCO World Heritage Site prized for its colonial urban architecture.",
+      "es-ES": "El casco histórico y la zona portuaria de Willemstad, capital de Curazao, figuran como Patrimonio Mundial de la UNESCO por su singular urbanismo colonial."
+    }
+  },
+  {
+    "entity_id": "CUW",
+    "fact_key": "curated-klein-curacao",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25279",
+      "https://en.wikipedia.org/wiki/Cura%C3%A7ao"
+    ],
+    "text": {
+      "pt-BR": "Integrante das ilhas ABC a cerca de 65 km ao norte da Venezuela, Curaçao reúne sua ilha principal e a pequena ilha desabitada de Klein Curaçao (\"Pequena Curaçao\").",
+      "en-US": "Part of the Dutch Caribbean ABC islands roughly 65 km north of Venezuela, Curaçao includes its main island and the much smaller, uninhabited islet of Klein Curaçao.",
+      "es-ES": "Integrante de las islas ABC unos 65 km al norte de Venezuela, Curazao comprende su isla principal junto con la pequeña isla deshabitada de Klein Curazao."
+    }
+  },
+  {
+    "entity_id": "CUW",
+    "fact_key": "curated-trilingual-kingdom",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["language:Dutch", "language:English", "language:Papiamento", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25279",
+      "https://en.wikipedia.org/wiki/Cura%C3%A7ao"
+    ],
+    "text": {
+      "pt-BR": "País constituinte do Reino dos Países Baixos no sul do Caribe, Curaçao reconhece três idiomas oficiais: neerlandês, papiamento e inglês.",
+      "en-US": "Governed as a constituent country within the Kingdom of the Netherlands, Curaçao recognizes three official languages: Dutch, Papiamento, and English.",
+      "es-ES": "País constituyente del Reino de los Países Bajos en el sur del Caribe, Curazao reconoce tres idiomas oficiales: neerlandés, papiamento e inglés."
+    }
+  },
+  {
+    "entity_id": "CYM",
+    "fact_key": "curated-most-populous-bot",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": ["non-independent", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q5785",
+      "https://en.wikipedia.org/wiki/Cayman_Islands"
+    ],
+    "text": {
+      "pt-BR": "Com mais de 90 mil habitantes, as Ilhas Cayman formam o mais populoso de todos os territórios ultramarinos britânicos no mundo.",
+      "en-US": "Home to more than 90,000 residents, the Cayman Islands is the most populated of all British Overseas Territories worldwide.",
+      "es-ES": "Con más de 90.000 habitantes, las Islas Caimán constituyen el territorio británico de ultramar más poblado del mundo."
+    }
+  },
+  {
+    "entity_id": "CYM",
+    "fact_key": "curated-three-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q5785",
+      "https://en.wikipedia.org/wiki/Cayman_Islands"
+    ],
+    "text": {
+      "pt-BR": "Situadas ao sul de Cuba, entre a Jamaica e a Península de Yucatán, as Ilhas Cayman são formadas por três ilhas: Grande Cayman, Cayman Brac e Pequena Cayman.",
+      "en-US": "Located south of Cuba between Jamaica and Mexico's Yucatán Peninsula, the Cayman Islands consists of three islands: Grand Cayman, Cayman Brac, and Little Cayman.",
+      "es-ES": "Situadas al sur de Cuba, entre Jamaica y la península de Yucatán, las Islas Caimán se componen de tres islas: Gran Caimán, Caimán Brac y Pequeño Caimán."
+    }
+  },
+  {
+    "entity_id": "CYM",
+    "fact_key": "curated-financial-center",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": ["capital", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q5785",
+      "https://en.wikipedia.org/wiki/Cayman_Islands"
+    ],
+    "text": {
+      "pt-BR": "Com capital em George Town, na mais populosa Grande Cayman, o território consolidou-se como grande centro financeiro internacional por não cobrar imposto sobre a renda.",
+      "en-US": "Centered on its capital George Town on Grand Cayman, the territory became a major global financial hub largely because it levies no tax on income.",
+      "es-ES": "Con capital en George Town, en la más poblada Gran Caimán, el territorio se consolidó como gran centro financiero internacional al no cobrar impuestos sobre la renta."
+    }
+  },
+  {
+    "entity_id": "DMA",
+    "fact_key": "curated-purple-parrot-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q784",
+      "https://en.wikipedia.org/wiki/Dominica"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Dominica está entre as raríssimas bandeiras nacionais com a cor roxa, exibindo ao centro o papagaio Sisserou cercado por dez estrelas verdes.",
+      "en-US": "Dominica's flag is one of the very few national flags in the world to feature purple, portraying the Sisserou parrot encircled by ten green stars.",
+      "es-ES": "La bandera de Dominica es una de las escasísimas banderas nacionales que incluyen el color morado, al representar al loro Sisserou rodeado de diez estrellas verdes."
+    }
+  },
+  {
+    "entity_id": "DMA",
+    "fact_key": "curated-between-french-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q784",
+      "https://en.wikipedia.org/wiki/Dominica"
+    ],
+    "text": {
+      "pt-BR": "Nas Pequenas Antilhas, Dominica é uma república independente encravada entre dois departamentos ultramarinos da França e da União Europeia: Guadalupe e Martinica.",
+      "en-US": "In the Lesser Antilles, independent Dominica sits tucked directly between two overseas departments of France and the European Union: Guadeloupe and Martinique.",
+      "es-ES": "En las Antillas Menores, la república independiente de Dominica se encuentra enclavada entre dos departamentos ultramarinos de Francia y la Unión Europea: Guadalupe y Martinica."
+    }
+  },
+  {
+    "entity_id": "DMA",
+    "fact_key": "curated-morne-trois-pitons",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q784",
+      "https://en.wikipedia.org/wiki/Dominica"
+    ],
+    "text": {
+      "pt-BR": "Com relevo montanhoso que atinge 1.447 metros no Morne Diablotins, Dominica protege suas florestas e paisagens vulcânicas no Parque Nacional Morne Trois Pitons, sítio da UNESCO.",
+      "en-US": "Crowned by 1,447-meter Morne Diablotins, mountainous Dominica safeguards its lush volcanic terrain inside UNESCO-listed Morne Trois Pitons National Park.",
+      "es-ES": "Coronada por los 1.447 metros del Morne Diablotins, la montañosa Dominica resguarda sus paisajes volcánicos y bosques en el Parque Nacional Morne Trois Pitons, sitio de la UNESCO."
+    }
+  },
+  {
+    "entity_id": "DOM",
+    "fact_key": "curated-santo-domingo-unesco",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["capital", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q786",
+      "https://en.wikipedia.org/wiki/Dominican_Republic"
+    ],
+    "text": {
+      "pt-BR": "A Cidade Colonial de Santo Domingo, Patrimônio Mundial da UNESCO na República Dominicana, marca o local do primeiro assentamento europeu permanente nas Américas.",
+      "en-US": "The UNESCO-listed Colonial City of Santo Domingo in the Dominican Republic marks the site of the first permanent European settlement in the Americas.",
+      "es-ES": "La Ciudad Colonial de Santo Domingo, Patrimonio Mundial de la UNESCO en República Dominicana, señala el lugar del primer asentamiento europeo permanente en América."
+    }
+  },
+  {
+    "entity_id": "DOM",
+    "fact_key": "curated-hispaniola-border",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": ["borders", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q786",
+      "https://en.wikipedia.org/wiki/Dominican_Republic"
+    ],
+    "text": {
+      "pt-BR": "Ocupando os cinco oitavos orientais da Ilha de São Domingos, a República Dominicana divide com o Haiti uma das apenas duas ilhas caribenhas cortadas por fronteira terrestre.",
+      "en-US": "Occupying the eastern five-eighths of Hispaniola, the Dominican Republic shares with Haiti one of only two Caribbean islands divided by an international land border.",
+      "es-ES": "Al ocupar los cinco octavos orientales de La Española, República Dominicana comparte con Haití una de las únicas dos islas del Caribe divididas por una frontera terrestre."
+    }
+  },
+  {
+    "entity_id": "DOM",
+    "fact_key": "curated-pico-duarte-taino",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q786",
+      "https://en.wikipedia.org/wiki/Dominican_Republic"
+    ],
+    "text": {
+      "pt-BR": "Segunda maior nação das Antilhas em área, a República Dominicana ergue-se a 3.101 metros no Pico Duarte e abrigava cinco cacicados indígenas taínos antes de 1492.",
+      "en-US": "The second-largest nation in the Antilles by area, the Dominican Republic climbs to 3,101 meters at Pico Duarte and was divided into five Indigenous Taíno chiefdoms before 1492.",
+      "es-ES": "Segundo país más extenso de las Antillas, República Dominicana se eleva hasta los 3.101 metros en el pico Duarte y albergaba cinco cacicazgos taínos antes de 1492."
+    }
+  },
+  {
+    "entity_id": "GLP",
+    "fact_key": "curated-eu-caribbean",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": ["currency:EUR", "eu", "language:French", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17012",
+      "https://en.wikipedia.org/wiki/Guadeloupe"
+    ],
+    "text": {
+      "pt-BR": "Departamento e região ultramarina da França no Caribe, Guadalupe é parte integrante da República Francesa e da União Europeia, adotando o euro como moeda.",
+      "en-US": "An overseas department and region of France in the Caribbean, Guadeloupe is an integral part of France and the European Union, using the euro as its currency.",
+      "es-ES": "Departamento y región de ultramar de Francia en el Caribe, Guadalupe forma parte integrante de la República Francesa y de la Unión Europea, y emplea el euro como moneda."
+    }
+  },
+  {
+    "entity_id": "GLP",
+    "fact_key": "curated-six-inhabited-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17012",
+      "https://en.wikipedia.org/wiki/Guadeloupe"
+    ],
+    "text": {
+      "pt-BR": "O arquipélago de Guadalupe compreende seis ilhas habitadas principais — Basse-Terre, Grande-Terre, Marie-Galante, La Désirade e duas Îles des Saintes — além de mais de 30 ilhotas.",
+      "en-US": "Guadeloupe's archipelago spans six main inhabited islands — Basse-Terre, Grande-Terre, Marie-Galante, La Désirade, and two Îles des Saintes — plus more than 30 smaller islets.",
+      "es-ES": "El archipiélago de Guadalupe abarca seis islas habitadas principales —Basse-Terre, Grande-Terre, Marie-Galante, La Désirade y dos Îles des Saintes— junto con más de 30 islotes."
+    }
+  },
+  {
+    "entity_id": "GLP",
+    "fact_key": "curated-soufriere-and-cities",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["capital", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17012",
+      "https://en.wikipedia.org/wiki/Guadeloupe"
+    ],
+    "text": {
+      "pt-BR": "Enquanto a capital Basse-Terre fica na ilha vulcânica dominada pelo Soufrière (1.467 m), a cidade mais populosa Les Abymes e o polo econômico Pointe-à-Pitre estão em Grande-Terre.",
+      "en-US": "While capital Basse-Terre sits near the 1,467-meter Soufrière volcano, Guadeloupe's most populous city Les Abymes and business hub Pointe-à-Pitre lie on neighboring Grande-Terre.",
+      "es-ES": "Mientras la capital Basse-Terre se ubica junto al volcán Soufrière (1.467 m), la ciudad más poblada, Les Abymes, y el centro comercial Pointe-à-Pitre están en Grande-Terre."
+    }
+  },
+  {
+    "entity_id": "GRD",
+    "fact_key": "curated-nutmeg-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q769",
+      "https://en.wikipedia.org/wiki/Grenada"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Granada exibe uma noz-moscada estilizada sobre o triângulo verde à esquerda, emoldurada por sete estrelas douradas e faixas amarelas e vermelhas.",
+      "en-US": "Grenada's colorful flag displays a stylized nutmeg pod on its green left triangle, framed by golden stars and bold red and yellow geometric sections.",
+      "es-ES": "La bandera de Granada luce una nuez moscada estilizada sobre su triángulo verde izquierdo, rodeada por siete estrellas doradas y campos rojos y amarillos."
+    }
+  },
+  {
+    "entity_id": "GRD",
+    "fact_key": "curated-southern-grenadines",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q769",
+      "https://en.wikipedia.org/wiki/Grenada"
+    ],
+    "text": {
+      "pt-BR": "Ilha mais meridional das Ilhas de Barlovento, Granada reúne sua ilha principal, Carriacou, Petite Martinique e a porção sul do arco das Granadinas.",
+      "en-US": "The southernmost of the Windward Islands, Grenada comprises its main island alongside Carriacou, Petite Martinique, and the southern portion of the Grenadines.",
+      "es-ES": "Como la nación más meridional de las Islas de Barlovento, Granada abarca su isla principal junto con Carriacou, Petite Martinique y el sector sur de las Granadinas."
+    }
+  },
+  {
+    "entity_id": "GRD",
+    "fact_key": "curated-mount-saint-catherine",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q769",
+      "https://en.wikipedia.org/wiki/Grenada"
+    ],
+    "text": {
+      "pt-BR": "Situada a cerca de 160 km ao norte de Trinidad e do continente sul-americano, a ilha montanhosa de Granada atinge 840 metros no Monte Saint Catherine.",
+      "en-US": "Lying roughly 160 km north of Trinidad and the South American mainland, mountainous Grenada reaches an elevation of 840 meters at Mount Saint Catherine.",
+      "es-ES": "Situada unos 160 km al norte de Trinidad y de la costa sudamericana, la isla montañosa de Granada alcanza los 840 metros en el monte Saint Catherine."
+    }
+  },
+  {
+    "entity_id": "GRL",
+    "fact_key": "curated-largest-island-kaffeklubben",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q223",
+      "https://en.wikipedia.org/wiki/Greenland"
+    ],
+    "text": {
+      "pt-BR": "A Groenlândia é a maior ilha do planeta, e a ilha Kaffeklubben, em sua costa ártica, marca o ponto de terra firme incontestavelmente mais ao norte da Terra.",
+      "en-US": "Greenland is the world's largest island, and Kaffeklubben Island off its Arctic coast marks Earth's northernmost undisputed point of land.",
+      "es-ES": "Groenlandia es la mayor isla del planeta, y la isla Kaffeklubben, frente a su costa ártica, marca el punto de tierra firme indiscutiblemente más septentrional de la Tierra."
+    }
+  },
+  {
+    "entity_id": "GRL",
+    "fact_key": "curated-hans-island-border",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": ["borders", "continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q223",
+      "https://en.wikipedia.org/wiki/Greenland"
+    ],
+    "text": {
+      "pt-BR": "Território autônomo do Reino da Dinamarca fora da União Europeia, a Groenlândia divide uma fronteira terrestre de 1,2 km com o Canadá na pequena Ilha Hans.",
+      "en-US": "An autonomous territory of the Kingdom of Denmark outside the European Union, Greenland shares a 1.2-kilometer land border with Canada on tiny Hans Island.",
+      "es-ES": "Territorio autónomo del Reino de Dinamarca ajeno a la Unión Europea, Groenlandia comparte con Canadá una frontera terrestre de 1,2 km en la pequeña isla Hans."
+    }
+  },
+  {
+    "entity_id": "GRL",
+    "fact_key": "curated-ilulissat-greenlandic",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "language:Greenlandic"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q223",
+      "https://en.wikipedia.org/wiki/Greenland"
+    ],
+    "text": {
+      "pt-BR": "Único território das Américas com o groenlandês como idioma oficial, a Groenlândia abriga sítios árticos da UNESCO como o Fiorde Gelado de Ilulissat e Kujataa.",
+      "en-US": "The only territory in the Americas with Greenlandic as an official language, Greenland protects Arctic UNESCO sites including Ilulissat Icefjord and Kujataa.",
+      "es-ES": "Único territorio de América con el groenlandés como idioma oficial, Groenlandia resguarda sitios árticos de la UNESCO como el fiordo helado de Ilulissat y Kujataa."
+    }
+  },
+  {
+    "entity_id": "GTM",
+    "fact_key": "curated-maya-heartland",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q774",
+      "https://en.wikipedia.org/wiki/Guatemala"
+    ],
+    "text": {
+      "pt-BR": "Coração da antiga civilização maia na Mesoamérica, a Guatemala preserva sítios arqueológicos da UNESCO como o Parque Nacional de Tikal, Quiriguá e Tak'alik Ab'aj.",
+      "en-US": "Home to the historical core of the ancient Maya civilization, Guatemala preserves UNESCO archaeological sites including Tikal National Park, Quiriguá, and Takalik Abaj.",
+      "es-ES": "Corazón histórico de la antigua civilización maya, Guatemala conserva sitios arqueológicos declarados Patrimonio Mundial como el Parque Nacional Tikal, Quiriguá y Tak'alik Ab'aj."
+    }
+  },
+  {
+    "entity_id": "GTM",
+    "fact_key": "curated-volcan-tajumulco",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["coast", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q774",
+      "https://en.wikipedia.org/wiki/Guatemala"
+    ],
+    "text": {
+      "pt-BR": "Com 4.203 metros de altitude, o Vulcão Tajumulco, na Guatemala, é a montanha mais alta de toda a América Central.",
+      "en-US": "Towering 4,203 meters above sea level, Guatemala's Volcán Tajumulco is the highest peak in all of Central America.",
+      "es-ES": "Con 4.203 metros de altitud, el volcán Tajumulco, en Guatemala, es la cumbre más elevada de toda Centroamérica."
+    }
+  },
+  {
+    "entity_id": "GTM",
+    "fact_key": "curated-antigua-and-population",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q774",
+      "https://en.wikipedia.org/wiki/Guatemala"
+    ],
+    "text": {
+      "pt-BR": "País mais populoso da América Central, a Guatemala integra a lista da UNESCO também com Antigua Guatemala, antiga capital colonial cercada por montanhas vulcânicas.",
+      "en-US": "Central America's most populous nation, Guatemala also preserves the historic colonial city of Antigua Guatemala as a UNESCO World Heritage Site.",
+      "es-ES": "País más poblado de Centroamérica, Guatemala figura asimismo en la lista de la UNESCO con la ciudad colonial de Antigua Guatemala."
+    }
+  },
+  {
+    "entity_id": "HND",
+    "fact_key": "curated-copan-maya",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q783",
+      "https://en.wikipedia.org/wiki/Honduras"
+    ],
+    "text": {
+      "pt-BR": "No oeste de Honduras ficam as ruínas da antiga cidade maia de Copán, Patrimônio Mundial da UNESCO e um dos principais vestígios mesoamericanos da região.",
+      "en-US": "Western Honduras preserves the ancient Maya city of Copán, a UNESCO World Heritage Site and one of Mesoamerica's standout archaeological landmarks.",
+      "es-ES": "El occidente de Honduras alberga las ruinas de la antigua ciudad maya de Copán, Patrimonio Mundial de la UNESCO y uno de los grandes enclaves arqueológicos mesoamericanos."
+    }
+  },
+  {
+    "entity_id": "HND",
+    "fact_key": "curated-rio-platano",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["coast", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q783",
+      "https://en.wikipedia.org/wiki/Honduras"
+    ],
+    "text": {
+      "pt-BR": "Com litorais no Golfo de Honduras (Caribe) e no Golfo de Fonseca (Pacífico), Honduras protege a Reserva da Biosfera do Rio Plátano, patrimônio natural da UNESCO.",
+      "en-US": "Spanning coasts on the Caribbean's Gulf of Honduras and the Pacific's Gulf of Fonseca, Honduras protects the UNESCO-listed Río Plátano Biosphere Reserve.",
+      "es-ES": "Con costas en el golfo de Honduras (Caribe) y el golfo de Fonseca (Pacífico), Honduras protege la Reserva de la Biosfera del Río Plátano, sitio natural de la UNESCO."
+    }
+  },
+  {
+    "entity_id": "HND",
+    "fact_key": "curated-central-america-size",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "borders", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q783",
+      "https://en.wikipedia.org/wiki/Honduras"
+    ],
+    "text": {
+      "pt-BR": "Fazendo fronteira com Guatemala, El Salvador e Nicarágua, Honduras é o segundo maior país da América Central em área e chega a 2.849 metros no Cerro Las Minas.",
+      "en-US": "Bordering Guatemala, El Salvador, and Nicaragua, Honduras is Central America's second-largest country by area and rises to 2,849 meters at Cerro Las Minas.",
+      "es-ES": "Limítrofe con Guatemala, El Salvador y Nicaragua, Honduras es el segundo país más grande de Centroamérica por superficie y culmina a 2.849 metros en el cerro Las Minas."
+    }
+  },
+  {
+    "entity_id": "HTI",
+    "fact_key": "curated-citadelle-unesco",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q790",
+      "https://en.wikipedia.org/wiki/Haiti"
+    ],
+    "text": {
+      "pt-BR": "O Parque Nacional Histórico do Haiti, Patrimônio Mundial da UNESCO, reúne monumentos erguidos após a independência, como a Citadelle Laferrière e o Palácio Sans-Souci.",
+      "en-US": "Haiti's UNESCO-listed National History Park unites monumental early-independence landmarks including the hilltop Citadelle Laferrière and Sans-Souci Palace.",
+      "es-ES": "El Parque Nacional Histórico de Haití, Patrimonio Mundial de la UNESCO, reúne monumentos icónicos como la fortaleza de la Citadelle Laferrière y el palacio de Sans-Souci."
+    }
+  },
+  {
+    "entity_id": "HTI",
+    "fact_key": "curated-haitian-creole",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "language:French", "language:Haitian Creole", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q790",
+      "https://en.wikipedia.org/wiki/Haiti"
+    ],
+    "text": {
+      "pt-BR": "País mais populoso do Caribe, o Haiti é a única nação das Américas que reconhece o crioulo haitiano como idioma oficial ao lado do francês.",
+      "en-US": "The most populous country in the Caribbean, Haiti is the only nation in the Americas with Haitian Creole as an official language alongside French.",
+      "es-ES": "País más poblado del Caribe, Haití es la única nación de América que reconoce el criollo haitiano como idioma oficial junto con el francés."
+    }
+  },
+  {
+    "entity_id": "HTI",
+    "fact_key": "curated-1804-la-navidad",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q790",
+      "https://en.wikipedia.org/wiki/Haiti"
+    ],
+    "text": {
+      "pt-BR": "Lar original dos taínos e local do posto de La Navidad fundado por Colombo em 1492, o Haiti proclamou sua independência em 1º de janeiro de 1804, o primeiro país independente do Caribe.",
+      "en-US": "Originally inhabited by the Taíno and site of Columbus's 1492 settlement La Navidad, Haiti declared independence on January 1, 1804, as the Caribbean's first independent nation.",
+      "es-ES": "Hogar original de los taínos y sede del asentamiento de La Navidad fundado por Colón en 1492, Haití proclamó su independencia el 1 de enero de 1804, primera del Caribe."
+    }
+  },
+  {
+    "entity_id": "JAM",
+    "fact_key": "curated-blue-mountains-unesco",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q766",
+      "https://en.wikipedia.org/wiki/Jamaica"
+    ],
+    "text": {
+      "pt-BR": "Coroada pelos 2.256 metros do Blue Mountain Peak, a Jamaica tem na lista da UNESCO as Montanhas Azuis e de John Crow, além do sítio histórico de Port Royal.",
+      "en-US": "Crowned by 2,256-meter Blue Mountain Peak, Jamaica holds UNESCO World Heritage recognition for the Blue and John Crow Mountains as well as historic Port Royal.",
+      "es-ES": "Coronada por los 2.256 metros del Blue Mountain Peak, Jamaica cuenta en la lista de la UNESCO con las Montañas Azules y de John Crow y con la histórica Port Royal."
+    }
+  },
+  {
+    "entity_id": "JAM",
+    "fact_key": "curated-anglophone-patois",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:North America", "language:English", "language:Jamaican Patois", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q766",
+      "https://en.wikipedia.org/wiki/Jamaica"
+    ],
+    "text": {
+      "pt-BR": "Terceira maior ilha do Caribe, a Jamaica é o terceiro país anglófono mais populoso das Américas e cultiva o patoá jamaicano ao lado do inglês.",
+      "en-US": "The third-largest island in the Caribbean, Jamaica is the third-most populous English-speaking nation in the Americas, where Jamaican Patois is spoken alongside English.",
+      "es-ES": "Tercera isla más grande del Caribe, Jamaica es el tercer país anglófono más poblado de América y convive con el patois jamaicano junto al inglés."
+    }
+  },
+  {
+    "entity_id": "JAM",
+    "fact_key": "curated-green-gold-black-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q766",
+      "https://en.wikipedia.org/wiki/Jamaica"
+    ],
+    "text": {
+      "pt-BR": "Com sua cruz diagonal dourada dividindo triângulos verdes e pretos, a bandeira da Jamaica destaca-se entre os pavilhões nacionais por não usar vermelho, branco nem azul.",
+      "en-US": "Divided by a gold diagonal cross separating green and black triangles, Jamaica's flag stands out among national banners for containing no red, white, or blue.",
+      "es-ES": "Con una cruz diagonal dorada que separa triángulos verdes y negros, la bandera de Jamaica sobresale entre los pabellones nacionales por carecer de rojo, blanco y azul."
+    }
+  },
+  {
+    "entity_id": "KNA",
+    "fact_key": "curated-smallest-federation",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:North America", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q763",
+      "https://en.wikipedia.org/wiki/Saint_Kitts_and_Nevis"
+    ],
+    "text": {
+      "pt-BR": "Com apenas 261 km², São Cristóvão e Neves é o menor Estado soberano das Américas em área e população, além da menor federação soberana do mundo.",
+      "en-US": "Spanning just 261 km², Saint Kitts and Nevis is the smallest sovereign state in the Americas by both area and population, as well as the world's smallest sovereign federation.",
+      "es-ES": "Con solo 261 km², San Cristóbal y Nieves es el Estado soberano más pequeño de América en superficie y población, además de la federación soberana más pequeña del mundo."
+    }
+  },
+  {
+    "entity_id": "KNA",
+    "fact_key": "curated-the-narrows",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q763",
+      "https://en.wikipedia.org/wiki/Saint_Kitts_and_Nevis"
+    ],
+    "text": {
+      "pt-BR": "As duas ilhas que dão nome a São Cristóvão e Neves são separadas por um canal raso de cerca de 3 km chamado The Narrows, enquanto o Monte Liamuiga atinge 1.156 metros.",
+      "en-US": "Saint Kitts and Nevis are separated by a shallow 3-kilometer sea channel known as The Narrows, while Mount Liamuiga rises to 1,156 meters on Saint Kitts.",
+      "es-ES": "Las dos islas que dan nombre a San Cristóbal y Nieves están separadas por un canal somero de unos 3 km llamado The Narrows, y el monte Liamuiga alcanza los 1.156 metros."
+    }
+  },
+  {
+    "entity_id": "KNA",
+    "fact_key": "curated-brimstone-hill",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q763",
+      "https://en.wikipedia.org/wiki/Saint_Kitts_and_Nevis"
+    ],
+    "text": {
+      "pt-BR": "São Cristóvão e Neves conserva o Parque Nacional da Fortaleza de Brimstone Hill, imponente conjunto militar histórico tombado como Patrimônio Mundial da UNESCO.",
+      "en-US": "Saint Kitts and Nevis preserves Brimstone Hill Fortress National Park, a monumental hilltop military fortification recognized as a UNESCO World Heritage Site.",
+      "es-ES": "San Cristóbal y Nieves conserva el Parque Nacional de la Fortaleza de Brimstone Hill, imponente complejo militar histórico declarado Patrimonio Mundial por la UNESCO."
+    }
+  },
+  {
+    "entity_id": "LCA",
+    "fact_key": "curated-pitons-unesco",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q760",
+      "https://en.wikipedia.org/wiki/Saint_Lucia"
+    ],
+    "text": {
+      "pt-BR": "Símbolo natural de Santa Lúcia nas Pequenas Antilhas, os Pitons são picos vulcânicos marcantes que integram a lista de Patrimônio Mundial da UNESCO.",
+      "en-US": "A defining landmark of Saint Lucia in the Windward Islands, the Pitons are dramatic volcanic peaks protected as a UNESCO World Heritage Site.",
+      "es-ES": "Símbolo natural de Santa Lucía en las Islas de Barlovento, los Pitons son espectaculares picos volcánicos declarados Patrimonio Mundial por la UNESCO."
+    }
+  },
+  {
+    "entity_id": "LCA",
+    "fact_key": "curated-flag-triangles",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q760",
+      "https://en.wikipedia.org/wiki/Saint_Lucia"
+    ],
+    "text": {
+      "pt-BR": "Sobre um campo azul-claro, a bandeira de Santa Lúcia sobrepõe um triângulo dourado a um triângulo preto de borda branca, evocando a silhueta das montanhas da ilha.",
+      "en-US": "Set on a light blue field, Saint Lucia's flag overlays a golden triangle onto a white-edged black triangle, echoing the sharp silhouette of the island's volcanic peaks.",
+      "es-ES": "Sobre un fondo azul claro, la bandera de Santa Lucía superpone un triángulo dorado a otro negro de borde blanco, evocando el perfil de los picos volcánicos de la isla."
+    }
+  },
+  {
+    "entity_id": "LCA",
+    "fact_key": "curated-arawak-kalinago",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q760",
+      "https://en.wikipedia.org/wiki/Saint_Lucia"
+    ],
+    "text": {
+      "pt-BR": "Com ponto culminante no Monte Gimie (952 m), Santa Lúcia recebeu seus primeiros assentamentos indígenas aruaques entre 200 e 400 d.C., antes da chegada dos kalinago por volta do ano 800.",
+      "en-US": "Peaking at 952-meter Mount Gimie, Saint Lucia was first settled by Indigenous Arawaks between AD 200 and 400 before the Kalinago took over the island around AD 800.",
+      "es-ES": "Con cima en el monte Gimie (952 m), Santa Lucía fue poblada por los arahuacos entre los años 200 y 400 d. C., antes de que los kalinago se asentaran hacia el año 800."
+    }
+  },
+  {
+    "entity_id": "MAF",
+    "fact_key": "curated-divided-island-north",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": ["borders", "continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q126125",
+      "https://en.wikipedia.org/wiki/Saint_Martin",
+      "https://en.wikipedia.org/wiki/Sint_Maarten"
+    ],
+    "text": {
+      "pt-BR": "A coletividade francesa de São Martinho ocupa os 56% ao norte de uma ilha caribenha dividida com Sint Maarten, uma das apenas duas ilhas do Caribe com fronteira terrestre.",
+      "en-US": "French Saint Martin occupies the northern 56% of a compact Caribbean island split with Dutch Sint Maarten, one of only two islands in the Caribbean divided by a land border.",
+      "es-ES": "La colectividad francesa de San Martín ocupa el 56% septentrional de una isla caribeña compartida con Sint Maarten, una de las dos únicas islas del Caribe con frontera terrestre."
+    }
+  },
+  {
+    "entity_id": "MAF",
+    "fact_key": "curated-pic-paradis",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "capital", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q126125",
+      "https://en.wikipedia.org/wiki/Saint_Martin"
+    ],
+    "text": {
+      "pt-BR": "Com 53 km² e capital em Marigot, a parte francesa de São Martinho concentra o ponto mais alto de toda a ilha dividida: o Pic Paradis, a 424 metros de altitude.",
+      "en-US": "Covering 53 km² with Marigot as its capital, French Saint Martin holds the divided island's highest elevation at Pic Paradis, standing 424 meters above sea level.",
+      "es-ES": "Con 53 km² y capital en Marigot, la parte francesa de San Martín alberga la mayor elevación de toda la isla dividida: el Pic Paradis, con 424 metros de altitud."
+    }
+  },
+  {
+    "entity_id": "MAF",
+    "fact_key": "curated-french-collectivity-euro",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": ["currency:EUR", "language:French", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q126125",
+      "https://en.wikipedia.org/wiki/Saint_Martin"
+    ],
+    "text": {
+      "pt-BR": "Instituída como coletividade ultramarina da França em fevereiro de 2007, a parte francesa de São Martinho adota o euro e o francês em pleno arco das Pequenas Antilhas.",
+      "en-US": "Established as a French overseas collectivity in February 2007, Saint Martin uses the euro and French as its official language in the Leeward Islands.",
+      "es-ES": "Establecida como colectividad francesa de ultramar en febrero de 2007, San Martín utiliza el euro y tiene el francés como idioma oficial en las Antillas Menores."
+    }
+  },
+  {
+    "entity_id": "MEX",
+    "fact_key": "curated-largest-spanish-speakers",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "language:Spanish", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q96",
+      "https://en.wikipedia.org/wiki/Mexico"
+    ],
+    "text": {
+      "pt-BR": "País mais setentrional da América Latina, o México concentra a maior população de falantes nativos de espanhol do mundo e figura entre os dez países mais populosos do planeta.",
+      "en-US": "The northernmost country in Latin America, Mexico is home to the world's largest population of native Spanish speakers and ranks among Earth's ten most populous nations.",
+      "es-ES": "País más septentrional de América Latina, México reúne la mayor población mundial de hablantes nativos de español y figura entre los diez países más poblados del planeta."
+    }
+  },
+  {
+    "entity_id": "MEX",
+    "fact_key": "curated-monarch-and-kukulcan",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q96",
+      "https://en.wikipedia.org/wiki/Mexico"
+    ],
+    "text": {
+      "pt-BR": "O patrimônio da UNESCO no México abrange de santuários naturais como as reservas da Borboleta-Monarca e de Sian Ka'an a ícones arqueológicos como o Templo de Kukulcán.",
+      "en-US": "Mexico's vast UNESCO World Heritage spans natural sanctuaries like the Monarch Butterfly and Sian Ka'an biosphere reserves alongside archaeological icons such as the Temple of Kukulcán.",
+      "es-ES": "El patrimonio de la UNESCO en México abarca desde reservas naturales como la de la Mariposa Monarca y Sian Ka'an hasta iconos arqueológicos como el templo de Kukulcán."
+    }
+  },
+  {
+    "entity_id": "MEX",
+    "fact_key": "curated-orizaba-three-seas",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["coast", "continent:North America", "timezones"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q96",
+      "https://en.wikipedia.org/wiki/Mexico"
+    ],
+    "text": {
+      "pt-BR": "Banhado pelo Oceano Pacífico, pelo Golfo do México e pelo Mar do Caribe, o México estende-se por três fusos horários e culmina a 5.636 metros no Pico de Orizaba.",
+      "en-US": "Flanked by the Pacific Ocean, Gulf of Mexico, and Caribbean Sea, Mexico spans three time zones and rises to 5,636 meters at Pico de Orizaba.",
+      "es-ES": "Bañado por el océano Pacífico, el golfo de México y el mar Caribe, México se extiende por tres husos horarios y culmina a 5.636 metros en el pico de Orizaba."
+    }
+  },
+  {
+    "entity_id": "MSR",
+    "fact_key": "curated-emerald-isle",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q13353",
+      "https://en.wikipedia.org/wiki/Montserrat"
+    ],
+    "text": {
+      "pt-BR": "Montserrat é apelidada de \"Ilha Esmeralda do Caribe\" tanto pela semelhança com o litoral da Irlanda quanto pela ascendência irlandesa de muitos de seus habitantes.",
+      "en-US": "Montserrat is nicknamed \"The Emerald Isle of the Caribbean\" both for its resemblance to coastal Ireland and for the Irish ancestry of many of its inhabitants.",
+      "es-ES": "Montserrat recibe el apodo de \"la Isla Esmeralda del Caribe\" tanto por su parecido con la costa irlandesa como por la ascendencia irlandesa de gran parte de su población."
+    }
+  },
+  {
+    "entity_id": "MSR",
+    "fact_key": "curated-soufriere-hills-plymouth",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["capital", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q13353",
+      "https://en.wikipedia.org/wiki/Montserrat"
+    ],
+    "text": {
+      "pt-BR": "Em julho de 1995, o vulcão Soufrière Hills, antes adormecido no sul de Montserrat, entrou em erupção e destruiu Plymouth, a antiga capital colonial da ilha.",
+      "en-US": "In July 1995, Montserrat's previously dormant Soufrière Hills volcano roared back to life and destroyed Plymouth, the island's Georgian-era capital.",
+      "es-ES": "En julio de 1995, el volcán Soufrière Hills, hasta entonces inactivo en el sur de Montserrat, entró en erupción y destruyó Plymouth, la histórica capital de la isla."
+    }
+  },
+  {
+    "entity_id": "MSR",
+    "fact_key": "curated-caricom-member",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q13353",
+      "https://en.wikipedia.org/wiki/Montserrat"
+    ],
+    "text": {
+      "pt-BR": "Embora seja um território ultramarino britânico e não um Estado soberano, Montserrat é o único território não independente com assento pleno na CARICOM e na OECO.",
+      "en-US": "Although it is a British Overseas Territory rather than a sovereign state, Montserrat is the only non-sovereign full member of both CARICOM and the OECS.",
+      "es-ES": "Pese a ser un territorio británico de ultramar y no un Estado soberano, Montserrat es el único miembro pleno no soberano de la CARICOM y de la OECO."
+    }
+  },
+  {
+    "entity_id": "MTQ",
+    "fact_key": "curated-mount-pelee-unesco",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17054",
+      "https://en.wikipedia.org/wiki/Martinique"
+    ],
+    "text": {
+      "pt-BR": "Dominada pelos 1.397 metros do Monte Pelée e pelos Pitons du Carbet, a região vulcânica e florestal do norte da Martinica tornou-se Patrimônio Mundial da UNESCO em 2023.",
+      "en-US": "Crowned by 1,397-meter Mount Pelée and the Pitons du Carbet, the volcanoes and forests of northern Martinique were inscribed as a UNESCO World Heritage Site in 2023.",
+      "es-ES": "Dominados por los 1.397 metros del monte Pelée y los Pitons du Carbet, los volcanes y bosques del norte de Martinica fueron declarados Patrimonio Mundial por la UNESCO en 2023."
+    }
+  },
+  {
+    "entity_id": "MTQ",
+    "fact_key": "curated-biosphere-reserve",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17054",
+      "https://en.wikipedia.org/wiki/Martinique"
+    ],
+    "text": {
+      "pt-BR": "Desde 2021, todo o território terrestre e marítimo da Martinica integra a rede mundial de Reservas da Biosfera da UNESCO no leste do Caribe.",
+      "en-US": "Since 2021, Martinique's entire land and marine territory has been designated a UNESCO Biosphere Reserve in the eastern Caribbean.",
+      "es-ES": "Desde 2021, la totalidad del territorio terrestre y marino de Martinica está reconocida como Reserva de la Biosfera de la UNESCO en el Caribe oriental."
+    }
+  },
+  {
+    "entity_id": "MTQ",
+    "fact_key": "curated-madinina-eu",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": ["currency:EUR", "eu", "language:French", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q17054",
+      "https://en.wikipedia.org/wiki/Martinique"
+    ],
+    "text": {
+      "pt-BR": "Chamada de Madinina pelo povo indígena kalinago, a Martinica é um departamento ultramarino francês e região ultraperiférica da União Europeia onde circula o euro.",
+      "en-US": "Known as Madinina to the Indigenous Kalinago, Martinique is a French overseas department and European Union outermost region where the euro is the official currency.",
+      "es-ES": "Llamada Madinina por los indígenas kalinago, Martinica es un departamento francés de ultramar y región ultraperiférica de la Unión Europea donde circula el euro."
+    }
+  },
+  {
+    "entity_id": "NIC",
+    "fact_key": "curated-largest-central-america",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "coast", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q811",
+      "https://en.wikipedia.org/wiki/Nicaragua"
+    ],
+    "text": {
+      "pt-BR": "Estendendo-se entre o Mar do Caribe e o Oceano Pacífico, a Nicarágua é o maior país da América Central em área, com mais de 130.000 km².",
+      "en-US": "Stretching between the Caribbean Sea and the Pacific Ocean, Nicaragua is Central America's largest country by area, covering more than 130,000 km².",
+      "es-ES": "Extendida entre el mar Caribe y el océano Pacífico, Nicaragua es el país más grande de Centroamérica por superficie, con más de 130.000 km²."
+    }
+  },
+  {
+    "entity_id": "NIC",
+    "fact_key": "curated-breadbasket",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q811",
+      "https://en.wikipedia.org/wiki/Nicaragua"
+    ],
+    "text": {
+      "pt-BR": "A Nicarágua é conhecida como o \"celeiro da América Central\" por reunir os solos mais férteis e a maior extensão de terras aráveis da região.",
+      "en-US": "Nicaragua is nicknamed \"the breadbasket of Central America\" for having the region's most fertile soils and widest expanse of arable land.",
+      "es-ES": "Nicaragua es conocida como el \"granero de Centroamérica\" por concentrar los suelos más fértiles y la mayor extensión de tierras cultivables de la región."
+    }
+  },
+  {
+    "entity_id": "NIC",
+    "fact_key": "curated-leon-unesco",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q811",
+      "https://en.wikipedia.org/wiki/Nicaragua"
+    ],
+    "text": {
+      "pt-BR": "Os dois sítios da UNESCO na Nicarágua narram a história de León: a monumental Catedral de León e as ruínas coloniais de León Viejo.",
+      "en-US": "Nicaragua's two UNESCO World Heritage sites both tell the story of León: the grand León Cathedral and the colonial archaeological ruins of León Viejo.",
+      "es-ES": "Los dos sitios de la UNESCO en Nicaragua narran la historia de León: la monumental catedral de León y las ruinas coloniales de León Viejo."
+    }
+  },
+  {
+    "entity_id": "PAN",
+    "fact_key": "curated-panama-canal",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": ["coast", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q804",
+      "https://en.wikipedia.org/wiki/Panama"
+    ],
+    "text": {
+      "pt-BR": "Situado em um estreito istmo entre o Mar do Caribe e o Oceano Pacífico, o Panamá abriga o Canal do Panamá, uma das rotas marítimas mais estratégicas do comércio mundial.",
+      "en-US": "Spanning a narrow isthmus between the Caribbean Sea and the Pacific Ocean, Panama hosts the Panama Canal, one of global maritime trade's most vital waterways.",
+      "es-ES": "Situado en un estrecho istmo entre el mar Caribe y el océano Pacífico, Panamá alberga el canal de Panamá, una de las rutas marítimas más estratégicas del comercio mundial."
+    }
+  },
+  {
+    "entity_id": "PAN",
+    "fact_key": "curated-gran-colombia-1903",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["borders", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q804",
+      "https://en.wikipedia.org/wiki/Panama"
+    ],
+    "text": {
+      "pt-BR": "Ponte terrestre entre a América Central e a América do Sul na fronteira com a Colômbia, o Panamá integrou a Grã-Colômbia após 1821 antes de se tornar república independente em 1903.",
+      "en-US": "Linking Central and South America along Colombia's border, Panama joined Gran Colombia after breaking from Spain in 1821 before becoming an independent republic in 1903.",
+      "es-ES": "Puente entre Centroamérica y Sudamérica en la frontera con Colombia, Panamá integró la Gran Colombia tras 1821 antes de consolidarse como república independiente en 1903."
+    }
+  },
+  {
+    "entity_id": "PAN",
+    "fact_key": "curated-metro-and-baru",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": ["capital", "currency:USD", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q804",
+      "https://en.wikipedia.org/wiki/Panama"
+    ],
+    "text": {
+      "pt-BR": "Quase metade dos mais de quatro milhões de habitantes do Panamá vive na região metropolitana da Cidade do Panamá, e o país adota o balboa junto ao dólar americano.",
+      "en-US": "Nearly half of Panama's four-million-plus residents live in the Panama City metropolitan area, and the nation circulates both the balboa and the US dollar.",
+      "es-ES": "Casi la mitad de los más de cuatro millones de habitantes de Panamá reside en el área metropolitana de Ciudad de Panamá, y el país usa el balboa junto al dólar estadounidense."
+    }
+  },
+  {
+    "entity_id": "PRI",
+    "fact_key": "curated-archipelago-municipalities",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["capital", "continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1183",
+      "https://en.wikipedia.org/wiki/Puerto_Rico"
+    ],
+    "text": {
+      "pt-BR": "Mais do que uma única ilha, Porto Rico é um arquipélago que inclui Vieques, Culebra e Mona, dividido em 78 municípios e liderado pela capital San Juan.",
+      "en-US": "More than a single island, Puerto Rico is a Caribbean archipelago including Vieques, Culebra, and Mona, divided into 78 municipalities anchored by San Juan.",
+      "es-ES": "Más que una sola isla, Puerto Rico es un archipiélago caribeño que incluye Vieques, Culebra y Mona, organizado en 78 municipios en torno a su capital, San Juan."
+    }
+  },
+  {
+    "entity_id": "PRI",
+    "fact_key": "curated-bilingual-commonwealth",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "language:English", "language:Spanish", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1183",
+      "https://en.wikipedia.org/wiki/Puerto_Rico"
+    ],
+    "text": {
+      "pt-BR": "Estado Livre Associado dos Estados Unidos a cerca de 1.600 km de Miami, Porto Rico tem espanhol e inglês como idiomas oficiais, com o espanhol predominando no dia a dia.",
+      "en-US": "A self-governing US commonwealth roughly 1,600 km southeast of Miami, Puerto Rico has both Spanish and English as official languages, though Spanish predominates culturally.",
+      "es-ES": "Estado Libre Asociado de Estados Unidos situado unos 1.600 km al sureste de Miami, Puerto Rico tiene el español y el inglés como idiomas oficiales, con predominio del español."
+    }
+  },
+  {
+    "entity_id": "PRI",
+    "fact_key": "curated-indigenous-roots",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q1183",
+      "https://en.wikipedia.org/wiki/Puerto_Rico"
+    ],
+    "text": {
+      "pt-BR": "O povoamento de Porto Rico começou há entre 2.000 e 4.000 anos com sucessivos povos indígenas — como ortoiroides, saladoides e taínos — muito antes da chegada europeia.",
+      "en-US": "Puerto Rico's human settlement began 2,000 to 4,000 years ago through successive Indigenous peoples, including the Ortoiroid, Saladoid, and Taíno cultures.",
+      "es-ES": "El poblamiento de Puerto Rico se inició hace entre 2.000 y 4.000 años con sucesivos pueblos indígenas —como ortoiroides, saladoides y taínos— mucho antes de la llegada europea."
+    }
+  },
+  {
+    "entity_id": "SLV",
+    "fact_key": "curated-pacific-only-central-america",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "coast", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q792",
+      "https://en.wikipedia.org/wiki/El_Salvador"
+    ],
+    "text": {
+      "pt-BR": "El Salvador é o menor país da América Central em área e o único da região cujo litoral dá exclusivamente para o Oceano Pacífico, sem acesso ao Caribe.",
+      "en-US": "El Salvador is the smallest country by area in Central America and the only nation in the region with a coastline exclusively on the Pacific Ocean.",
+      "es-ES": "El Salvador es el país más pequeño de Centroamérica por superficie y el único de la región cuya costa da exclusivamente al océano Pacífico, sin salida al Caribe."
+    }
+  },
+  {
+    "entity_id": "SLV",
+    "fact_key": "curated-mesoamerican-heritage",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q792",
+      "https://en.wikipedia.org/wiki/El_Salvador"
+    ],
+    "text": {
+      "pt-BR": "Antes da conquista espanhola em 1524, o território de El Salvador abrigou civilizações mesoamericanas como os olmecas no primeiro milênio a.C., seguidos pelos maias e cuzcatlecas.",
+      "en-US": "Before Spanish conquest in 1524, El Salvador hosted successive Mesoamerican civilizations, from the Olmecs in the first millennium BC to the Maya and later the Cuzcatlecs.",
+      "es-ES": "Antes de la conquista española en 1524, El Salvador albergó diversas civilizaciones mesoamericanas, desde los olmecas en el primer milenio a. C. hasta los mayas y cuzcatlecos."
+    }
+  },
+  {
+    "entity_id": "SLV",
+    "fact_key": "curated-usd-and-pital",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": ["borders", "continent:North America", "currency:USD"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q792",
+      "https://en.wikipedia.org/wiki/El_Salvador"
+    ],
+    "text": {
+      "pt-BR": "Encravado entre Guatemala e Honduras, El Salvador adota o dólar americano como moeda oficial e atinge 2.730 metros no Cerro El Pital.",
+      "en-US": "Bordered by Guatemala and Honduras, El Salvador uses the US dollar as official currency and rises to 2,730 meters at Cerro El Pital.",
+      "es-ES": "Enclavado entre Guatemala y Honduras, El Salvador utiliza el dólar estadounidense como moneda oficial y culmina a 2.730 metros en el cerro El Pital."
+    }
+  },
+  {
+    "entity_id": "SPM",
+    "fact_key": "curated-off-newfoundland",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q34617",
+      "https://en.wikipedia.org/wiki/Saint_Pierre_and_Miquelon"
+    ],
+    "text": {
+      "pt-BR": "Situado no Atlântico Norte logo ao largo da ilha canadense de Terra Nova, Saint-Pierre e Miquelon é um arquipélago de oito ilhas governado como coletividade ultramarina da França.",
+      "en-US": "Positioned in the northwestern Atlantic just off Canada's island of Newfoundland, Saint Pierre and Miquelon is an archipelago of eight islands governed as a French overseas collectivity.",
+      "es-ES": "Situado en el Atlántico Norte frente a la isla canadiense de Terranova, San Pedro y Miquelón es un archipiélago de ocho islas gobernado como colectividad de ultramar de Francia."
+    }
+  },
+  {
+    "entity_id": "SPM",
+    "fact_key": "curated-euro-north-atlantic",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": ["currency:EUR", "language:French", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q34617",
+      "https://en.wikipedia.org/wiki/Saint_Pierre_and_Miquelon"
+    ],
+    "text": {
+      "pt-BR": "Mesmo vizinho ao Canadá e fora da zona aduaneira da União Europeia, Saint-Pierre e Miquelon utiliza o euro como moeda oficial e mantém o francês como idioma.",
+      "en-US": "Despite lying next to Canada outside the European Union customs territory, Saint Pierre and Miquelon uses the euro as its official currency alongside the French language.",
+      "es-ES": "Pese a encontrarse junto a Canadá y fuera del territorio aduanero de la Unión Europea, San Pedro y Miquelón emplea el euro como moneda oficial y el francés como idioma."
+    }
+  },
+  {
+    "entity_id": "SPM",
+    "fact_key": "curated-french-elections",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": ["non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q34617",
+      "https://en.wikipedia.org/wiki/Saint_Pierre_and_Miquelon"
+    ],
+    "text": {
+      "pt-BR": "Os moradores de Saint-Pierre e Miquelon têm cidadania francesa e europeia, votam nas eleições presidenciais da França e elegem um deputado próprio para a Assembleia Nacional.",
+      "en-US": "Residents of Saint Pierre and Miquelon hold French and EU citizenship, vote in French presidential elections, and elect their own deputy to France's National Assembly.",
+      "es-ES": "Los habitantes de San Pedro y Miquelón tienen ciudadanía francesa y europea, votan en las elecciones presidenciales de Francia y eligen un diputado propio en la Asamblea Nacional."
+    }
+  },
+  {
+    "entity_id": "SXM",
+    "fact_key": "curated-divided-island-south",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": ["borders", "continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q26273",
+      "https://en.wikipedia.org/wiki/Sint_Maarten"
+    ],
+    "text": {
+      "pt-BR": "Com apenas 34 km², Sint Maarten ocupa os 44% meridionais da ilha caribenha de São Martinho, dividindo uma fronteira terrestre com a coletividade francesa ao norte.",
+      "en-US": "Covering just 34 km², Sint Maarten occupies the southern 44% of the Caribbean island of Saint Martin, sharing a land border with the French collectivity to the north.",
+      "es-ES": "Con solo 34 km², Sint Maarten ocupa el 44% meridional de la isla caribeña de San Martín y comparte una frontera terrestre con la colectividad francesa situada al norte."
+    }
+  },
+  {
+    "entity_id": "SXM",
+    "fact_key": "curated-netherlands-antilles-2010",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q26273",
+      "https://en.wikipedia.org/wiki/Sint_Maarten"
+    ],
+    "text": {
+      "pt-BR": "Antigo território insular das Antilhas Neerlandesas, Sint Maarten tornou-se um país constituinte autônomo do Reino dos Países Baixos em 10 de outubro de 2010.",
+      "en-US": "Formerly one of the island territories of the Netherlands Antilles, Sint Maarten became an autonomous constituent country within the Kingdom of the Netherlands on October 10, 2010.",
+      "es-ES": "Antiguo territorio insular de las Antillas Neerlandesas, Sint Maarten se convirtió en país constituyente autónomo del Reino de los Países Bajos el 10 de octubre de 2010."
+    }
+  },
+  {
+    "entity_id": "SXM",
+    "fact_key": "curated-philipsburg-density",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": ["area", "capital", "continent:North America", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q26273",
+      "https://en.wikipedia.org/wiki/Sint_Maarten"
+    ],
+    "text": {
+      "pt-BR": "Com capital em Philipsburg, Sint Maarten é o segundo menor território da América do Norte em área (34 km²), mas concentra quase 60 mil habitantes.",
+      "en-US": "Centered on its capital Philipsburg, Sint Maarten is North America's second-smallest territory by land area at 34 km², yet home to nearly 60,000 inhabitants.",
+      "es-ES": "Con capital en Philipsburg, Sint Maarten es el segundo territorio más pequeño de Norteamérica por superficie (34 km²), pero alberga a casi 60.000 habitantes."
+    }
+  },
+  {
+    "entity_id": "TCA",
+    "fact_key": "curated-lucayan-two-groups",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q18221",
+      "https://en.wikipedia.org/wiki/Turks_and_Caicos_Islands"
+    ],
+    "text": {
+      "pt-BR": "No Arquipélago Lucaio, a sudeste das Bahamas e ao norte da Ilha de São Domingos, as Ilhas Turcas e Caicos reúnem dois conjuntos tropicais: as maiores Caicos e as menores Turcas.",
+      "en-US": "Set in the Atlantic's Lucayan Archipelago southeast of the Bahamas and north of Hispaniola, the Turks and Caicos Islands unites the larger Caicos and smaller Turks groups.",
+      "es-ES": "En el archipiélago de las Lucayas, al sureste de Bahamas y al norte de La Española, las Islas Turcas y Caicos reúnen dos grupos tropicales: las mayores Caicos y las menores Turcas."
+    }
+  },
+  {
+    "entity_id": "TCA",
+    "fact_key": "curated-cockburn-town-1766",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["capital", "non-independent", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q18221",
+      "https://en.wikipedia.org/wiki/Turks_and_Caicos_Islands"
+    ],
+    "text": {
+      "pt-BR": "Situada em Grand Turk, Cockburn Town é a capital das Ilhas Turcas e Caicos desde 1766, e o arquipélago ocupa o terceiro lugar em população entre os territórios britânicos ultramarinos.",
+      "en-US": "Located on Grand Turk, Cockburn Town has served as the capital of the Turks and Caicos Islands since 1766, and the territory ranks third in population among British Overseas Territories.",
+      "es-ES": "Ubicada en Gran Turca, Cockburn Town es la capital de las Islas Turcas y Caicos desde 1766, y el territorio es el tercero más poblado entre los territorios británicos de ultramar."
+    }
+  },
+  {
+    "entity_id": "TCA",
+    "fact_key": "curated-blue-hills-usd",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["currency:USD", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q18221",
+      "https://en.wikipedia.org/wiki/Turks_and_Caicos_Islands"
+    ],
+    "text": {
+      "pt-BR": "De relevo extremamente plano, as Ilhas Turcas e Caicos atingem apenas 49 metros nas Blue Hills, e o território britânico utiliza o dólar americano como moeda oficial.",
+      "en-US": "Remarkably low-lying, the Turks and Caicos Islands peaks at only 49 meters in the Blue Hills, and the British territory uses the US dollar as its official currency.",
+      "es-ES": "De relieve sumamente llano, las Islas Turcas y Caicos alcanzan solo 49 metros en las Blue Hills, y este territorio británico utiliza el dólar estadounidense como moneda oficial."
+    }
+  },
+  {
+    "entity_id": "TTO",
+    "fact_key": "curated-southernmost-caribbean",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q754",
+      "https://en.wikipedia.org/wiki/Trinidad_and_Tobago"
+    ],
+    "text": {
+      "pt-BR": "Trinidad e Tobago é o país insular mais meridional do Caribe, situado a apenas 11 quilômetros da costa nordeste da Venezuela.",
+      "en-US": "Trinidad and Tobago is the southernmost archipelagic nation in the Caribbean, sitting just 11 kilometers off the northeastern coast of Venezuela.",
+      "es-ES": "Trinidad y Tobago es el país insular más meridional del Caribe, situado a tan solo 11 kilómetros de la costa nororiental de Venezuela."
+    }
+  },
+  {
+    "entity_id": "TTO",
+    "fact_key": "curated-chaguanas-vs-capital",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": ["capital", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q754",
+      "https://en.wikipedia.org/wiki/Trinidad_and_Tobago"
+    ],
+    "text": {
+      "pt-BR": "Embora Port of Spain seja a capital de Trinidad e Tobago, o município maior e mais populoso do país é Chaguanas.",
+      "en-US": "Although Port of Spain is the capital of Trinidad and Tobago, the country's largest and most populous municipality is Chaguanas.",
+      "es-ES": "Aunque Puerto España es la capital de Trinidad y Tobago, el municipio más extenso y poblado del país es Chaguanas."
+    }
+  },
+  {
+    "entity_id": "TTO",
+    "fact_key": "curated-spanish-to-british",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["capital", "continent:North America", "language:English"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q754",
+      "https://en.wikipedia.org/wiki/Trinidad_and_Tobago"
+    ],
+    "text": {
+      "pt-BR": "Colonizada pela Espanha após a chegada de Colombo em 1498 e rendida a uma frota britânica em 1797, Trinidad explica por que um país de língua inglesa tem capital chamada Port of Spain.",
+      "en-US": "Colonized by Spain after Columbus's arrival in 1498 and surrendered to a British fleet in 1797, Trinidad explains why an English-speaking republic has a capital named Port of Spain.",
+      "es-ES": "Colonizada por España tras la llegada de Colón en 1498 y rendida a una flota británica en 1797, Trinidad explica por qué un país anglófono tiene su capital llamada Puerto España."
+    }
+  },
+  {
+    "entity_id": "USA",
+    "fact_key": "curated-denali-highest",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q30",
+      "https://en.wikipedia.org/wiki/United_States"
+    ],
+    "text": {
+      "pt-BR": "Erguendo-se a 6.190 metros no semi-exclave do Alasca, o monte Denali é o pico mais alto dos Estados Unidos e de toda a América do Norte.",
+      "en-US": "Rising 6,190 meters in the northwestern semi-exclave of Alaska, Denali is the highest mountain in both the United States and all of North America.",
+      "es-ES": "Alzándose a 6.190 metros en el semiexclave de Alaska, el monte Denali es la montaña más alta de Estados Unidos y de toda Norteamérica."
+    }
+  },
+  {
+    "entity_id": "USA",
+    "fact_key": "curated-eleven-timezones",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "timezones"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q30",
+      "https://en.wikipedia.org/wiki/United_States"
+    ],
+    "text": {
+      "pt-BR": "Somando os 48 estados contíguos, o Alasca, o arquipélago do Havaí e cinco grandes territórios insulares no Caribe e na Oceania, os Estados Unidos abrangem onze fusos horários.",
+      "en-US": "Combining its 48 contiguous states with Alaska, the Hawaiian archipelago, and five major Caribbean and Pacific territories, the United States spans eleven time zones.",
+      "es-ES": "Sumando sus 48 estados contiguos, Alaska, el archipiélago de Hawái y cinco grandes territorios insulares en el Caribe y Oceanía, Estados Unidos abarca once husos horarios."
+    }
+  },
+  {
+    "entity_id": "USA",
+    "fact_key": "curated-flag-colonies-states",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q30",
+      "https://en.wikipedia.org/wiki/United_States"
+    ],
+    "text": {
+      "pt-BR": "A bandeira dos Estados Unidos registra a formação do país em sua geometria: treze listras alternadas remetem às Treze Colônias originais e cinquenta estrelas representam os estados atuais.",
+      "en-US": "The United States flag encodes the nation's history in its design: thirteen alternating stripes recall the original Thirteen Colonies, while fifty stars represent the fifty states.",
+      "es-ES": "La bandera de Estados Unidos resume la historia del país en su diseño: trece franjas alternadas evocan las Trece Colonias originales y cincuenta estrellas representan sus cincuenta estados."
+    }
+  },
+  {
+    "entity_id": "VCT",
+    "fact_key": "curated-grenadines-split",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q757",
+      "https://en.wikipedia.org/wiki/Saint_Vincent_and_the_Grenadines"
+    ],
+    "text": {
+      "pt-BR": "São Vicente e Granadinas reúne a ilha principal de São Vicente e os dois terços setentrionais das 32 ilhas Granadinas, enquanto a vizinha Granada abriga o terço restante.",
+      "en-US": "Saint Vincent and the Grenadines pairs the main island of Saint Vincent with the northern two-thirds of the 32-island Grenadines chain, while Grenada holds the southern third.",
+      "es-ES": "San Vicente y las Granadinas combina su isla principal con los dos tercios septentrionales de las 32 islas Granadinas, mientras que la vecina Granada abarca el tercio sur."
+    }
+  },
+  {
+    "entity_id": "VCT",
+    "fact_key": "curated-v-diamonds-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q757",
+      "https://en.wikipedia.org/wiki/Saint_Vincent_and_the_Grenadines"
+    ],
+    "text": {
+      "pt-BR": "Na larga faixa dourada central entre o azul e o verde, a bandeira de São Vicente e Granadinas dispõe três losangos verdes formando a letra V.",
+      "en-US": "Across its wide central gold band between blue and green stripes, the flag of Saint Vincent and the Grenadines arranges three green diamonds to form the letter V.",
+      "es-ES": "Sobre su ancha franja central dorada entre el azul y el verde, la bandera de San Vicente y las Granadinas dispone tres rombos verdes formando la letra V."
+    }
+  },
+  {
+    "entity_id": "VCT",
+    "fact_key": "curated-la-soufriere-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q757",
+      "https://en.wikipedia.org/wiki/Saint_Vincent_and_the_Grenadines"
+    ],
+    "text": {
+      "pt-BR": "Coroado pelo vulcão La Soufrière (1.235 m) em São Vicente, o país tem sete ilhas habitadas, incluindo Bequia, Mustique, Canouan e Union Island.",
+      "en-US": "Crowned by 1,235-meter La Soufrière on Saint Vincent, the archipelagic country has seven inhabited islands, including Bequia, Mustique, Canouan, and Union Island.",
+      "es-ES": "Coronado por los 1.235 metros de La Soufrière en San Vicente, el país cuenta con siete islas habitadas, entre ellas Bequia, Mustique, Canouan y Union Island."
+    }
+  },
+  {
+    "entity_id": "VGB",
+    "fact_key": "curated-four-main-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25305",
+      "https://en.wikipedia.org/wiki/British_Virgin_Islands"
+    ],
+    "text": {
+      "pt-BR": "As Ilhas Virgens Britânicas concentram-se em quatro ilhas principais — Tortola, Virgin Gorda, Anegada e Jost Van Dyke — cercadas por mais de 50 ilhotas e cayos, cerca de 16 habitados.",
+      "en-US": "The British Virgin Islands centers on four main islands — Tortola, Virgin Gorda, Anegada, and Jost Van Dyke — plus over 50 smaller islets and cays, about 16 of them inhabited.",
+      "es-ES": "Las Islas Vírgenes Británicas se articulan en cuatro islas principales —Tórtola, Virgen Gorda, Anegada y Jost Van Dyke— junto con más de 50 islotes y cayos, unos 16 habitados."
+    }
+  },
+  {
+    "entity_id": "VGB",
+    "fact_key": "curated-usd-british-territory",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": ["currency:USD", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25305",
+      "https://en.wikipedia.org/wiki/British_Virgin_Islands"
+    ],
+    "text": {
+      "pt-BR": "Embora sejam um território ultramarino britânico oficialmente chamado apenas de \"Ilhas Virgens\", as Ilhas Virgens Britânicas adotam o dólar americano como moeda oficial.",
+      "en-US": "Although a British Overseas Territory whose official name is simply the \"Virgin Islands,\" the British Virgin Islands uses the US dollar as its official currency.",
+      "es-ES": "Aunque son un territorio británico de ultramar cuyo nombre oficial es simplemente \"Islas Vírgenes\", las Islas Vírgenes Británicas emplean el dólar estadounidense como moneda oficial."
+    }
+  },
+  {
+    "entity_id": "VGB",
+    "fact_key": "curated-tortola-hub",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": ["capital", "continent:North America", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q25305",
+      "https://en.wikipedia.org/wiki/British_Virgin_Islands"
+    ],
+    "text": {
+      "pt-BR": "Com apenas 20 km de comprimento por 5 km de largura, Tortola é a maior das Ilhas Virgens Britânicas e abriga tanto a capital Road Town quanto a grande maioria da população.",
+      "en-US": "Measuring only about 20 km long by 5 km wide, Tortola is the largest of the British Virgin Islands, hosting the capital Road Town and the vast majority of the territory's residents.",
+      "es-ES": "Con solo unos 20 km de largo y 5 km de ancho, Tórtola es la mayor de las Islas Vírgenes Británicas y concentra tanto la capital Road Town como la gran mayoría de la población."
+    }
+  },
+  {
+    "entity_id": "VIR",
+    "fact_key": "curated-three-main-islands",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:North America", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q11703",
+      "https://en.wikipedia.org/wiki/United_States_Virgin_Islands"
+    ],
+    "text": {
+      "pt-BR": "Localizadas nas Ilhas de Sotavento das Pequenas Antilhas, as Ilhas Virgens Americanas reúnem três ilhas principais — Saint Croix, Saint John e Saint Thomas — e cerca de 50 ilhotas e cayos.",
+      "en-US": "Set in the Leeward Islands of the Lesser Antilles, the US Virgin Islands comprises three main islands — Saint Croix, Saint John, and Saint Thomas — plus 50 surrounding islets and cays.",
+      "es-ES": "Ubicadas en las Islas de Sotavento de las Antillas Menores, las Islas Vírgenes de los Estados Unidos comprenden tres islas principales —Saint Croix, Saint John y Saint Thomas— y 50 cayos."
+    }
+  },
+  {
+    "entity_id": "VIR",
+    "fact_key": "curated-transfer-1917",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q11703",
+      "https://en.wikipedia.org/wiki/United_States_Virgin_Islands"
+    ],
+    "text": {
+      "pt-BR": "Antigas Índias Ocidentais Dinamarquesas, as Ilhas Virgens Americanas tornaram-se oficialmente um território não incorporado dos Estados Unidos em 31 de março de 1917.",
+      "en-US": "Formerly the Danish West Indies, the US Virgin Islands formally became an unincorporated territory of the United States on March 31, 1917.",
+      "es-ES": "Antiguas Indias Occidentales Danesas, las Islas Vírgenes de los Estados Unidos pasaron oficialmente a ser territorio no incorporado estadounidense el 31 de marzo de 1917."
+    }
+  },
+  {
+    "entity_id": "VIR",
+    "fact_key": "curated-crown-mountain-archipelago",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["capital", "continent:North America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q11703",
+      "https://en.wikipedia.org/wiki/United_States_Virgin_Islands"
+    ],
+    "text": {
+      "pt-BR": "Parte do mesmo arquipélago geográfico que as Ilhas Virgens Britânicas, o território americano tem capital em Charlotte Amalie e atinge 473 metros na Crown Mountain.",
+      "en-US": "Part of the same geographic archipelago as the British Virgin Islands, the US territory has its capital at Charlotte Amalie and rises to 473 meters at Crown Mountain.",
+      "es-ES": "Parte del mismo archipiélago geográfico que las Islas Vírgenes Británicas, el territorio estadounidense tiene capital en Charlotte Amalie y alcanza 473 metros en Crown Mountain."
+    }
+  }
+]

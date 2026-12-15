@@ -1,6 +1,10 @@
 package catalog
 
 import (
+	"encoding/json"
+	"io"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -47,5 +51,73 @@ func TestValidateFactDefinitions(t *testing.T) {
 		{EntityID: "bra", Locale: "pt-BR", FactKey: "dup", Category: "c", FactText: "dois"},
 	}); err == nil {
 		t.Fatal("expected duplicate fact error")
+	}
+}
+
+func TestGeographyCuratedFactsFile(t *testing.T) {
+	factsPath := filepath.Join("..", "..", "..", "data", "facts", "geography.curated.json")
+	file, err := os.Open(factsPath)
+	if err != nil {
+		t.Fatalf("failed to open curated facts file %s: %v", factsPath, err)
+	}
+	defer file.Close()
+
+	decoder := json.NewDecoder(io.LimitReader(file, maxFactFileBytes))
+	decoder.DisallowUnknownFields()
+	var items []FactDefinition
+	if err := decoder.Decode(&items); err != nil {
+		t.Fatalf("failed to decode curated facts JSON: %v", err)
+	}
+	var extra any
+	if err := decoder.Decode(&extra); err != io.EOF {
+		t.Fatalf("expected single JSON array in curated facts file")
+	}
+
+	validated, err := ValidateFactDefinitions("geography", items)
+	if err != nil {
+		t.Fatalf("curated facts failed validation: %v", err)
+	}
+
+	countriesPath := filepath.Join("..", "..", "..", "countries.json")
+	rawCountries, err := os.ReadFile(countriesPath)
+	if err != nil {
+		t.Fatalf("failed to read countries.json: %v", err)
+	}
+	var countries []struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(rawCountries, &countries); err != nil {
+		t.Fatalf("failed to parse countries.json: %v", err)
+	}
+	known := make(map[string]bool, len(countries))
+	for _, c := range countries {
+		if len(c.ID) == 3 {
+			known[c.ID] = true
+		}
+	}
+
+	byEntityLocale := make(map[string]map[string]int)
+	for _, item := range validated {
+		if !known[item.EntityID] {
+			t.Errorf("curated fact %s/%s references unknown ISO-3 country %q", item.EntityID, item.FactKey, item.EntityID)
+		}
+		if byEntityLocale[item.EntityID] == nil {
+			byEntityLocale[item.EntityID] = make(map[string]int)
+		}
+		byEntityLocale[item.EntityID][item.Locale]++
+	}
+	for entityID := range known {
+		counts := byEntityLocale[entityID]
+		if counts == nil {
+			t.Errorf("missing curated facts for ISO-3 country %s", entityID)
+			continue
+		}
+		base := counts["pt-BR"]
+		for _, locale := range supportedFactLocales {
+			if counts[locale] == 0 || counts[locale] != base {
+				t.Errorf("locale parity mismatch for %s: %v", entityID, counts)
+				break
+			}
+		}
 	}
 }

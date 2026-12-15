@@ -1,0 +1,674 @@
+[
+  {
+    "entity_id": "ARG",
+    "fact_key": "curated-aconcagua",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q414",
+      "https://en.wikipedia.org/wiki/Aconcagua"
+    ],
+    "text": {
+      "pt-BR": "O Aconcágua, nos Andes argentinos, é a montanha mais alta das Américas e também o pico mais elevado fora da Ásia.",
+      "en-US": "Mount Aconcagua in the Argentine Andes is the highest peak in the Americas and the tallest mountain outside Asia.",
+      "es-ES": "El Aconcagua, en los Andes argentinos, es la montaña más alta de América y el pico más elevado fuera de Asia."
+    }
+  },
+  {
+    "entity_id": "ARG",
+    "fact_key": "curated-cueva-manos",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q414",
+      "https://en.wikipedia.org/wiki/Cueva_de_las_Manos"
+    ],
+    "text": {
+      "pt-BR": "Na Patagônia argentina, a Cueva de las Manos preserva centenas de pinturas de mãos feitas há milhares de anos, hoje Patrimônio Mundial da UNESCO.",
+      "en-US": "In Argentine Patagonia, Cueva de las Manos preserves hundreds of prehistoric stenciled handprints and is a UNESCO World Heritage Site.",
+      "es-ES": "En la Patagonia argentina, la Cueva de las Manos conserva cientos de pinturas rupestres de manos milenarias, declaradas Patrimonio Mundial por la UNESCO."
+    }
+  },
+  {
+    "entity_id": "ARG",
+    "fact_key": "curated-territory",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q414",
+      "https://en.wikipedia.org/wiki/Argentina"
+    ],
+    "text": {
+      "pt-BR": "A Argentina é o segundo maior país da América do Sul e o oitavo maior do mundo, estendendo-se dos trópicos até a Passagem de Drake.",
+      "en-US": "Argentina is the second-largest country in South America and the eighth-largest in the world, stretching from the tropics to the Drake Passage.",
+      "es-ES": "Argentina es el segundo país más grande de Sudamérica y el octavo del mundo, extendiéndose desde los trópicos hasta el pasaje de Drake."
+    }
+  },
+  {
+    "entity_id": "BOL",
+    "fact_key": "curated-uyuni",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q750",
+      "https://en.wikipedia.org/wiki/Salar_de_Uyuni"
+    ],
+    "text": {
+      "pt-BR": "O Salar de Uyuni, nos Andes bolivianos a mais de 3.600 metros de altitude, é a maior planície de sal do mundo.",
+      "en-US": "Salar de Uyuni, sitting over 3,600 meters high in the Bolivian Andes, is the largest salt flat in the world.",
+      "es-ES": "El Salar de Uyuni, situado a más de 3.600 metros de altitud en los Andes bolivianos, es la mayor llanura de sal del mundo."
+    }
+  },
+  {
+    "entity_id": "BOL",
+    "fact_key": "curated-two-capitals",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": ["capital"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q750",
+      "https://en.wikipedia.org/wiki/Bolivia"
+    ],
+    "text": {
+      "pt-BR": "A Bolívia divide seus poderes entre duas cidades: Sucre é a capital constitucional, enquanto La Paz concentra o Executivo e o Legislativo.",
+      "en-US": "Bolivia splits its government across two cities: Sucre is the constitutional capital, while La Paz serves as the seat of the executive and legislature.",
+      "es-ES": "Bolivia reparte sus poderes entre dos ciudades: Sucre es la capital constitucional, mientras que La Paz alberga el Ejecutivo y el Legislativo."
+    }
+  },
+  {
+    "entity_id": "BOL",
+    "fact_key": "curated-tiwanaku",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q750",
+      "https://en.wikipedia.org/wiki/Bolivia"
+    ],
+    "text": {
+      "pt-BR": "O altiplano boliviano guarda as ruínas de Tiwanaku, um dos centros urbanos e cerimoniais pré-colombianos mais influentes da América do Sul.",
+      "en-US": "Bolivia's high Altiplano preserves the ruins of Tiwanaku, one of South America's most influential pre-Columbian urban and ceremonial centers.",
+      "es-ES": "El altiplano boliviano conserva las ruinas de Tiwanaku, uno de los centros urbanos y ceremoniales precolombinos más influyentes de Sudamérica."
+    }
+  },
+  {
+    "entity_id": "BRA",
+    "fact_key": "curated-amazon",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q155",
+      "https://en.wikipedia.org/wiki/Brazil"
+    ],
+    "text": {
+      "pt-BR": "O Brasil abriga a maior parte da bacia Amazônica, o maior sistema fluvial e a mais extensa floresta tropical do planeta.",
+      "en-US": "Brazil holds most of the Amazon basin, home to the planet's largest river system and most extensive tropical rainforest.",
+      "es-ES": "Brasil alberga la mayor parte de la cuenca amazónica, el sistema fluvial más grande y la selva tropical más extensa del planeta."
+    }
+  },
+  {
+    "entity_id": "BRA",
+    "fact_key": "curated-borders",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": ["borders", "continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q155",
+      "https://en.wikipedia.org/wiki/Brazil"
+    ],
+    "text": {
+      "pt-BR": "Na América do Sul, o Brasil faz fronteira terrestre com todos os países e territórios continentais, exceto Chile e Equador.",
+      "en-US": "In mainland South America, Brazil shares a land border with every country and territory except Chile and Ecuador.",
+      "es-ES": "En la Sudamérica continental, Brasil limita por tierra con todos los países y territorios excepto Chile y Ecuador."
+    }
+  },
+  {
+    "entity_id": "BRA",
+    "fact_key": "curated-lusophone",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America", "language:Portuguese"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q155",
+      "https://en.wikipedia.org/wiki/Brazil"
+    ],
+    "text": {
+      "pt-BR": "O Brasil é o único país das Américas com o português como idioma oficial e concentra a maior população lusófona do mundo.",
+      "en-US": "Brazil is the only country in the Americas with Portuguese as its official language and has the world's largest Portuguese-speaking population.",
+      "es-ES": "Brasil es el único país de América con el portugués como idioma oficial y reúne la mayor población lusófona del mundo."
+    }
+  },
+  {
+    "entity_id": "CHL",
+    "fact_key": "curated-atacama",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q298",
+      "https://en.wikipedia.org/wiki/Atacama_Desert"
+    ],
+    "text": {
+      "pt-BR": "O Deserto do Atacama, no norte do Chile, é o deserto não polar mais seco da Terra e já serviu para simular expedições a Marte.",
+      "en-US": "Northern Chile's Atacama Desert is the driest nonpolar desert on Earth and has been used to run Mars expedition simulations.",
+      "es-ES": "El desierto de Atacama, en el norte de Chile, es el desierto no polar más seco de la Tierra y se ha utilizado para simular misiones a Marte."
+    }
+  },
+  {
+    "entity_id": "CHL",
+    "fact_key": "curated-ojos-salado",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["borders", "continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q298",
+      "https://en.wikipedia.org/wiki/Ojos_del_Salado"
+    ],
+    "text": {
+      "pt-BR": "Na fronteira entre Chile e Argentina, o Nevado Ojos del Salado é o vulcão mais alto do planeta e o ponto culminante do território chileno.",
+      "en-US": "Straddling the Chile-Argentina border, Nevado Ojos del Salado is the highest volcano on Earth and the tallest peak in Chile.",
+      "es-ES": "En la frontera entre Chile y Argentina, el Nevado Ojos del Salado es el volcán más alto del planeta y la cumbre máxima chilena."
+    }
+  },
+  {
+    "entity_id": "CHL",
+    "fact_key": "curated-rapa-nui",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": ["timezones"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q298",
+      "https://en.wikipedia.org/wiki/Easter_Island"
+    ],
+    "text": {
+      "pt-BR": "O Chile administra a Ilha de Páscoa (Rapa Nui), na Polinésia, célebre pelas quase mil estátuas monumentais chamadas moais.",
+      "en-US": "Chile administers Easter Island (Rapa Nui) in Polynesia, famous for its nearly 1,000 monumental stone statues known as moai.",
+      "es-ES": "Chile administra la Isla de Pascua (Rapa Nui), en la Polinesia, célebre por sus casi mil estatuas monumentales llamadas moáis."
+    }
+  },
+  {
+    "entity_id": "COL",
+    "fact_key": "curated-two-oceans",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["coast", "continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q739",
+      "https://en.wikipedia.org/wiki/Colombia"
+    ],
+    "text": {
+      "pt-BR": "A Colômbia é o único país da América do Sul com litorais simultâneos no Oceano Pacífico e no Mar do Caribe.",
+      "en-US": "Colombia is the only South American country with coastlines on both the Pacific Ocean and the Caribbean Sea.",
+      "es-ES": "Colombia es el único país de Sudamérica que cuenta con costas tanto en el océano Pacífico como en el mar Caribe."
+    }
+  },
+  {
+    "entity_id": "COL",
+    "fact_key": "curated-languages",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["language:Spanish"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q739",
+      "https://en.wikipedia.org/wiki/Colombia"
+    ],
+    "text": {
+      "pt-BR": "Além do espanhol, a Colômbia reconhece regionalmente mais de 60 línguas indígenas e crioulas faladas em seu território.",
+      "en-US": "Alongside Spanish, Colombia regionally recognizes more than 60 Indigenous and Creole languages spoken across the country.",
+      "es-ES": "Además del español, Colombia reconoce a nivel regional más de 60 lenguas indígenas y criollas habladas en su territorio."
+    }
+  },
+  {
+    "entity_id": "COL",
+    "fact_key": "curated-cartagena",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q739",
+      "https://en.wikipedia.org/wiki/Colombia"
+    ],
+    "text": {
+      "pt-BR": "O porto, as muralhas e o conjunto de fortalezas coloniais de Cartagena das Índias integram a lista de Patrimônio Mundial da UNESCO.",
+      "en-US": "Cartagena's colonial port, walled city, and coastal fortresses form one of Colombia's flagship UNESCO World Heritage sites.",
+      "es-ES": "El puerto, las murallas y las fortalezas coloniales de Cartagena de Indias conforman uno de los principales sitios UNESCO de Colombia."
+    }
+  },
+  {
+    "entity_id": "ECU",
+    "fact_key": "curated-chimborazo",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q736",
+      "https://en.wikipedia.org/wiki/Chimborazo"
+    ],
+    "text": {
+      "pt-BR": "Por causa do achatamento da Terra nos polos, o cume do vulcão Chimborazo, no Equador, é o ponto da superfície mais distante do centro do planeta.",
+      "en-US": "Because of Earth's equatorial bulge, the summit of Ecuador's Chimborazo volcano is the farthest point on the surface from Earth's center.",
+      "es-ES": "Debido al ensanchamiento ecuatorial de la Tierra, la cima del volcán Chimborazo, en Ecuador, es el punto superficial más lejano al centro del planeta."
+    }
+  },
+  {
+    "entity_id": "ECU",
+    "fact_key": "curated-galapagos",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["timezones"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q736",
+      "https://en.wikipedia.org/wiki/Gal%C3%A1pagos_Islands"
+    ],
+    "text": {
+      "pt-BR": "O arquipélago vulcânico de Galápagos, situado no Pacífico a cerca de 1.000 km do continente, é uma província do Equador protegida pela UNESCO.",
+      "en-US": "Lying roughly 1,000 km off the mainland in the Pacific, the volcanic Galápagos archipelago is an Ecuadorian province and UNESCO World Heritage site.",
+      "es-ES": "El archipiélago volcánico de Galápagos, situado a unos 1.000 km del continente en el Pacífico, es una provincia de Ecuador protegida por la UNESCO."
+    }
+  },
+  {
+    "entity_id": "ECU",
+    "fact_key": "curated-guayaquil",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": ["capital"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q736",
+      "https://en.wikipedia.org/wiki/Ecuador"
+    ],
+    "text": {
+      "pt-BR": "Embora a andina Quito seja a capital do Equador, a maior cidade do país é o porto costeiro de Guayaquil.",
+      "en-US": "Although highland Quito is Ecuador's capital, the country's largest city is the coastal port of Guayaquil.",
+      "es-ES": "Aunque la andina Quito es la capital de Ecuador, la ciudad más poblada del país es el puerto costero de Guayaquil."
+    }
+  },
+  {
+    "entity_id": "FLK",
+    "fact_key": "curated-archipelago",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["coast", "continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q9648",
+      "https://en.wikipedia.org/wiki/Falkland_Islands"
+    ],
+    "text": {
+      "pt-BR": "O arquipélago das Ilhas Malvinas reúne duas ilhas principais — Soledad e Gran Malvina — cercadas por mais de 770 ilhotas no Atlântico Sul.",
+      "en-US": "The Falkland Islands consist of two main islands, East and West Falkland, surrounded by 776 smaller islands in the South Atlantic.",
+      "es-ES": "El archipiélago de las Islas Malvinas comprende dos islas principales, Soledad y Gran Malvina, rodeadas por más de 770 islotes en el Atlántico Sur."
+    }
+  },
+  {
+    "entity_id": "FLK",
+    "fact_key": "curated-wildlife",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q9648",
+      "https://en.wikipedia.org/wiki/Wildlife_of_the_Falkland_Islands"
+    ],
+    "text": {
+      "pt-BR": "Sobre a Plataforma Patagônica, as Ilhas Malvinas não têm répteis nem anfíbios nativos, mas concentram grandes colônias de aves marinhas.",
+      "en-US": "Perched on the Patagonian Shelf, the Falkland Islands have no native reptiles or amphibians, yet host major breeding colonies of seabirds.",
+      "es-ES": "Ubicadas sobre la plataforma patagónica, las Islas Malvinas carecen de reptiles y anfibios nativos, pero albergan grandes colonias de aves marinas."
+    }
+  },
+  {
+    "entity_id": "FLK",
+    "fact_key": "curated-subantarctic",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America", "south-hemisphere"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q9648",
+      "https://en.wikipedia.org/wiki/Falkland_Islands"
+    ],
+    "text": {
+      "pt-BR": "Por volta da latitude 52° Sul, as Ilhas Malvinas ficam a cerca de 500 km da costa patagônica e a aproximadamente 1.200 km da Península Antártica.",
+      "en-US": "At roughly 52° South latitude, the Falkland Islands lie about 500 km off the Patagonian coast and around 1,210 km from the Antarctic Peninsula.",
+      "es-ES": "Alrededor de la latitud 52° Sur, las Islas Malvinas se encuentran a unos 500 km de la costa patagónica y a unos 1.210 km de la península Antártica."
+    }
+  },
+  {
+    "entity_id": "GUF",
+    "fact_key": "curated-kourou",
+    "category": "science",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q3769",
+      "https://en.wikipedia.org/wiki/Guiana_Space_Centre"
+    ],
+    "text": {
+      "pt-BR": "Em Kourou, perto da Linha do Equador, a Guiana Francesa abriga o Centro Espacial da Guiana, principal porto espacial da Europa desde 1968.",
+      "en-US": "Near the equator in Kourou, French Guiana hosts the Guiana Space Centre, operating as Europe's primary spaceport since 1968.",
+      "es-ES": "En Kourou, cerca del ecuador, la Guayana Francesa alberga el Centro Espacial Guayanés, principal puerto espacial europeo desde 1968."
+    }
+  },
+  {
+    "entity_id": "GUF",
+    "fact_key": "curated-rainforest-eu",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America", "eu"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q3769",
+      "https://en.wikipedia.org/wiki/French_Guiana"
+    ],
+    "text": {
+      "pt-BR": "Cerca de 98% do território da Guiana Francesa é coberto por floresta tropical, onde fica o maior parque nacional da União Europeia.",
+      "en-US": "Nearly 99% of French Guiana is covered by forest, and its Guiana Amazonian Park is the largest national park in the European Union.",
+      "es-ES": "Casi todo el territorio de la Guayana Francesa está cubierto de selva tropical y acoge el parque nacional más extenso de la Unión Europea."
+    }
+  },
+  {
+    "entity_id": "GUF",
+    "fact_key": "curated-euro-south-america",
+    "category": "economy",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America", "currency:EUR", "eu", "language:French", "non-independent"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q3769",
+      "https://en.wikipedia.org/wiki/French_Guiana"
+    ],
+    "text": {
+      "pt-BR": "Por ser um departamento ultramarino da França, a Guiana Francesa é o único território sul-americano que usa o euro e tem o francês como idioma oficial.",
+      "en-US": "As an overseas department of France, French Guiana is the only territory in South America using the euro and French as its official language.",
+      "es-ES": "Al ser un departamento ultramarino de Francia, la Guayana Francesa es el único territorio sudamericano que usa el euro y tiene el francés como idioma oficial."
+    }
+  },
+  {
+    "entity_id": "GUY",
+    "fact_key": "curated-english",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America", "language:English"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q734",
+      "https://en.wikipedia.org/wiki/Guyana"
+    ],
+    "text": {
+      "pt-BR": "A Guiana é o único país independente da América do Sul continental que tem o inglês como idioma oficial e sedia a Comunidade do Caribe (CARICOM).",
+      "en-US": "Guyana is the only mainland South American country with English as its official language and hosts the headquarters of CARICOM.",
+      "es-ES": "Guyana es el único país independiente de la Sudamérica continental cuyo idioma oficial es el inglés y alberga la sede de la CARICOM."
+    }
+  },
+  {
+    "entity_id": "GUY",
+    "fact_key": "curated-kaieteur",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q734",
+      "https://en.wikipedia.org/wiki/Kaieteur_Falls"
+    ],
+    "text": {
+      "pt-BR": "No rio Potaro, as Cataratas Kaieteur têm queda livre de 226 metros e figuram entre as cachoeiras de queda única mais poderosas do mundo.",
+      "en-US": "On Guyana's Potaro River, Kaieteur Falls plunges 226 meters in a single sheer drop, ranking among the world's most powerful single-drop waterfalls.",
+      "es-ES": "Sobre el río Potaro, las cataratas Kaieteur caen 226 metros en un solo salto y figuran entre las cascadas de caída única más caudalosas del mundo."
+    }
+  },
+  {
+    "entity_id": "GUY",
+    "fact_key": "curated-roraima",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["borders", "continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q734",
+      "https://en.wikipedia.org/wiki/Mount_Roraima"
+    ],
+    "text": {
+      "pt-BR": "O Monte Roraima, uma montanha de topo plano cercada por paredões verticais, marca a tríplice fronteira entre Guiana, Brasil e Venezuela.",
+      "en-US": "Mount Roraima, a massive flat-topped tepui ringed by sheer cliffs, marks the tripoint border shared by Guyana, Brazil, and Venezuela.",
+      "es-ES": "El monte Roraima, un gigantesco tepuy de cima plana rodeado de acantilados verticales, marca la triple frontera entre Guyana, Brasil y Venezuela."
+    }
+  },
+  {
+    "entity_id": "PER",
+    "fact_key": "curated-caral",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q419",
+      "https://en.wikipedia.org/wiki/Caral-Supe_civilization"
+    ],
+    "text": {
+      "pt-BR": "O litoral norte-central do Peru abrigou a civilização Caral-Supe, cujos centros urbanos surgiram há cerca de 5.000 anos e estão entre os mais antigos das Américas.",
+      "en-US": "Peru's north-central coast was home to the Caral-Supe civilization, whose urban centers rose around 5,000 years ago as the earliest in the Americas.",
+      "es-ES": "La costa norcentral de Perú albergó la civilización Caral-Supe, cuyos centros urbanos surgieron hace unos 5.000 años y figuran entre los más antiguos de América."
+    }
+  },
+  {
+    "entity_id": "PER",
+    "fact_key": "curated-machu-picchu",
+    "category": "architecture",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q419",
+      "https://en.wikipedia.org/wiki/Machu_Picchu"
+    ],
+    "text": {
+      "pt-BR": "Construída pelo Império Inca no século XV a 2.430 metros de altitude nos Andes, a cidadela de Machu Picchu é um dos maiores marcos arqueológicos do Peru.",
+      "en-US": "Built by the Inca Empire in the 15th century on an Andean ridge at 2,430 meters, Machu Picchu is one of Peru's most iconic archaeological landmarks.",
+      "es-ES": "Construida por el Imperio inca en el siglo XV a 2.430 metros de altitud en los Andes, la ciudadela de Machu Picchu es uno de los mayores iconos arqueológicos de Perú."
+    }
+  },
+  {
+    "entity_id": "PER",
+    "fact_key": "curated-biomes",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["coast", "continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q419",
+      "https://en.wikipedia.org/wiki/Peru"
+    ],
+    "text": {
+      "pt-BR": "O Peru é um país megadiverso que combina três grandes cenários: faixa costeira árida no Pacífico, picos nevados nos Andes e floresta amazônica a leste.",
+      "en-US": "Megadiverse Peru spans three stark landscapes: arid plains along the Pacific coast, snow-capped Andean peaks, and Amazon rainforest to the east.",
+      "es-ES": "Perú es un país megadiverso que reúne tres paisajes contrastantes: costa árida en el Pacífico, cumbres nevadas en los Andes y selva amazónica al este."
+    }
+  },
+  {
+    "entity_id": "PRY",
+    "fact_key": "curated-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q733",
+      "https://en.wikipedia.org/wiki/Flag_of_Paraguay"
+    ],
+    "text": {
+      "pt-BR": "A bandeira do Paraguai é a única bandeira nacional do mundo com desenhos diferentes na frente e no verso: o brasão nacional de um lado e o selo do Tesouro do outro.",
+      "en-US": "Paraguay's national flag is the only one in the world with different emblems on each side: the national coat of arms on the front and the Treasury seal on the back.",
+      "es-ES": "La bandera de Paraguay es la única bandera nacional del mundo con emblemas distintos en cada cara: el escudo nacional en el anverso y el sello de Hacienda en el reverso."
+    }
+  },
+  {
+    "entity_id": "PRY",
+    "fact_key": "curated-waterway",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["coast", "continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q733",
+      "https://en.wikipedia.org/wiki/Paraguay"
+    ],
+    "text": {
+      "pt-BR": "Apesar de não ter litoral marítimo, o Paraguai alcança o Oceano Atlântico por meio da hidrovia navegável Paraná-Paraguai.",
+      "en-US": "Despite being landlocked, Paraguay reaches the Atlantic Ocean through the navigable Paraná-Paraguay waterway shared by five nations.",
+      "es-ES": "Pese a no tener costa marítima, Paraguay accede al océano Atlántico a través de la hidrovía navegable Paraná-Paraguay."
+    }
+  },
+  {
+    "entity_id": "PRY",
+    "fact_key": "curated-missions",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["capital", "continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q733",
+      "https://en.wikipedia.org/wiki/Paraguay"
+    ],
+    "text": {
+      "pt-BR": "Fundada em 1537, Assunção foi a primeira capital do Rio da Prata, e o Paraguai guarda ruínas de missões jesuíticas guarani reconhecidas pela UNESCO.",
+      "en-US": "Founded in 1537, Asunción was an early colonial hub of the Río de la Plata, and Paraguay preserves UNESCO-listed Jesuit missions among the Guaraní.",
+      "es-ES": "Fundada en 1537, Asunción fue un temprano centro colonial del Río de la Plata, y Paraguay conserva misiones jesuíticas guaraníes declaradas Patrimonio Mundial."
+    }
+  },
+  {
+    "entity_id": "SUR",
+    "fact_key": "curated-dutch",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America", "language"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q730",
+      "https://en.wikipedia.org/wiki/Suriname"
+    ],
+    "text": {
+      "pt-BR": "O Suriname é o único país soberano das Américas onde o neerlandês (holandês) é o idioma oficial.",
+      "en-US": "Suriname is the only sovereign nation in the Americas where Dutch is the official language.",
+      "es-ES": "Surinam es el único país soberano de América donde el neerlandés es el idioma oficial."
+    }
+  },
+  {
+    "entity_id": "SUR",
+    "fact_key": "curated-rainforest",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q730",
+      "https://en.wikipedia.org/wiki/Suriname"
+    ],
+    "text": {
+      "pt-BR": "Mais de 95% do território do Suriname é coberto por floresta tropical, uma das maiores proporções de cobertura florestal do planeta.",
+      "en-US": "Over 95% of Suriname is blanketed by tropical rainforest, giving it one of the highest proportions of forest cover on Earth.",
+      "es-ES": "Más del 95% del territorio de Surinam está cubierto por selva tropical, una de las mayores proporciones de cobertura forestal del planeta."
+    }
+  },
+  {
+    "entity_id": "SUR",
+    "fact_key": "curated-smallest",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": ["area", "capital", "continent:South America", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q730",
+      "https://en.wikipedia.org/wiki/Suriname"
+    ],
+    "text": {
+      "pt-BR": "O Suriname é o menor país independente da América do Sul tanto em área quanto em população, com quase metade dos moradores vivendo em Paramaribo.",
+      "en-US": "Suriname is South America's smallest sovereign state in both area and population, with roughly half of its residents living in Paramaribo.",
+      "es-ES": "Surinam es el país soberano más pequeño de Sudamérica tanto en superficie como en población, y cerca de la mitad de sus habitantes vive en Paramaribo."
+    }
+  },
+  {
+    "entity_id": "URY",
+    "fact_key": "curated-world-cup",
+    "category": "culture",
+    "status": "approved",
+    "spoiler_tags": [],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q77",
+      "https://en.wikipedia.org/wiki/1930_FIFA_World_Cup"
+    ],
+    "text": {
+      "pt-BR": "O Uruguai sediou e venceu a primeira Copa do Mundo da FIFA, em 1930, ano em que celebrava o centenário de sua primeira Constituição.",
+      "en-US": "Uruguay hosted and won the very first FIFA World Cup in 1930, celebrating the centenary of its first constitution.",
+      "es-ES": "Uruguay organizó y ganó la primera Copa Mundial de la FIFA en 1930, coincidiendo con el centenario de su primera Constitución."
+    }
+  },
+  {
+    "entity_id": "URY",
+    "fact_key": "curated-montevideo",
+    "category": "demographics",
+    "status": "approved",
+    "spoiler_tags": ["capital", "population"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q77",
+      "https://en.wikipedia.org/wiki/Uruguay"
+    ],
+    "text": {
+      "pt-BR": "Mais da metade dos habitantes do Uruguai vive na região metropolitana de Montevidéu, às margens do estuário do Rio da Prata.",
+      "en-US": "More than half of Uruguay's population lives in the metropolitan area of Montevideo, overlooking the Río de la Plata.",
+      "es-ES": "Más de la mitad de la población de Uruguay reside en el área metropolitana de Montevideo, a orillas del Río de la Plata."
+    }
+  },
+  {
+    "entity_id": "URY",
+    "fact_key": "curated-colonia",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q77",
+      "https://en.wikipedia.org/wiki/Uruguay"
+    ],
+    "text": {
+      "pt-BR": "Fundada por portugueses em 1680 em meio a disputas com a Espanha, Colônia do Sacramento conserva seu bairro histórico como Patrimônio Mundial da UNESCO.",
+      "en-US": "Founded by Portugal in 1680 amid colonial rivalries with Spain, Colonia del Sacramento preserves a UNESCO-listed historic quarter.",
+      "es-ES": "Fundada por portugueses en 1680 en medio de disputas coloniales con España, Colonia del Sacramento conserva un casco histórico declarado Patrimonio Mundial."
+    }
+  },
+  {
+    "entity_id": "VEN",
+    "fact_key": "curated-angel-falls",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q717",
+      "https://en.wikipedia.org/wiki/Angel_Falls"
+    ],
+    "text": {
+      "pt-BR": "No Parque Nacional Canaima, o Salto Ángel cai 979 metros a partir do Auyán-tepui, formando a cachoeira ininterrupta mais alta do mundo.",
+      "en-US": "In Canaima National Park, Angel Falls drops 979 meters off Auyán-tepui, making it the world's tallest uninterrupted waterfall.",
+      "es-ES": "En el Parque Nacional Canaima, el Salto Ángel cae 979 metros desde el Auyán-tepuy y es la cascada ininterrumpida más alta del mundo."
+    }
+  },
+  {
+    "entity_id": "VEN",
+    "fact_key": "curated-catatumbo",
+    "category": "nature",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q717",
+      "https://en.wikipedia.org/wiki/Catatumbo_lightning"
+    ],
+    "text": {
+      "pt-BR": "Sobre o Lago Maracaibo, na Venezuela, o Relâmpago do Catatumbo gera tempestades elétricas em cerca de 140 a 160 noites por ano.",
+      "en-US": "Over Venezuela's Lake Maracaibo, Catatumbo lightning ignites electrical storms on roughly 140 to 160 nights every year.",
+      "es-ES": "Sobre el lago de Maracaibo, en Venezuela, el relámpago del Catatumbo desata tormentas eléctricas entre 140 y 160 noches al año."
+    }
+  },
+  {
+    "entity_id": "VEN",
+    "fact_key": "curated-urban",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": ["continent:South America"],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q717",
+      "https://en.wikipedia.org/wiki/Venezuela"
+    ],
+    "text": {
+      "pt-BR": "A Venezuela está entre os países mais urbanizados da América Latina, com a vasta maioria dos moradores concentrada nas cidades do norte próximas ao Caribe.",
+      "en-US": "Venezuela is among the most urbanized nations in Latin America, with the vast majority of residents concentrated in northern cities near the Caribbean.",
+      "es-ES": "Venezuela figura entre los países más urbanizados de América Latina, con la gran mayoría de sus habitantes concentrada en las ciudades del norte caribeño."
+    }
+  }
+]

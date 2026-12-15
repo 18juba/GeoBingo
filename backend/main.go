@@ -86,7 +86,14 @@ func run() error {
 			return fmt.Errorf("falha no seed de curiosidades derivadas: %w", err)
 		}
 		fmt.Printf("Seed de curiosidades derivadas concluído: %d registros.\n", derivedFacts)
-		if curatedPath := os.Getenv("CURATED_FACTS_JSON_PATH"); curatedPath != "" {
+		curatedPath := os.Getenv("CURATED_FACTS_JSON_PATH")
+		if curatedPath == "" {
+			const defaultCuratedFactsPath = "data/facts/geography.curated.json"
+			if _, statErr := os.Stat(defaultCuratedFactsPath); statErr == nil {
+				curatedPath = defaultCuratedFactsPath
+			}
+		}
+		if curatedPath != "" {
 			curatedCount, err := catalog.NewService(pool).ImportCuratedFactsFile(seedContext, defaultGameMode, curatedPath, false)
 			if err != nil {
 				return fmt.Errorf("falha no seed de curiosidades curadas: %w", err)
