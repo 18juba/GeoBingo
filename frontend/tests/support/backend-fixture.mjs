@@ -53,32 +53,98 @@ const server = createServer(async (req, res) => {
       }
       return reply(200, { theme, locale, facts })
     }
+    const formatChallenge = (room, token, includeToken = false) => ({
+      code: room.code,
+      theme: room.theme,
+      difficulty: room.difficulty,
+      status: room.status,
+      ...(room.started_at ? { started_at: room.started_at } : {}),
+      ...(room.status === 'started' ? { board: room.board } : {}),
+      participants: room.participants.map(p => ({
+        id: p.id,
+        player_name: p.player_name,
+        is_host: p.is_host,
+        is_self: Boolean(token && p.token === token),
+        joined_at: p.joined_at,
+        finished: p.finished,
+        ...(p.won !== undefined ? { won: p.won } : {}),
+        ...(p.correct_count !== undefined ? { correct_count: p.correct_count } : {}),
+        ...(p.duration_ms !== undefined ? { duration_ms: p.duration_ms } : {}),
+      })),
+      joined: Boolean(token && room.participants.some(p => p.token === token)),
+      ...(includeToken && token ? { participant_token: token } : {}),
+      expires_at: room.expires_at,
+    })
     if (req.method === 'POST' && path.endsWith('/challenges')) {
       const difficulty = body?.difficulty || 'any'
+      const playerName = typeof body?.player_name === 'string' ? body.player_name.trim() : ''
       const isFootball = theme !== 'geography'
       const code = 'CHAL' + randomBytes(2).toString('hex').toUpperCase()
-      const challenge = {
+      const participants = []
+      let token = ''
+      if (playerName) {
+        token = randomBytes(32).toString('hex')
+        participants.push({ id: 1, token, player_name: playerName, is_host: true, joined_at: new Date().toISOString(), finished: false })
+      }
+      const room = {
         code,
         theme,
         difficulty,
+        status: 'waiting',
+        started_at: null,
+        participants,
         expires_at: new Date(Date.now() + 7 * 86400_000).toISOString(),
         board: { id: 0, theme, rows: isFootball ? footballRows : rows, columns: isFootball ? footballColumns : columns },
       }
-      challengeState.set(`${theme}:${code}`, challenge)
-      return reply(201, challenge)
+      challengeState.set(`${theme}:${code}`, room)
+      return reply(201, formatChallenge(room, token, Boolean(token)))
     }
-    const chalMatch = /\/challenges\/([A-Z0-9]{6,16})$/.exec(path)
-    if (req.method === 'GET' && chalMatch) {
-      const challenge = challengeState.get(`${theme}:${chalMatch[1]}`)
-      if (!challenge) return reply(404, { error: 'challenge not found' })
-      return reply(200, challenge)
+    const chalActionMatch = /\/challenges\/([A-Z0-9]{6,16})(?:\/(join|start))?$/.exec(path)
+    if (chalActionMatch) {
+      const [, chalCode, action] = chalActionMatch
+      const room = challengeState.get(`${theme}:${chalCode}`)
+      const token = String(req.headers['x-challenge-participant'] || '')
+      if (!room) return reply(404, { error: 'challenge not found' })
+      if (!action && req.method === 'GET') {
+        return reply(200, formatChallenge(room, token, false))
+      }
+      if (action === 'join' && req.method === 'POST') {
+        const playerName = typeof body?.player_name === 'string' ? body.player_name.trim() : ''
+        if (!playerName) return reply(400, { error: 'invalid name' })
+        const existing = room.participants.find(p => p.token === token)
+        if (existing) {
+          existing.player_name = playerName
+          return reply(200, formatChallenge(room, token, true))
+        }
+        if (room.participants.length >= 8) return reply(409, { error: 'room full' })
+        const newToken = randomBytes(32).toString('hex')
+        room.participants.push({
+          id: room.participants.length + 1,
+          token: newToken,
+          player_name: playerName,
+          is_host: room.participants.length === 0,
+          joined_at: new Date().toISOString(),
+          finished: false,
+        })
+        return reply(200, formatChallenge(room, newToken, true))
+      }
+      if (action === 'start' && req.method === 'POST') {
+        if (!token || !room.participants.some(p => p.token === token)) return reply(409, { error: 'not member' })
+        if (room.status === 'waiting') {
+          if (room.participants.length < 2) return reply(409, { error: 'needs players' })
+          room.status = 'started'
+          room.started_at = new Date().toISOString()
+        }
+        return reply(200, formatChallenge(room, token, false))
+      }
     }
     if (req.method === 'POST' && path.endsWith('/sessions')) {
       const modality = body?.modality === 'practice' ? 'practice' : body?.modality === 'challenge' ? 'challenge' : 'daily'
-      const practice = modality === 'practice'
       const isChallenge = modality === 'challenge'
       const challengeCode = isChallenge ? String(body?.challenge_code || '').toUpperCase() : ''
-      if (isChallenge && !challengeState.has(`${theme}:${challengeCode}`)) return reply(404, { error: 'challenge not found' })
+      const challengeRoom = isChallenge ? challengeState.get(`${theme}:${challengeCode}`) : null
+      if (isChallenge && !challengeRoom) return reply(404, { error: 'challenge not found' })
+      if (isChallenge && challengeRoom.status !== 'started') return reply(409, { error: 'challenge waiting' })
       const date = body?.date ?? today
       if (config.noBoard || (modality === 'daily' && ![today, '2000-01-01'].includes(date))) return reply(404, { error: 'fixture-only-secret' })
       const isFootball = theme !== 'geography'
@@ -89,7 +155,12 @@ const server = createServer(async (req, res) => {
         board: { id: 12, theme, ...(modality !== 'daily' ? {} : { play_date: date + 'T00:00:00Z' }), rows: rowClues, columns: colClues, candidates: ['fixture-only-answer'] },
         matrix: Array.from({ length: 3 }, () => ['', '', '']),
       }
-      sessionState.set(id, { session, playerName: null })
+      const participantToken = String(req.headers['x-challenge-participant'] || '')
+      if (challengeRoom && participantToken) {
+        const participant = challengeRoom.participants.find(p => p.token === participantToken && !p.finished)
+        if (participant) participant.sessionId = id
+      }
+      sessionState.set(id, { session, playerName: null, challengeRoom })
       return reply(201, session)
     }
   }
@@ -148,6 +219,15 @@ const server = createServer(async (req, res) => {
     session.won = won
     session.finished = true
     session.cell_results = cell_results
+    if (recordEntry.challengeRoom) {
+      const participant = recordEntry.challengeRoom.participants.find(p => p.sessionId === session.id && !p.finished)
+      if (participant) {
+        participant.finished = true
+        participant.won = won
+        participant.correct_count = cell_results.filter(Boolean).length
+        participant.duration_ms = session.duration_ms
+      }
+    }
     return reply(200, { won, cell_results, session })
   }
   if (session && match[2] === '/result' && req.method === 'POST') {

@@ -2,11 +2,11 @@
 import { gsap } from 'gsap'
 import { buildShareText, categoryHintKey, reasoningHint } from '~/utils/game-rules'
 import { countryAliases } from '~/utils/countries'
-import { translateCategoryLabel } from '~/utils/game-display'
+import { durationLabel, translateCategoryLabel } from '~/utils/game-display'
 import type GameBoardComponent from '~/components/GameBoard.vue'
 import type { BoardAnswer } from '~/components/GameBoard.vue'
 import { isChallengeCode } from '#shared/game-contract'
-import type { GameBoard, GameResult, GameSession, SessionReview } from '#shared/game-contract'
+import type { ChallengeBoard, GameBoard, GameResult, GameSession, SessionReview } from '#shared/game-contract'
 import { isGameDifficulty, isGameTheme, themeLabels } from '#shared/game-themes'
 
 definePageMeta({
@@ -39,7 +39,10 @@ const isPracticeRoute = route.query.modality === 'practice' && !requestedDate &&
 
 const session = shallowRef<GameSession>()
 const board = shallowRef<GameBoard | null>(null)
-const loading = ref(shouldResume)
+const challengeRoom = shallowRef<ChallengeBoard | null>(null)
+const challengeActionPending = ref(false)
+const challengeActionError = ref('')
+const loading = ref(shouldResume || isChallengeRoute)
 const loadError = ref('')
 const resumeUnavailable = ref(false)
 const submitError = ref('')
@@ -50,7 +53,7 @@ const phase = ref<'play' | 'reveal' | 'win' | 'loss'>('play')
 const resultOpen = ref(false)
 const won = ref(false)
 const results = ref<boolean[] | null>(null)
-const intro = ref(!shouldResume)
+const intro = ref(!shouldResume && !isChallengeRoute)
 const name = ref('')
 const rankingNameInput = ref('')
 const exitOpen = ref(false)
@@ -59,6 +62,9 @@ const leaveTarget = ref('/')
 
 let alive = true
 let request: AbortController | undefined
+let challengeRequest: AbortController | undefined
+let challengePollTimer: ReturnType<typeof setInterval> | undefined
+let challengePollInFlight = false
 let catalogRequest: AbortController | undefined
 let catalogPromise: Promise<void> | undefined
 useSeoMeta({ title: () => 'GeoBingo · ' + t('Cartela') })
@@ -104,6 +110,30 @@ let copyChallengeTimer: ReturnType<typeof setTimeout> | undefined
 const entityFacts = useEntityFacts()
 
 const isPracticeSession = computed(() => session.value?.modality === 'practice')
+const showChallengeLobby = computed(() =>
+  isChallengeRoute
+  && !board.value
+  && Boolean(challengeRoom.value)
+  && (challengeRoom.value!.status === 'waiting' || !challengeRoom.value!.joined),
+)
+const challengeShareUrl = computed(() => {
+  const code = session.value?.challengeCode || challengeRoom.value?.code || requestedChallenge
+  if (!code) return ''
+  const path = `/game?theme=${encodeURIComponent(theme)}&challenge=${encodeURIComponent(code)}`
+  return import.meta.client ? `${window.location.origin}${path}` : path
+})
+const challengeScoreboard = computed(() => {
+  const list = challengeRoom.value?.participants || []
+  return [...list].sort((a, b) => {
+    if (a.finished !== b.finished) return a.finished ? -1 : 1
+    if (a.finished && b.finished) {
+      const scoreDiff = (b.correctCount ?? 0) - (a.correctCount ?? 0)
+      if (scoreDiff !== 0) return scoreDiff
+      return (a.durationMs ?? Number.MAX_SAFE_INTEGER) - (b.durationMs ?? Number.MAX_SAFE_INTEGER)
+    }
+    return a.id - b.id
+  })
+})
 const practiceCorrectCount = computed(() => session.value?.matrix.flat().filter(Boolean).length || 0)
 const boardResults = computed<(boolean | null)[] | null>(() => {
   if (results.value) return results.value
@@ -738,6 +768,180 @@ function preloadCatalog() {
   return catalogPromise
 }
 
+function stopChallengePolling() {
+  if (challengePollTimer) {
+    clearInterval(challengePollTimer)
+    challengePollTimer = undefined
+  }
+}
+
+function syncNameFromChallenge(room: ChallengeBoard) {
+  const self = room.participants.find(p => p.isSelf)
+  if (self?.playerName) {
+    name.value = self.playerName
+  } else if (!name.value) {
+    name.value = readStoredName()
+  }
+}
+
+async function pollChallengeTick(mode: 'lobby' | 'scoreboard') {
+  if (!alive || !requestedChallenge || challengePollInFlight) return
+  if (typeof document !== 'undefined' && document.hidden) return
+  challengePollInFlight = true
+  try {
+    const updated = await api.challenge(theme, requestedChallenge)
+    if (!alive) return
+    challengeRoom.value = updated
+    syncNameFromChallenge(updated)
+    if (mode === 'lobby') {
+      if (updated.status === 'started') {
+        stopChallengePolling()
+        if (updated.joined && !board.value && !loading.value) {
+          void loadBoard(true)
+        }
+      }
+    } else if (updated.participants.length > 0 && updated.participants.every(p => p.finished)) {
+      stopChallengePolling()
+    }
+  } catch {
+    // Transient network error: keep polling on next interval.
+  } finally {
+    challengePollInFlight = false
+  }
+}
+
+function startChallengePolling(mode: 'lobby' | 'scoreboard') {
+  stopChallengePolling()
+  if (!requestedChallenge) return
+  const intervalMs = mode === 'lobby' ? 1500 : 3000
+  challengePollTimer = setInterval(() => {
+    void pollChallengeTick(mode)
+  }, intervalMs)
+}
+
+function onChallengeVisibilityChange() {
+  if (typeof document === 'undefined' || document.hidden || !isChallengeRoute || !challengeRoom.value) return
+  if (showChallengeLobby.value && challengeRoom.value.status === 'waiting') {
+    void pollChallengeTick('lobby')
+  } else if ((phase.value === 'win' || phase.value === 'loss') && challengeRoom.value.participants.some(p => !p.finished)) {
+    void pollChallengeTick('scoreboard')
+  }
+}
+
+async function initChallengeRoute() {
+  if (!requestedChallenge) return
+  stopChallengePolling()
+  loading.value = true
+  loadError.value = ''
+  resumeUnavailable.value = false
+  challengeActionError.value = ''
+  challengeRequest?.abort()
+  const controller = new AbortController()
+  challengeRequest = controller
+  try {
+    const room = await api.challenge(theme, requestedChallenge, controller.signal)
+    if (!alive || controller.signal.aborted) return
+    challengeRoom.value = room
+    syncNameFromChallenge(room)
+    if (room.status === 'waiting') {
+      loading.value = false
+      startChallengePolling('lobby')
+      return
+    }
+    if (shouldResume) {
+      loading.value = false
+      await loadBoard(false)
+      return
+    }
+    if (room.joined) {
+      loading.value = false
+      await loadBoard(true)
+      return
+    }
+    loading.value = false
+  } catch (error) {
+    if (!controller.signal.aborted) {
+      const status = (error as { statusCode?: number }).statusCode
+      loadError.value = status === 404
+        ? 'Desafio não encontrado ou expirado.'
+        : 'Não foi possível carregar a sala. Tente novamente.'
+      loading.value = false
+    }
+  }
+}
+
+async function handleJoinChallenge(playerName: string) {
+  if (!requestedChallenge || challengeActionPending.value) return
+  challengeActionPending.value = true
+  challengeActionError.value = ''
+  try {
+    writeStoredName(playerName)
+    name.value = playerName
+    const updated = await api.joinChallenge(theme, requestedChallenge, playerName)
+    if (!alive) return
+    challengeRoom.value = updated
+    syncNameFromChallenge(updated)
+    if (updated.status === 'started') {
+      stopChallengePolling()
+      void loadBoard(true)
+    } else {
+      startChallengePolling('lobby')
+    }
+  } catch (error) {
+    if (alive) {
+      const status = (error as { statusCode?: number }).statusCode
+      challengeActionError.value = status === 409
+        ? 'Esta sala de desafio já está cheia.'
+        : status === 400
+          ? 'Informe um nome válido.'
+          : 'Não foi possível entrar na sala agora.'
+    }
+  } finally {
+    if (alive) challengeActionPending.value = false
+  }
+}
+
+async function handleStartChallenge() {
+  if (!requestedChallenge || challengeActionPending.value) return
+  challengeActionPending.value = true
+  challengeActionError.value = ''
+  try {
+    const updated = await api.startChallenge(theme, requestedChallenge)
+    if (!alive) return
+    challengeRoom.value = updated
+    syncNameFromChallenge(updated)
+    if (updated.status === 'started') {
+      stopChallengePolling()
+      void loadBoard(true)
+    }
+  } catch (error) {
+    if (alive) {
+      const status = (error as { statusCode?: number }).statusCode
+      challengeActionError.value = status === 409
+        ? 'Aguarde outro jogador entrar na sala para iniciar.'
+        : 'Não foi possível iniciar o desafio agora.'
+    }
+  } finally {
+    if (alive) challengeActionPending.value = false
+  }
+}
+
+async function refreshChallengeScoreboard() {
+  if (!requestedChallenge) return
+  try {
+    const updated = await api.challenge(theme, requestedChallenge)
+    if (!alive) return
+    challengeRoom.value = updated
+    if (updated.participants.some(p => !p.finished)) {
+      startChallengePolling('scoreboard')
+    } else {
+      stopChallengePolling()
+    }
+  } catch {
+    // Non-blocking enhancement.
+  }
+}
+
 async function loadBoard(forceNew = false) {
   if (board.value || intro.value) return
   loading.value = true
@@ -766,7 +970,7 @@ async function loadBoard(forceNew = false) {
       mismatch.resumeMismatch = shouldResume && !forceNew
       throw mismatch
     }
-    if (requestedChallenge && data.challengeCode && data.challengeCode !== requestedChallenge) {
+    if (requestedChallenge && (data.modality !== 'challenge' || data.challengeCode !== requestedChallenge)) {
       const mismatch = new Error('Different challenge') as Error & { resumeMismatch?: boolean }
       mismatch.resumeMismatch = shouldResume && !forceNew
       throw mismatch
@@ -794,6 +998,9 @@ async function loadBoard(forceNew = false) {
       resultOpen.value = data.won
       void loadSessionFacts(data, data.won)
       void loadSessionReview(data)
+      if (data.modality === 'challenge') {
+        void refreshChallengeScoreboard()
+      }
     } else if (data.modality === 'practice' && !football && used.size > 0) {
       void entityFacts.loadFacts(theme, data.match)
     }
@@ -812,6 +1019,11 @@ async function loadBoard(forceNew = false) {
   } catch (error) {
     if (!controller.signal.aborted) {
       const status = (error as { statusCode?: number }).statusCode
+      if (isChallengeRoute && status === 409) {
+        loading.value = false
+        void initChallengeRoute()
+        return
+      }
       const missing = status === 404
       const mismatch = Boolean((error as { resumeMismatch?: boolean }).resumeMismatch)
       resumeUnavailable.value = (missing && shouldResume && !forceNew) || mismatch
@@ -910,6 +1122,9 @@ async function submit() {
   phase.value = 'reveal'
   void loadSessionFacts(validation.session, won.value)
   void loadSessionReview(validation.session)
+  if (validation.session.modality === 'challenge') {
+    void refreshChallengeScoreboard()
+  }
   const finish = () => {
     phase.value = won.value ? 'win' : 'loss'
     if (won.value) resultOpen.value = true
@@ -927,7 +1142,27 @@ async function submit() {
   )
 }
 
-function retry() {
+async function retry() {
+  if (session.value?.modality === 'challenge' || isChallengeRoute) {
+    resultOpen.value = false
+    stopChallengePolling()
+    try {
+      const playerName = (name.value || readStoredName()).trim()
+      const created = await api.createChallenge(theme, challengeRoom.value?.difficulty || 'any', playerName || undefined)
+      if (!alive) return
+      if (import.meta.client) {
+        const shareUrl = `${window.location.origin}/game?theme=${encodeURIComponent(theme)}&challenge=${encodeURIComponent(created.code)}`
+        void navigator.clipboard?.writeText(shareUrl).catch(() => {})
+      }
+      await navigateTo({
+        path: '/game',
+        query: { theme, modality: 'challenge', challenge: created.code },
+      })
+    } catch {
+      if (alive) submitError.value = 'Não foi possível criar o desafio agora.'
+    }
+    return
+  }
   reveal?.kill()
   resetTimer()
   resultOpen.value = false
@@ -975,7 +1210,9 @@ function onGlobalKeydown(event: KeyboardEvent) {
 
 onMounted(() => {
   void preloadCatalog().catch(() => {})
-  void loadBoard()
+  if (isChallengeRoute) void initChallengeRoute()
+  else void loadBoard()
+  document.addEventListener('visibilitychange', onChallengeVisibilityChange)
   window.addEventListener('keydown', onGlobalKeydown)
   motion = gsap.matchMedia()
   motion.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
@@ -1001,10 +1238,13 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   alive = false
+  stopChallengePolling()
+  challengeRequest?.abort()
   request?.abort()
   catalogRequest?.abort()
   clearTimeout(copyShareTimer)
   clearTimeout(copyChallengeTimer)
+  document.removeEventListener('visibilitychange', onChallengeVisibilityChange)
   window.removeEventListener('keydown', onGlobalKeydown)
   if ('speechSynthesis' in window) window.speechSynthesis.cancel()
   reveal?.kill()
@@ -1028,7 +1268,7 @@ onBeforeUnmount(() => {
           <small v-else-if="requestedDate && displayDate" class="text-[.7em] text-[var(--color-ink-muted)]"> · {{ displayDate }}</small>
         </h1>
         <button
-          v-if="session?.challengeCode || requestedChallenge"
+          v-if="(session?.challengeCode || requestedChallenge) && !showChallengeLobby"
           type="button"
           class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--color-border-panel)] bg-[var(--color-surface-elevated)] px-2.5 py-1 text-[16px] text-[var(--color-accent-soft)] hover:bg-[var(--color-surface-hover)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
           @click="copyChallengeLink"
@@ -1039,18 +1279,33 @@ onBeforeUnmount(() => {
         <div class="ml-auto flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(18px,1.5vw,22px)] text-[var(--color-accent)] tabular-nums max-[600px]:ml-0 max-[600px]:w-full max-[600px]:text-[18px]">
           <span class="max-[480px]:max-w-[140px] max-[480px]:truncate [overflow-wrap:anywhere]">{{ name || t('Jogador') }}</span>
           <span v-if="football" class="text-[var(--color-ink-muted)]">· {{ t(themeLabels[theme]) }}</span>
-          <span class="text-[var(--color-ink-subtle)]" aria-hidden="true">·</span>
-          <span data-live-ignore class="text-white">{{ time }}</span>
+          <template v-if="!showChallengeLobby">
+            <span class="text-[var(--color-ink-subtle)]" aria-hidden="true">·</span>
+            <span data-live-ignore class="text-white">{{ time }}</span>
+          </template>
           <span v-if="board && phase === 'play'" class="rounded bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[0.88em] text-[var(--color-accent-soft)]" :aria-label="t(isPracticeSession ? '{count} de 9 corretas' : '{count} de 9 casas preenchidas', { count: isPracticeSession ? practiceCorrectCount : count })">{{ isPracticeSession ? practiceCorrectCount : count }}/9</span>
         </div>
       </header>
-      <p v-if="loading" role="status" class="board-notice mt-6 grid justify-items-start gap-4 leading-[1.4]">{{ t('Carregando cartela…') }}</p>
+      <p v-if="loading" role="status" class="board-notice mt-6 grid justify-items-start gap-4 leading-[1.4]">{{ t(isChallengeRoute && !challengeRoom ? 'Carregando sala…' : 'Carregando cartela…') }}</p>
       <div v-else-if="loadError" class="board-notice mt-6 grid justify-items-start gap-4 leading-[1.4]">
         <p role="alert">{{ t(loadError) }}</p>
-        <GameAction class="action" @click="loadBoard(resumeUnavailable)">
-          {{ t(resumeUnavailable ? 'Começar nova partida' : 'Tentar novamente') }}
-        </GameAction>
+        <div class="flex flex-wrap gap-2.5">
+          <GameAction class="action" @click="isChallengeRoute && !challengeRoom ? initChallengeRoute() : loadBoard(resumeUnavailable)">
+            {{ t(resumeUnavailable ? 'Começar nova partida' : 'Tentar novamente') }}
+          </GameAction>
+          <GameAction class="action" to="/">{{ t('Voltar ao menu') }}</GameAction>
+        </div>
       </div>
+      <ChallengeLobby
+        v-else-if="showChallengeLobby && challengeRoom"
+        :challenge="challengeRoom"
+        :share-url="challengeShareUrl"
+        :initial-name="name"
+        :pending="challengeActionPending"
+        :error="challengeActionError"
+        @join="handleJoinChallenge"
+        @start="handleStartChallenge"
+      />
       <div v-else-if="board" class="mt-6 min-w-0 max-[480px]:mt-4 short-game:mt-3">
         <GameBoard
           ref="boardRef"
@@ -1106,8 +1361,33 @@ onBeforeUnmount(() => {
           <p v-else-if="rankingStatus === 'publishing'" role="status" class="font-[var(--font-body)] text-[15px] text-[var(--color-ink-muted)]">{{ t('Publicando resultado no ranking…') }}</p>
           <p v-else-if="rankingStatus === 'published'" role="status" class="font-[var(--font-body)] text-[15px] text-[var(--color-success-ink)]">{{ t('Resultado publicado no ranking.') }}</p>
           <p v-else-if="rankingStatus === 'error'" role="alert" class="font-[var(--font-body)] text-[15px] text-[var(--color-danger-ink)]">{{ t('Não foi possível publicar o resultado no ranking.') }}</p>
+          <div v-if="session?.modality === 'challenge' && challengeScoreboard.length > 0" class="grid gap-2 rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3" aria-live="polite">
+            <h2 class="flex items-center gap-1.5 text-[20px] leading-none font-normal text-[var(--color-accent)]">
+              <UIcon name="i-pixelarticons-trophy" class="size-4" aria-hidden="true" />
+              {{ t('Placar da sala') }}
+            </h2>
+            <ol class="grid gap-1.5">
+              <li
+                v-for="participant in challengeScoreboard"
+                :key="participant.id"
+                class="flex flex-wrap items-center justify-between gap-2 rounded border px-3 py-1.5 text-[18px]"
+                :class="participant.isSelf ? 'border-[var(--color-accent)] bg-[#273344]' : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]'"
+              >
+                <span class="flex min-w-0 items-center gap-1.5 text-white">
+                  <span class="truncate">{{ participant.playerName }}</span>
+                  <span v-if="participant.isSelf" class="font-[var(--font-body)] text-[12px] text-[var(--color-accent)]">({{ t('Você') }})</span>
+                </span>
+                <span v-if="participant.finished" class="tabular-nums" :class="participant.won ? 'text-[var(--color-success-ink)]' : 'text-[var(--color-ink-muted)]'">
+                  {{ participant.correctCount ?? 0 }}/9 · {{ durationLabel(Math.floor((participant.durationMs ?? 0) / 1000)) }}
+                </span>
+                <span v-else class="font-[var(--font-body)] text-[13px] text-[var(--color-ink-muted)]">
+                  {{ t('Jogando…') }}
+                </span>
+              </li>
+            </ol>
+          </div>
           <div class="post-game-actions flex flex-wrap gap-2.5">
-            <GameAction ref="playAgainRef" variant="board-primary" class="action play-again" @click="retry">{{ t('Jogar novamente') }}</GameAction>
+            <GameAction ref="playAgainRef" variant="board-primary" class="action play-again" @click="retry">{{ t(session?.modality === 'challenge' ? 'Novo desafio' : 'Jogar novamente') }}</GameAction>
             <GameAction v-if="shareText" class="action" type="button" @click="copyShareResult">
               <UIcon :name="copiedShare ? 'i-pixelarticons-check' : 'i-pixelarticons-share'" class="mr-1.5 size-4" aria-hidden="true" />
               {{ t(copiedShare ? 'Resultado copiado!' : 'Compartilhar') }}
@@ -1160,7 +1440,7 @@ onBeforeUnmount(() => {
       :texto="t('{name}, você completou a cartela em {time}.', { name: name || t('Jogador'), time })"
       imagem="/images/globo.gif"
       :alt="t('Globo terrestre em pixel art')"
-      :primario="t('Jogar novamente')"
+      :primario="t(session?.modality === 'challenge' ? 'Novo desafio' : 'Jogar novamente')"
       :secundario="t('Voltar ao menu')"
       :ranking-to="won && session?.modality === 'daily' ? '/ranking' : undefined"
       :curiosidade="victoryCuriosity"

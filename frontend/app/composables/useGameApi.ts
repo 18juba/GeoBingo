@@ -16,13 +16,37 @@ export function useGameApi() {
     $fetch<SessionFacts>('/api/game/facts', { query: { theme, locale, ids: ids.join(',') }, signal, retry: 0, timeout: 10000 })
   const review = (theme: GameTheme, match: string, signal?: AbortSignal) =>
     $fetch<SessionReview>('/api/game/session/review', { query: { theme, match }, signal, retry: 0, timeout: 10000 })
-  const createChallenge = (theme: GameTheme, difficulty: GameDifficulty = 'any', signal?: AbortSignal) =>
-    $fetch<ChallengeBoard>('/api/game/challenges', { method: 'POST', query: { theme }, body: { difficulty }, signal, retry: 0, timeout: 10000 })
+  const createChallenge = (theme: GameTheme, difficulty: GameDifficulty = 'any', playerName?: string, signal?: AbortSignal) =>
+    $fetch<ChallengeBoard>('/api/game/challenges', {
+      method: 'POST',
+      query: { theme },
+      body: { difficulty, ...(playerName ? { playerName } : {}) },
+      signal,
+      retry: 0,
+      timeout: 10000,
+    })
   const challenge = (theme: GameTheme, code: string, signal?: AbortSignal) =>
     $fetch<ChallengeBoard>(`/api/game/challenges/${encodeURIComponent(code)}`, { query: { theme }, signal, retry: 0, timeout: 10000 })
+  const joinChallenge = (theme: GameTheme, code: string, playerName: string, signal?: AbortSignal) =>
+    $fetch<ChallengeBoard>(`/api/game/challenges/${encodeURIComponent(code)}/join`, {
+      method: 'POST',
+      query: { theme },
+      body: { playerName },
+      signal,
+      retry: 0,
+      timeout: 10000,
+    })
+  const startChallenge = (theme: GameTheme, code: string, signal?: AbortSignal) =>
+    $fetch<ChallengeBoard>(`/api/game/challenges/${encodeURIComponent(code)}/start`, {
+      method: 'POST',
+      query: { theme },
+      signal,
+      retry: 0,
+      timeout: 10000,
+    })
   const submitSession = (theme: GameTheme, match: string, matrix: string[][], signal?: AbortSignal) =>
     $fetch<GameResult & { durationMs: number; session: GameSession }>('/api/game/session/submit', { method: 'POST', query: { theme, match }, body: { matrix }, signal, retry: 0, timeout: 15000 })
   const publishResult = (theme: GameTheme, match: string, playerName: string, signal?: AbortSignal) =>
     $fetch<PublishedResult>('/api/game/session/result', { method: 'POST', query: { theme, match }, body: { playerName }, signal, retry: 0, timeout: 10000 })
-  return { dates, entities, leaderboard, session, startSession, guess, facts, catalogFacts, review, createChallenge, challenge, submitSession, publishResult }
+  return { dates, entities, leaderboard, session, startSession, guess, facts, catalogFacts, review, createChallenge, challenge, joinChallenge, startChallenge, submitSession, publishResult }
 }

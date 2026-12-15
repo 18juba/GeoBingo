@@ -58,14 +58,35 @@ test('sessions isolate credentials and project only game data; archives only loa
   assert.equal(passportFacts.facts.ZAF.length, 2)
   assert.equal(passportFacts.facts.BRA.length, 2)
 
-  // Friend challenges create, read, and start an isolated challenge session.
-  const challengeCreateRes = await fetch(base + '/api/game/challenges?theme=geography', post({ difficulty: 'any' }))
+  // Friend challenge waiting room: create -> waiting (no board/token leak) -> join -> start -> play.
+  const challengeCreateRes = await fetch(base + '/api/game/challenges?theme=geography', post({ difficulty: 'any', playerName: 'Host' }))
   assert.equal(challengeCreateRes.status, 200)
+  const hostChallengeCookie = challengeCreateRes.headers.get('set-cookie')?.split(';')[0]
+  assert.ok(hostChallengeCookie && hostChallengeCookie.startsWith('geobingo-challenge-geography='))
   const createdChallenge = await challengeCreateRes.json()
   assert.match(createdChallenge.code, /^[A-Z0-9]{6,16}$/)
-  const challengeGetRes = await fetch(base + `/api/game/challenges/${createdChallenge.code}?theme=geography`)
+  assert.equal(createdChallenge.status, 'waiting')
+  assert.equal(createdChallenge.joined, true)
+  assert.equal(createdChallenge.board, undefined)
+  assert.doesNotMatch(JSON.stringify(createdChallenge), /participant_token/)
+  // Cannot start room with 1 player or create challenge session before room starts.
+  assert.equal((await fetch(base + `/api/game/challenges/${createdChallenge.code}/start?theme=geography`, { method: 'POST', headers: { cookie: hostChallengeCookie } })).status, 409)
+  assert.equal((await fetch(sessionUrl + '?theme=geography', post({ modality: 'challenge', challenge_code: createdChallenge.code }, { cookie: hostChallengeCookie }))).status, 409)
+  // Second player joins room and starts the match.
+  const guestJoinRes = await fetch(base + `/api/game/challenges/${createdChallenge.code}/join?theme=geography`, post({ playerName: 'Guest' }))
+  assert.equal(guestJoinRes.status, 200)
+  const guestChallengeCookie = guestJoinRes.headers.get('set-cookie')?.split(';')[0]
+  const joinedChallenge = await guestJoinRes.json()
+  assert.equal(joinedChallenge.participants.length, 2)
+  assert.equal(joinedChallenge.board, undefined)
+  const startRes = await fetch(base + `/api/game/challenges/${createdChallenge.code}/start?theme=geography`, { method: 'POST', headers: { cookie: guestChallengeCookie } })
+  assert.equal(startRes.status, 200)
+  const startedChallenge = await startRes.json()
+  assert.equal(startedChallenge.status, 'started')
+  assert.equal(startedChallenge.board.rows.length, 3)
+  const challengeGetRes = await fetch(base + `/api/game/challenges/${createdChallenge.code}?theme=geography`, { headers: { cookie: hostChallengeCookie } })
   assert.equal(challengeGetRes.status, 200)
-  const challengeSessionRes = await fetch(sessionUrl + '?theme=geography', post({ modality: 'challenge', challenge_code: createdChallenge.code }))
+  const challengeSessionRes = await fetch(sessionUrl + '?theme=geography', post({ modality: 'challenge', challenge_code: createdChallenge.code }, { cookie: hostChallengeCookie }))
   assert.equal(challengeSessionRes.status, 200)
   const challengeSession = await challengeSessionRes.json()
   assert.equal(challengeSession.modality, 'challenge')

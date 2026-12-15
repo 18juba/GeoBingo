@@ -2,11 +2,13 @@ import type { GameDifficulty, GameTheme } from './game-themes'
 import { isGameDifficulty } from './game-themes'
 
 export type GameModality = 'daily' | 'practice' | 'challenge'
+export type ChallengeStatus = 'waiting' | 'started'
 export interface BoardCategory { slug: string; label: string; group: string }
 export interface GameBoard { date: string; rows: BoardCategory[]; columns: BoardCategory[] }
 export interface GameResult { won: boolean; cells: boolean[] }
 export interface GameSession { match: string; board: GameBoard; modality: GameModality; challengeCode?: string; matrix: string[][]; attempts: number; durationMs: number; won: boolean; finished: boolean; cellResults?: boolean[] }
-export interface ChallengeBoard { code: string; theme: GameTheme; difficulty: GameDifficulty; board: GameBoard; expiresAt: string }
+export interface ChallengeParticipant { id: number; playerName: string; isHost: boolean; isSelf: boolean; joinedAt: string; finished: boolean; won?: boolean; correctCount?: number; durationMs?: number }
+export interface ChallengeBoard { code: string; theme: GameTheme; difficulty: GameDifficulty; status: ChallengeStatus; startedAt?: string; board?: GameBoard; participants: ChallengeParticipant[]; joined: boolean; expiresAt: string }
 export interface CellRarity { entityId: string; pickCount: number; totalPicks: number; percentage: number }
 export interface SessionReview { theme: GameTheme; modality: GameModality; examples: string[][]; rarity?: (CellRarity | null)[] }
 export interface PublishedResult { published: true; playerName: string; durationMs: number }
@@ -96,14 +98,58 @@ const validEntityID = (value: unknown, theme: GameTheme): value is string =>
 
 export function publicChallenge(value: unknown, theme: GameTheme): ChallengeBoard {
   if (!record(value) || !isChallengeCode(value.code) || value.theme !== theme
-    || !isGameDifficulty(value.difficulty) || typeof value.expires_at !== 'string' || !value.expires_at.trim()) {
+    || !isGameDifficulty(value.difficulty)
+    || (value.status !== 'waiting' && value.status !== 'started')
+    || typeof value.joined !== 'boolean'
+    || !Array.isArray(value.participants) || value.participants.length > 16
+    || typeof value.expires_at !== 'string' || !value.expires_at.trim()) {
     throw new Error('Invalid challenge payload')
   }
+  const participants: ChallengeParticipant[] = value.participants.map(entry => {
+    if (!record(entry)
+      || typeof entry.id !== 'number' || !Number.isSafeInteger(entry.id) || entry.id <= 0
+      || typeof entry.player_name !== 'string' || !normalizePlayerName(entry.player_name)
+      || typeof entry.is_host !== 'boolean'
+      || typeof entry.is_self !== 'boolean'
+      || typeof entry.joined_at !== 'string' || !entry.joined_at.trim()
+      || typeof entry.finished !== 'boolean') {
+      throw new Error('Invalid challenge participant')
+    }
+    const won = entry.won === undefined ? undefined : entry.won
+    if (won !== undefined && typeof won !== 'boolean') throw new Error('Invalid challenge participant')
+    const correctCount = entry.correct_count === undefined ? undefined : entry.correct_count
+    if (correctCount !== undefined && (typeof correctCount !== 'number' || !Number.isSafeInteger(correctCount) || correctCount < 0 || correctCount > 9)) {
+      throw new Error('Invalid challenge participant')
+    }
+    const durationMs = entry.duration_ms === undefined ? undefined : entry.duration_ms
+    if (durationMs !== undefined && (typeof durationMs !== 'number' || !Number.isSafeInteger(durationMs) || durationMs < 0)) {
+      throw new Error('Invalid challenge participant')
+    }
+    return {
+      id: entry.id,
+      playerName: entry.player_name.trim(),
+      isHost: entry.is_host,
+      isSelf: entry.is_self,
+      joinedAt: entry.joined_at,
+      finished: entry.finished,
+      ...(won !== undefined ? { won } : {}),
+      ...(correctCount !== undefined ? { correctCount } : {}),
+      ...(durationMs !== undefined ? { durationMs } : {}),
+    }
+  })
+  const startedAt = typeof value.started_at === 'string' && value.started_at.trim() ? value.started_at : undefined
+  const board = value.status === 'started' && value.board !== undefined && value.board !== null
+    ? publicBoard(value.board, theme, true)
+    : undefined
   return {
     code: value.code,
     theme,
     difficulty: value.difficulty,
-    board: publicBoard(value.board, theme, true),
+    status: value.status,
+    ...(startedAt ? { startedAt } : {}),
+    ...(board ? { board } : {}),
+    participants,
+    joined: value.joined,
     expiresAt: value.expires_at,
   }
 }

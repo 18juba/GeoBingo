@@ -33,7 +33,26 @@ export const validAnswer = (value: unknown, theme: GameTheme): value is string =
   typeof value === 'string' && (theme === 'geography' ? /^[A-Z]{3}$/ : /^(?=.{1,60}$)[a-z0-9]+(?:-[a-z0-9]+)*$/).test(value)
 
 const cookieName = (theme: GameTheme) => `geobingo-session-${theme}`
+const challengeCookieName = (theme: GameTheme) => `geobingo-challenge-${theme}`
 export const matchForToken = (token: string) => createHash('sha256').update(token).digest('hex')
+
+export function challengeParticipantToken(event: H3Event, theme: GameTheme): string | undefined {
+  const token = getCookie(event, challengeCookieName(theme))
+  return validToken(token) ? token : undefined
+}
+
+export function challengeParticipantHeaders(event: H3Event, theme: GameTheme): Record<string, string> | undefined {
+  const token = challengeParticipantToken(event, theme)
+  return token ? { 'x-challenge-participant': token } : undefined
+}
+
+export function saveChallengeParticipant(event: H3Event, theme: GameTheme, data: unknown) {
+  if (record(data) && validToken(data.participant_token)) {
+    setCookie(event, challengeCookieName(theme), data.participant_token, {
+      httpOnly: true, sameSite: 'strict', secure: isSecureRequest(event), path: '/api/game', maxAge: 86400,
+    })
+  }
+}
 
 interface CachedCatalog {
   entities: { id: string; name: string; aliases: string[]; imageUrl?: string }[]
@@ -101,8 +120,8 @@ export async function currentSession(event: H3Event, theme: GameTheme) {
   }
 }
 
-export async function startSession(event: H3Event, theme: GameTheme, body: Record<string, unknown>) {
-  const data = await gameAPI(event, `/themes/${theme}/sessions`, body)
+export async function startSession(event: H3Event, theme: GameTheme, body: Record<string, unknown>, extraHeaders?: Record<string, string>) {
+  const data = await gameAPI(event, `/themes/${theme}/sessions`, body, extraHeaders)
   const session = projectSession(data, theme)
   if (!record(data) || !validToken(data.id)) throw createError({ statusCode: 502 })
   setCookie(event, cookieName(theme), data.id, {

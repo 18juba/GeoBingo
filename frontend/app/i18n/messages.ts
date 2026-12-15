@@ -753,6 +753,50 @@ export const messages: Record<string, [string, string]> = {
     'Includes overseas territories, island dependencies, and permanent observer states.',
     'Incluye territorios de ultramar, dependencias insulares y observadores permanentes.',
   ],
+  'Link da sala': ['Room link', 'Enlace de la sala'],
+  'Jogadores na sala': ['Players in room', 'Jugadores en la sala'],
+  'Partida em andamento': ['Match in progress', 'Partida en curso'],
+  'Pronto para iniciar': ['Ready to start', 'Lista para empezar'],
+  'Aguardando jogadores': ['Waiting for players', 'Esperando jugadores'],
+  'Anfitrião': ['Host', 'Anfitrión'],
+  'Você': ['You', 'Tú'],
+  'Aguardando outro jogador entrar…': ['Waiting for another player to join…', 'Esperando a que entre otro jugador…'],
+  'Entrar e jogar': ['Join and play', 'Entrar y jugar'],
+  'Entrar na sala': ['Join room', 'Entrar en la sala'],
+  'Sala pronta! Clique em Jogar para iniciar a partida.': [
+    'Room ready! Click Play to start the match.',
+    '¡Sala lista! Haz clic en Jugar para iniciar la partida.',
+  ],
+  'Envie o link acima e aguarde alguém entrar para jogar.': [
+    'Share the link above and wait for someone to join to play.',
+    'Comparte el enlace de arriba y espera a que alguien entre para jugar.',
+  ],
+  'Iniciando…': ['Starting…', 'Iniciando…'],
+  'Carregando sala…': ['Loading room…', 'Cargando sala…'],
+  'Não foi possível carregar a sala. Tente novamente.': [
+    'Could not load the room. Try again.',
+    'No se pudo cargar la sala. Inténtalo de nuevo.',
+  ],
+  'Esta sala de desafio já está cheia.': [
+    'This challenge room is already full.',
+    'Esta sala de desafío ya está llena.',
+  ],
+  'Informe um nome válido.': ['Enter a valid name.', 'Introduce un nombre válido.'],
+  'Não foi possível entrar na sala agora.': [
+    'Could not join the room right now.',
+    'No se pudo entrar en la sala ahora.',
+  ],
+  'Aguarde outro jogador entrar na sala para iniciar.': [
+    'Wait for another player to join the room to start.',
+    'Espera a que otro jugador entre en la sala para empezar.',
+  ],
+  'Não foi possível iniciar o desafio agora.': [
+    'Could not start the challenge right now.',
+    'No se pudo iniciar el desafío ahora.',
+  ],
+  'Placar da sala': ['Room scoreboard', 'Marcador de la sala'],
+  'Jogando…': ['Playing…', 'Jugando…'],
+  'Novo desafio': ['New challenge', 'Nuevo desafío'],
 }
 
 export function translate(locale: Locale, key: string, values: Record<string, string | number> = {}) {

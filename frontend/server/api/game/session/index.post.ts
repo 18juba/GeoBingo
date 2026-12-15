@@ -1,5 +1,5 @@
 import { gameDay, gameHandler, jsonGameBody, requestTheme } from '../../../utils/game-api'
-import { startSession } from '../../../utils/game-session'
+import { challengeParticipantHeaders, startSession } from '../../../utils/game-session'
 import { enforceRateLimit } from '../../../utils/rate-limit'
 import { isChallengeCode, isGameDate, record } from '../../../../shared/game-contract'
 import { isGameDifficulty } from '../../../../shared/game-themes'
@@ -17,7 +17,12 @@ export default gameHandler(async event => {
   if (value.modality === 'challenge' && value.date === undefined && value.difficulty === undefined) {
     const code = typeof value.challenge_code === 'string' ? value.challenge_code.trim().toUpperCase() : ''
     if (!isChallengeCode(code)) throw createError({ statusCode: 400 })
-    return startSession(event, theme, { modality: 'challenge', challenge_code: code })
+    return startSession(
+      event,
+      theme,
+      { modality: 'challenge', challenge_code: code },
+      challengeParticipantHeaders(event, theme),
+    )
   }
   if (value.modality !== 'daily' || value.difficulty !== undefined || value.challenge_code !== undefined
     || (value.date !== undefined && (!isGameDate(value.date) || value.date > gameDay(event)))) {

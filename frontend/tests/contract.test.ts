@@ -76,16 +76,43 @@ test('facts projection strips extra fields and rejects malformed payloads', () =
 test('challenge and review projections enforce schemas and strip private fields', () => {
   expect(isChallengeCode('ABCD2345')).toBe(true)
   expect(isChallengeCode('bad-code!')).toBe(false)
-  const challenge = publicChallenge({
+  const waitingChallenge = publicChallenge({
     code: 'ABCD2345',
     theme: 'geography',
     difficulty: 'medium',
+    status: 'waiting',
+    joined: true,
+    participant_token: 'f'.repeat(64),
+    participants: [
+      { id: 1, player_name: 'Lucas', is_host: true, is_self: true, joined_at: '2026-12-15T12:00:00Z', finished: false },
+    ],
     expires_at: '2026-12-22T00:00:00Z',
     snapshot: 'secret',
     board: { theme: 'geography', rows: Array(3).fill(category), columns: Array(3).fill(category) },
   }, 'geography')
-  expect(challenge.code).toBe('ABCD2345')
-  expect(JSON.stringify(challenge)).not.toMatch(/secret|snapshot|hidden/)
+  expect(waitingChallenge.code).toBe('ABCD2345')
+  expect(waitingChallenge.status).toBe('waiting')
+  expect(waitingChallenge.board).toBeUndefined()
+  expect(waitingChallenge.participants).toHaveLength(1)
+  expect(JSON.stringify(waitingChallenge)).not.toMatch(/secret|snapshot|hidden|participant_token|ffffff/)
+
+  const startedChallenge = publicChallenge({
+    code: 'ABCD2345',
+    theme: 'geography',
+    difficulty: 'medium',
+    status: 'started',
+    started_at: '2026-12-15T12:01:00Z',
+    joined: true,
+    participants: [
+      { id: 1, player_name: 'Lucas', is_host: true, is_self: true, joined_at: '2026-12-15T12:00:00Z', finished: true, won: true, correct_count: 9, duration_ms: 42000 },
+      { id: 2, player_name: 'Maria', is_host: false, is_self: false, joined_at: '2026-12-15T12:00:30Z', finished: false },
+    ],
+    expires_at: '2026-12-22T00:00:00Z',
+    board: { theme: 'geography', rows: Array(3).fill(category), columns: Array(3).fill(category) },
+  }, 'geography')
+  expect(startedChallenge.status).toBe('started')
+  expect(startedChallenge.board?.rows).toHaveLength(3)
+  expect(startedChallenge.participants[0]?.correctCount).toBe(9)
 
   const review = publicReview({
     theme: 'geography',
@@ -115,6 +142,8 @@ test('BFF upstream path allowlist permits passport facts, review, and challenges
     '/themes/geography/facts?locale=en-US&ids=BRA,ARG,ZAF',
     '/themes/geography/challenges',
     '/themes/geography/challenges/ABCD2345',
+    '/themes/geography/challenges/ABCD2345/join',
+    '/themes/geography/challenges/ABCD2345/start',
     `/sessions/${token}/review`,
     `/sessions/${token}/facts?locale=es-ES&entity_id=ZAF`,
   ]) {

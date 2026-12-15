@@ -15,6 +15,7 @@ const difficultyStyles: Record<GameDifficulty, string> = {
 
 const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()
+const { read: readStoredName } = usePlayerName()
 const hasMultipleThemes = visibleGameThemes.length > 1
 const step = ref<'theme' | 'mode'>(hasMultipleThemes ? 'theme' : 'mode')
 const theme = ref<GameTheme>(visibleGameThemes[0] ?? 'geography')
@@ -105,7 +106,8 @@ async function enter(resume = false) {
           return
         }
       } else {
-        const created = await api.createChallenge(theme.value, difficulty.value)
+        const storedName = readStoredName()
+        const created = await api.createChallenge(theme.value, difficulty.value, storedName || undefined)
         code = created.code
         if (import.meta.client) {
           const shareUrl = `${window.location.origin}/game?theme=${encodeURIComponent(theme.value)}&challenge=${encodeURIComponent(code)}`
@@ -115,7 +117,7 @@ async function enter(resume = false) {
       open.value = false
       await navigateTo({
         path: '/game',
-        query: { theme: theme.value, modality: 'challenge', challenge: code, session: 'new' },
+        query: { theme: theme.value, modality: 'challenge', challenge: code },
       })
       return
     }

@@ -149,7 +149,7 @@ export async function gameBody(event: H3Event, limit = 4096): Promise<unknown> {
     request.on('data', data); request.once('end', end); request.once('error', failed); request.once('aborted', failed)
   })
 }
-const THEME_API_ROUTE = /^\/themes\/(geography|football_brasileirao|football_conmebol)\/(entities|sessions|challenges(?:\/[A-Z0-9]{6,16})?|daily\/(today\/leaderboard|dates))$/
+const THEME_API_ROUTE = /^\/themes\/(geography|football_brasileirao|football_conmebol)\/(entities|sessions|challenges(?:\/[A-Z0-9]{6,16}(?:\/(?:join|start))?)?|daily\/(today\/leaderboard|dates))$/
 const SESSION_API_ROUTE = /^\/sessions\/[a-f0-9]{64}(?:\/(?:guesses|submit|result|review))?$/
 const SESSION_FACTS_API_ROUTE = /^\/sessions\/[a-f0-9]{64}\/facts\?locale=(?:pt-BR|en-US|es-ES)(?:&entity_id=(?:[A-Z]{3}|[a-z0-9]+(?:-[a-z0-9]+)*))?$/
 const CATALOG_FACTS_API_ROUTE = /^\/themes\/(geography|football_brasileirao|football_conmebol)\/facts\?locale=(?:pt-BR|en-US|es-ES)&ids=(?:[A-Z]{3}|[a-z0-9]+(?:-[a-z0-9]+)*)(?:,(?:[A-Z]{3}|[a-z0-9]+(?:-[a-z0-9]+)*)){0,49}$/
@@ -162,7 +162,7 @@ export function isAllowedGameAPIPath(path: string): boolean {
     || CATALOG_FACTS_API_ROUTE.test(path)
 }
 
-export async function gameAPI(event: H3Event, path: string, body?: Record<string, unknown>): Promise<unknown> {
+export async function gameAPI(event: H3Event, path: string, body?: Record<string, unknown>, extraHeaders?: Record<string, string>): Promise<unknown> {
   // The destination is server configuration, never a client URL or wildcard proxy.
   if (!isAllowedGameAPIPath(path)) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid game operation' })
@@ -173,7 +173,7 @@ export async function gameAPI(event: H3Event, path: string, body?: Record<string
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error()
   } catch { throw createError({ statusCode: 503, statusMessage: 'Game service unavailable' }) }
   try {
-    const headers: Record<string, string> = { accept: 'application/json', 'x-request-id': requestIdFor(event) }
+    const headers: Record<string, string> = { ...(extraHeaders ?? {}), accept: 'application/json', 'x-request-id': requestIdFor(event) }
     if (body !== undefined) headers['content-type'] = 'application/json'
     return await $fetch(new URL(path, url).href, { method: body === undefined ? 'GET' : 'POST', body, timeout: 10000, retry: 0, redirect: 'error',
       headers, credentials: 'omit',
