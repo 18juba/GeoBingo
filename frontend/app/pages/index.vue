@@ -35,7 +35,7 @@ const creditsOpen = ref(false)
             max-[480px]:mt-7 max-[480px]:gap-2.5
             short-desktop:mt-[clamp(22px,7svh,58px)] short-desktop:gap-[clamp(8px,1.6svh,13px)]"
         >
-          <MenuButton @click="introOpen = true">{{ t('Jogar') }}</MenuButton>
+          <MenuButton play-icon @click="introOpen = true">{{ t('Jogar') }}</MenuButton>
           <MenuButton to="/rodadas">{{ t('Cartelas passadas') }}</MenuButton>
           <MenuButton to="/ranking">{{ t('Ranking de hoje') }}</MenuButton>
         </nav>

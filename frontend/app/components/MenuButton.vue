@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NuxtLink } from '#components'
-defineProps<{ to?: string }>()
+defineProps<{ to?: string; playIcon?: boolean }>()
 </script>
 
 <template>
@@ -21,6 +21,7 @@ defineProps<{ to?: string }>()
     <span class="relative z-10"><slot /></span>
 
     <span
+      v-if="playIcon"
       aria-hidden="true"
       class="pointer-events-none absolute top-1/2 right-8 z-10 h-0 w-0 -translate-y-1/2 translate-x-1 border-solid border-y-[10px] border-l-[17px] border-y-transparent border-l-[#dedde1] opacity-0
         group-hover:translate-x-0 group-hover:opacity-100
