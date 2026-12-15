@@ -3,3 +3,4 @@
 __pycache__/
 *.pyc
 inspect.json
+data/facts_dossiers/
