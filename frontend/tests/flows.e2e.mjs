@@ -55,13 +55,29 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     await page.getByRole('button', { name: 'Começar partida', exact: true }).click()
     const rulesAction = page.getByRole('button', { name: 'Entendi, vamos jogar' })
     await rulesAction.waitFor()
-    if (height === 600) {
-      const bounds = await rulesAction.boundingBox()
-      assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= height)
-    }
+    const [rulesButton, rulesFooter] = await Promise.all([
+      rulesAction.boundingBox(),
+      rulesAction.locator('..').boundingBox(),
+    ])
+    assert.ok(rulesButton && rulesFooter)
+    assert.ok(rulesButton.y - rulesFooter.y >= 12, 'Rules button should sit below the footer divider')
+    assert.ok(rulesButton.y >= 0 && rulesButton.y + rulesButton.height <= height, 'Rules button should remain visible')
     await rulesAction.click()
-    await page.getByLabel('Nome ou apelido').fill('QA GeoBingo')
-    await page.getByRole('button', { name: 'Começar partida' }).click()
+    const nameInput = page.getByLabel('Nome ou apelido')
+    const startAction = page.getByRole('button', { name: 'Começar partida' })
+    await nameInput.fill('QA GeoBingo')
+    const [description, nameLabel, footer, startButton] = await Promise.all([
+      page.locator('section[aria-labelledby="name-title"] > p').boundingBox(),
+      page.locator('label[for="player-name"]').boundingBox(),
+      startAction.locator('..').boundingBox(),
+      startAction.boundingBox(),
+    ])
+    assert.ok(description && nameLabel && footer && startButton)
+    const fieldGap = nameLabel.y - (description.y + description.height)
+    assert.ok(fieldGap >= 0 && fieldGap <= 24, `Name field gap: ${fieldGap}px`)
+    assert.ok(startButton.y - footer.y >= 12, 'Start button should sit below the footer divider')
+    assert.ok(startButton.y + startButton.height <= height, 'Start button should remain visible')
+    await startAction.click()
     await page.waitForURL(url => url.pathname === '/game' && url.searchParams.get('session') === 'resume')
     await page.locator('.board .cell').first().waitFor()
     if (height === 600) {

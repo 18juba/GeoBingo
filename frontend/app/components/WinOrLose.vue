@@ -33,10 +33,7 @@ onBeforeUnmount(() => animation?.kill())
         <ModalDismiss :label="t('Revisar cartela')" close @dismiss="aberto=false" />
       </div>
       <section ref="content" class="result-content" :class="variante">
-        <picture v-if="imagem === '/images/globo.gif'">
-          <source srcset="/images/report-globe.webp" media="(prefers-reduced-motion: reduce)">
-          <img data-result class="result-globe" :src="imagem" :alt="alt">
-        </picture>
+        <PixelGlobe v-if="imagem === '/images/globo.gif'" data-result class="result-globe" :alt="alt" />
         <img v-else data-result class="result-globe" :src="imagem" :alt="alt">
         <h2 data-result>{{ titulo }}</h2>
         <p data-result class="result-message">{{ texto }}</p>

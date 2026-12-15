@@ -3,22 +3,11 @@ const { t } = useI18n()
 useSeoMeta({ title: () => 'GeoBingo · ' + t('Reportar problema') })
 </script>
 <template>
-  <main class="report-page">
-    <NuxtLink class="report-logo" to="/" :aria-label="'GeoBingo · ' + t('Voltar ao menu')"><img src="/images/group-6.svg" alt="GeoBingo"></NuxtLink>
-    <section class="report-card" aria-labelledby="report-heading">
-      <img class="report-art" src="/images/report-globe.webp" width="140" height="142" alt="">
-      <div><h1 id="report-heading">{{ t('Reportar problema') }}</h1><ReportForm /></div>
+  <main class="relative isolate grid min-h-svh content-center bg-[#090b18] bg-[url(/images/game-starfield.webp)] bg-cover bg-center px-5 pt-[110px] pb-12 text-white before:absolute before:inset-0 before:-z-10 before:[background:url(/images/globo-tile.webp)_-12vw_bottom/30vw_auto_no-repeat] before:opacity-60 before:content-[''] max-[600px]:px-4 max-[600px]:pt-[94px] max-[600px]:pb-8 [&_:focus-visible]:outline-[3px] [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[#a8dfea]">
+    <NuxtLink class="absolute left-[5%] top-[6%] w-[clamp(160px,18vw,270px)] max-[600px]:top-[22px]" to="/" :aria-label="'GeoBingo · ' + t('Voltar ao menu')"><img src="/images/group-6.svg" alt="GeoBingo"></NuxtLink>
+    <section class="mx-auto grid w-[min(960px,100%)] grid-cols-[25%_minmax(0,1fr)] items-center gap-[5%] rounded-xl border-2 border-[#626b96] bg-[#16172a] p-[clamp(20px,3vw,44px)] max-[600px]:relative max-[600px]:block" aria-labelledby="report-heading">
+      <img class="h-auto w-full [image-rendering:pixelated] max-[600px]:absolute max-[600px]:right-[15px] max-[600px]:top-[15px] max-[600px]:w-[52px]" src="/images/report-globe.webp" width="140" height="142" alt="">
+      <div><h1 id="report-heading" class="text-[clamp(38px,4.5vw,62px)] leading-none max-[600px]:pr-12 max-[600px]:text-[37px]">{{ t('Reportar problema') }}</h1><ReportForm class="max-[600px]:gap-2.5" /></div>
     </section>
   </main>
 </template>
-<style scoped>
-.report-page {position:relative;min-height:100svh;display:grid;align-content:center;padding:110px 20px 48px;color:white;background:#090b18 url('/images/game-starfield.webp') center/cover;font-family:'Jersey 15',sans-serif;isolation:isolate}
-.report-page::before {content:'';position:absolute;inset:0;z-index:-1;background:url('/images/globo-tile.webp') -12vw bottom/30vw auto no-repeat;opacity:.6}
-.report-logo {position:absolute;left:5%;top:6%;width:clamp(160px,18vw,270px)}
-.report-card {width:min(960px,100%);margin:auto;display:grid;grid-template-columns:25% minmax(0,1fr);align-items:center;gap:5%;padding:clamp(20px,3vw,44px);border:2px solid #626b96;border-radius:12px;background:#16172a}
-.report-art {width:100%;height:auto;image-rendering:pixelated}
-h1 {font-size:clamp(38px,4.5vw,62px);line-height:1}
-p {font-size:clamp(21px,2.3vw,27px);line-height:1.2;margin-bottom:8px}
-:focus-visible {outline:3px solid #a8dfea;outline-offset:2px}
-@media(max-width:600px){.report-page{padding:94px 16px 32px}.report-logo{top:22px}.report-card{display:block;position:relative}.report-art{width:52px;position:absolute;right:15px;top:15px}h1{padding-right:48px;font-size:37px}form{gap:10px}}
-</style>

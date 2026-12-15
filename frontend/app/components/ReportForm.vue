@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const fieldStyle = 'min-w-0 w-full rounded-md border-2 border-[#939ec9] bg-[#202138] px-[13px] py-2 text-[22px] leading-[1.25] text-white placeholder:text-[#bfc3da]'
+
 const { t } = useI18n()
 const title = ref('')
 const details = ref('')
@@ -20,21 +22,11 @@ async function send() {
 }
 </script>
 <template>
-  <form class="report-form" novalidate :aria-busy="sending" @submit.prevent="send">
+  <form class="report-form grid gap-3 text-[24px] leading-[1.2] [&_:focus-visible]:outline-[3px] [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[#a8dfea]" novalidate :aria-busy="sending" @submit.prevent="send">
     <p>{{ t('Conte brevemente o que aconteceu.') }}</p>
-    <label>{{ t('Título do problema') }}<input v-model="title" required maxlength="100" :readonly="sending" :placeholder="t('Título do problema')"></label>
-    <label>{{ t('Descreva o problema') }}<textarea v-model="details" required maxlength="1500" :readonly="sending" rows="3" :placeholder="t('Descreva o problema…')" /></label>
-    <button type="submit" :disabled="sending">{{ t(sending ? 'Enviando…' : 'Enviar') }}</button>
+    <label class="grid gap-1.5 text-[#c8e7ed]">{{ t('Título do problema') }}<input :class="fieldStyle" v-model="title" required maxlength="100" :readonly="sending" :placeholder="t('Título do problema')"></label>
+    <label class="grid gap-1.5 text-[#c8e7ed]">{{ t('Descreva o problema') }}<textarea :class="fieldStyle" class="resize-y" v-model="details" required maxlength="1500" :readonly="sending" rows="3" :placeholder="t('Descreva o problema…')" /></label>
+    <button class="min-h-[46px] cursor-pointer justify-self-center rounded-md bg-[#66a537] px-10 py-[5px] text-[30px] leading-[1.1] text-[#090f0b] disabled:cursor-default disabled:opacity-50" type="submit" :disabled="sending">{{ t(sending ? 'Enviando…' : 'Enviar') }}</button>
     <p v-if="message" role="status">{{ t(message) }}</p>
   </form>
 </template>
-<style>
-.report-form {display:grid;gap:12px;font:24px/1.2 'Jersey 15',sans-serif}
-.report-form label {display:grid;gap:6px;color:#c8e7ed}
-.report-form input,.report-form textarea {min-width:0;width:100%;border:2px solid #939ec9;border-radius:6px;background:#202138;color:white;padding:8px 13px;font:22px/1.25 'Jersey 15',sans-serif}
-.report-form textarea {resize:vertical}
-.report-form input::placeholder,.report-form textarea::placeholder {color:#bfc3da}
-.report-form button {justify-self:center;border-radius:6px;background:#66a537;color:#090f0b;font:30px/1.1 'Jersey 15',sans-serif;padding:5px 40px;min-height:46px;cursor:pointer}
-.report-form button:disabled {opacity:.5;cursor:default}
-.report-form :focus-visible {outline:3px solid #a8dfea;outline-offset:2px}
-</style>

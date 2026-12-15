@@ -82,21 +82,22 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
 </script>
 
 <template>
-  <div ref="grid" class="board" :class="{ readonly: phase !== 'play' }">
+  <div ref="grid" class="board group grid grid-cols-[minmax(0,.85fr)_repeat(3,minmax(0,1fr))] items-stretch gap-[clamp(5px,.7vw,11px)] max-[480px]:gap-[5px]" :class="{ readonly: phase !== 'play' }">
     <div />
-    <strong v-for="(column, ci) in columns" :key="columnKeys[ci] || ci">{{ column }}</strong>
+    <strong class="flex min-w-0 items-center justify-center p-[.28em] text-center text-[.94em] leading-[1.2] font-normal text-[#82c6d2] [overflow-wrap:anywhere] max-[480px]:text-[clamp(12px,3.6vw,16px)] max-[480px]:[overflow-wrap:normal] max-[480px]:hyphens-auto" v-for="(column, ci) in columns" :key="columnKeys[ci] || ci">{{ column }}</strong>
     <template v-for="(row, l) in rows" :key="rowKeys[l] || l">
-      <strong>{{ row }}</strong>
+      <strong class="flex min-w-0 items-center justify-center p-[.28em] text-center text-[.94em] leading-[1.2] font-normal text-[#82c6d2] [overflow-wrap:anywhere] max-[480px]:text-[clamp(12px,3.6vw,16px)] max-[480px]:[overflow-wrap:normal] max-[480px]:hyphens-auto">{{ row }}</strong>
       <button
         v-for="(answer, k) in cells.slice(l * 3, l * 3 + 3)"
         :key="k"
         type="button"
-        class="cell"
-        :class="{
-          active: current === l * 3 + k,
-          correct: results?.[l * 3 + k] === true,
-          wrong: results?.[l * 3 + k] === false,
-        }"
+        class="cell flex min-w-0 min-h-[clamp(66px,6.5vw,94px)] flex-col items-center justify-center gap-1 rounded-md border p-[.28em] text-center text-[clamp(14px,1.6vw,24px)] leading-[1.2] [overflow-wrap:anywhere] cursor-pointer enabled:hover:brightness-120 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#a6e7f3] group-[.readonly]:cursor-default group-[.readonly]:hover:filter-none motion-safe:transition-[transform,background-color] motion-safe:duration-[160ms] motion-safe:enabled:active:scale-[.97] motion-safe:group-[.readonly]:active:scale-100 max-[480px]:min-h-20 max-[480px]:text-[clamp(13px,3.8vw,18px)] short-game:min-h-[clamp(52px,10svh,82px)]"
+        :class="[
+          current === l * 3 + k && 'active outline-2 -outline-offset-2 outline-[#87d1df] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#a6e7f3]',
+          results?.[l * 3 + k] === true ? 'correct border-[#a0cb87] bg-[#29443d] [&_small]:text-[#c5f1b4]'
+            : results?.[l * 3 + k] === false ? 'wrong border-[#f29999] bg-[#512832] [&_small]:text-[#ffc7c7]'
+              : current === l * 3 + k ? 'border-[#4a4c65] bg-[#293448]' : 'border-[#4a4c65] bg-[#26273b]',
+        ]"
         :disabled="cellDisabled(l, k)"
         :tabindex="phase === 'play' ? (current === l * 3 + k ? 0 : -1) : undefined"
         :aria-disabled="phase !== 'play' ? 'true' : undefined"
@@ -106,43 +107,10 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
         @focus="phase === 'play' && emit('move', l * 3 + k)"
         @keydown="onCellKeydown($event, l * 3 + k)"
       >
-        <img v-if="imageFor(answer)" :src="imageFor(answer)" alt="" width="36" height="24" @error="markImageFailed(answer)">
+        <img v-if="imageFor(answer)" :src="imageFor(answer)" alt="" width="36" height="24" class="h-6 w-9 object-contain" @error="markImageFailed(answer)">
         {{ answer ? answerName(answer) : '+' }}
-        <small v-if="results">{{ results[l * 3 + k] ? '✓ ' + t('Correto') : '✕ ' + t('Incorreto') }}</small>
+        <small v-if="results" class="text-[.7em]">{{ results[l * 3 + k] ? '✓ ' + t('Correto') : '✕ ' + t('Incorreto') }}</small>
       </button>
     </template>
   </div>
 </template>
-
-<style scoped>
-.board {display:grid;grid-template-columns:minmax(0,.85fr) repeat(3,minmax(0,1fr));gap:clamp(5px,.7vw,11px);align-items:stretch}
-.board strong,.cell {display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere;padding:.28em;line-height:1.03}
-.board strong {color:#82c6d2;font-size:.94em;font-weight:400;min-width:0;line-height:1.2}
-.cell {flex-direction:column;gap:4px;min-width:0;min-height:clamp(66px,6.5vw,94px);font-size:clamp(14px,1.6vw,24px);line-height:1.2;border-radius:6px;border:1px solid #4a4c65;background:#26273b;cursor:pointer}
-.cell.active {outline:2px solid #87d1df;outline-offset:-2px;background:#293448}
-.cell.correct {background:#29443d;border-color:#a0cb87}
-.cell.wrong {background:#512832;border-color:#f29999}
-.cell small {font-size:.7em;color:inherit}
-.cell.correct small {color:#c5f1b4}
-.cell.wrong small {color:#ffc7c7}
-.cell img {width:36px;height:24px;object-fit:contain}
-button:focus-visible {outline:3px solid #a6e7f3;outline-offset:2px}
-.board.readonly .cell {cursor:default}
-@media(hover:hover) {
-  button:not(:disabled):hover {filter:brightness(1.2)}
-  .board.readonly .cell:hover {filter:none}
-}
-@media(prefers-reduced-motion:no-preference) {
-  .cell {transition:transform .16s ease,background-color .16s ease}
-  .cell:not(:disabled):active {transform:scale(.97)}
-  .board.readonly .cell:active {transform:none}
-}
-@media(max-width:480px) {
-  .board {grid-template-columns:minmax(0,.85fr) repeat(3,minmax(0,1fr));gap:5px}
-  .board strong {font-size:clamp(12px,3.6vw,16px);overflow-wrap:normal;hyphens:auto}
-  .cell {min-height:80px;font-size:clamp(13px,3.8vw,18px)}
-}
-@media (min-width: 801px) and (max-height: 800px) {
-  .cell {min-height:clamp(52px,10svh,82px)}
-}
-</style>

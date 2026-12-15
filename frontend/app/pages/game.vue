@@ -419,28 +419,28 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main ref="root" class="game">
-    <div class="sky" aria-hidden="true"><div ref="stars" class="stars" /><div class="earth" /></div>
-    <button type="button" class="back" @click="requestExit">‹ {{ t('Voltar') }}</button>
-    <section class="panel" :aria-label="t('Cartela do GeoBingo')">
-      <header>
-        <img src="/images/group-6.svg" alt="GeoBingo">
-        <h1>
+  <main ref="root" class="game relative isolate grid min-h-svh content-center px-[clamp(12px,6vw,108px)] py-[clamp(76px,10vh,105px)] text-[clamp(1.08rem,1.75vw,1.65rem)] leading-[1.15] text-[#f7f7fb] max-[480px]:px-[max(8px,env(safe-area-inset-left))] max-[480px]:pt-[76px] max-[480px]:pb-[max(20px,env(safe-area-inset-bottom))] short-game:pt-[clamp(64px,10svh,76px)] short-game:pb-4 short-game:text-[clamp(18px,1.6vw,23px)]">
+    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#03040a]" aria-hidden="true"><div ref="stars" class="pointer-events-none fixed -inset-3 bg-[url(/images/game-starfield.webp)] bg-cover bg-center" /><div class="pointer-events-none fixed bottom-0 left-[-4%] aspect-[752/444] w-[48%] bg-[url(/images/globo-tile.webp)] bg-contain bg-left-bottom bg-no-repeat [image-rendering:pixelated]" /></div>
+    <GameAction class="back absolute top-[max(12px,env(safe-area-inset-top))] left-[max(16px,env(safe-area-inset-left))]" @click="requestExit">‹ {{ t('Voltar') }}</GameAction>
+    <section class="panel mx-auto min-w-0 w-full max-w-[min(1240px,100%)] rounded-[11px] border-2 border-[#404460] bg-[#16172a] p-[clamp(16px,2.7vw,40px)] max-[480px]:px-[9px] max-[480px]:py-3 short-game:p-[clamp(16px,2.5svh,28px)]" :aria-label="t('Cartela do GeoBingo')">
+      <header class="flex flex-wrap items-center gap-[clamp(12px,2vw,32px)] border-b-2 border-[#37394f] pb-4 max-[480px]:gap-2 short-game:gap-3 short-game:pb-2.5">
+        <img src="/images/group-6.svg" alt="GeoBingo" class="w-[clamp(150px,20vw,292px)] max-[480px]:w-[135px] short-game:w-[clamp(150px,17vw,245px)]">
+        <h1 class="text-[clamp(1.6rem,2.8vw,2.65rem)] font-normal">
           {{ t(session?.modality === 'practice' ? 'Treino' : requestedDate ? 'Cartela' : 'Cartela do dia') }}
           <small v-if="requestedDate"> · {{ board?.date || requestedDate }}</small>
         </h1>
-        <span>{{ name || t('Jogador') }} · {{ time }} <small v-if="football">· {{ t(themeLabels[theme]) }}</small></span>
+        <span class="ml-auto text-[#85c8d4] tabular-nums [overflow-wrap:anywhere] max-[480px]:m-0 max-[480px]:w-full">{{ name || t('Jogador') }} · {{ time }} <small v-if="football">· {{ t(themeLabels[theme]) }}</small></span>
         <LanguageSelector class="game-language" />
       </header>
-      <p v-if="loading" role="status" class="board-notice">{{ t('Carregando cartela…') }}</p>
-      <div v-else-if="loadError" class="board-notice">
+      <p v-if="loading" role="status" class="board-notice mt-6 grid justify-items-start gap-4 leading-[1.4]">{{ t('Carregando cartela…') }}</p>
+      <div v-else-if="loadError" class="board-notice mt-6 grid justify-items-start gap-4 leading-[1.4]">
         <p role="alert">{{ t(loadError) }}</p>
-        <button type="button" class="action" @click="loadBoard(resumeUnavailable)">
+        <GameAction class="action" @click="loadBoard(resumeUnavailable)">
           {{ t(resumeUnavailable ? 'Começar nova partida' : 'Tentar novamente') }}
-        </button>
+        </GameAction>
       </div>
-      <div v-else-if="board" class="layout">
-        <div>
+      <div v-else-if="board" class="layout mt-6 grid grid-cols-[minmax(0,1.95fr)_minmax(0,1fr)] gap-[clamp(16px,2.8vw,42px)] max-[800px]:grid-cols-1 max-[480px]:mt-[18px] short-game:mt-3.5 short-game:gap-[clamp(16px,2.5vw,32px)]">
+        <div class="min-w-0">
           <GameBoard
             ref="boardRef"
             :rows="rows"
@@ -458,22 +458,22 @@ onBeforeUnmount(() => {
             @select="openCell"
             @move="moveCell"
           />
-          <div v-if="submitError" class="post-game">
+          <div v-if="submitError" class="post-game mt-4 grid gap-3">
             <p role="alert">{{ t(submitError) }}</p>
-            <div v-if="sessionConflict" class="post-game-actions">
-              <button type="button" class="action play-again" @click="retry">{{ t('Começar nova partida') }}</button>
+            <div v-if="sessionConflict" class="post-game-actions flex flex-wrap gap-2.5">
+              <GameAction variant="board-primary" class="action play-again" @click="retry">{{ t('Começar nova partida') }}</GameAction>
             </div>
           </div>
-          <div v-if="phase === 'win' || phase === 'loss'" class="post-game">
+          <div v-if="phase === 'win' || phase === 'loss'" class="post-game mt-4 grid gap-3">
             <p v-if="results" role="status">{{ t('{count} de 9 respostas corretas.', { count: correctCount }) }}</p>
             <p v-if="rankingStatus === 'publishing'" role="status">{{ t('Publicando resultado no ranking…') }}</p>
             <p v-else-if="rankingStatus === 'published'" role="status">{{ t('Resultado publicado no ranking.') }}</p>
             <p v-else-if="rankingStatus === 'error'" role="alert">{{ t('Não foi possível publicar o resultado no ranking.') }}</p>
-            <div class="post-game-actions">
-              <button type="button" class="action play-again" @click="retry">{{ t('Jogar novamente') }}</button>
-              <button v-if="rankingStatus === 'error'" type="button" class="action" @click="publishRanking">{{ t('Publicar no ranking') }}</button>
-              <NuxtLink v-if="won && session?.modality === 'daily'" class="action" to="/ranking">{{ t('Ver ranking') }}</NuxtLink>
-              <NuxtLink class="action" to="/">{{ t('Voltar ao menu') }}</NuxtLink>
+            <div class="post-game-actions flex flex-wrap gap-2.5">
+              <GameAction variant="board-primary" class="action play-again" @click="retry">{{ t('Jogar novamente') }}</GameAction>
+              <GameAction v-if="rankingStatus === 'error'" class="action" @click="publishRanking">{{ t('Publicar no ranking') }}</GameAction>
+              <GameAction v-if="won && session?.modality === 'daily'" class="action" to="/ranking">{{ t('Ver ranking') }}</GameAction>
+              <GameAction class="action" to="/">{{ t('Voltar ao menu') }}</GameAction>
             </div>
           </div>
           <p v-if="historyStorageError" role="status">{{ t('Não foi possível salvar esta partida no histórico do navegador.') }}</p>
@@ -486,19 +486,19 @@ onBeforeUnmount(() => {
           @request-hint="requestHint"
         />
       </div>
-      <footer class="game-actions">
+      <footer class="game-actions mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#37394f] pt-4 max-[480px]:flex-col-reverse max-[480px]:items-stretch short-game:mt-2.5 short-game:pt-2 [&_.report-link]:min-h-11 [&_.report-link]:border [&_.report-link]:border-transparent [&_.report-link]:bg-transparent [&_.report-link]:px-[.65em] [&_.report-link]:py-[.35em] [&_.report-link]:text-[.78em] [&_.report-link]:text-[#9da6b9] [&_.report-link:hover]:border-[#404460] [&_.report-link:hover]:bg-[#ffffff0d] [&_.report-link:hover]:text-[#dce1ec] [&_.report-link:hover]:filter-none max-[480px]:[&_.report-link]:w-full">
         <ReportProblem />
-        <button
+        <GameAction
           v-if="board"
-          type="button"
-          class="action submit-board"
+          class="action submit-board max-w-full text-center [overflow-wrap:anywhere] max-[480px]:w-full"
+          :variant="canSubmit ? 'board-primary' : 'board'"
           :class="{ ready: canSubmit }"
           :disabled="!canSubmit"
           :aria-busy="submitting || phase === 'reveal'"
           @click="submit"
         >
           {{ t(submitting || phase === 'reveal' ? 'Conferindo…' : 'Enviar cartela') }}
-        </button>
+        </GameAction>
       </footer>
     </section>
     <GameIntro v-model:open="intro" :cancellable="false" :football="football" :session="isPracticeRoute" @start="begin" />
@@ -518,5 +518,3 @@ onBeforeUnmount(() => {
     />
   </main>
 </template>
-
-<style scoped src="../assets/css/game.css"></style>

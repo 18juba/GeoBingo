@@ -1,10 +1,10 @@
 <script setup lang="ts">
+const choiceStyle = 'flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-md border-2 border-[#42465e] bg-[#242639] px-3.5 py-2.5 text-left text-[24px] aria-pressed:border-[#7fc2cd] aria-pressed:bg-[#273344] aria-pressed:text-[#a6e7f3] short-dialog:min-h-11 short-dialog:px-3 short-dialog:py-[7px]'
 import { difficulties, themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameDifficulty, GameTheme } from '#shared/game-themes'
 
 const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()
-const { restoreFocus } = useDialogFocus(open)
 const hasMultipleThemes = visibleGameThemes.length > 1
 const step = ref<'theme' | 'mode'>(hasMultipleThemes ? 'theme' : 'mode')
 const theme = ref<GameTheme>(visibleGameThemes[0] ?? 'geography')
@@ -52,71 +52,48 @@ async function enter(resume = false) {
 </script>
 
 <template>
-  <UModal v-model:open="open" :content="{ onCloseAutoFocus: restoreFocus }" :title="title"
-    :description="title" :close="false" :ui="{ content: 'intro-shell', overlay: 'intro-overlay' }">
-    <template #content>
-      <section class="intro-content setup">
-        <h2 ref="heading" tabindex="-1">{{ title }}</h2>
-        <template v-if="step === 'theme'">
-          <div class="choices" role="group" :aria-label="t('Tema')">
-            <button v-for="option in visibleGameThemes" :key="option" class="choice" type="button"
-              :aria-pressed="theme === option" @click="theme = option">
-              <strong>{{ t(themeLabels[option]) }}</strong><span>{{ t(descriptions[option]) }}</span>
-            </button>
+  <GameDialog v-model:open="open" :title="title"
+    :description="title" >
+    <section class="p-11 max-[600px]:px-[22px] max-[600px]:py-[26px] short-dialog:py-[clamp(16px,3.6svh,34px)] [&_:focus-visible]:outline-[3px] [&_:focus-visible]:outline-offset-[3px] [&_:focus-visible]:outline-[#a6e7f3] grid gap-[18px] short-dialog:gap-[clamp(8px,2svh,16px)]">
+      <h2 class="text-[clamp(32px,4.1vw,57px)] leading-[1.05] font-normal short-dialog:text-[clamp(32px,6svh,48px)]" ref="heading" tabindex="-1">{{ title }}</h2>
+      <template v-if="step === 'theme'">
+        <div class="grid gap-2.5 short-dialog:gap-2" role="group" :aria-label="t('Tema')">
+          <button v-for="option in visibleGameThemes" :key="option" :class="choiceStyle" type="button"
+            :aria-pressed="theme === option" @click="theme = option">
+            <strong class="text-[29px] font-normal short-dialog:text-[26px]">{{ t(themeLabels[option]) }}</strong><span class="text-[21px] text-[#bcbcca]">{{ t(descriptions[option]) }}</span>
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-[18px] max-[600px]:gap-2 short-dialog:gap-x-3 short-dialog:gap-y-2">
+          <GameAction variant="dialog-primary" type="button" @click="setStep('mode')">{{ t('Continuar') }}</GameAction>
+          <GameAction variant="dialog" type="button" @click="open = false">{{ t('Voltar ao menu') }}</GameAction>
+        </div>
+      </template>
+      <template v-else>
+        <p v-if="hasMultipleThemes" class="text-[26px] text-[#7fc2cd]">{{ t(themeLabels[theme]) }}</p>
+        <div class="grid grid-cols-2 gap-2.5 max-[450px]:grid-cols-1 short-dialog:gap-2" role="group" :aria-label="t('Modo de jogo')">
+          <button :class="choiceStyle" type="button" :aria-pressed="modality === 'daily'" @click="modality = 'daily'">
+            <strong class="text-[29px] font-normal short-dialog:text-[26px]">{{ t('Desafio diário') }}</strong><span class="text-[21px] text-[#bcbcca]">{{ t('Jogue a cartela de hoje') }}</span>
+          </button>
+          <button :class="choiceStyle" type="button" :aria-pressed="modality === 'practice'" @click="modality = 'practice'">
+            <strong class="text-[29px] font-normal short-dialog:text-[26px]">{{ t('Treino') }}</strong><span class="text-[21px] text-[#bcbcca]">{{ t('Escolha a dificuldade') }}</span>
+          </button>
+        </div>
+        <fieldset v-if="modality === 'practice'">
+          <legend class="text-[26px] text-[#7fc2cd]">{{ t('Dificuldade') }}</legend>
+          <div class="flex flex-wrap gap-2">
+            <button v-for="option in difficulties" :key="option" :class="choiceStyle" type="button"
+              :aria-pressed="difficulty === option" @click="difficulty = option">{{ t(difficultyLabels[option]) }}</button>
           </div>
-          <div class="intro-actions">
-            <button class="intro-primary" type="button" @click="setStep('mode')">{{ t('Continuar') }}</button>
-            <button class="intro-secondary" type="button" @click="open = false">{{ t('Voltar ao menu') }}</button>
-          </div>
-        </template>
-        <template v-else>
-          <p v-if="hasMultipleThemes" class="theme-label">{{ t(themeLabels[theme]) }}</p>
-          <div class="choices modes" role="group" :aria-label="t('Modo de jogo')">
-            <button class="choice" type="button" :aria-pressed="modality === 'daily'" @click="modality = 'daily'">
-              <strong>{{ t('Desafio diário') }}</strong><span>{{ t('Jogue a cartela de hoje') }}</span>
-            </button>
-            <button class="choice" type="button" :aria-pressed="modality === 'practice'" @click="modality = 'practice'">
-              <strong>{{ t('Treino') }}</strong><span>{{ t('Escolha a dificuldade') }}</span>
-            </button>
-          </div>
-          <fieldset v-if="modality === 'practice'">
-            <legend>{{ t('Dificuldade') }}</legend>
-            <div class="difficulty">
-              <button v-for="option in difficulties" :key="option" class="choice" type="button"
-                :aria-pressed="difficulty === option" @click="difficulty = option">{{ t(difficultyLabels[option]) }}</button>
-            </div>
-          </fieldset>
-          <p v-if="message" role="alert">{{ t(message) }}</p>
-          <div class="intro-actions">
-            <button class="intro-primary" type="button" :disabled="pending" @click="enter()">{{ t(modality === 'practice' ? 'Começar treino' : 'Começar partida') }}</button>
-            <button class="intro-secondary" type="button" :disabled="pending" @click="enter(true)">{{ t('Retomar partida') }}</button>
-            <button v-if="hasMultipleThemes" class="intro-secondary" type="button" @click="setStep('theme')">{{ t('Voltar') }}</button>
-            <button v-else class="intro-secondary" type="button" @click="open = false">{{ t('Voltar ao menu') }}</button>
-          </div>
-        </template>
-        <AccessibilityTools />
-      </section>
-    </template>
-  </UModal>
+        </fieldset>
+        <p v-if="message" role="alert">{{ t(message) }}</p>
+        <div class="flex flex-wrap items-center gap-[18px] max-[600px]:gap-2 short-dialog:gap-x-3 short-dialog:gap-y-2">
+          <GameAction variant="dialog-primary" type="button" :disabled="pending" @click="enter()">{{ t(modality === 'practice' ? 'Começar treino' : 'Começar partida') }}</GameAction>
+          <GameAction variant="dialog" type="button" :disabled="pending" @click="enter(true)">{{ t('Retomar partida') }}</GameAction>
+          <GameAction v-if="hasMultipleThemes" variant="dialog" type="button" @click="setStep('theme')">{{ t('Voltar') }}</GameAction>
+          <GameAction v-else variant="dialog" type="button" @click="open = false">{{ t('Voltar ao menu') }}</GameAction>
+        </div>
+      </template>
+      <AccessibilityTools />
+    </section>
+  </GameDialog>
 </template>
-
-<style scoped>
-.setup {display:grid;gap:18px}
-.setup h2 {margin:0}
-.theme-label, legend {color:#7fc2cd;font-size:26px}
-.choices {display:grid;gap:10px}
-.modes {grid-template-columns:repeat(2,minmax(0,1fr))}
-.choice {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:10px 14px;border:2px solid #42465e;border-radius:6px;background:#242639;text-align:left;font-size:24px}
-.choice[aria-pressed=true] {background:#273344;border-color:#7fc2cd;color:#a6e7f3}
-.choice strong {font-size:29px;font-weight:400}
-.choice span {color:#bcbcca;font-size:21px}
-.difficulty {display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:450px) {.modes {grid-template-columns:1fr}}
-@media(max-height:760px) {
-  .setup {gap:clamp(8px,2svh,16px)}
-  .setup h2 {margin-bottom:0}
-  .choices {gap:8px}
-  .choice {padding:7px 12px;min-height:44px}
-  .choice strong {font-size:26px}
-}
-</style>

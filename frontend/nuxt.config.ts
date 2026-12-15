@@ -17,7 +17,7 @@ export default defineNuxtConfig({
     trustProxy: false,
   },
   modules: ['@nuxt/ui'],
-  css: ['@/assets/css/main.css', '@/assets/css/game-intro.css'],
+  css: ['@/assets/css/main.css'],
   colorMode: { preference: 'dark', fallback: 'dark' },
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
