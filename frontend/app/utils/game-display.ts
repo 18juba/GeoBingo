@@ -1,12 +1,20 @@
-export function localDay(date = new Date()) {
-  return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-')
-}
-export function dayLabel(day: string) {
-  const date = new Date(day+'T12:00:00')
-  return Number.isNaN(date.valueOf()) ? day : new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long' }).format(date)
-}
 export function durationLabel(seconds: number) {
-  return [Math.floor(seconds/60),seconds%60].map(v => String(v).padStart(2,'0')).join(':')
+  const safe = Math.max(0, Math.floor(seconds))
+  const hours = Math.floor(safe / 3600)
+  const mins = Math.floor((safe % 3600) / 60)
+  const secs = safe % 60
+  if (hours > 0) {
+    return [hours, mins, secs].map(v => String(v).padStart(2, '0')).join(':')
+  }
+  return [mins, secs].map(v => String(v).padStart(2, '0')).join(':')
+}
+export function optionImageCandidates(option: { code: string; flag: boolean; imageUrl?: string }): string[] {
+  const local = option.flag ? `/images/board/${option.code}.png` : ''
+  const remote = option.imageUrl || ''
+  return [...new Set([local, remote].filter(Boolean))]
+}
+export function isLocalBoardImage(src: string): boolean {
+  return src.startsWith('/images/board/')
 }
 export function translateCategoryLabel(
   category: { slug: string; label: string },

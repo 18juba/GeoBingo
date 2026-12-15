@@ -53,30 +53,16 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     await page.waitForFunction(() => document.getElementById('__nuxt')?.__vue_app__?.config.globalProperties.$nuxt?.isHydrating === false, null, { timeout: 60000 })
     await page.getByRole('button', { name: 'Jogar', exact: true }).click()
     await page.getByRole('button', { name: 'Começar partida', exact: true }).click()
-    const rulesAction = page.getByRole('button', { name: 'Entendi, vamos jogar' })
-    await rulesAction.waitFor()
-    const [rulesButton, rulesFooter] = await Promise.all([
-      rulesAction.boundingBox(),
-      rulesAction.locator('..').boundingBox(),
-    ])
-    assert.ok(rulesButton && rulesFooter)
-    assert.ok(rulesButton.y - rulesFooter.y >= 12, 'Rules button should sit below the footer divider')
-    assert.ok(rulesButton.y >= 0 && rulesButton.y + rulesButton.height <= height, 'Rules button should remain visible')
-    await rulesAction.click()
     const nameInput = page.getByLabel('Nome ou apelido')
     const startAction = page.getByRole('button', { name: 'Começar partida' })
+    await nameInput.waitFor()
     await nameInput.fill('QA GeoBingo')
-    const [description, nameLabel, footer, startButton] = await Promise.all([
-      page.locator('section[aria-labelledby="name-title"] > p').boundingBox(),
+    const [nameLabel, startButton] = await Promise.all([
       page.locator('label[for="player-name"]').boundingBox(),
-      startAction.locator('..').boundingBox(),
       startAction.boundingBox(),
     ])
-    assert.ok(description && nameLabel && footer && startButton)
-    const fieldGap = nameLabel.y - (description.y + description.height)
-    assert.ok(fieldGap >= 0 && fieldGap <= 24, `Name field gap: ${fieldGap}px`)
-    assert.ok(startButton.y - footer.y >= 12, 'Start button should sit below the footer divider')
-    assert.ok(startButton.y + startButton.height <= height, 'Start button should remain visible')
+    assert.ok(nameLabel && startButton)
+    assert.ok(startButton.y >= 0 && startButton.y + startButton.height <= height, 'Start button should remain visible')
     await startAction.click()
     await page.waitForURL(url => url.pathname === '/game' && url.searchParams.get('session') === 'resume')
     await page.locator('.board .cell').first().waitFor()

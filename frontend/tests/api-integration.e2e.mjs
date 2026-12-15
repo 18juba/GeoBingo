@@ -138,7 +138,6 @@ test('archive switches themes without revealing clues before starting a game', a
     assert.equal(await page.locator('.archive-board').count(), 0)
     assert.ok((await fixture('calls')).every(call => call.path.endsWith('/dates')))
     await play.click()
-    await page.getByRole('button', { name: 'Entendi, vamos jogar' }).click()
     await page.getByLabel('Nome ou apelido').fill('Archive QA')
     await page.getByRole('button', { name: 'Começar partida' }).click()
     await page.locator('.board strong').filter({ hasText: 'Venceu Flamengo' }).waitFor()

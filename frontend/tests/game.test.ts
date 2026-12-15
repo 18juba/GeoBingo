@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import catalog from '../app/utils/board-countries.json'
 import { reasoningHint } from '../app/utils/game-rules'
-import { translateCategoryLabel } from '../app/utils/game-display'
+import { isLocalBoardImage, optionImageCandidates, translateCategoryLabel } from '../app/utils/game-display'
 import { countryAliases, countryName, normalizeCountry } from '../app/utils/countries'
 import { locales, messages, translate } from '../app/i18n/messages'
 
@@ -13,6 +13,15 @@ describe('public game data', () => {
       expect(country.id).toMatch(/^[A-Z]{3}$/)
       expect(Object.keys(country).sort()).toEqual(['capital','code','continent','flag','id','name'])
     }
+  })
+  test('board image resolution prefers local pixel assets and falls back to imageUrl', () => {
+    expect(optionImageCandidates({ code: 'br', flag: true, imageUrl: 'https://flags.restcountries.com/v5/w160/br.png' }))
+      .toEqual(['/images/board/br.png', 'https://flags.restcountries.com/v5/w160/br.png'])
+    expect(optionImageCandidates({ code: 'bv', flag: false, imageUrl: 'https://flags.restcountries.com/v5/w160/bv.png' }))
+      .toEqual(['https://flags.restcountries.com/v5/w160/bv.png'])
+    expect(optionImageCandidates({ code: 'bv', flag: false })).toEqual([])
+    expect(isLocalBoardImage('/images/board/br.png')).toBe(true)
+    expect(isLocalBoardImage('https://flags.restcountries.com/v5/w160/br.png')).toBe(false)
   })
   test('hints use only the displayed row/column clues', () => {
     const rows = ['row 1','row 2','row 3'], columns = ['column 1','column 2','column 3']

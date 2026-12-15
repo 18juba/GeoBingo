@@ -39,8 +39,13 @@ function attach() {
   heading = previousScope?.querySelector('h1,h2')?.textContent || ''
   document.addEventListener('focusin', focused)
   document.addEventListener('change', changed)
-  observer = new MutationObserver(() => {
+  observer = new MutationObserver(mutations => {
     if (!settings.value.voice) return
+    const relevant = mutations.some(mutation => {
+      const target = mutation.target instanceof Element ? mutation.target : mutation.target.parentElement
+      return !target?.closest('[data-live-ignore]')
+    })
+    if (!relevant) return
     const root = scope()
     const title = root?.querySelector('h1,h2')?.textContent || ''
     if (root !== previousScope || title !== heading) {
