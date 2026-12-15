@@ -534,24 +534,27 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main ref="root" class="game relative isolate grid min-h-svh content-center px-[clamp(12px,6vw,108px)] py-[clamp(76px,10vh,105px)] text-[clamp(1.08rem,1.75vw,1.65rem)] leading-[1.15] text-[#f7f7fb] max-[480px]:px-[max(8px,env(safe-area-inset-left))] max-[480px]:pt-[76px] max-[480px]:pb-[max(20px,env(safe-area-inset-bottom))] short-game:pt-[clamp(64px,10svh,76px)] short-game:pb-4 short-game:text-[clamp(18px,1.6vw,23px)]">
-    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#03040a]" aria-hidden="true"><div ref="stars" class="pointer-events-none fixed -inset-3 bg-[url(/images/game-starfield.webp)] bg-cover bg-center" /><div class="pointer-events-none fixed bottom-0 left-[-4%] aspect-[752/444] w-[48%] bg-[url(/images/globo-tile.webp)] bg-contain bg-left-bottom bg-no-repeat [image-rendering:pixelated]" /></div>
-    <GameAction class="back absolute top-[max(12px,env(safe-area-inset-top))] left-[max(16px,env(safe-area-inset-left))]" @click="requestExit">‹ {{ t('Voltar') }}</GameAction>
-    <section class="panel mx-auto w-full max-w-[min(980px,100%)] min-w-0 rounded-xl border-2 border-[var(--color-border-panel)] bg-[var(--color-surface)] p-[clamp(16px,2.7vw,34px)] max-[480px]:px-2.5 max-[480px]:py-3 short-game:p-[clamp(14px,2.2svh,24px)]" :aria-label="t('Cartela do GeoBingo')">
-      <header class="flex flex-wrap items-center gap-[clamp(10px,1.8vw,24px)] border-b-2 border-[var(--color-border-subtle)] pb-3.5 max-[480px]:gap-2 short-game:gap-2.5 short-game:pb-2.5">
-        <img src="/images/group-6.svg" alt="" class="w-[clamp(140px,17vw,230px)] max-[480px]:w-[125px] short-game:w-[clamp(135px,15vw,200px)]">
-        <h1 class="text-[clamp(1.45rem,2.4vw,2.2rem)] leading-none font-normal">
+  <main ref="root" class="game relative isolate grid min-h-svh content-center px-[clamp(12px,3.5vw,56px)] py-[clamp(76px,9vh,100px)] text-[clamp(1.08rem,1.75vw,1.65rem)] leading-[1.15] text-[#f7f7fb] max-[600px]:content-start max-[600px]:pt-[max(10px,env(safe-area-inset-top))] max-[600px]:pr-[max(6px,env(safe-area-inset-right))] max-[600px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[600px]:pl-[max(6px,env(safe-area-inset-left))] short-game:pt-[clamp(60px,9svh,72px)] short-game:pb-3 short-game:text-[clamp(18px,1.6vw,23px)]">
+    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#03040a] max-[600px]:bg-[radial-gradient(#40445d_1px,transparent_1px),radial-gradient(#25293f_1px,transparent_1px),linear-gradient(112deg,#080a12,#10121e_48%,#17192c)] max-[600px]:[background-size:143px_131px,193px_173px,100%_100%]" aria-hidden="true">
+      <div ref="stars" class="pointer-events-none fixed -inset-3 bg-[url(/images/game-starfield.webp)] bg-cover bg-center max-[600px]:hidden" />
+      <div class="pointer-events-none fixed bottom-0 left-[-4%] aspect-[752/444] w-[48%] bg-[url(/images/globo-tile.webp)] bg-contain bg-left-bottom bg-no-repeat [image-rendering:pixelated] max-[600px]:hidden" />
+    </div>
+    <section class="panel mx-auto w-full max-w-[min(1180px,100%)] min-w-0 rounded-xl border-2 border-[var(--color-border-panel)] bg-[var(--color-surface)] p-[clamp(20px,3vw,42px)] max-[600px]:px-2.5 max-[600px]:py-3 max-[480px]:px-2 max-[480px]:pt-2.5 max-[480px]:pb-0 short-game:p-[clamp(16px,2.4svh,26px)]" :aria-label="t('Cartela do GeoBingo')">
+      <header class="flex flex-wrap items-center gap-[clamp(12px,2vw,28px)] border-b-2 border-[var(--color-border-subtle)] pb-4 max-[600px]:gap-x-2 max-[600px]:gap-y-1.5 max-[600px]:pb-2.5 short-game:gap-2.5 short-game:pb-2.5">
+        <GameAction class="back shrink-0 min-[601px]:absolute min-[601px]:top-[max(12px,env(safe-area-inset-top))] min-[601px]:left-[max(16px,env(safe-area-inset-left))] max-[600px]:min-h-10 max-[600px]:px-2.5 max-[600px]:py-1 max-[600px]:text-[18px]" @click="requestExit">‹ {{ t('Voltar') }}</GameAction>
+        <img src="/images/group-6.svg" alt="" class="w-[clamp(140px,17vw,230px)] max-[600px]:hidden short-game:w-[clamp(135px,15vw,200px)]">
+        <h1 class="text-[clamp(1.45rem,2.4vw,2.2rem)] leading-none font-normal max-[600px]:text-[24px]">
           {{ t(session?.modality === 'practice' ? 'Treino' : requestedDate ? 'Cartela' : 'Cartela do dia') }}
           <small v-if="requestedDate && displayDate" class="text-[.7em] text-[var(--color-ink-muted)]"> · {{ displayDate }}</small>
         </h1>
-        <div class="ml-auto flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(18px,1.5vw,22px)] text-[var(--color-accent)] tabular-nums max-[480px]:ml-0 max-[480px]:w-full">
-          <span class="[overflow-wrap:anywhere]">{{ name || t('Jogador') }}</span>
+        <div class="ml-auto flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(18px,1.5vw,22px)] text-[var(--color-accent)] tabular-nums max-[600px]:order-3 max-[600px]:ml-0 max-[600px]:text-[18px]">
+          <span class="max-[480px]:max-w-[140px] max-[480px]:truncate [overflow-wrap:anywhere]">{{ name || t('Jogador') }}</span>
           <span v-if="football" class="text-[var(--color-ink-muted)]">· {{ t(themeLabels[theme]) }}</span>
           <span class="text-[var(--color-ink-subtle)]" aria-hidden="true">·</span>
           <span data-live-ignore class="text-white">{{ time }}</span>
           <span v-if="board && phase === 'play'" class="rounded bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[0.88em] text-[var(--color-accent-soft)]" :aria-label="t('{count} de 9 casas preenchidas', { count })">{{ count }}/9</span>
         </div>
-        <LanguageSelector class="game-language" subtle />
+        <LanguageSelector class="game-language max-[600px]:order-4 max-[600px]:ml-auto" subtle />
       </header>
       <p v-if="loading" role="status" class="board-notice mt-6 grid justify-items-start gap-4 leading-[1.4]">{{ t('Carregando cartela…') }}</p>
       <div v-else-if="loadError" class="board-notice mt-6 grid justify-items-start gap-4 leading-[1.4]">
@@ -560,7 +563,7 @@ onBeforeUnmount(() => {
           {{ t(resumeUnavailable ? 'Começar nova partida' : 'Tentar novamente') }}
         </GameAction>
       </div>
-      <div v-else-if="board" class="mt-5 min-w-0 max-[480px]:mt-4 short-game:mt-3.5">
+      <div v-else-if="board" class="mt-6 min-w-0 max-[480px]:mt-4 short-game:mt-3">
         <GameBoard
           ref="boardRef"
           :rows="rows"
@@ -618,11 +621,11 @@ onBeforeUnmount(() => {
         </div>
         <p v-if="historyStorageError" role="status" class="mt-2 font-[var(--font-body)] text-[14px] text-[var(--color-ink-subtle)]">{{ t('Não foi possível salvar esta partida no histórico do navegador.') }}</p>
       </div>
-      <footer class="game-actions mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-3.5 max-[480px]:flex-col-reverse max-[480px]:items-stretch short-game:mt-2.5 short-game:pt-2.5">
-        <ReportProblem subtle class="text-[18px] max-[480px]:self-center" />
+      <footer class="game-actions mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-4 max-[480px]:sticky max-[480px]:bottom-0 max-[480px]:z-10 max-[480px]:-mx-2 max-[480px]:mt-4 max-[480px]:flex-nowrap max-[480px]:gap-2 max-[480px]:rounded-b-[10px] max-[480px]:bg-[rgb(22_23_42/0.96)] max-[480px]:px-2 max-[480px]:pt-2.5 max-[480px]:pb-[max(10px,env(safe-area-inset-bottom))] max-[480px]:backdrop-blur-sm short-game:mt-2.5 short-game:pt-2.5">
+        <ReportProblem subtle class="text-[18px] max-[480px]:shrink-0 max-[480px]:px-2 max-[480px]:text-[15px] max-[480px]:tracking-normal" />
         <GameAction
           v-if="board"
-          class="action submit-board max-w-full text-center [overflow-wrap:anywhere] max-[480px]:w-full"
+          class="action submit-board max-w-full text-center [overflow-wrap:anywhere] max-[480px]:flex-1"
           :variant="canSubmit ? 'board-primary' : 'board'"
           :class="{ ready: canSubmit }"
           :disabled="!canSubmit"

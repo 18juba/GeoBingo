@@ -46,6 +46,7 @@ const creditsOpen = ref(false)
         :alt="t('Globo terrestre pixelado girando')"
         class="h-[440px] w-[440px] translate-x-[16px] translate-y-[3px] object-contain
           max-[900px]:h-[min(280px,62vw)] max-[900px]:w-[min(280px,62vw)] max-[900px]:translate-x-0 max-[900px]:translate-y-0
+          max-[480px]:h-[min(220px,54vw,28svh)] max-[480px]:w-[min(220px,54vw,28svh)]
           short-desktop:aspect-square short-desktop:h-auto short-desktop:w-[min(37vw,58svh,410px)] short-desktop:[translate:none]"
       />
     </div>

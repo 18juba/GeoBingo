@@ -330,7 +330,7 @@ function cellAriaLabel(cell: CalendarCell) {
       onPointerDownOutside,
     }"
     :ui="{
-      content: 'z-50 w-[min(324px,calc(100vw-24px))] rounded-xl border-2 border-[var(--color-border-strong)] bg-[linear-gradient(135deg,#1d1f33,#16172a)] p-3 text-[var(--color-ink)] shadow-[0_20px_60px_#0009] ring-0 focus:outline-none',
+      content: 'z-50 w-[min(336px,calc(100vw-24px))] rounded-xl border-2 border-[var(--color-border-strong)] bg-[linear-gradient(135deg,#1d1f33,#16172a)] p-3 text-[var(--color-ink)] shadow-[0_20px_60px_#0009] ring-0 focus:outline-none',
     }"
   >
     <template #anchor>
@@ -348,6 +348,10 @@ function cellAriaLabel(cell: CalendarCell) {
           ref="inputEl"
           v-model="query"
           type="search"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="search"
           class="w-full min-w-0 cursor-pointer bg-transparent py-1 text-[25px] leading-[1.1] text-white placeholder:text-[#9599af] focus:cursor-text focus:outline-none"
           :placeholder="placeholder"
           :aria-label="ariaLabel"
@@ -386,7 +390,7 @@ function cellAriaLabel(cell: CalendarCell) {
             type="button"
             :disabled="!canPrevMonth"
             :aria-label="t('Mês anterior')"
-            class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-md bg-[var(--color-surface-hover)] text-[var(--color-ink)] hover:bg-[#343750] focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] disabled:cursor-default disabled:opacity-35"
+            class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-md bg-[var(--color-surface-hover)] text-[var(--color-ink)] hover:bg-[#343750] focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] disabled:cursor-default disabled:opacity-35 max-[480px]:size-10"
             @click="stepMonth(-1)"
           >
             <UIcon name="i-lucide-chevron-left" class="size-5" aria-hidden="true" />
@@ -400,7 +404,7 @@ function cellAriaLabel(cell: CalendarCell) {
             type="button"
             :disabled="!canNextMonth"
             :aria-label="t('Próximo mês')"
-            class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-md bg-[var(--color-surface-hover)] text-[var(--color-ink)] hover:bg-[#343750] focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] disabled:cursor-default disabled:opacity-35"
+            class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-md bg-[var(--color-surface-hover)] text-[var(--color-ink)] hover:bg-[#343750] focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] disabled:cursor-default disabled:opacity-35 max-[480px]:size-10"
             @click="stepMonth(1)"
           >
             <UIcon name="i-lucide-chevron-right" class="size-5" aria-hidden="true" />
@@ -425,7 +429,7 @@ function cellAriaLabel(cell: CalendarCell) {
 
           <div v-for="(week, wi) in weeks" :key="wi" role="row" class="grid grid-cols-7 gap-1">
             <div v-for="(cell, di) in week" :key="di" role="gridcell" :aria-selected="cell?.isSelected || undefined" class="grid">
-              <span v-if="!cell" class="h-9" aria-hidden="true" />
+              <span v-if="!cell" class="h-9 max-[480px]:h-10" aria-hidden="true" />
               <button
                 v-else
                 type="button"
@@ -434,7 +438,7 @@ function cellAriaLabel(cell: CalendarCell) {
                 :aria-label="cellAriaLabel(cell)"
                 :aria-current="cell.isToday ? 'date' : undefined"
                 :aria-disabled="!cell.available || undefined"
-                class="relative grid h-9 w-full place-items-center rounded-md border text-[20px] leading-none tabular-nums focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-100"
+                class="relative grid h-9 w-full place-items-center rounded-md border text-[20px] leading-none tabular-nums focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-100 max-[480px]:h-10"
                 :class="[
                   cell.isSelected
                     ? 'cursor-pointer border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-ink-primary)] hover:bg-[var(--color-primary-hover)]'

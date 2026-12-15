@@ -126,7 +126,7 @@ onBeforeUnmount(() => request?.abort())
       </template>
 
       <section
-        class="archive-card min-w-0 rounded-xl border-2 border-[var(--color-border-panel)] bg-[linear-gradient(115deg,#202237,#16172a)] p-8 shadow-[0_18px_50px_#0005] max-[900px]:p-6 max-[480px]:px-4 max-[480px]:py-5"
+        class="archive-card min-w-0 rounded-xl border-2 border-[var(--color-border-panel)] bg-[linear-gradient(115deg,#202237,#16172a)] p-8 shadow-[0_18px_50px_#0005] max-[900px]:order-first max-[900px]:p-5 max-[480px]:px-4 max-[480px]:py-4"
         :aria-label="visibleDate ? t('Cartela selecionada') : undefined"
         :class="!visibleDate && 'flex min-h-[340px] flex-col items-center justify-center gap-4 text-center text-[var(--color-ink-muted)] short-desktop:min-h-[clamp(220px,46svh,340px)]'"
       >

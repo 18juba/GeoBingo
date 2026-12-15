@@ -85,7 +85,7 @@ onBeforeUnmount(() => request?.abort())
                     ? 'size-24 max-[480px]:size-[68px] short-desktop:size-[clamp(62px,11svh,92px)]'
                     : 'size-[72px] max-[480px]:size-[52px] short-desktop:size-[clamp(52px,9.5svh,70px)]'"
                 >
-                <strong class="block text-[30px] leading-[1.1] font-normal [overflow-wrap:anywhere] max-[480px]:text-[22px]">
+                <strong class="block text-[30px] leading-[1.1] font-normal [overflow-wrap:anywhere] max-[480px]:line-clamp-2 max-[480px]:text-[clamp(17px,4.8vw,21px)] max-[480px]:leading-[1.08]">
                   {{ entryFor(position)?.player || '—' }}
                 </strong>
                 <span class="text-[22px] text-[var(--color-ink-muted)] tabular-nums max-[480px]:text-[18px]">

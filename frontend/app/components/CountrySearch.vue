@@ -166,7 +166,7 @@ function confirm() {
 </script>
 
 <template>
-  <GameDialog v-model:open="open" :title="title" :description="description" size="md" flow :on-close-focus="onCloseFocus" @after:enter="focusInput">
+  <GameDialog v-model:open="open" :title="title" :description="description" size="md" flow mobile-top :on-close-focus="onCloseFocus" @after:enter="focusInput">
     <section class="dialog-scroll flex min-h-0 flex-col gap-3 px-5 pt-4 pb-4 max-[600px]:px-4 max-[600px]:py-3.5 short-dialog:py-3">
       <div v-if="rowClue || columnClue" class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] px-3 py-1.5 text-[18px] leading-[1.2] text-[var(--color-accent-soft)] max-[480px]:text-[16px]">
         <span v-if="rowClue">{{ rowClue }}</span>
@@ -183,6 +183,10 @@ function confirm() {
               v-model="query"
               :aria-label="placeholder"
               autocomplete="off"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="done"
               :placeholder="placeholder"
               role="combobox"
               aria-autocomplete="list"
@@ -207,7 +211,7 @@ function confirm() {
         <ul
           id="country-options"
           ref="list"
-          class="country-results h-[min(300px,calc(100dvh-230px))] min-h-[132px] overflow-y-auto overscroll-contain [scrollbar-color:#505674_transparent] [scrollbar-width:thin]"
+          class="country-results h-[min(300px,calc(100dvh-230px))] min-h-[132px] overflow-y-auto overscroll-contain [scrollbar-color:#505674_transparent] [scrollbar-width:thin] max-[600px]:h-[min(360px,calc(100dvh-185px))]"
           role="listbox"
           :aria-label="t('Resultados')"
           @scroll.passive="onScroll"
