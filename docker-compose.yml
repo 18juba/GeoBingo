@@ -16,6 +16,7 @@ x-backend-env: &backend-env
   REDIS_PASS: ${REDIS_PASS:-}
   REDIS_DB: ${REDIS_DB:-0}
   COUNTRIES_JSON_PATH: ${COUNTRIES_JSON_PATH:-./countries.json}
+  CURATED_FACTS_JSON_PATH: ${CURATED_FACTS_JSON_PATH:-./data/facts/geography.curated.json}
   BRASILEIRAO_JSON_PATH: ${BRASILEIRAO_JSON_PATH:-./brasileirao.json}
   CONMEBOL_JSON_PATH: ${CONMEBOL_JSON_PATH:-./conmebol.json}
   GAME_TIMEZONE: ${GAME_TIMEZONE:-America/Sao_Paulo}
@@ -233,6 +234,7 @@ services:
     command: ["./geobingo-admin", "-command=audit", "-theme=geography"]
     volumes:
       - ./backend/examples:/app/examples:ro
+      - ./backend/data:/app/data:ro
     networks:
       - internal
     depends_on:

@@ -43,6 +43,7 @@ WORKDIR /app
 
 COPY --from=builder --chown=geobingo:geobingo /app/geobingo-api /app/geobingo-migrate /app/geobingo-worker /app/geobingo-admin ./
 COPY --from=builder --chown=geobingo:geobingo /app/countries.json /app/brasileirao.json /app/conmebol.json ./
+COPY --from=builder --chown=geobingo:geobingo /app/data ./data
 COPY --from=builder --chown=geobingo:geobingo /app/db ./db
 
 USER geobingo
