@@ -49,6 +49,8 @@ func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 		writeError(w, http.StatusServiceUnavailable, "banco temporariamente ocupado; tente novamente")
 	case errors.Is(err, gameplay.ErrResultNotReady), errors.Is(err, gameplay.ErrResultPublished),
 		errors.Is(err, gameplay.ErrFactsNotReady), errors.Is(err, gameplay.ErrReviewNotReady),
+		errors.Is(err, gameplay.ErrChallengeNotStarted), errors.Is(err, gameplay.ErrChallengeNeedsPlayers),
+		errors.Is(err, gameplay.ErrChallengeRoomFull), errors.Is(err, gameplay.ErrChallengeNotMember),
 		errors.Is(err, engine.ErrSessionFinished), errors.Is(err, engine.ErrSessionConflict):
 		writeError(w, http.StatusConflict, err.Error())
 	case errors.Is(err, gameplay.ErrInvalidPlayerName):

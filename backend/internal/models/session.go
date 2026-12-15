@@ -35,22 +35,45 @@ func (s *Session) ApplySnapshot() {
 }
 
 type SessionRequest struct {
-	Modality      string `json:"modality"`
-	Date          string `json:"date,omitempty"`
-	Difficulty    string `json:"difficulty,omitempty"`
-	ChallengeCode string `json:"challenge_code,omitempty"`
+	Modality         string `json:"modality"`
+	Date             string `json:"date,omitempty"`
+	Difficulty       string `json:"difficulty,omitempty"`
+	ChallengeCode    string `json:"challenge_code,omitempty"`
+	ParticipantToken string `json:"-"`
 }
 
 type ChallengeRequest struct {
 	Difficulty string `json:"difficulty,omitempty"`
+	PlayerName string `json:"player_name,omitempty"`
+}
+
+type ChallengeJoinRequest struct {
+	PlayerName string `json:"player_name"`
+}
+
+type ChallengeParticipant struct {
+	ID           int64     `json:"id"`
+	PlayerName   string    `json:"player_name"`
+	IsHost       bool      `json:"is_host"`
+	IsSelf       bool      `json:"is_self"`
+	JoinedAt     time.Time `json:"joined_at"`
+	Finished     bool      `json:"finished"`
+	Won          *bool     `json:"won,omitempty"`
+	CorrectCount *int      `json:"correct_count,omitempty"`
+	DurationMS   *int64    `json:"duration_ms,omitempty"`
 }
 
 type ChallengeBoard struct {
-	Code       string      `json:"code"`
-	Theme      string      `json:"theme"`
-	Difficulty string      `json:"difficulty"`
-	Board      *DailyBoard `json:"board"`
-	ExpiresAt  time.Time   `json:"expires_at"`
+	Code             string                 `json:"code"`
+	Theme            string                 `json:"theme"`
+	Difficulty       string                 `json:"difficulty"`
+	Status           string                 `json:"status"`
+	StartedAt        *time.Time             `json:"started_at,omitempty"`
+	Board            *DailyBoard            `json:"board,omitempty"`
+	Participants     []ChallengeParticipant `json:"participants"`
+	Joined           bool                   `json:"joined"`
+	ParticipantToken string                 `json:"participant_token,omitempty"`
+	ExpiresAt        time.Time              `json:"expires_at"`
 }
 
 type CellRarity struct {

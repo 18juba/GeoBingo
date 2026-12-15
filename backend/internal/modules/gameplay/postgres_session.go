@@ -52,7 +52,7 @@ func (r *PostgresRepository) CreateSession(ctx context.Context, theme, modality 
 	return r.GetSession(ctx, id)
 }
 
-func (r *PostgresRepository) CreateChallengeSession(ctx context.Context, theme, challengeCode string, snapshot *models.BoardSnapshot) (*models.Session, error) {
+func (r *PostgresRepository) CreateChallengeSession(ctx context.Context, theme, challengeCode, participantToken string, snapshot *models.BoardSnapshot) (*models.Session, error) {
 	if err := engine.ValidateSnapshot(snapshot); err != nil {
 		return nil, err
 	}
@@ -68,6 +68,7 @@ func (r *PostgresRepository) CreateChallengeSession(ctx context.Context, theme, 
 		return nil, err
 	}
 	id := hex.EncodeToString(token)
+	normalizedCode := normalizeChallengeCode(challengeCode)
 	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return nil, err
@@ -76,8 +77,23 @@ func (r *PostgresRepository) CreateChallengeSession(ctx context.Context, theme, 
 	if _, err := tx.Exec(ctx, `INSERT INTO game_sessions(id,theme,modality,board_id,snapshot,expires_at) VALUES($1,$2,'challenge',NULL,$3,NOW()+interval '24 hours')`, id, theme, raw); err != nil {
 		return nil, err
 	}
-	if _, err := tx.Exec(ctx, `INSERT INTO session_challenges(session_id,challenge_code) VALUES($1,$2)`, id, normalizeChallengeCode(challengeCode)); err != nil {
+	if _, err := tx.Exec(ctx, `INSERT INTO session_challenges(session_id,challenge_code) VALUES($1,$2)`, id, normalizedCode); err != nil {
 		return nil, err
+	}
+	if validParticipantToken(participantToken) {
+		var hasParticipants bool
+		if err := tx.QueryRow(ctx, `SELECT to_regclass('challenge_participants') IS NOT NULL`).Scan(&hasParticipants); err != nil {
+			return nil, err
+		}
+		if hasParticipants {
+			if _, err := tx.Exec(ctx, `
+				UPDATE challenge_participants
+				SET session_id = $1
+				WHERE challenge_code = $2 AND participant_token = $3 AND completed_at IS NULL
+			`, id, normalizedCode, participantToken); err != nil {
+				return nil, err
+			}
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err
@@ -249,6 +265,11 @@ func (r *PostgresRepository) SessionSubmit(ctx context.Context, id string, matri
 	session.Finished = true
 	if session.Modality == "daily" && session.BoardID != nil {
 		if err := recordDailyCellPicks(ctx, tx, *session.BoardID, session.Matrix, result.CellResults); err != nil {
+			return nil, err
+		}
+	}
+	if session.Modality == "challenge" {
+		if err := recordChallengeParticipantResult(ctx, tx, id, session.CompletedAt, session.Won, result.CellResults, session.DurationMS); err != nil {
 			return nil, err
 		}
 	}

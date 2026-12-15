@@ -12,7 +12,7 @@ import (
 
 func TestGameplayEnhancementsMigrationCategoriesRarityAndChallenges(t *testing.T) {
 	pool := testPool(t)
-	for n := 4; n <= 14; n++ {
+	for n := 4; n <= 15; n++ {
 		applyMigration(t, pool, n)
 	}
 	ctx := context.Background()
@@ -103,18 +103,79 @@ func TestGameplayEnhancementsMigrationCategoriesRarityAndChallenges(t *testing.T
 		t.Fatalf("unexpected review payload: %+v", review)
 	}
 
-	// Verify friend challenge creation, lookup, and session play.
-	challenge, err := sessionSvc.CreateChallenge(ctx, "geography", models.ChallengeRequest{Difficulty: "any"})
-	if err != nil || challenge.Code == "" {
+	// Verify friend challenge room lifecycle: create -> waiting (no board leaked) -> join -> start -> play -> scoreboard.
+	challenge, err := sessionSvc.CreateChallenge(ctx, "geography", models.ChallengeRequest{Difficulty: "any", PlayerName: "Host"})
+	if err != nil || challenge.Code == "" || challenge.Status != gameplay.ChallengeStatusWaiting || challenge.Board != nil || !challenge.Joined || challenge.ParticipantToken == "" {
 		t.Fatalf("CreateChallenge failed: %+v %v", challenge, err)
 	}
-	fetched, err := sessionSvc.GetChallenge(ctx, "geography", challenge.Code)
-	if err != nil || fetched.Code != challenge.Code {
-		t.Fatalf("GetChallenge failed: %+v %v", fetched, err)
+	hostToken := challenge.ParticipantToken
+
+	// Cannot start with only 1 participant and cannot start a game session while waiting.
+	if _, err := sessionSvc.StartChallenge(ctx, "geography", challenge.Code, hostToken); !errors.Is(err, gameplay.ErrChallengeNeedsPlayers) {
+		t.Fatalf("expected ErrChallengeNeedsPlayers with 1 player, got %v", err)
 	}
-	cs, err := sessionSvc.Create(ctx, "geography", models.SessionRequest{Modality: "challenge", ChallengeCode: challenge.Code})
+	if _, err := sessionSvc.Create(ctx, "geography", models.SessionRequest{Modality: "challenge", ChallengeCode: challenge.Code, ParticipantToken: hostToken}); !errors.Is(err, gameplay.ErrChallengeNotStarted) {
+		t.Fatalf("expected ErrChallengeNotStarted while room waiting, got %v", err)
+	}
+
+	// Second player joins via shared code; room now has 2 participants and still hides clues until started.
+	joined, err := sessionSvc.JoinChallenge(ctx, "geography", challenge.Code, models.ChallengeJoinRequest{PlayerName: "Guest"}, "")
+	if err != nil || len(joined.Participants) != 2 || joined.Board != nil || joined.ParticipantToken == "" {
+		t.Fatalf("JoinChallenge failed: %+v %v", joined, err)
+	}
+	guestToken := joined.ParticipantToken
+
+	// Guest clicks play to start the room for everyone.
+	started, err := sessionSvc.StartChallenge(ctx, "geography", challenge.Code, guestToken)
+	if err != nil || started.Status != gameplay.ChallengeStatusStarted || started.Board == nil || started.StartedAt == nil {
+		t.Fatalf("StartChallenge failed: %+v %v", started, err)
+	}
+
+	// Both players can now create challenge sessions linked to their participant records.
+	cs, err := sessionSvc.Create(ctx, "geography", models.SessionRequest{Modality: "challenge", ChallengeCode: challenge.Code, ParticipantToken: hostToken})
 	if err != nil || cs.Modality != "challenge" || cs.ChallengeCode != challenge.Code {
 		t.Fatalf("Create challenge session failed: %+v %v", cs, err)
+	}
+	// Solve the challenge session and verify the room scoreboard updates the participant record.
+	var cPicked [9]string
+	cUsed := map[string]bool{}
+	var solveChallenge func(int) bool
+	solveChallenge = func(idx int) bool {
+		if idx == 9 {
+			return true
+		}
+		for _, cand := range cs.Snapshot.Cells[idx] {
+			if cUsed[cand] {
+				continue
+			}
+			cUsed[cand] = true
+			cPicked[idx] = cand
+			if solveChallenge(idx + 1) {
+				return true
+			}
+			delete(cUsed, cand)
+			cPicked[idx] = ""
+		}
+		return false
+	}
+	if !solveChallenge(0) {
+		t.Fatal("could not solve generated challenge board")
+	}
+	cMatrix := [][]string{cPicked[0:3], cPicked[3:6], cPicked[6:9]}
+	cSub, err := sessionSvc.Submit(ctx, cs.ID, models.BoardSubmission{Matrix: cMatrix})
+	if err != nil || !cSub.Won {
+		t.Fatalf("Submit challenge session failed: %+v %v", cSub, err)
+	}
+
+	fetched, err := sessionSvc.GetChallenge(ctx, "geography", challenge.Code, hostToken)
+	if err != nil || fetched.Code != challenge.Code || len(fetched.Participants) != 2 {
+		t.Fatalf("GetChallenge failed: %+v %v", fetched, err)
+	}
+	if !fetched.Participants[0].Finished || fetched.Participants[0].Won == nil || !*fetched.Participants[0].Won || fetched.Participants[0].CorrectCount == nil || *fetched.Participants[0].CorrectCount != 9 {
+		t.Fatalf("expected finished host participant result in challenge scoreboard, got %+v", fetched.Participants[0])
+	}
+	if fetched.Participants[1].Finished {
+		t.Fatalf("expected guest participant to still be unfinished, got %+v", fetched.Participants[1])
 	}
 
 	// Verify public catalog facts lookup returns curated facts first.

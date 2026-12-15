@@ -57,7 +57,13 @@ func (s *sessionServiceStub) Review(context.Context, string) (*models.SessionRev
 func (s *sessionServiceStub) CreateChallenge(context.Context, string, models.ChallengeRequest) (*models.ChallengeBoard, error) {
 	return s.challengeRes, s.challengeErr
 }
-func (s *sessionServiceStub) GetChallenge(context.Context, string, string) (*models.ChallengeBoard, error) {
+func (s *sessionServiceStub) GetChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error) {
+	return s.challengeRes, s.challengeErr
+}
+func (s *sessionServiceStub) JoinChallenge(context.Context, string, string, models.ChallengeJoinRequest, string) (*models.ChallengeBoard, error) {
+	return s.challengeRes, s.challengeErr
+}
+func (s *sessionServiceStub) StartChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error) {
 	return s.challengeRes, s.challengeErr
 }
 
@@ -213,5 +219,22 @@ func TestSessionHandlerReviewAndChallenges(t *testing.T) {
 	h.GetChallenge(res, req)
 	if res.Code != http.StatusNotFound {
 		t.Fatalf("esperava 404 em desafio inexistente, recebeu %d", res.Code)
+	}
+
+	stub.challengeErr = nil
+	req = httptest.NewRequest(http.MethodPost, "/themes/geography/challenges/ABCD2345/join", strings.NewReader(`{"player_name":"Lucas"}`))
+	req.Header.Set("Content-Type", "application/json")
+	res = httptest.NewRecorder()
+	h.JoinChallenge(res, req)
+	if res.Code != http.StatusOK {
+		t.Fatalf("esperava 200 em JoinChallenge, recebeu %d: %s", res.Code, res.Body.String())
+	}
+
+	stub.challengeErr = gameplay.ErrChallengeNeedsPlayers
+	req = httptest.NewRequest(http.MethodPost, "/themes/geography/challenges/ABCD2345/start", nil)
+	res = httptest.NewRecorder()
+	h.StartChallenge(res, req)
+	if res.Code != http.StatusConflict {
+		t.Fatalf("esperava 409 em StartChallenge sem 2 jogadores, recebeu %d", res.Code)
 	}
 }

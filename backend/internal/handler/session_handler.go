@@ -18,8 +18,13 @@ type sessionService interface {
 	Facts(context.Context, string, string, string) (*models.SessionFactsResponse, error)
 	Review(context.Context, string) (*models.SessionReviewResponse, error)
 	CreateChallenge(context.Context, string, models.ChallengeRequest) (*models.ChallengeBoard, error)
-	GetChallenge(context.Context, string, string) (*models.ChallengeBoard, error)
+	GetChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error)
+	JoinChallenge(context.Context, string, string, models.ChallengeJoinRequest, string) (*models.ChallengeBoard, error)
+	StartChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error)
 }
+
+const challengeParticipantHeader = "X-Challenge-Participant"
+
 type SessionHandler struct{ service sessionService }
 
 func NewSessionHandler(s sessionService) *SessionHandler { return &SessionHandler{s} }
@@ -66,6 +71,7 @@ func (h *SessionHandler) Create(w http.ResponseWriter, r *http.Request) {
 	if !decodeSessionBody(w, r, &request) {
 		return
 	}
+	request.ParticipantToken = strings.TrimSpace(r.Header.Get(challengeParticipantHeader))
 	s, err := h.service.Create(r.Context(), r.PathValue("theme"), request)
 	if err != nil {
 		writeServiceError(w, r, err)
@@ -187,7 +193,38 @@ func (h *SessionHandler) GetChallenge(w http.ResponseWriter, r *http.Request) {
 	if h.unavailable(w) {
 		return
 	}
-	result, err := h.service.GetChallenge(r.Context(), r.PathValue("theme"), r.PathValue("code"))
+	participantToken := strings.TrimSpace(r.Header.Get(challengeParticipantHeader))
+	result, err := h.service.GetChallenge(r.Context(), r.PathValue("theme"), r.PathValue("code"), participantToken)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, result)
+}
+
+func (h *SessionHandler) JoinChallenge(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	var request models.ChallengeJoinRequest
+	if !decodeSessionBody(w, r, &request) {
+		return
+	}
+	participantToken := strings.TrimSpace(r.Header.Get(challengeParticipantHeader))
+	result, err := h.service.JoinChallenge(r.Context(), r.PathValue("theme"), r.PathValue("code"), request, participantToken)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, result)
+}
+
+func (h *SessionHandler) StartChallenge(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	participantToken := strings.TrimSpace(r.Header.Get(challengeParticipantHeader))
+	result, err := h.service.StartChallenge(r.Context(), r.PathValue("theme"), r.PathValue("code"), participantToken)
 	if err != nil {
 		writeServiceError(w, r, err)
 		return

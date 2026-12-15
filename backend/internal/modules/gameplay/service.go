@@ -21,15 +21,17 @@ var (
 
 type sessionRepository interface {
 	CreateSession(context.Context, string, string, *int64, *models.BoardSnapshot) (*models.Session, error)
-	CreateChallengeSession(context.Context, string, string, *models.BoardSnapshot) (*models.Session, error)
+	CreateChallengeSession(context.Context, string, string, string, *models.BoardSnapshot) (*models.Session, error)
 	GetSession(context.Context, string) (*models.Session, error)
 	SessionGuess(context.Context, string, models.Guess) (*models.SessionGuessResult, error)
 	SessionSubmit(context.Context, string, [][]string) (*models.SessionSubmitResult, error)
 	GetSessionResult(context.Context, string) (*models.GameResult, error)
 	PublishResult(context.Context, string, string) (*models.GameResult, error)
 	PruneSessions(context.Context) (int64, error)
-	CreateChallenge(context.Context, string, string, *models.BoardSnapshot) (*models.ChallengeBoard, error)
-	GetChallenge(context.Context, string, string) (*models.ChallengeBoard, *models.BoardSnapshot, error)
+	CreateChallenge(context.Context, string, string, string, *models.BoardSnapshot) (*models.ChallengeBoard, error)
+	GetChallenge(context.Context, string, string, string) (*models.ChallengeBoard, *models.BoardSnapshot, error)
+	JoinChallenge(context.Context, string, string, string, string) (*models.ChallengeBoard, error)
+	StartChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error)
 	GetDailyCellPicks(context.Context, int64) (map[int]map[string]int, error)
 }
 
@@ -108,11 +110,14 @@ func (s *Service) Create(ctx context.Context, theme string, request models.Sessi
 		if code == "" || request.Date != "" || (request.Difficulty != "" && request.Difficulty != "any") {
 			return nil, ErrInvalidSessionRequest
 		}
-		challenge, snapshot, err := s.repo.GetChallenge(ctx, mode, code)
+		challenge, snapshot, err := s.repo.GetChallenge(ctx, mode, code, request.ParticipantToken)
 		if err != nil {
 			return nil, err
 		}
-		return s.repo.CreateChallengeSession(ctx, mode, challenge.Code, snapshot)
+		if challenge.Status != ChallengeStatusStarted {
+			return nil, ErrChallengeNotStarted
+		}
+		return s.repo.CreateChallengeSession(ctx, mode, challenge.Code, request.ParticipantToken, snapshot)
 	}
 	if request.Modality != "practice" || request.Date != "" || request.ChallengeCode != "" {
 		return nil, ErrInvalidSessionRequest
@@ -144,6 +149,13 @@ func (s *Service) CreateChallenge(ctx context.Context, theme string, request mod
 	if err := engine.ValidateDifficulty(difficulty); err != nil {
 		return nil, err
 	}
+	playerName := ""
+	if strings.TrimSpace(request.PlayerName) != "" {
+		playerName, err = normalizePlayerName(request.PlayerName)
+		if err != nil {
+			return nil, err
+		}
+	}
 	catalog, err := s.catalog.LoadCatalog(ctx, mode)
 	if err != nil {
 		return nil, err
@@ -156,16 +168,32 @@ func (s *Service) CreateChallenge(ctx context.Context, theme string, request mod
 	if err != nil {
 		return nil, err
 	}
-	return s.repo.CreateChallenge(ctx, mode, difficulty, snapshot)
+	return s.repo.CreateChallenge(ctx, mode, difficulty, playerName, snapshot)
 }
 
-func (s *Service) GetChallenge(ctx context.Context, theme, code string) (*models.ChallengeBoard, error) {
+func (s *Service) GetChallenge(ctx context.Context, theme, code, participantToken string) (*models.ChallengeBoard, error) {
 	mode, err := game.ParseTheme(theme)
 	if err != nil {
 		return nil, err
 	}
-	challenge, _, err := s.repo.GetChallenge(ctx, mode, code)
+	challenge, _, err := s.repo.GetChallenge(ctx, mode, code, participantToken)
 	return challenge, err
+}
+
+func (s *Service) JoinChallenge(ctx context.Context, theme, code string, request models.ChallengeJoinRequest, existingToken string) (*models.ChallengeBoard, error) {
+	mode, err := game.ParseTheme(theme)
+	if err != nil {
+		return nil, err
+	}
+	return s.repo.JoinChallenge(ctx, mode, code, request.PlayerName, existingToken)
+}
+
+func (s *Service) StartChallenge(ctx context.Context, theme, code, participantToken string) (*models.ChallengeBoard, error) {
+	mode, err := game.ParseTheme(theme)
+	if err != nil {
+		return nil, err
+	}
+	return s.repo.StartChallenge(ctx, mode, code, participantToken)
 }
 
 // Review returns valid candidate examples and (for daily boards) answer rarity strictly after a session finishes.
