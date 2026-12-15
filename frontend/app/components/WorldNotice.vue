@@ -1,3 +1,3 @@
 <template>
-  <p class="mt-5 text-[20px] leading-[1.3] text-[#9da6b9] short-desktop:mt-3"><slot /></p>
+  <p class="mt-4 font-[var(--font-body)] text-[15px] leading-[1.4] text-[var(--color-ink-subtle)] short-desktop:mt-3"><slot /></p>
 </template>
