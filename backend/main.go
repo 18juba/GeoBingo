@@ -17,6 +17,7 @@ import (
 	"GeoBingo/internal/database"
 	"GeoBingo/internal/handler"
 	"GeoBingo/internal/modules/boards/jobs"
+	"GeoBingo/internal/modules/catalog"
 	"GeoBingo/internal/modules/catalog/importer"
 	"GeoBingo/internal/observability"
 	appserver "GeoBingo/internal/server"
@@ -79,6 +80,18 @@ func run() error {
 		}
 		if err := importer.RunSeeder(seedContext, pool, countriesPath); err != nil {
 			return fmt.Errorf("falha no seed de países: %w", err)
+		}
+		derivedFacts, err := importer.RunCountryFactsSeeder(seedContext, pool, countriesPath)
+		if err != nil {
+			return fmt.Errorf("falha no seed de curiosidades derivadas: %w", err)
+		}
+		fmt.Printf("Seed de curiosidades derivadas concluído: %d registros.\n", derivedFacts)
+		if curatedPath := os.Getenv("CURATED_FACTS_JSON_PATH"); curatedPath != "" {
+			curatedCount, err := catalog.NewService(pool).ImportCuratedFactsFile(seedContext, defaultGameMode, curatedPath, false)
+			if err != nil {
+				return fmt.Errorf("falha no seed de curiosidades curadas: %w", err)
+			}
+			fmt.Printf("Seed de curiosidades curadas concluído: %d registros.\n", curatedCount)
 		}
 		result, err := importer.RunBrasileiraoSeeder(seedContext, pool, os.Getenv("BRASILEIRAO_JSON_PATH"))
 		if err != nil {

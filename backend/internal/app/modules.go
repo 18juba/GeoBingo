@@ -46,6 +46,7 @@ func NewModules(db *pgxpool.Pool, redisClient *redis.Client, location *time.Loca
 	catalogService := catalog.NewServiceWithCache(db, catalogCacheTTL())
 	boardService := boards.NewServiceWithMetrics(boards.NewPostgresRepository(db), catalogService, redisClient, location, metrics)
 	sessionService := gameplay.NewServiceWithMetrics(gameplay.NewPostgresRepository(db, catalogService), catalogService, boardService, clock, metrics)
+	sessionService.SetFactReader(catalogService)
 	rankingService := ranking.NewService(ranking.NewPostgresRepository(db), catalogService, boardService, clock)
 	return &Modules{Catalog: catalogService, Boards: boardService, Gameplay: sessionService, Ranking: rankingService}
 }

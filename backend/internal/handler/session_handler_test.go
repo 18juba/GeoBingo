@@ -10,12 +10,17 @@ import (
 
 	"GeoBingo/internal/engine"
 	"GeoBingo/internal/models"
+	"GeoBingo/internal/modules/gameplay"
 )
 
 type sessionServiceStub struct {
 	submitCalls int
 	submitRes   *models.SessionSubmitResult
 	submitErr   error
+	factsRes    *models.SessionFactsResponse
+	factsErr    error
+	lastLocale  string
+	lastEntity  string
 }
 
 func (s *sessionServiceStub) GetResult(context.Context, string) (*models.GameResult, error) {
@@ -36,6 +41,11 @@ func (s *sessionServiceStub) Guess(context.Context, string, models.Guess) (*mode
 func (s *sessionServiceStub) Submit(context.Context, string, models.BoardSubmission) (*models.SessionSubmitResult, error) {
 	s.submitCalls++
 	return s.submitRes, s.submitErr
+}
+func (s *sessionServiceStub) Facts(_ context.Context, _ string, locale, entityID string) (*models.SessionFactsResponse, error) {
+	s.lastLocale = locale
+	s.lastEntity = entityID
+	return s.factsRes, s.factsErr
 }
 
 func TestSessionHandlerRejectsNonJSONContentTypeAndOversizedBody(t *testing.T) {
@@ -111,5 +121,38 @@ func TestNilHandlersReturnServiceUnavailableWithoutPanicking(t *testing.T) {
 	rankingHandler.Leaderboard(res, req)
 	if res.Code != http.StatusServiceUnavailable {
 		t.Fatalf("esperava 503 em RankingHandler nil, recebeu %d", res.Code)
+	}
+}
+
+func TestSessionHandlerFactsReturnsPayloadAndMapsConflict(t *testing.T) {
+	stub := &sessionServiceStub{
+		factsRes: &models.SessionFactsResponse{
+			Theme:  "geography",
+			Locale: "pt-BR",
+			Facts: map[string][]models.EntityFact{
+				"BRA": {{ID: 1, EntityID: "BRA", Category: "capital", FactText: "Brasília é a capital.", Source: "derived"}},
+			},
+		},
+	}
+	h := NewSessionHandler(stub)
+	req := httptest.NewRequest(http.MethodGet, "/sessions/"+strings.Repeat("a", 64)+"/facts?locale=pt-BR&entity_id=BRA", nil)
+	res := httptest.NewRecorder()
+	h.Facts(res, req)
+	if res.Code != http.StatusOK {
+		t.Fatalf("esperava 200, recebeu %d: %s", res.Code, res.Body.String())
+	}
+	if stub.lastLocale != "pt-BR" || stub.lastEntity != "BRA" {
+		t.Fatalf("parâmetros inesperados: locale=%q entity=%q", stub.lastLocale, stub.lastEntity)
+	}
+	var got models.SessionFactsResponse
+	if err := json.Unmarshal(res.Body.Bytes(), &got); err != nil || len(got.Facts["BRA"]) != 1 {
+		t.Fatalf("resposta inesperada: %+v %v", got, err)
+	}
+
+	stub.factsErr = gameplay.ErrFactsNotReady
+	res = httptest.NewRecorder()
+	h.Facts(res, req)
+	if res.Code != http.StatusConflict {
+		t.Fatalf("esperava 409, recebeu %d: %s", res.Code, res.Body.String())
 	}
 }

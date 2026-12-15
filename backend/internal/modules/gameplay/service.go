@@ -8,10 +8,14 @@ import (
 	"crypto/rand"
 	"encoding/binary"
 	"errors"
+	"strings"
 	"time"
 )
 
-var ErrInvalidSessionRequest = errors.New("modalidade, data ou dificuldade inválida")
+var (
+	ErrInvalidSessionRequest = errors.New("modalidade, data ou dificuldade inválida")
+	ErrFactsNotReady         = errors.New("curiosidades disponíveis apenas após acertar a casa no treino ou concluir a partida")
+)
 
 type sessionRepository interface {
 	CreateSession(context.Context, string, string, *int64, *models.BoardSnapshot) (*models.Session, error)
@@ -34,6 +38,9 @@ type Metrics interface {
 	ObserveGuess(gameMode, result string)
 	ObserveValidation(gameMode, result string)
 }
+type FactReader interface {
+	ListEntityFacts(context.Context, string, string, []string) (map[string][]models.EntityFact, error)
+}
 
 type Service struct {
 	repo    sessionRepository
@@ -41,6 +48,7 @@ type Service struct {
 	boards  DailyBoards
 	clock   game.Clock
 	metrics Metrics
+	facts   FactReader
 }
 
 func NewService(repo sessionRepository, catalog Catalog, boards DailyBoards, clock game.Clock) *Service {
@@ -49,6 +57,10 @@ func NewService(repo sessionRepository, catalog Catalog, boards DailyBoards, clo
 
 func NewServiceWithMetrics(repo sessionRepository, catalog Catalog, boards DailyBoards, clock game.Clock, metrics Metrics) *Service {
 	return &Service{repo: repo, catalog: catalog, boards: boards, clock: clock, metrics: metrics}
+}
+
+func (s *Service) SetFactReader(reader FactReader) {
+	s.facts = reader
 }
 func (s *Service) Create(ctx context.Context, theme string, request models.SessionRequest) (*models.Session, error) {
 	mode, err := game.ParseTheme(theme)
@@ -150,4 +162,74 @@ func (s *Service) Submit(ctx context.Context, id string, submission models.Board
 }
 func (s *Service) PruneSessions(ctx context.Context) (int64, error) {
 	return s.repo.PruneSessions(ctx)
+}
+
+func isSupportedFactLocale(locale string) bool {
+	switch locale {
+	case "pt-BR", "en-US", "es-ES":
+		return true
+	default:
+		return false
+	}
+}
+
+// Facts exposes approved educational facts strictly for already-validated answers
+// (locked practice cells or finished sessions).
+func (s *Service) Facts(ctx context.Context, id, locale, entityID string) (*models.SessionFactsResponse, error) {
+	locale = strings.TrimSpace(locale)
+	if locale == "" {
+		locale = "pt-BR"
+	}
+	if !isSupportedFactLocale(locale) {
+		return nil, ErrInvalidSessionRequest
+	}
+	session, err := s.repo.GetSession(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if !session.Finished && session.Modality != "practice" {
+		return nil, ErrFactsNotReady
+	}
+	allowed := make([]string, 0, models.BoardSize*models.BoardSize)
+	allowedSet := make(map[string]string, models.BoardSize*models.BoardSize)
+	useResults := session.Finished && !session.Won && len(session.CellResults) == models.BoardSize*models.BoardSize
+	for r, row := range session.Matrix {
+		for c, val := range row {
+			if val == "" {
+				continue
+			}
+			if useResults && !session.CellResults[r*models.BoardSize+c] {
+				continue
+			}
+			lower := strings.ToLower(val)
+			if _, exists := allowedSet[lower]; exists {
+				continue
+			}
+			allowedSet[lower] = val
+			allowed = append(allowed, val)
+		}
+	}
+	entityID = strings.TrimSpace(entityID)
+	if entityID != "" {
+		canonical, ok := allowedSet[strings.ToLower(entityID)]
+		if !ok {
+			return nil, ErrFactsNotReady
+		}
+		allowed = []string{canonical}
+	}
+	facts := map[string][]models.EntityFact{}
+	if s.facts != nil && len(allowed) > 0 {
+		facts, err = s.facts.ListEntityFacts(ctx, session.Theme, locale, allowed)
+		if err != nil {
+			return nil, err
+		}
+		if facts == nil {
+			facts = map[string][]models.EntityFact{}
+		}
+	}
+	return &models.SessionFactsResponse{
+		Theme:  session.Theme,
+		Locale: locale,
+		Facts:  facts,
+	}, nil
 }

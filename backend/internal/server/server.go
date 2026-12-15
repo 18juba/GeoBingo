@@ -40,6 +40,7 @@ func NewWithObservability(address string, handlers Handlers, metrics *observabil
 		mux.HandleFunc("POST /sessions/{id}/submit", handlers.Sessions.Submit)
 		mux.HandleFunc("GET /sessions/{id}/result", handlers.Sessions.Result)
 		mux.HandleFunc("POST /sessions/{id}/result", handlers.Sessions.PublishResult)
+		mux.HandleFunc("GET /sessions/{id}/facts", handlers.Sessions.Facts)
 	}
 	if handlers.Ranking != nil {
 		mux.HandleFunc("GET /themes/{theme}/daily/today/leaderboard", handlers.Ranking.Leaderboard)

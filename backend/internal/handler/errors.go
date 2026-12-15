@@ -48,6 +48,7 @@ func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 	case errors.As(err, &postgresError) && (postgresError.Code == "55P03" || postgresError.Code == "57014"):
 		writeError(w, http.StatusServiceUnavailable, "banco temporariamente ocupado; tente novamente")
 	case errors.Is(err, gameplay.ErrResultNotReady), errors.Is(err, gameplay.ErrResultPublished),
+		errors.Is(err, gameplay.ErrFactsNotReady),
 		errors.Is(err, engine.ErrSessionFinished), errors.Is(err, engine.ErrSessionConflict):
 		writeError(w, http.StatusConflict, err.Error())
 	case errors.Is(err, gameplay.ErrInvalidPlayerName):

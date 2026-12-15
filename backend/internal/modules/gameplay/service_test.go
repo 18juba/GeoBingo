@@ -25,6 +25,7 @@ func (s stubBoards) GetDailyBoardByDate(context.Context, string, time.Time) (*mo
 }
 
 type fakeSessionRepo struct {
+	session      *models.Session
 	guessResult  *models.SessionGuessResult
 	submitResult *models.SessionSubmitResult
 }
@@ -33,7 +34,7 @@ func (f *fakeSessionRepo) CreateSession(context.Context, string, string, *int64,
 	return nil, nil
 }
 func (f *fakeSessionRepo) GetSession(context.Context, string) (*models.Session, error) {
-	return nil, nil
+	return f.session, nil
 }
 func (f *fakeSessionRepo) SessionGuess(context.Context, string, models.Guess) (*models.SessionGuessResult, error) {
 	return f.guessResult, nil
@@ -137,5 +138,64 @@ func TestServiceValidatesInputsOnCreateGuessAndSubmit(t *testing.T) {
 	}
 	if _, err := svc.Submit(context.Background(), "s1", models.BoardSubmission{Matrix: [][]string{{"a", "b"}}}); !errors.Is(err, game.ErrInvalidMatrix) {
 		t.Fatalf("esperava ErrInvalidMatrix, recebeu %v", err)
+	}
+}
+
+type stubFactReader struct {
+	lastIDs []string
+	data    map[string][]models.EntityFact
+}
+
+func (s *stubFactReader) ListEntityFacts(_ context.Context, _, _ string, ids []string) (map[string][]models.EntityFact, error) {
+	s.lastIDs = append([]string(nil), ids...)
+	out := map[string][]models.EntityFact{}
+	for _, id := range ids {
+		if facts, ok := s.data[id]; ok {
+			out[id] = facts
+		}
+	}
+	return out, nil
+}
+
+func TestServiceFactsGating(t *testing.T) {
+	facts := &stubFactReader{data: map[string][]models.EntityFact{
+		"BRA": {{ID: 1, EntityID: "BRA", Category: "capital", FactText: "Fact BRA", Source: "derived"}},
+		"ARG": {{ID: 2, EntityID: "ARG", Category: "capital", FactText: "Fact ARG", Source: "derived"}},
+	}}
+	repo := &fakeSessionRepo{
+		session: &models.Session{
+			Theme:    "geography",
+			Modality: "daily",
+			Finished: false,
+			Matrix:   [][]string{{"BRA", "", ""}, {"", "", ""}, {"", "", ""}},
+		},
+	}
+	svc := NewService(repo, nil, nil, nil)
+	svc.SetFactReader(facts)
+
+	if _, err := svc.Facts(context.Background(), "s1", "pt-BR", ""); !errors.Is(err, ErrFactsNotReady) {
+		t.Fatalf("esperava ErrFactsNotReady para daily em andamento, recebeu %v", err)
+	}
+	if _, err := svc.Facts(context.Background(), "s1", "fr-FR", ""); !errors.Is(err, ErrInvalidSessionRequest) {
+		t.Fatalf("esperava ErrInvalidSessionRequest para locale inválido, recebeu %v", err)
+	}
+
+	repo.session.Modality = "practice"
+	res, err := svc.Facts(context.Background(), "s1", "pt-BR", "")
+	if err != nil || len(res.Facts["BRA"]) != 1 || len(res.Facts) != 1 {
+		t.Fatalf("resposta inesperada para practice em andamento: %+v %v", res, err)
+	}
+	if _, err := svc.Facts(context.Background(), "s1", "pt-BR", "ARG"); !errors.Is(err, ErrFactsNotReady) {
+		t.Fatalf("esperava ErrFactsNotReady para entidade ainda não acertada, recebeu %v", err)
+	}
+
+	repo.session.Modality = "daily"
+	repo.session.Finished = true
+	repo.session.Won = false
+	repo.session.Matrix = [][]string{{"BRA", "ARG", ""}, {"", "", ""}, {"", "", ""}}
+	repo.session.CellResults = []bool{true, false, false, false, false, false, false, false, false}
+	res, err = svc.Facts(context.Background(), "s1", "en-US", "")
+	if err != nil || len(res.Facts["BRA"]) != 1 || len(res.Facts["ARG"]) != 0 {
+		t.Fatalf("derrota deveria liberar curiosidades apenas das casas corretas: %+v %v", res, err)
 	}
 }

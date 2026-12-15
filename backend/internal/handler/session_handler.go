@@ -15,6 +15,7 @@ type sessionService interface {
 	Get(context.Context, string) (*models.Session, error)
 	Guess(context.Context, string, models.Guess) (*models.SessionGuessResult, error)
 	Submit(context.Context, string, models.BoardSubmission) (*models.SessionSubmitResult, error)
+	Facts(context.Context, string, string, string) (*models.SessionFactsResponse, error)
 }
 type SessionHandler struct{ service sessionService }
 
@@ -131,6 +132,19 @@ func (h *SessionHandler) PublishResult(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	result, err := h.service.PublishResult(r.Context(), r.PathValue("id"), request)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, result)
+}
+
+func (h *SessionHandler) Facts(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	query := r.URL.Query()
+	result, err := h.service.Facts(r.Context(), r.PathValue("id"), query.Get("locale"), query.Get("entity_id"))
 	if err != nil {
 		writeServiceError(w, r, err)
 		return

@@ -1,0 +1,29 @@
+[
+  {
+    "entity_id": "BRA",
+    "locale": "pt-BR",
+    "fact_key": "curated-1",
+    "category": "geography",
+    "fact_text": "O Brasil abriga a maior parte da Floresta Amazônica, o maior bioma tropical do planeta.",
+    "status": "draft",
+    "spoiler_tags": ["continent:South America"]
+  },
+  {
+    "entity_id": "BRA",
+    "locale": "pt-BR",
+    "fact_key": "curated-2",
+    "category": "borders",
+    "fact_text": "Na América do Sul, o Brasil faz fronteira com quase todos os países, exceto Chile e Equador.",
+    "status": "draft",
+    "spoiler_tags": ["borders"]
+  },
+  {
+    "entity_id": "JPN",
+    "locale": "pt-BR",
+    "fact_key": "curated-1",
+    "category": "geography",
+    "fact_text": "O arquipélago japonês é formado por milhares de ilhas, sendo as quatro principais Honshu, Hokkaido, Kyushu e Shikoku.",
+    "status": "draft",
+    "spoiler_tags": ["landlocked"]
+  }
+]

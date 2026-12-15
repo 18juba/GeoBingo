@@ -23,9 +23,11 @@ func main() {
 	}
 }
 func run() error {
-	command := flag.String("command", "list", "list, import, audit ou prune-sessions")
+	command := flag.String("command", "list", "list, import, audit, prune-sessions, import-facts, audit-facts ou export-facts")
 	theme := flag.String("theme", "geography", "Tema das categorias")
 	file := flag.String("file", "", "Arquivo JSON para importação")
+	locale := flag.String("locale", "", "Idioma opcional para export-facts (pt-BR, en-US, es-ES)")
+	status := flag.String("status", "", "Status opcional para export-facts (draft, approved, rejected)")
 	dryRun := flag.Bool("dry-run", false, "Validar a importação sem gravar")
 	timeout := flag.Duration("timeout", 2*time.Minute, "Tempo máximo da operação")
 	flag.Parse()
@@ -46,6 +48,17 @@ func run() error {
 		output, err = repo.AuditCatalog(ctx, *theme)
 	case "prune-sessions":
 		output, err = gameplay.NewPostgresRepository(db, repo).PruneSessions(ctx)
+	case "import-facts":
+		if *file == "" {
+			return errors.New("informe -file")
+		}
+		var count int
+		count, err = repo.ImportCuratedFactsFile(ctx, *theme, *file, *dryRun)
+		output = map[string]any{"facts": count, "dry_run": *dryRun}
+	case "audit-facts":
+		output, err = repo.AuditFacts(ctx, *theme)
+	case "export-facts":
+		output, err = repo.ExportFacts(ctx, *theme, *locale, *status)
 	case "import":
 		if *file == "" {
 			return errors.New("informe -file")
