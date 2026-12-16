@@ -29,13 +29,14 @@ O navegador nunca fala diretamente com a API Go. O **BFF (Backend for Frontend)*
 | Nova categoria ou dica conceitual | Migration `.up`/`.down`, `backend/internal/modules/catalog/`, `frontend/app/utils/game-rules.ts`, `frontend/app/i18n/messages.ts`, `frontend/tests/game.test.ts` |
 | Curiosidades de países (`entity_facts`) | `backend/internal/modules/catalog/facts.go`, `importer/facts_seeder.go`, `backend/data/facts/README.md`, `frontend/app/composables/useEntityFacts.ts` |
 | Novo texto visível | `frontend/app/i18n/messages.ts` (`pt-BR`, `en-US`, `es-ES`) |
-| Novo modal, botão ou ajuste visual | `frontend/app/assets/css/main.css` e primitivos em `frontend/app/components/` |
+| Novo modal, botão, campo ou ajuste visual | `frontend/app/assets/css/main.css`, primitivos em `frontend/app/components/ui/` e componentes base em `frontend/app/components/` |
 
 ## Arquivos de referência (padrão do projeto)
 
 - **Módulo Go com interface desacoplada:** [service.go](backend/internal/modules/gameplay/service.go) e [facts.go](backend/internal/modules/catalog/facts.go)
 - **Handler HTTP e erros:** [session_handler.go](backend/internal/handler/session_handler.go) e [errors.go](backend/internal/handler/errors.go)
 - **Rota BFF validada:** [submit.post.ts](frontend/server/api/game/session/submit.post.ts) e [guess.post.ts](frontend/server/api/game/session/guess.post.ts)
+- **Design system (`components/ui/`):** [Input.vue](frontend/app/components/ui/Input.vue), [Panel.vue](frontend/app/components/ui/Panel.vue), [Chip.vue](frontend/app/components/ui/Chip.vue), [Switch.vue](frontend/app/components/ui/Switch.vue)
 - **Modal, semântica e teclado:** [GameSetup.vue](frontend/app/components/GameSetup.vue) e [GameDialog.vue](frontend/app/components/GameDialog.vue)
 - **Testes e fixture E2E:** [contract.test.ts](frontend/tests/contract.test.ts), [game.test.ts](frontend/tests/game.test.ts) e [backend-fixture.mjs](frontend/tests/support/backend-fixture.mjs)
 
@@ -73,12 +74,31 @@ O objetivo é uma interface **pixel art escura, limpa, sutil e direta ao ponto**
   - `Jersey 15` (`--font-display` / `--font-sans`) para títulos, botões, cartela e UI pixel.
   - `--font-body` (`system-ui`) para textos corridos, campos de busca, alertas sutis e metadados pequenos.
 - **Tokens (`frontend/app/assets/css/main.css`):** reutilize `@theme static` em vez de cores arbitrárias:
-  - Superfícies: `--color-bg-deep`, `--color-surface`, `--color-surface-elevated`, `--color-surface-hover`, `--color-surface-input`, `--color-surface-tile`, `--color-surface-tile-active`.
-  - Bordas e texto: `--color-border-subtle`, `--color-border-panel`, `--color-border-strong`, `--color-ink`, `--color-ink-muted`, `--color-ink-subtle`, `--color-ink-primary`.
-  - Ações e estados: `--color-primary`, `--color-primary-hover`, `--color-accent`, `--color-accent-soft`, `--color-focus`, `--color-success-{bg,border,ink}`, `--color-danger-{bg,border,ink}`.
-- **Dificuldades semânticas (`GameSetup.vue`):** `any` (cyan/accent), `easy` (verde), `medium` (amarelo), `hard` (vermelho).
+  - Superfícies: `--color-bg-deep`, `--color-surface`, `--color-surface-elevated`, `--color-surface-card`, `--color-surface-hover`, `--color-surface-hover-strong`, `--color-surface-input`, `--color-surface-tile`, `--color-surface-tile-active`.
+  - Bordas e texto: `--color-border-subtle`, `--color-border-panel`, `--color-border-strong`, `--color-border-input`, `--color-ink`, `--color-ink-soft`, `--color-ink-muted`, `--color-ink-subtle`, `--color-placeholder`, `--color-ink-primary`, `--color-overlay-hover`.
+  - Ações e estados: `--color-primary`, `--color-primary-hover`, `--color-accent`, `--color-accent-bg`, `--color-accent-soft`, `--color-focus`, `--color-success-{bg,border,ink}`, `--color-warning-{bg,border,ink}`, `--color-danger-{bg,border,ink}`.
+- **Dificuldades semânticas (`GameSetup.vue`):** `any` (`neutral`), `easy` (`success`), `medium` (`warning`), `hard` (`danger`) via `UiChip`.
 - **Ícones e bandeiras:** use apenas `@iconify-json/pixelarticons` (ex.: `i-pixelarticons-settings-cog`). Bandeiras priorizam os PNGs locais pixelizados (`/images/board/<code>.png`) com `image_url` do backend apenas como fallback.
-- **Primitivos compartilhados:** reutilize `GameDialog`, `GameAction`, `MenuButton`, `ModalDismiss`, `DatePicker`, `WorldPage`, `WorldSplit`, `WorldNotice`, `GameBoard` e `GameAssistant`.
+
+### Biblioteca de componentes (use sempre antes de criar markup cru)
+
+Primitivos auto-importados de `frontend/app/components/ui/`:
+
+| Componente | Uso | Principais props / variantes |
+| --- | --- | --- |
+| `UiPanel` | Cards, contêineres e seções | `as`, `variant` (`default`, `strong`, `elevated`, `subtle`, `showcase`), `padding` (`none`, `sm`, `md`, `lg`) |
+| `UiInput` | Inputs de texto, busca e links readonly | `variant` (`default`, `accent`, `search`), `size` (`sm`, `md`, `lg`), `font` (`display`, `body`), `leadingIcon`, `clearable`, `invalid`; expõe `focus()` e `select()` |
+| `UiTextarea` | Campos multilinha | `invalid`, `rows`; expõe `focus()` |
+| `UiChip` | Pills de filtro, abas, tema e dificuldade | `active`, `tone` (`accent`, `neutral`, `success`, `warning`, `danger`), `size` (`sm`, `md`) — caller define `role` e `aria-pressed`/`aria-selected`/`aria-checked` |
+| `UiBadge` | Contadores, status curtos e raridade | `tone` (`neutral`, `accent`, `success`, `warning`, `danger`), `size` (`xs`, `sm`, `md`) |
+| `UiCallout` | Caixas sutis de curiosidade, feedback ou alerta | `as` (`div`, `p`, `li`), `tone` (`default`, `accent`, `success`, `warning`, `danger`), `label` |
+| `UiSwitch` | Controles liga/desliga (`role="switch"`) | `v-model`, `id`, `disabled`, `labelOn`, `labelOff` |
+| `UiIconButton` | Botões/links quadrados só com ícone `pixelarticons` | `icon`, `label`, `to`, `variant` (`ghost`, `surface`, `accent`), `size` (`sm`, `md`), `active`; expõe `focus()` |
+| `UiNotice` | Mensagens inline de status, carregamento ou erro | `tone` (`muted`, `accent`, `success`, `danger`), `role` |
+
+Componentes base em `frontend/app/components/`: `GameAction` (botões/links de ação, variantes `dialog`, `dialog-primary`, `secondary`, `board`, `board-primary`, `subtle`, `size` `sm`/`md`, expõe `focus()`), `GameDialog`, `ModalDismiss`, `MenuButton`, `DatePicker`, `WorldPage`, `WorldSplit`, `WorldBackLink`, `WorldNotice`, `GameBoard` e `GameAssistant`.
+
+**Regra para agentes:** ao adicionar ou alterar UI, **não** crie `<input>`, `<textarea>`, switches, pills, badges, callouts ou botões quadrados de ícone com classes Tailwind soltas. Use os componentes acima (ou evolua um existente com nova variante/token se o caso realmente se repetir). Exceções intencionais: `input[type="range"]` em `configuracoes.vue` e o `<input>` âncora do popover em `DatePicker.vue`.
 - **Decisões de layout estabelecidas:**
   - O triângulo de play (`playIcon` em `MenuButton`) aparece **apenas** no botão **Jogar** do menu principal.
   - O seletor de idioma fica no menu inicial (na linha do ícone de configurações, abaixo dos botões) e em `/configuracoes` — fora de `/game`.
@@ -88,6 +108,8 @@ O objetivo é uma interface **pixel art escura, limpa, sutil e direta ao ponto**
 
 ## Não faça
 
+- Não crie markup cru para inputs, textareas, switches, badges, chips, callouts, botões de ação ou botões de ícone quando existir componente em `components/ui/` ou `GameAction`.
+- Não use hexadecimais soltos quando já houver token semântico em `frontend/app/assets/css/main.css`.
 - Não exponha campos internos na API pública ou no BFF (`snapshot`, `cells`, `entity_ids`, `session_key`, `rule_value`), nem encaminhe stacks/erros do banco ou cookies upstream.
 - Não chame `/guesses` nem exiba acertos/curiosidades antes da submissão no modo **Diário**.
 - Não coloque spoilers em dicas durante a partida (`frontend/tests/flows.e2e.mjs` verifica contra `/Kabul|Brasília|Brasil|Acertou|Tente de novo|combina com/i` e, no leitor de tela, `/Correct|Incorrect|Kabul|Brasília/`).
@@ -149,7 +171,7 @@ go run ./cmd/admin -command import-facts -theme geography -file data/facts/geogr
 ## Checklist de pronto
 
 - Escopo mínimo atendido, sem código morto ou arquivos temporários.
-- Tokens de cor, componentes compartilhados e padrões de layout preservados.
+- Tokens de cor, primitivos de `components/ui/` e padrões de layout preservados (sem duplicar `<input>`, `<button>`, pills ou cards crus).
 - Novas strings adicionadas nos 3 idiomas (`pt-BR`, `en-US`, `es-ES`) e contratos/fixtures atualizados se houve mudança de API/BFF.
 - Verificações do backend e/ou frontend executadas, informando claramente o que não pôde rodar (ex.: Docker/Postgres ou Playwright).
 - Nenhuma alteração em `countries.json`, PNGs locais ou regras anti-cheat do modo diário.
