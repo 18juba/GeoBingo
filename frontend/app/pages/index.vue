@@ -44,14 +44,13 @@ const creditsOpen = ref(false)
         <div class="mt-6 flex w-[410px] max-w-full items-center justify-center gap-2 max-[900px]:w-[min(410px,100%)] max-[480px]:mt-4 short-desktop:mt-4">
           <LanguageSelector subtle />
           <span aria-hidden="true" class="h-6 w-px bg-[var(--color-border-subtle)]" />
-          <NuxtLink
+          <UiIconButton
             to="/configuracoes"
-            :aria-label="t('Configurações')"
-            :title="t('Configurações')"
-            class="grid min-h-11 min-w-11 place-items-center rounded-md border-2 border-transparent bg-transparent text-[var(--color-ink-muted)] hover:bg-[#ffffff0e] hover:text-white focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-safe:transition-[background-color,color] motion-safe:duration-150"
-          >
-            <UIcon name="i-pixelarticons-settings-cog" class="size-6" aria-hidden="true" />
-          </NuxtLink>
+            icon="i-pixelarticons-settings-cog"
+            :label="t('Configurações')"
+            variant="ghost"
+            size="md"
+          />
         </div>
       </section>
 
@@ -66,13 +65,9 @@ const creditsOpen = ref(false)
 
     <footer class="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-5 pt-1 pb-[max(14px,env(safe-area-inset-bottom))] max-[480px]:px-3.5">
       <ReportProblem subtle />
-      <button
-        type="button"
-        class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-transparent px-3 py-1.5 font-sans text-[18px] tracking-[2px] text-[var(--color-ink-subtle)] hover:bg-[#ffffff0b] hover:text-[#e6e9f2] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-safe:transition-[background-color,color] motion-safe:duration-150"
-        @click="creditsOpen = true"
-      >
+      <GameAction variant="subtle" size="sm" @click="creditsOpen = true">
         {{ t('Créditos') }}
-      </button>
+      </GameAction>
     </footer>
     <GameSetup v-model:open="introOpen" />
     <GameCredits v-model:open="creditsOpen" />

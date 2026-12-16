@@ -1286,7 +1286,7 @@ onBeforeUnmount(() => {
       <div ref="stars" class="pointer-events-none fixed -inset-3 bg-[url(/images/game-starfield.webp)] bg-cover bg-center max-[600px]:hidden" />
       <div class="pointer-events-none fixed bottom-0 left-[-4%] aspect-[752/444] w-[48%] bg-[url(/images/globo-tile.webp)] bg-contain bg-left-bottom bg-no-repeat [image-rendering:pixelated] max-[600px]:hidden" />
     </div>
-    <section class="panel mx-auto w-full max-w-[min(1180px,100%)] min-w-0 rounded-xl border-2 border-[var(--color-border-panel)] bg-[var(--color-surface)] p-[clamp(20px,3vw,42px)] max-[600px]:px-2.5 max-[600px]:py-3 max-[480px]:px-2 max-[480px]:pt-2.5 max-[480px]:pb-0 short-game:p-[clamp(16px,2.4svh,26px)]" :aria-label="t('Cartela do GeoBingo')">
+    <UiPanel as="section" padding="none" class="panel mx-auto w-full max-w-[min(1180px,100%)] min-w-0 p-[clamp(20px,3vw,42px)] max-[600px]:px-2.5 max-[600px]:py-3 max-[480px]:px-2 max-[480px]:pt-2.5 max-[480px]:pb-0 short-game:p-[clamp(16px,2.4svh,26px)]" :aria-label="t('Cartela do GeoBingo')">
       <header class="flex flex-wrap items-center gap-[clamp(12px,2vw,28px)] border-b-2 border-[var(--color-border-subtle)] pb-4 max-[600px]:gap-x-2 max-[600px]:gap-y-1.5 max-[600px]:pb-2.5 short-game:gap-2.5 short-game:pb-2.5">
         <GameAction class="back shrink-0 min-[601px]:absolute min-[601px]:top-[max(12px,env(safe-area-inset-top))] min-[601px]:left-[max(16px,env(safe-area-inset-left))] max-[600px]:min-h-10 max-[600px]:px-2.5 max-[600px]:py-1 max-[600px]:text-[18px]" @click="requestExit">‹ {{ t('Voltar') }}</GameAction>
         <img src="/images/group-6.svg" alt="" class="w-[clamp(140px,17vw,230px)] max-[600px]:hidden short-game:w-[clamp(135px,15vw,200px)]">
@@ -1295,15 +1295,16 @@ onBeforeUnmount(() => {
           <small v-if="session?.challengeCode || requestedChallenge" class="text-[.68em] tracking-[0.04em] text-[var(--color-accent)]"> · #{{ session?.challengeCode || requestedChallenge }}</small>
           <small v-else-if="requestedDate && displayDate" class="text-[.7em] text-[var(--color-ink-muted)]"> · {{ displayDate }}</small>
         </h1>
-        <button
+        <GameAction
           v-if="(session?.challengeCode || requestedChallenge) && !showChallengeLobby && (challengeRoom?.participants.length ?? 0) < 2"
-          type="button"
-          class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--color-border-panel)] bg-[var(--color-surface-elevated)] px-2.5 py-1 text-[16px] text-[var(--color-accent-soft)] hover:bg-[var(--color-surface-hover)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+          variant="board"
+          size="sm"
+          class="gap-1.5 border border-[var(--color-border-panel)] !bg-[var(--color-surface-elevated)] !text-[var(--color-accent-soft)] hover:!bg-[var(--color-surface-hover)]"
           @click="copyChallengeLink"
         >
           <UIcon :name="copiedChallenge ? 'i-pixelarticons-check' : 'i-pixelarticons-link'" class="size-4" aria-hidden="true" />
           {{ t(copiedChallenge ? 'Link copiado!' : 'Copiar link') }}
-        </button>
+        </GameAction>
         <div class="ml-auto flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(18px,1.5vw,22px)] text-[var(--color-accent)] tabular-nums max-[600px]:ml-0 max-[600px]:w-full max-[600px]:text-[18px]">
           <span class="max-[480px]:max-w-[140px] max-[480px]:truncate [overflow-wrap:anywhere]">{{ name || t('Jogador') }}</span>
           <span v-if="football" class="text-[var(--color-ink-muted)]">· {{ t(themeLabels[theme]) }}</span>
@@ -1311,7 +1312,7 @@ onBeforeUnmount(() => {
             <span class="text-[var(--color-ink-subtle)]" aria-hidden="true">·</span>
             <span data-live-ignore class="text-white">{{ time }}</span>
           </template>
-          <span v-if="board && phase === 'play'" class="rounded bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[0.88em] text-[var(--color-accent-soft)]" :aria-label="t(isPracticeSession ? '{count} de 9 corretas' : '{count} de 9 casas preenchidas', { count: isPracticeSession ? practiceCorrectCount : count })">{{ isPracticeSession ? practiceCorrectCount : count }}/9</span>
+          <UiBadge v-if="board && phase === 'play'" tone="accent" size="sm" class="!border-transparent !bg-[var(--color-surface-elevated)] !font-sans !text-[0.88em]" :aria-label="t(isPracticeSession ? '{count} de 9 corretas' : '{count} de 9 casas preenchidas', { count: isPracticeSession ? practiceCorrectCount : count })">{{ isPracticeSession ? practiceCorrectCount : count }}/9</UiBadge>
         </div>
       </header>
       <p v-if="loading" role="status" class="board-notice mt-6 grid justify-items-start gap-4 leading-[1.4]">{{ t(isChallengeRoute && !challengeRoom ? 'Carregando sala…' : 'Carregando cartela…') }}</p>
@@ -1367,29 +1368,31 @@ onBeforeUnmount(() => {
           @action="onAssistantAction"
         />
         <div v-if="submitError" class="post-game mt-4 grid gap-3">
-          <p role="alert" class="font-[var(--font-body)] text-[15px] text-[var(--color-danger-ink)]">{{ t(submitError) }}</p>
+          <UiNotice tone="danger">{{ t(submitError) }}</UiNotice>
           <div v-if="sessionConflict" class="post-game-actions flex flex-wrap gap-2.5">
             <GameAction variant="board-primary" class="action play-again" @click="retry">{{ t('Começar nova partida') }}</GameAction>
           </div>
         </div>
-        <div v-if="phase === 'win' || phase === 'loss'" class="post-game mt-4 grid gap-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] p-4">
+        <UiPanel v-if="phase === 'win' || phase === 'loss'" variant="elevated" padding="sm" class="post-game mt-4 grid gap-3 !p-4">
           <p v-if="results" role="status" class="text-[clamp(20px,1.8vw,25px)]">{{ t('{count} de 9 respostas corretas.', { count: correctCount }) }}</p>
           <form v-if="rankingStatus === 'needs-name'" class="flex flex-wrap items-center gap-2" @submit.prevent="submitRankingName">
             <label for="ranking-player-name" class="sr-only">{{ t('Nome ou apelido') }}</label>
-            <input
+            <UiInput
               id="ranking-player-name"
               v-model="rankingNameInput"
+              variant="accent"
+              size="sm"
               :maxlength="maxNameLength"
               required
               :placeholder="t('Seu nome ou apelido')"
-              class="min-h-11 min-w-[180px] flex-1 rounded-md border-2 border-[var(--color-accent)] bg-[var(--color-surface-input)] px-3 py-1.5 text-[22px] text-white placeholder:text-[#9599af] focus:outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
-            >
+              wrapper-class="min-w-[180px] flex-1"
+            />
             <GameAction variant="board-primary" type="submit" :disabled="!rankingNameInput.trim()">{{ t('Publicar no ranking') }}</GameAction>
           </form>
-          <p v-else-if="rankingStatus === 'publishing'" role="status" class="font-[var(--font-body)] text-[15px] text-[var(--color-ink-muted)]">{{ t('Publicando resultado no ranking…') }}</p>
-          <p v-else-if="rankingStatus === 'published'" role="status" class="font-[var(--font-body)] text-[15px] text-[var(--color-success-ink)]">{{ t('Resultado publicado no ranking.') }}</p>
-          <p v-else-if="rankingStatus === 'error'" role="alert" class="font-[var(--font-body)] text-[15px] text-[var(--color-danger-ink)]">{{ t('Não foi possível publicar o resultado no ranking.') }}</p>
-          <div v-if="session?.modality === 'challenge' && challengeScoreboard.length > 0" class="grid gap-2.5 rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-3.5" aria-live="polite">
+          <UiNotice v-else-if="rankingStatus === 'publishing'">{{ t('Publicando resultado no ranking…') }}</UiNotice>
+          <UiNotice v-else-if="rankingStatus === 'published'" tone="success">{{ t('Resultado publicado no ranking.') }}</UiNotice>
+          <UiNotice v-else-if="rankingStatus === 'error'" tone="danger">{{ t('Não foi possível publicar o resultado no ranking.') }}</UiNotice>
+          <UiPanel v-if="session?.modality === 'challenge' && challengeScoreboard.length > 0" variant="default" padding="sm" class="grid gap-2.5 !rounded-md !border !border-[var(--color-border-subtle)] !p-3.5" aria-live="polite">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <p
                 v-if="challengeDuel.state === 'self-won'"
@@ -1422,12 +1425,9 @@ onBeforeUnmount(() => {
                     : t('Aguardando o outro jogador terminar…') }}
                 </span>
               </p>
-              <span
-                v-if="challengeDuel.reason"
-                class="rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] px-2 py-0.5 font-[var(--font-body)] text-[12px] text-[var(--color-ink-muted)]"
-              >
+              <UiBadge v-if="challengeDuel.reason" tone="neutral" size="sm">
                 {{ t(challengeDuel.reason === 'score' ? 'Mais acertos' : 'Desempate por tempo') }}
-              </span>
+              </UiBadge>
             </div>
             <ol class="grid gap-1.5">
               <li
@@ -1437,7 +1437,7 @@ onBeforeUnmount(() => {
                 :class="participant.id === challengeDuel.winnerId
                   ? 'border-[var(--color-success-border)] bg-[var(--color-success-bg)]'
                   : participant.isSelf
-                    ? 'border-[var(--color-accent)] bg-[#273344]'
+                    ? 'border-[var(--color-accent)] bg-[var(--color-accent-bg)]'
                     : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]'"
               >
                 <span class="flex min-w-0 items-center gap-1.5 text-white">
@@ -1462,7 +1462,7 @@ onBeforeUnmount(() => {
                 </span>
               </li>
             </ol>
-          </div>
+          </UiPanel>
           <div class="post-game-actions flex flex-wrap gap-2.5">
             <GameAction ref="playAgainRef" variant="board-primary" class="action play-again" @click="retry">{{ t(session?.modality === 'challenge' ? 'Novo desafio' : 'Jogar novamente') }}</GameAction>
             <GameAction v-if="shareText" class="action" type="button" @click="copyShareResult">
@@ -1474,8 +1474,8 @@ onBeforeUnmount(() => {
             <GameAction v-if="!football" class="action" to="/passaporte">{{ t('Passaporte') }}</GameAction>
             <GameAction class="action" to="/">{{ t('Voltar ao menu') }}</GameAction>
           </div>
-        </div>
-        <p v-if="historyStorageError" role="status" class="mt-2 font-[var(--font-body)] text-[14px] text-[var(--color-ink-subtle)]">{{ t('Não foi possível salvar esta partida no histórico do navegador.') }}</p>
+        </UiPanel>
+        <UiNotice v-if="historyStorageError" class="mt-2 !text-[14px]">{{ t('Não foi possível salvar esta partida no histórico do navegador.') }}</UiNotice>
       </div>
       <footer class="game-actions mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-4 max-[480px]:sticky max-[480px]:bottom-0 max-[480px]:z-10 max-[480px]:-mx-2 max-[480px]:mt-4 max-[480px]:flex-nowrap max-[480px]:gap-2 max-[480px]:rounded-b-[10px] max-[480px]:bg-[rgb(22_23_42/0.96)] max-[480px]:px-2 max-[480px]:pt-2.5 max-[480px]:pb-[max(10px,env(safe-area-inset-bottom))] max-[480px]:backdrop-blur-sm short-game:mt-2.5 short-game:pt-2.5">
         <ReportProblem subtle class="text-[18px] max-[480px]:shrink-0 max-[480px]:px-2 max-[480px]:text-[15px] max-[480px]:tracking-normal" />
@@ -1496,7 +1496,7 @@ onBeforeUnmount(() => {
           <span v-if="!submitting && phase === 'play' && count < 9" class="ml-1.5 opacity-75 tabular-nums">({{ count }}/9)</span>
         </GameAction>
       </footer>
-    </section>
+    </UiPanel>
     <GameIntro v-model:open="intro" :cancellable="false" :football="football" :session="isPracticeRoute || isChallengeRoute" @start="begin" />
     <CountrySearch
       v-model:open="search"

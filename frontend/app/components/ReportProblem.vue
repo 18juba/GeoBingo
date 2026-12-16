@@ -4,14 +4,14 @@ const { t } = useI18n()
 const open = ref(false)
 </script>
 <template>
-  <button type="button"
-    class="report-link inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center rounded-md text-center leading-[1.15] [overflow-wrap:anywhere] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-safe:transition-[background-color,color] motion-safe:duration-150"
-    :class="subtle
-      ? 'bg-transparent px-3 py-1.5 text-[18px] tracking-[2px] text-[var(--color-ink-subtle)] hover:bg-[#ffffff0b] hover:text-[#e6e9f2]'
-      : 'bg-[#303247] px-[1em] py-[.45em] text-white hover:bg-[#3c3f59]'"
-    @click="open = true">
+  <GameAction
+    class="report-link max-w-full text-center leading-[1.15] [overflow-wrap:anywhere]"
+    :variant="subtle ? 'subtle' : 'board'"
+    :size="subtle ? 'sm' : 'md'"
+    @click="open = true"
+  >
     {{ t('Reportar problema') }}
-  </button>
+  </GameAction>
   <GameDialog v-model:open="open" size="lg" :title="t('Reportar problema')" :description="t('Conte brevemente o que aconteceu.')" flow>
     <div class="modal-navigation">
       <ModalDismiss :label="t('Fechar reporte')" close @dismiss="open = false" />

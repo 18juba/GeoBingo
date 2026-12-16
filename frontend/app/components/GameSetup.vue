@@ -4,13 +4,12 @@ import type { GameModality } from '#shared/game-contract'
 import { difficulties, themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameDifficulty, GameTheme } from '#shared/game-themes'
 
-const choiceStyle = 'flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-[#42465e] bg-[#242639] px-4 py-3 text-center hover:border-[#626b96] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] aria-checked:border-[var(--color-accent)] aria-checked:bg-[#273344] aria-checked:text-[var(--color-accent-soft)] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 short-dialog:min-h-11 short-dialog:px-3 short-dialog:py-2'
-const pillBase = 'min-h-11 cursor-pointer rounded-md border-2 px-3.5 py-1.5 text-[22px] leading-[1.1] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150'
-const difficultyStyles: Record<GameDifficulty, string> = {
-  any: 'border-[#42465e] bg-[#242639] text-[var(--color-ink)] hover:border-[#626b96] aria-checked:border-[var(--color-accent)] aria-checked:bg-[#273344] aria-checked:text-[var(--color-accent-soft)]',
-  easy: 'border-[#476640] bg-[#242639] text-[#cce6c1] hover:border-[#78ab59] aria-checked:border-[#78ab59] aria-checked:bg-[#223828] aria-checked:text-[#c5f1b4]',
-  medium: 'border-[#786534] bg-[#242639] text-[#ebd999] hover:border-[#e0b84c] aria-checked:border-[#e0b84c] aria-checked:bg-[#3a311c] aria-checked:text-[#f6de8a]',
-  hard: 'border-[#75434c] bg-[#242639] text-[#f0c0c4] hover:border-[#e57373] aria-checked:border-[#f29999] aria-checked:bg-[#512832] aria-checked:text-[#ffc7c7]',
+const choiceStyle = 'flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-[#42465e] bg-[var(--color-surface-card)] px-4 py-3 text-center hover:border-[#626b96] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] aria-checked:border-[var(--color-accent)] aria-checked:bg-[var(--color-accent-bg)] aria-checked:text-[var(--color-accent-soft)] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 short-dialog:min-h-11 short-dialog:px-3 short-dialog:py-2'
+const difficultyTones: Record<GameDifficulty, 'neutral' | 'success' | 'warning' | 'danger'> = {
+  any: 'neutral',
+  easy: 'success',
+  medium: 'warning',
+  hard: 'danger',
 }
 
 const open = defineModel<boolean>('open', { required: true })
@@ -200,29 +199,38 @@ async function enter(resume = false) {
         <fieldset v-if="modality === 'practice' || (modality === 'challenge' && !challengeInput.trim())" class="grid gap-2">
           <legend class="text-[22px] text-[var(--color-accent)]">{{ t('Dificuldade') }}</legend>
           <div class="flex flex-wrap gap-2" role="radiogroup" :aria-label="t('Dificuldade')">
-            <button v-for="option in difficulties" :key="option" :class="[pillBase, difficultyStyles[option]]" type="button"
-              role="radio" :aria-checked="difficulty === option" :tabindex="difficulty === option ? 0 : -1"
+            <UiChip
+              v-for="option in difficulties"
+              :key="option"
+              :tone="difficultyTones[option]"
+              :active="difficulty === option"
+              role="radio"
+              :aria-checked="difficulty === option"
+              :tabindex="difficulty === option ? 0 : -1"
               @click="difficulty = option"
-              @keydown="moveRadio($event, difficulties, difficulty, v => difficulty = v)">
+              @keydown="moveRadio($event, difficulties, difficulty, v => difficulty = v)"
+            >
               {{ t(difficultyLabels[option]) }}
-            </button>
+            </UiChip>
           </div>
         </fieldset>
 
         <div v-if="modality === 'challenge'" class="grid gap-1.5">
           <label for="challenge-code-input" class="text-[20px] text-[var(--color-accent)]">{{ t('Código do amigo (opcional)') }}</label>
-          <input
+          <UiInput
             id="challenge-code-input"
             v-model="challengeInput"
+            size="sm"
             maxlength="16"
             autocomplete="off"
             spellcheck="false"
             :placeholder="t('Deixe vazio para criar novo link')"
-            class="min-h-11 rounded-md border-2 border-[#42465e] bg-[var(--color-surface-input)] px-3.5 py-1.5 text-[22px] tracking-[0.06em] text-white uppercase placeholder:normal-case placeholder:tracking-normal placeholder:text-[#9599af] focus:border-[var(--color-accent)] focus:outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
-          >
+            wrapper-class="!border-[#42465e] focus-within:!border-[var(--color-accent)]"
+            class="tracking-[0.06em] uppercase placeholder:normal-case placeholder:tracking-normal"
+          />
         </div>
 
-        <p v-if="message" role="alert" class="font-[var(--font-body)] text-[15px] text-[var(--color-danger-ink)]">{{ t(message) }}</p>
+        <UiNotice v-if="message" tone="danger">{{ t(message) }}</UiNotice>
 
         <div class="flex flex-wrap items-center gap-3 pt-1 max-[600px]:gap-2">
           <GameAction variant="dialog-primary" type="button" :disabled="pending" @click="enter()">

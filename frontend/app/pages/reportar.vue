@@ -6,13 +6,13 @@ useSeoMeta({ title: () => 'GeoBingo · ' + t('Reportar problema') })
   <WorldPage settings>
     <section class="mx-auto max-w-[900px]">
       <WorldBackLink chevron />
-      <section class="grid grid-cols-[minmax(0,22%)_minmax(0,1fr)] items-center gap-[5%] rounded-xl border-2 border-[var(--color-border-strong)] bg-[var(--color-surface)] p-[clamp(20px,3vw,40px)] max-[600px]:relative max-[600px]:block" aria-labelledby="report-heading">
+      <UiPanel as="section" variant="strong" padding="none" class="grid grid-cols-[minmax(0,22%)_minmax(0,1fr)] items-center gap-[5%] p-[clamp(20px,3vw,40px)] max-[600px]:relative max-[600px]:block" aria-labelledby="report-heading">
         <img class="h-auto w-full [image-rendering:pixelated] max-[600px]:absolute max-[600px]:top-4 max-[600px]:right-4 max-[600px]:w-[52px]" src="/images/report-globe.webp" width="140" height="142" alt="">
         <div>
           <h1 id="report-heading" class="mb-4 text-[clamp(38px,4.5vw,56px)] leading-none font-normal max-[600px]:pr-14 max-[600px]:text-[36px]">{{ t('Reportar problema') }}</h1>
           <ReportForm />
         </div>
-      </section>
+      </UiPanel>
     </section>
   </WorldPage>
 </template>

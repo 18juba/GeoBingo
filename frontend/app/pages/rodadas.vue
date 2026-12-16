@@ -108,7 +108,7 @@ onBeforeUnmount(() => request?.abort())
           <li v-for="(date, index) in boards" :key="date">
             <button
               type="button"
-              class="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg border border-transparent px-4 py-2 text-left hover:bg-[#ffffff0b] aria-[current=true]:border-[var(--color-accent)] aria-[current=true]:bg-[linear-gradient(90deg,#151b2b,#222c3f)] motion-safe:transition-[background-color,border-color] motion-safe:duration-150 short-desktop:min-h-12"
+              class="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg border border-transparent px-4 py-2 text-left hover:bg-[var(--color-overlay-hover)] aria-[current=true]:border-[var(--color-accent)] aria-[current=true]:bg-[linear-gradient(90deg,#151b2b,#222c3f)] motion-safe:transition-[background-color,border-color] motion-safe:duration-150 short-desktop:min-h-12"
               :aria-current="visibleDate === date ? 'true' : undefined"
               @click="selectedDate = date"
               @keydown="onListKeydown($event, index)"
@@ -125,8 +125,11 @@ onBeforeUnmount(() => request?.abort())
         <WorldNotice v-if="!loading && !error && !boards.length" role="status">{{ t('Nenhuma cartela encontrada.') }}</WorldNotice>
       </template>
 
-      <section
-        class="archive-card min-w-0 rounded-xl border-2 border-[var(--color-border-panel)] bg-[linear-gradient(115deg,#202237,#16172a)] p-8 shadow-[0_18px_50px_#0005] max-[900px]:order-first max-[900px]:p-5 max-[480px]:px-4 max-[480px]:py-4"
+      <UiPanel
+        as="section"
+        variant="showcase"
+        padding="lg"
+        class="archive-card min-w-0 max-[900px]:order-first"
         :aria-label="visibleDate ? t('Cartela selecionada') : undefined"
         :class="!visibleDate && 'flex min-h-[340px] flex-col items-center justify-center gap-4 text-center text-[var(--color-ink-muted)] short-desktop:min-h-[clamp(220px,46svh,340px)]'"
       >
@@ -151,7 +154,7 @@ onBeforeUnmount(() => request?.abort())
             {{ t(loading ? 'Carregando cartelas…' : boards.length === 0 && !error ? 'Nenhuma cartela encontrada.' : 'Escolha uma cartela para jogar.') }}
           </p>
         </template>
-      </section>
+      </UiPanel>
     </WorldSplit>
   </WorldPage>
 </template>

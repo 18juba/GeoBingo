@@ -19,7 +19,7 @@ const open = ref(false)
 const gridEl = ref<HTMLElement>()
 const anchorEl = ref<HTMLElement>()
 const inputEl = ref<HTMLInputElement>()
-const triggerEl = ref<HTMLButtonElement>()
+const triggerEl = ref<{ focus: () => void }>()
 let shouldFocusGrid = false
 
 function parseIso(iso: string) {
@@ -352,63 +352,62 @@ function cellAriaLabel(cell: CalendarCell) {
           autocorrect="off"
           spellcheck="false"
           enterkeyhint="search"
-          class="w-full min-w-0 cursor-pointer bg-transparent py-1 text-[25px] leading-[1.1] text-white placeholder:text-[#9599af] focus:cursor-text focus:outline-none"
+          class="w-full min-w-0 cursor-pointer bg-transparent py-1 text-[25px] leading-[1.1] text-white placeholder:text-[var(--color-placeholder)] focus:cursor-text focus:outline-none"
           :placeholder="placeholder"
           :aria-label="ariaLabel"
           :disabled="disabled"
           @keydown="onInputKeydown"
         >
-        <button
+        <UiIconButton
           v-if="query"
-          type="button"
-          :aria-label="t('Limpar busca')"
-          class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-md text-[var(--color-ink-muted)] hover:bg-[#ffffff14] hover:text-white focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)]"
+          icon="i-pixelarticons-close"
+          :label="t('Limpar busca')"
+          size="sm"
+          variant="ghost"
           @click.stop="clearQuery"
-        >
-          <UIcon name="i-pixelarticons-close" class="size-4" aria-hidden="true" />
-        </button>
-        <button
+        />
+        <UiIconButton
           ref="triggerEl"
-          type="button"
+          icon="i-pixelarticons-calendar"
+          :label="t('Abrir calendário')"
+          variant="accent"
+          size="sm"
+          class="!size-10"
+          :active="open"
           :disabled="disabled || !availableDates.length"
-          :aria-label="t('Abrir calendário')"
           :aria-expanded="open"
           aria-haspopup="dialog"
-          class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-md border border-transparent text-[var(--color-accent)] hover:bg-[#ffffff12] hover:text-[var(--color-accent-soft)] focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] disabled:cursor-default disabled:opacity-40 motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150"
-          :class="open && 'border-[var(--color-accent)] bg-[#273344] text-[var(--color-accent-soft)]'"
           @click.stop="toggleFromButton"
-        >
-          <UIcon name="i-pixelarticons-calendar" class="size-5" aria-hidden="true" />
-        </button>
+        />
       </div>
     </template>
 
     <template #content>
       <div class="grid gap-2.5 font-sans" role="dialog" :aria-label="t('Calendário')" @keydown.esc.stop.prevent="onDialogEscape">
         <div class="flex items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-2">
-          <button
-            type="button"
+          <UiIconButton
+            icon="i-pixelarticons-chevron-left"
+            :label="t('Mês anterior')"
+            variant="surface"
+            size="sm"
+            class="max-[480px]:!size-10"
             :disabled="!canPrevMonth"
-            :aria-label="t('Mês anterior')"
-            class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-md bg-[var(--color-surface-hover)] text-[var(--color-ink)] hover:bg-[#343750] focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] disabled:cursor-default disabled:opacity-35 max-[480px]:size-10"
             @click="stepMonth(-1)"
-          >
-            <UIcon name="i-pixelarticons-chevron-left" class="size-5" aria-hidden="true" />
-          </button>
+          />
 
           <strong class="min-w-0 truncate text-center text-[22px] leading-none font-normal text-[var(--color-accent-soft)]" aria-live="polite">
             {{ monthLabel }}
           </strong>
 
-          <button
-            type="button"
+          <UiIconButton
+            icon="i-pixelarticons-chevron-right"
+            :label="t('Próximo mês')"
+            variant="surface"
+            size="sm"
+            class="max-[480px]:!size-10"
             :disabled="!canNextMonth"
-            :aria-label="t('Próximo mês')"
-            class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-md bg-[var(--color-surface-hover)] text-[var(--color-ink)] hover:bg-[#343750] focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] disabled:cursor-default disabled:opacity-35 max-[480px]:size-10"
             @click="stepMonth(1)"
-          >
-            <UIcon name="i-pixelarticons-chevron-right" class="size-5" aria-hidden="true" />
-          </button>
+          />
         </div>
 
         <div v-if="!availableDates.length" class="py-6 text-center font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">
@@ -466,14 +465,15 @@ function cellAriaLabel(cell: CalendarCell) {
             <span class="size-2 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
             {{ t('Disponível') }}
           </span>
-          <button
-            type="button"
-            class="cursor-pointer rounded px-2 py-1 text-[18px] leading-none text-[var(--color-accent-soft)] hover:bg-[#ffffff12] focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-[var(--color-focus)] disabled:cursor-default disabled:opacity-40"
+          <GameAction
+            variant="subtle"
+            size="sm"
+            class="!min-h-8 !px-2 !py-1 !text-[18px] !tracking-normal !text-[var(--color-accent-soft)]"
             :disabled="modelValue === latestDate"
             @click="selectLatest"
           >
             {{ t('Mais recente') }}
-          </button>
+          </GameAction>
         </div>
       </div>
     </template>

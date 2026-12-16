@@ -22,7 +22,7 @@ const placeholder = computed(() => t(props.football ? 'Buscar clube' : 'Buscar p
 
 const query = ref('')
 const chosen = ref('')
-const input = ref<HTMLInputElement>()
+const input = ref<{ focus: () => void }>()
 const list = ref<HTMLElement>()
 const scrollTop = ref(0)
 const rowHeight = ref(50)
@@ -176,33 +176,30 @@ function confirm() {
 
       <form class="flex min-h-0 flex-col gap-2.5" @submit.prevent="confirm">
         <div class="flex items-center gap-2.5">
-          <div class="flex h-12 flex-1 min-w-0 items-center gap-3 rounded-lg border-2 border-[#4fa4b8] bg-[var(--color-surface-input)] px-3.5 focus-within:border-[var(--color-focus)] short-dialog:h-11">
-            <UIcon name="i-pixelarticons-search" aria-hidden="true" class="size-5 shrink-0 text-[#93a0be]" />
-            <input
-              ref="input"
-              v-model="query"
-              :aria-label="placeholder"
-              autocomplete="off"
-              autocapitalize="none"
-              autocorrect="off"
-              spellcheck="false"
-              enterkeyhint="done"
-              :placeholder="placeholder"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-controls="country-options"
-              :aria-expanded="results.length > 0"
-              :aria-activedescendant="visibleResults.some(p => p.code === chosen) ? 'country-option-' + chosen : undefined"
-              class="w-full min-w-0 bg-transparent text-[26px] leading-[1.1] text-white placeholder:text-[#9599af] focus:outline-none"
-              @keydown="onInputKeydown"
-            >
-            <button v-if="query" type="button"
-              :aria-label="t('Limpar busca')"
-              class="grid size-8 shrink-0 cursor-pointer place-items-center rounded text-[var(--color-ink-muted)] hover:bg-[#ffffff14] hover:text-white focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
-              @click="clearQuery">
-              <UIcon name="i-pixelarticons-close" class="size-4" aria-hidden="true" />
-            </button>
-          </div>
+          <UiInput
+            ref="input"
+            v-model="query"
+            variant="search"
+            size="md"
+            leading-icon="i-pixelarticons-search"
+            clearable
+            :clear-label="t('Limpar busca')"
+            :aria-label="placeholder"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="done"
+            :placeholder="placeholder"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-controls="country-options"
+            :aria-expanded="results.length > 0"
+            :aria-activedescendant="visibleResults.some(p => p.code === chosen) ? 'country-option-' + chosen : undefined"
+            wrapper-class="flex-1 !border-[#4fa4b8] focus-within:!border-[var(--color-focus)] !h-12 short-dialog:!h-11"
+            @keydown="onInputKeydown"
+            @clear="clearQuery"
+          />
           <ModalDismiss :label="t('Cancelar')" close class="!h-12 !w-12 short-dialog:!h-11 short-dialog:!w-11" @dismiss="open = false" />
         </div>
 
@@ -247,12 +244,12 @@ function confirm() {
               :class="isLocalBoardImage(imageFor(country)) && '[image-rendering:pixelated]'"
               @error="markImageFailed(country)"
             >
-            <span v-else-if="!football" class="w-9 shrink-0 rounded bg-[#343a53] px-1 py-0.5 text-center text-[17px] text-[#bbdce3] max-[600px]:w-8 max-[600px]:text-[15px]">
+            <UiBadge v-else-if="!football" tone="neutral" size="sm" class="w-9 shrink-0 justify-center !bg-[#343a53] !font-sans !text-[17px] !text-[#bbdce3] max-[600px]:w-8 max-[600px]:!text-[15px]">
               {{ country.code.toUpperCase() }}
-            </span>
+            </UiBadge>
             <span class="min-w-0 truncate text-[23px] leading-[1.1] max-[600px]:text-[21px]" :title="country.name">
               {{ country.name }}
-              <small v-if="used.has(country.code)" class="ml-2 rounded bg-[#383c57] px-1.5 py-0.5 font-[var(--font-body)] text-[11px] text-[#d5d8e6]">{{ t('Já usado') }}</small>
+              <UiBadge v-if="used.has(country.code)" tone="neutral" size="xs" class="ml-2 !bg-[#383c57] !text-[#d5d8e6]">{{ t('Já usado') }}</UiBadge>
             </span>
             <span v-if="country.continent" class="ml-auto shrink-0 truncate font-[var(--font-body)] text-[13px] text-[var(--color-ink-muted)] max-[600px]:max-w-[90px] max-[600px]:text-[12px]">
               {{ country.continent }}

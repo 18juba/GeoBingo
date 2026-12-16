@@ -7,10 +7,6 @@ const lastNonZeroEffects = ref(settings.value.effects > 0 ? settings.value.effec
 
 const effectsEnabled = computed(() => settings.value.effects > 0)
 
-function toggleVoice() {
-  settings.value.voice = !settings.value.voice
-}
-
 function toggleEffects() {
   if (effectsEnabled.value) {
     lastNonZeroEffects.value = settings.value.effects
@@ -37,7 +33,7 @@ function onEffectsInput(event: Event) {
         <h1 class="text-[clamp(40px,6vw,64px)] leading-[1.08] font-normal">{{ t('Configurações') }}</h1>
         <PixelGlobe width="100" height="100" alt="" class="size-[100px] max-[480px]:size-[72px]" />
       </header>
-      <section class="overflow-hidden rounded-xl border-2 border-[var(--color-border-panel)] bg-[var(--color-surface)]" aria-labelledby="access-title">
+      <UiPanel as="section" padding="none" class="overflow-hidden" aria-labelledby="access-title">
         <div class="px-8 py-5 max-[900px]:px-5 max-[480px]:px-4">
           <h2 id="access-title" class="mb-2 text-[28px] leading-[1.1] font-normal text-[var(--color-accent)] max-[480px]:text-[25px]">{{ t('Acessibilidade e idioma') }}</h2>
 
@@ -67,19 +63,13 @@ function onEffectsInput(event: Event) {
                 >
                 <span class="w-10 text-right font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">{{ settings.effects }}%</span>
               </div>
-              <button
+              <UiSwitch
                 id="effects-toggle"
-                type="button"
-                class="flex cursor-pointer items-center gap-4 text-[22px] leading-normal aria-checked:[&>span:first-child]:text-[#a6d88c]"
-                role="switch"
-                :aria-checked="effectsEnabled"
-                @click="toggleEffects"
-              >
-                <span>{{ t(effectsEnabled ? 'Ativado' : 'Desativado') }}</span>
-                <span class="h-8 w-[58px] shrink-0 rounded-2xl p-1" :class="effectsEnabled ? 'bg-[var(--color-primary)]' : 'bg-[#474a64]'" aria-hidden="true">
-                  <i class="block size-6 rounded-full bg-white motion-safe:transition-transform motion-safe:duration-150" :class="{ 'translate-x-[26px]': effectsEnabled }" />
-                </span>
-              </button>
+                :model-value="effectsEnabled"
+                :label-on="t('Ativado')"
+                :label-off="t('Desativado')"
+                @update:model-value="toggleEffects"
+              />
             </div>
           </div>
 
@@ -89,20 +79,13 @@ function onEffectsInput(event: Event) {
               <p class="mt-1 font-[var(--font-body)] text-[14px] leading-[1.4] text-[var(--color-ink-muted)]">{{ t('Ler em voz alta as instruções e opções do jogo.') }}</p>
               <WorldNotice v-if="!voiceSupported" class="!mt-2">{{ t('Voz indisponível neste navegador.') }}</WorldNotice>
             </div>
-            <button
+            <UiSwitch
               id="voice-toggle"
-              type="button"
-              class="flex cursor-pointer items-center gap-4 text-[22px] leading-normal aria-checked:[&>span:first-child]:text-[#a6d88c]"
-              role="switch"
-              :aria-checked="settings.voice"
+              v-model="settings.voice"
               :disabled="!voiceSupported"
-              @click="toggleVoice"
-            >
-              <span>{{ t(settings.voice ? 'Ativado' : 'Desativado') }}</span>
-              <span class="h-8 w-[58px] shrink-0 rounded-2xl p-1" :class="settings.voice ? 'bg-[var(--color-primary)]' : 'bg-[#474a64]'" aria-hidden="true">
-                <i class="block size-6 rounded-full bg-white motion-safe:transition-transform motion-safe:duration-150" :class="{ 'translate-x-[26px]': settings.voice }" />
-              </span>
-            </button>
+              :label-on="t('Ativado')"
+              :label-off="t('Desativado')"
+            />
           </div>
 
           <div v-if="settings.voice && voiceSupported" class="flex min-h-[72px] items-center justify-between gap-6 border-t border-[var(--color-border-subtle)] py-4 max-[900px]:flex-wrap max-[900px]:gap-3.5">
@@ -111,7 +94,7 @@ function onEffectsInput(event: Event) {
           </div>
         </div>
         <AccessibilityTools />
-      </section>
+      </UiPanel>
       <WorldNotice v-if="storageError" role="status">{{ t('Não foi possível salvar as preferências neste navegador.') }}</WorldNotice>
     </section>
   </WorldPage>

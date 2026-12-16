@@ -14,8 +14,8 @@ const flags = ['br', 'us', 'es']
       :aria-pressed="settings[voice ? 'language' : 'interfaceLanguage'] === code"
       class="grid min-h-11 min-w-11 cursor-pointer place-items-center rounded-md border-2 motion-safe:transition-[background-color,border-color,opacity] motion-safe:duration-150 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
       :class="[
-        subtle ? 'border-transparent bg-transparent opacity-65 hover:bg-[#ffffff0e] hover:opacity-100 aria-pressed:border-[var(--color-accent)] aria-pressed:bg-[#273344] aria-pressed:opacity-100'
-          : 'border-transparent bg-[var(--color-surface-hover)] hover:bg-[#343750] aria-pressed:border-[var(--color-focus)] aria-pressed:bg-[#3c4b62] aria-pressed:shadow-[inset_0_-3px_var(--color-focus)]',
+        subtle ? 'border-transparent bg-transparent opacity-65 hover:bg-[var(--color-overlay-hover)] hover:opacity-100 aria-pressed:border-[var(--color-accent)] aria-pressed:bg-[var(--color-accent-bg)] aria-pressed:opacity-100'
+          : 'border-transparent bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-hover-strong)] aria-pressed:border-[var(--color-focus)] aria-pressed:bg-[#3c4b62] aria-pressed:shadow-[inset_0_-3px_var(--color-focus)]',
       ]"
       @click="settings[voice ? 'language' : 'interfaceLanguage'] = code">
       <img :src="'/images/board/' + flags[i] + '.png'" alt="" width="28" height="19" class="block object-contain [image-rendering:pixelated]">

@@ -49,7 +49,7 @@ const containerClass = computed(() => {
         >
           {{ label }}
         </span>
-        <p class="bubble text-[clamp(17px,1.4vw,21px)] leading-[1.2] text-[#dde0ea] [overflow-wrap:anywhere]">
+        <p class="bubble text-[clamp(17px,1.4vw,21px)] leading-[1.2] text-[var(--color-ink-soft)] [overflow-wrap:anywhere]">
           {{ message }}
         </p>
       </div>

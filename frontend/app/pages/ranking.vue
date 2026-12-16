@@ -61,10 +61,10 @@ onBeforeUnmount(() => request?.abort())
         :aria-label="day ? t('Ranking de {day}', { day: formatDay(day) }) : t('Ranking de hoje')"
       >
         <template v-if="!loading && !error">
-          <div v-if="!ranking.length" class="flex min-h-[260px] flex-col items-center justify-center gap-4 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-8 text-center">
+          <UiPanel v-if="!ranking.length" variant="default" padding="lg" class="flex min-h-[260px] flex-col items-center justify-center gap-4 !border text-center">
             <PixelGlobe alt="" width="110" height="110" class="size-[110px] opacity-80" />
             <p class="font-[var(--font-body)] text-[16px] text-[var(--color-ink-muted)]">{{ t('Nenhum resultado publicado hoje.') }}</p>
-          </div>
+          </UiPanel>
 
           <template v-else>
             <ol class="podium flex w-full items-end pt-8 max-[900px]:pt-4 short-desktop:pt-3">

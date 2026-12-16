@@ -19,7 +19,7 @@ const programmers = [
       <section class="mt-5 [@media(max-height:600px)]:mt-3" aria-labelledby="credits-programming">
         <h3 class="text-[24px] leading-[1.2] font-normal text-[var(--color-accent)]" id="credits-programming">{{ t('Equipe do GeoBingo') }}</h3>
         <ul class="mt-2.5 grid gap-2">
-          <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[#242639] px-4 py-2.5" v-for="person in programmers" :key="person.name">
+          <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-card)] px-4 py-2.5" v-for="person in programmers" :key="person.name">
             <div class="min-w-0 flex-[1_1_220px]">
               <strong class="text-[25px] font-normal [overflow-wrap:anywhere]">{{ person.name }}</strong>
               <p class="font-[var(--font-body)] text-[14px] leading-[1.4] text-[var(--color-ink-muted)]">{{ t(person.responsibilities) }}</p>
@@ -32,7 +32,7 @@ const programmers = [
       <section class="mt-5 [@media(max-height:600px)]:mt-3" aria-labelledby="credits-assets">
         <h3 class="text-[24px] leading-[1.2] font-normal text-[var(--color-accent)]" id="credits-assets">{{ t('Recursos visuais') }}</h3>
         <ul class="mt-2.5 grid gap-2">
-          <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[#242639] px-4 py-2.5">
+          <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-card)] px-4 py-2.5">
             <div>
               <strong class="text-[25px] font-normal [overflow-wrap:anywhere]">Pixel Planet Generator</strong>
               <p class="font-[var(--font-body)] text-[14px] leading-[1.4] text-[var(--color-ink-muted)]">Deep-Fold · itch.io</p>

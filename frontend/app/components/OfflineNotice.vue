@@ -75,7 +75,7 @@ onBeforeUnmount(() => {
     <section class="dialog-scroll grid min-h-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-6 overflow-auto px-9 py-8 max-[480px]:grid-cols-1 max-[480px]:justify-items-center max-[480px]:gap-4 max-[480px]:px-5 max-[480px]:py-6 max-[480px]:text-center">
       <div class="grid min-w-0 gap-4">
         <h2 class="text-[clamp(38px,5vw,56px)] leading-[1] font-normal">{{ t('Sem conexão') }}</h2>
-        <p aria-live="polite" class="font-[var(--font-body)] text-[16px] leading-[1.45] text-[#dde0ea]">{{ t(message || 'Verifique sua internet e tente novamente.') }}</p>
+        <p aria-live="polite" class="font-[var(--font-body)] text-[16px] leading-[1.45] text-[var(--color-ink-soft)]">{{ t(message || 'Verifique sua internet e tente novamente.') }}</p>
         <div class="pt-1">
           <GameAction variant="dialog-primary" :disabled="checking" @click="retry">{{ t(checking ? 'Verificando…' : 'Tentar novamente') }}</GameAction>
         </div>

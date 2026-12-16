@@ -136,86 +136,86 @@ watch(locale, () => {
           </p>
         </div>
         <div class="flex items-center gap-3">
-          <span class="rounded-lg border-2 border-[var(--color-accent)] bg-[var(--color-surface-elevated)] px-4 py-2 text-[26px] leading-none text-[var(--color-accent-soft)] tabular-nums">
+          <UiBadge tone="accent" size="md" class="text-[26px]">
             {{ passport.discoveredCount.value }}/{{ catalog.length }}
-          </span>
+          </UiBadge>
         </div>
       </header>
 
       <div class="mb-6 grid grid-cols-4 gap-3 max-[760px]:grid-cols-2">
-        <div class="rounded-xl border-2 border-[var(--color-border-panel)] bg-[var(--color-surface)] px-4 py-3">
+        <UiPanel padding="sm">
           <p class="font-[var(--font-body)] text-[12px] tracking-[0.06em] text-[var(--color-ink-muted)] uppercase">{{ t('Carimbados') }}</p>
           <p class="mt-1 text-[34px] leading-none text-[var(--color-accent-soft)] tabular-nums">{{ progressPct }}%</p>
           <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-elevated)]" aria-hidden="true">
             <div class="h-full bg-[var(--color-primary)] motion-safe:transition-[width] motion-safe:duration-300" :style="{ width: progressPct + '%' }" />
           </div>
-        </div>
-        <div class="rounded-xl border-2 border-[var(--color-border-panel)] bg-[var(--color-surface)] px-4 py-3">
+        </UiPanel>
+        <UiPanel padding="sm">
           <p class="font-[var(--font-body)] text-[12px] tracking-[0.06em] text-[var(--color-ink-muted)] uppercase">{{ t('Sequência atual') }}</p>
-          <p class="mt-1 flex items-center gap-1.5 text-[34px] leading-none text-[#f6de8a] tabular-nums">
+          <p class="mt-1 flex items-center gap-1.5 text-[34px] leading-none text-[var(--color-warning-ink)] tabular-nums">
             <UIcon name="i-pixelarticons-zap" class="size-6 shrink-0" aria-hidden="true" />
             {{ streak.current }}
           </p>
-        </div>
-        <div class="rounded-xl border-2 border-[var(--color-border-panel)] bg-[var(--color-surface)] px-4 py-3">
+        </UiPanel>
+        <UiPanel padding="sm">
           <p class="font-[var(--font-body)] text-[12px] tracking-[0.06em] text-[var(--color-ink-muted)] uppercase">{{ t('Melhor sequência') }}</p>
           <p class="mt-1 text-[34px] leading-none text-white tabular-nums">{{ streak.best }}</p>
-        </div>
-        <div class="rounded-xl border-2 border-[var(--color-border-panel)] bg-[var(--color-surface)] px-4 py-3">
+        </UiPanel>
+        <UiPanel padding="sm">
           <p class="font-[var(--font-body)] text-[12px] tracking-[0.06em] text-[var(--color-ink-muted)] uppercase">{{ t('Vitórias no diário') }}</p>
           <p class="mt-1 text-[34px] leading-none text-[var(--color-success-ink)] tabular-nums">
             {{ streak.totalWins }}
             <small v-if="streak.totalGames > 0" class="ml-1 font-[var(--font-body)] text-[13px] text-[var(--color-ink-muted)]">({{ streak.winRate }}%)</small>
           </p>
-        </div>
+        </UiPanel>
       </div>
 
       <div class="mb-4 flex flex-wrap items-center gap-3">
-        <div class="flex h-11 min-w-[220px] flex-1 items-center gap-2.5 rounded-lg border-2 border-[var(--color-border-panel)] bg-[var(--color-surface-input)] px-3 focus-within:border-[var(--color-accent)]">
-          <UIcon name="i-pixelarticons-search" class="size-5 shrink-0 text-[var(--color-ink-muted)]" aria-hidden="true" />
-          <input
-            v-model="query"
-            type="search"
-            :aria-label="t('Buscar país')"
-            :placeholder="t('Buscar país')"
-            class="w-full min-w-0 bg-transparent text-[22px] text-white placeholder:text-[#9599af] focus:outline-none"
-          >
-        </div>
-        <button
-          type="button"
-          class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 px-3.5 py-1.5 text-[20px] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
-          :class="onlyDiscovered ? 'border-[var(--color-primary)] bg-[var(--color-success-bg)] text-[var(--color-success-ink)]' : 'border-[var(--color-border-panel)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:text-white'"
+        <UiInput
+          v-model="query"
+          type="search"
+          variant="search"
+          size="sm"
+          leading-icon="i-pixelarticons-search"
+          :aria-label="t('Buscar país')"
+          :placeholder="t('Buscar país')"
+          clearable
+          :clear-label="t('Limpar busca')"
+          wrapper-class="min-w-[220px] flex-1"
+        />
+        <UiChip
+          :tone="onlyDiscovered ? 'success' : 'neutral'"
+          :active="onlyDiscovered"
           :aria-pressed="onlyDiscovered"
+          class="min-h-11 rounded-lg text-[20px]"
           @click="onlyDiscovered = !onlyDiscovered"
         >
           <UIcon :name="onlyDiscovered ? 'i-pixelarticons-check' : 'i-pixelarticons-flag'" class="size-4" aria-hidden="true" />
           {{ t('Apenas carimbados') }}
-        </button>
+        </UiChip>
       </div>
 
       <div class="mb-5 flex flex-wrap gap-2" role="tablist" :aria-label="t('Filtrar por continente')">
-        <button
-          type="button"
+        <UiChip
           role="tab"
+          size="sm"
+          :active="selectedContinent === 'all'"
           :aria-selected="selectedContinent === 'all'"
-          class="min-h-10 cursor-pointer rounded-md border-2 px-3 py-1 text-[19px] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
-          :class="selectedContinent === 'all' ? 'border-[var(--color-accent)] bg-[#273344] text-[var(--color-accent-soft)]' : 'border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:text-white'"
           @click="selectedContinent = 'all'"
         >
           {{ t('Todos') }} ({{ passport.discoveredCount.value }}/{{ catalog.length }})
-        </button>
-        <button
+        </UiChip>
+        <UiChip
           v-for="cont in continentStats"
           :key="cont.name"
-          type="button"
           role="tab"
+          size="sm"
+          :active="selectedContinent === cont.name"
           :aria-selected="selectedContinent === cont.name"
-          class="min-h-10 cursor-pointer rounded-md border-2 px-3 py-1 text-[19px] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
-          :class="selectedContinent === cont.name ? 'border-[var(--color-accent)] bg-[#273344] text-[var(--color-accent-soft)]' : 'border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:text-white'"
           @click="selectedContinent = cont.name"
         >
           {{ t(cont.name) }} ({{ cont.unlocked }}/{{ cont.total }})
-        </button>
+        </UiChip>
       </div>
 
       <div v-if="filtered.length" class="grid grid-cols-5 gap-2.5 max-[980px]:grid-cols-4 max-[720px]:grid-cols-3 max-[480px]:grid-cols-2">
@@ -290,13 +290,15 @@ watch(locale, () => {
           <WorldNotice v-if="factsLoading" role="status">{{ t('Carregando curiosidades…') }}</WorldNotice>
           <WorldNotice v-else-if="factsError" role="alert">{{ t('Não foi possível carregar as curiosidades agora.') }}</WorldNotice>
           <ul v-else-if="curatedFacts.length" class="grid gap-2.5">
-            <li
+            <UiCallout
               v-for="fact in curatedFacts"
               :key="fact.id"
-              class="rounded-lg border border-[var(--color-success-border)]/70 bg-[var(--color-success-bg)]/45 px-4 py-3 text-[19px] leading-[1.25] text-[#e8f5ec]"
+              as="li"
+              tone="success"
+              class="px-4 py-3 text-[19px]"
             >
               {{ fact.text }}
-            </li>
+            </UiCallout>
           </ul>
         </section>
       </GameDialog>

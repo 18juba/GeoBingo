@@ -6,7 +6,7 @@ withDefaults(defineProps<{ cancellable?: boolean; football?: boolean; session?: 
 const emit = defineEmits<{ start: [name: string] }>()
 const name = ref('')
 const starting = ref(false)
-const field = ref<HTMLInputElement>()
+const field = ref<{ focus: () => void; select: () => void }>()
 
 watch(open, value => {
   if (value) {
@@ -51,16 +51,17 @@ function afterLeave() {
 
       <div class="grid gap-1.5">
         <label for="player-name" class="text-[24px] text-[var(--color-accent)]">{{ t('Nome ou apelido') }}</label>
-        <input
+        <UiInput
           id="player-name"
           ref="field"
           v-model="name"
+          variant="accent"
+          size="lg"
           :maxlength="maxLength"
           autocomplete="nickname"
           required
           :placeholder="t('Seu nome ou apelido')"
-          class="block min-h-[54px] w-full rounded-md border-2 border-[var(--color-accent)] bg-[var(--color-surface-input)] px-4 py-2 text-[28px] leading-[1.1] text-white placeholder:text-[#9599af] focus:border-[var(--color-focus)] focus:outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
-        >
+        />
       </div>
     </form>
     <div class="flex flex-wrap items-center gap-3 border-t border-[var(--color-border-subtle)] px-9 py-4 max-[600px]:px-5">

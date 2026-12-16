@@ -8,13 +8,8 @@ const statusKind = ref<'idle' | 'error' | 'success'>('idle')
 const titleError = ref(false)
 const detailsError = ref(false)
 const sending = ref(false)
-const titleInput = ref<HTMLInputElement>()
-const detailsInput = ref<HTMLTextAreaElement>()
-
-const fieldClass = (invalid: boolean) => [
-  'min-w-0 w-full rounded-md border-2 bg-[var(--color-surface-input)] px-3.5 py-2 font-[var(--font-body)] text-[16px] leading-[1.4] text-white placeholder:text-[#8f96ad] focus:outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]',
-  invalid ? 'border-[var(--color-danger-border)]' : 'border-[#6f799e] focus:border-[var(--color-accent)]',
-]
+const titleInput = ref<{ focus: () => void }>()
+const detailsInput = ref<{ focus: () => void }>()
 
 async function send() {
   if (sending.value) return
@@ -58,18 +53,18 @@ async function send() {
         <label :for="id + '-title'" class="text-[var(--color-accent-soft)]">{{ t('Título do problema') }}</label>
         <span class="font-[var(--font-body)] text-[12px] text-[var(--color-ink-subtle)] tabular-nums">{{ title.length }}/100</span>
       </div>
-      <input
+      <UiInput
         :id="id + '-title'"
         ref="titleInput"
         v-model="title"
+        font="body"
         required
         maxlength="100"
         :readonly="sending"
-        :aria-invalid="titleError || undefined"
+        :invalid="titleError"
         :aria-describedby="titleError ? id + '-status' : undefined"
-        :class="fieldClass(titleError)"
         @input="titleError = false"
-      >
+      />
     </div>
 
     <div class="grid gap-1.5">
@@ -77,32 +72,29 @@ async function send() {
         <label :for="id + '-details'" class="text-[var(--color-accent-soft)]">{{ t('Descreva o problema') }}</label>
         <span class="font-[var(--font-body)] text-[12px] text-[var(--color-ink-subtle)] tabular-nums">{{ details.length }}/1500</span>
       </div>
-      <textarea
+      <UiTextarea
         :id="id + '-details'"
         ref="detailsInput"
         v-model="details"
         required
         maxlength="1500"
-        rows="4"
+        :rows="4"
         :readonly="sending"
-        :aria-invalid="detailsError || undefined"
+        :invalid="detailsError"
         :aria-describedby="detailsError ? id + '-status' : undefined"
-        :class="[fieldClass(detailsError), 'resize-y']"
         @input="detailsError = false"
       />
     </div>
 
     <div class="flex flex-wrap items-center gap-3 pt-1">
       <GameAction variant="dialog-primary" type="submit" :disabled="sending">{{ t(sending ? 'Enviando…' : 'Enviar') }}</GameAction>
-      <p
+      <UiNotice
         v-if="message"
         :id="id + '-status'"
-        :role="statusKind === 'error' ? 'alert' : 'status'"
-        class="font-[var(--font-body)] text-[15px]"
-        :class="statusKind === 'error' ? 'text-[var(--color-danger-ink)]' : 'text-[var(--color-success-ink)]'"
+        :tone="statusKind === 'error' ? 'danger' : 'success'"
       >
         {{ t(message) }}
-      </p>
+      </UiNotice>
     </div>
   </form>
 </template>

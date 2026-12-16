@@ -20,8 +20,8 @@ const { read: readStoredName, maxLength } = usePlayerName()
 const playerName = ref('')
 const copied = ref(false)
 const canShare = ref(false)
-const linkInput = ref<HTMLInputElement>()
-const nameInput = ref<HTMLInputElement>()
+const linkInput = ref<{ select: () => void }>()
+const nameInput = ref<{ focus: () => void }>()
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 
 const selfParticipant = computed(() => props.challenge.participants.find(p => p.isSelf) ?? null)
@@ -90,8 +90,11 @@ function submitJoin() {
 </script>
 
 <template>
-  <section
-    class="mx-auto mt-6 grid w-full max-w-[640px] gap-4 rounded-lg border-2 border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] p-6 max-[600px]:mt-4 max-[600px]:p-4"
+  <UiPanel
+    as="section"
+    variant="elevated"
+    padding="md"
+    class="mx-auto mt-6 grid w-full max-w-[640px] gap-4 !border-2 max-[600px]:mt-4"
     aria-live="polite"
   >
     <template v-if="isFull">
@@ -150,14 +153,16 @@ function submitJoin() {
 
       <div v-if="showLinkBar" class="flex flex-wrap items-stretch gap-2 max-[600px]:grid">
         <label for="challenge-share-link" class="sr-only">{{ t('Link do desafio') }}</label>
-        <input
+        <UiInput
           id="challenge-share-link"
           ref="linkInput"
-          :value="shareUrl"
+          :model-value="shareUrl"
+          font="body"
+          size="sm"
           readonly
-          class="min-h-11 min-w-0 flex-1 rounded-md border-2 border-[var(--color-border-subtle)] bg-[var(--color-surface-input)] px-3 py-2 font-[var(--font-body)] text-[14px] text-[var(--color-ink)] selection:bg-[var(--color-primary)] selection:text-white focus:border-[var(--color-accent)] focus:outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+          wrapper-class="flex-1 !border-[var(--color-border-subtle)]"
           @click="selectLink"
-        >
+        />
         <div class="flex flex-wrap gap-2">
           <GameAction variant="board-primary" type="button" class="flex-1 sm:flex-none" @click="copyLink">
             <UIcon :name="copied ? 'i-pixelarticons-check' : 'i-pixelarticons-copy'" class="mr-1.5 size-4" aria-hidden="true" />
@@ -175,16 +180,18 @@ function submitJoin() {
           {{ t('Nome ou apelido') }}
         </label>
         <div class="flex flex-wrap items-center gap-2.5">
-          <input
+          <UiInput
             id="challenge-player-name"
             ref="nameInput"
             v-model="playerName"
+            variant="accent"
+            size="sm"
             :maxlength="maxLength"
             autocomplete="nickname"
             required
             :placeholder="t('Seu nome ou apelido')"
-            class="min-h-11 min-w-[200px] flex-1 rounded-md border-2 border-[var(--color-accent)] bg-[var(--color-surface-input)] px-3.5 py-1.5 text-[24px] leading-[1.1] text-white placeholder:text-[#9599af] focus:border-[var(--color-focus)] focus:outline-none focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
-          >
+            wrapper-class="min-w-[200px] flex-1"
+          />
           <GameAction variant="board-primary" type="submit" :disabled="!playerName.trim() || pending">
             {{ t(isStarted ? 'Entrar e jogar' : 'Entrar no desafio') }}
           </GameAction>
@@ -192,8 +199,6 @@ function submitJoin() {
       </form>
     </template>
 
-    <p v-if="error" role="alert" class="font-[var(--font-body)] text-[15px] text-[var(--color-danger-ink)]">
-      {{ t(error) }}
-    </p>
-  </section>
+    <UiNotice v-if="error" tone="danger">{{ t(error) }}</UiNotice>
+  </UiPanel>
 </template>

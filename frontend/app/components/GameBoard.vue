@@ -166,14 +166,16 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
           <span v-else aria-hidden="true" class="text-[1.25em] text-[var(--color-ink-subtle)]">+</span>
           <small v-if="results?.[l * 3 + k] === true || results?.[l * 3 + k] === false" class="flex flex-wrap items-center justify-center gap-1.5 text-[max(12px,0.68em)] leading-none">
             <span>{{ results[l * 3 + k] ? '✓ ' + t('Correto') : '✕ ' + t('Incorreto') }}</span>
-            <span
+            <UiBadge
               v-if="results[l * 3 + k] === true && rarity?.[l * 3 + k]"
-              class="rounded px-1 py-0.5 font-[var(--font-body)] text-[10px] leading-none tabular-nums"
-              :class="rarity[l * 3 + k]!.percentage <= 15 ? 'bg-[#3a311c] text-[#f6de8a]' : 'bg-[#00000044] text-[#d3e8da]'"
+              :tone="rarity[l * 3 + k]!.percentage <= 15 ? 'warning' : 'success'"
+              size="xs"
+              class="!border-transparent !px-1 !text-[10px]"
+              :class="rarity[l * 3 + k]!.percentage > 15 && '!bg-[#00000044] !text-[#d3e8da]'"
               :title="t('Escolhido por {pct}% dos jogadores hoje', { pct: rarity[l * 3 + k]!.percentage })"
             >
               {{ rarity[l * 3 + k]!.percentage <= 15 ? '★ ' : '' }}{{ rarity[l * 3 + k]!.percentage }}%
-            </span>
+            </UiBadge>
           </small>
         </button>
       </div>

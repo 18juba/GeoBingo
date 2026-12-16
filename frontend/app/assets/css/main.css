@@ -27,29 +27,39 @@
   --color-bg-deep: #080912;
   --color-surface: #16172a;
   --color-surface-elevated: #202237;
+  --color-surface-card: #242639;
   --color-surface-hover: #282a43;
+  --color-surface-hover-strong: #343750;
   --color-surface-input: #20263b;
   --color-surface-tile: #26273b;
   --color-surface-tile-active: #293448;
   --color-border-subtle: #36394f;
   --color-border-panel: #494e6e;
   --color-border-strong: #5c6387;
+  --color-border-input: #6f799e;
   --color-overlay: rgb(6 7 18 / 0.78);
+  --color-overlay-hover: rgb(255 255 255 / 0.06);
 
   --color-ink: #f7f7fb;
+  --color-ink-soft: #dde0ea;
   --color-ink-muted: #bcbcca;
   --color-ink-subtle: #9da6b9;
+  --color-placeholder: #9599af;
   --color-ink-primary: #0d160c;
 
   --color-primary: #78ab59;
   --color-primary-hover: #91bf72;
   --color-accent: #82c6d2;
+  --color-accent-bg: #273344;
   --color-accent-soft: #a6e7f3;
   --color-focus: #a6e7f3;
 
   --color-success-bg: #29443d;
   --color-success-border: #a0cb87;
   --color-success-ink: #c5f1b4;
+  --color-warning-bg: #3a311c;
+  --color-warning-border: #e0b84c;
+  --color-warning-ink: #f6de8a;
   --color-danger-bg: #512832;
   --color-danger-border: #f29999;
   --color-danger-ink: #ffc7c7;
