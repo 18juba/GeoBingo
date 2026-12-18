@@ -3,6 +3,7 @@ import { isChallengeCode } from '#shared/game-contract'
 import type { GameModality } from '#shared/game-contract'
 import { difficulties, themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameDifficulty, GameTheme } from '#shared/game-themes'
+import { moveFocusByArrow } from '~/utils/keyboard'
 
 const choiceStyle = 'flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-[#42465e] bg-[var(--color-surface-card)] px-4 py-3 text-center hover:border-[#626b96] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] aria-checked:border-[var(--color-accent)] aria-checked:bg-[var(--color-accent-bg)] aria-checked:text-[var(--color-accent-soft)] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 short-dialog:min-h-11 short-dialog:px-3 short-dialog:py-2'
 const difficultyTones: Record<GameDifficulty, 'neutral' | 'success' | 'warning' | 'danger'> = {
@@ -29,6 +30,8 @@ const description = computed(() => t(step.value === 'theme' ? 'Selecione o tema 
 const pending = ref(false)
 const heading = ref<HTMLElement>()
 const contentEl = ref<HTMLElement>()
+const themeActionsEl = ref<HTMLElement>()
+const modeActionsEl = ref<HTMLElement>()
 const message = ref('')
 const resumeModality = ref<GameModality | null>(null)
 const resumeChallengeCode = ref('')
@@ -82,19 +85,133 @@ async function setStep(value: typeof step.value) {
   focusCurrentChoice()
 }
 
-function moveRadio<T extends string>(event: KeyboardEvent, items: readonly T[], current: T, set: (value: T) => void) {
-  let delta = 0
-  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') delta = 1
-  else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') delta = -1
+function focusRadioGroup(groupSelector: string): boolean {
+  const target = contentEl.value?.querySelector<HTMLButtonElement>(`${groupSelector} [role="radio"][aria-checked="true"]`)
+    ?? contentEl.value?.querySelector<HTMLButtonElement>(`${groupSelector} [role="radio"]`)
+  if (!target) return false
+  target.focus()
+  return true
+}
+
+function focusChallengeInput(): boolean {
+  const input = contentEl.value?.querySelector<HTMLInputElement>('#challenge-code-input')
+  if (!input) return false
+  input.focus()
+  return true
+}
+
+function focusActions(container: HTMLElement | undefined): boolean {
+  const primary = container?.querySelector<HTMLButtonElement>('button[type="submit"]:not(:disabled)')
+    ?? container?.querySelector<HTMLButtonElement>('button:not(:disabled)')
+  if (!primary) return false
+  primary.focus()
+  return true
+}
+
+function moveVertical(direction: 1 | -1, section: 'theme' | 'mode' | 'difficulty' | 'challenge' | 'actions') {
+  if (step.value === 'theme') {
+    if (section === 'theme' && direction === 1) focusActions(themeActionsEl.value)
+    else if (section === 'actions' && direction === -1) focusRadioGroup('[data-group="theme"]')
+    return
+  }
+  const order: ('mode' | 'difficulty' | 'challenge' | 'actions')[] = ['mode']
+  if (contentEl.value?.querySelector('[data-group="difficulty"]')) order.push('difficulty')
+  if (contentEl.value?.querySelector('#challenge-code-input')) order.push('challenge')
+  order.push('actions')
+  const idx = order.indexOf(section as 'mode' | 'difficulty' | 'challenge' | 'actions')
+  const next = order[idx + direction]
+  if (!next) return
+  if (next === 'mode') focusRadioGroup('[data-group="mode"]')
+  else if (next === 'difficulty') focusRadioGroup('[data-group="difficulty"]')
+  else if (next === 'challenge') focusChallengeInput()
+  else focusActions(modeActionsEl.value)
+}
+
+function moveThemeRadio(event: KeyboardEvent) {
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    void setStep('mode')
+    return
+  }
+  const index = visibleGameThemes.indexOf(theme.value)
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    if (index === visibleGameThemes.length - 1) {
+      moveVertical(1, 'theme')
+      return
+    }
+    theme.value = visibleGameThemes[index + 1]!
+    void nextTick(() => focusRadioGroup('[data-group="theme"]'))
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    if (index <= 0) return
+    theme.value = visibleGameThemes[index - 1]!
+    void nextTick(() => focusRadioGroup('[data-group="theme"]'))
+  } else if (event.key === 'Home') {
+    event.preventDefault()
+    theme.value = visibleGameThemes[0]!
+    void nextTick(() => focusRadioGroup('[data-group="theme"]'))
+  } else if (event.key === 'End') {
+    event.preventDefault()
+    theme.value = visibleGameThemes[visibleGameThemes.length - 1]!
+    void nextTick(() => focusRadioGroup('[data-group="theme"]'))
+  }
+}
+
+function moveRadio<T extends string>(
+  event: KeyboardEvent,
+  items: readonly T[],
+  current: T,
+  set: (value: T) => void,
+  section: 'mode' | 'difficulty',
+) {
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    void enter()
+    return
+  }
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    moveVertical(1, section)
+    return
+  }
+  if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    moveVertical(-1, section)
+    return
+  }
+  let nextIndex = -1
+  const index = items.indexOf(current)
+  if (event.key === 'ArrowRight') nextIndex = (index + 1) % items.length
+  else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + items.length) % items.length
+  else if (event.key === 'Home') nextIndex = 0
+  else if (event.key === 'End') nextIndex = items.length - 1
   else return
   event.preventDefault()
-  const index = items.indexOf(current)
-  const next = items[(index + delta + items.length) % items.length]!
-  set(next)
+  set(items[nextIndex]!)
   const group = (event.currentTarget as HTMLElement).parentElement
   void nextTick(() => {
     group?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus()
   })
+}
+
+function onChallengeInputKeydown(event: KeyboardEvent) {
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    moveVertical(1, 'challenge')
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    moveVertical(-1, 'challenge')
+  }
+}
+
+function onActionsKeydown(event: KeyboardEvent, container: HTMLElement | undefined) {
+  if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    moveVertical(-1, 'actions')
+    return
+  }
+  moveFocusByArrow(event, container, { orientation: 'horizontal' })
 }
 
 async function enter(resume = false) {
@@ -166,16 +283,16 @@ async function enter(resume = false) {
       </div>
 
       <form v-if="step === 'theme'" class="grid gap-5 short-dialog:gap-3.5" @submit.prevent="setStep('mode')">
-        <div class="grid gap-2.5" role="radiogroup" :aria-label="t('Tema')">
+        <div data-group="theme" class="grid gap-2.5" role="radiogroup" :aria-label="t('Tema')">
           <button v-for="option in visibleGameThemes" :key="option" :class="choiceStyle" type="button"
             role="radio" :aria-checked="theme === option" :tabindex="theme === option ? 0 : -1"
             @click="theme = option"
-            @keydown="moveRadio($event, visibleGameThemes, theme, v => theme = v)">
+            @keydown="moveThemeRadio">
             <span class="text-[27px] leading-[1.1] short-dialog:text-[24px]">{{ t(themeLabels[option]) }}</span>
             <span class="font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">{{ t(descriptions[option]) }}</span>
           </button>
         </div>
-        <div class="flex flex-wrap items-center gap-3 pt-1">
+        <div ref="themeActionsEl" class="flex flex-wrap items-center gap-3 pt-1" @keydown="onActionsKeydown($event, themeActionsEl)">
           <GameAction variant="dialog-primary" type="submit" class="gap-2 whitespace-nowrap">
             {{ t('Continuar') }}
             <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
@@ -188,30 +305,30 @@ async function enter(resume = false) {
       </form>
 
       <form v-else class="grid gap-5 short-dialog:gap-3.5" @submit.prevent="enter()">
-        <div class="grid grid-cols-3 gap-2.5 max-[520px]:grid-cols-1" role="radiogroup" :aria-label="t('Modo de jogo')">
+        <div data-group="mode" class="grid grid-cols-3 gap-2.5 max-[520px]:grid-cols-1" role="radiogroup" :aria-label="t('Modo de jogo')">
           <button :class="choiceStyle" type="button" role="radio"
             :aria-checked="modality === 'daily'" :tabindex="modality === 'daily' ? 0 : -1"
             @click="modality = 'daily'"
-            @keydown="moveRadio($event, modalities, modality, v => modality = v)">
+            @keydown="moveRadio($event, modalities, modality, v => modality = v, 'mode')">
             <span class="text-[25px] leading-[1.1] short-dialog:text-[22px]">{{ t('Desafio diário') }}</span>
           </button>
           <button :class="choiceStyle" type="button" role="radio"
             :aria-checked="modality === 'practice'" :tabindex="modality === 'practice' ? 0 : -1"
             @click="modality = 'practice'"
-            @keydown="moveRadio($event, modalities, modality, v => modality = v)">
+            @keydown="moveRadio($event, modalities, modality, v => modality = v, 'mode')">
             <span class="text-[25px] leading-[1.1] short-dialog:text-[22px]">{{ t('Treino') }}</span>
           </button>
           <button :class="choiceStyle" type="button" role="radio"
             :aria-checked="modality === 'challenge'" :tabindex="modality === 'challenge' ? 0 : -1"
             @click="modality = 'challenge'"
-            @keydown="moveRadio($event, modalities, modality, v => modality = v)">
+            @keydown="moveRadio($event, modalities, modality, v => modality = v, 'mode')">
             <span class="text-[25px] leading-[1.1] short-dialog:text-[22px]">{{ t('Desafiar amigo') }}</span>
           </button>
         </div>
 
         <fieldset v-if="modality === 'practice' || (modality === 'challenge' && !challengeInput.trim())" class="grid gap-2">
           <legend class="text-[22px] text-[var(--color-accent)]">{{ t('Dificuldade') }}</legend>
-          <div class="flex flex-wrap gap-2" role="radiogroup" :aria-label="t('Dificuldade')">
+          <div data-group="difficulty" class="flex flex-wrap gap-2" role="radiogroup" :aria-label="t('Dificuldade')">
             <UiChip
               v-for="option in difficulties"
               :key="option"
@@ -221,7 +338,7 @@ async function enter(resume = false) {
               :aria-checked="difficulty === option"
               :tabindex="difficulty === option ? 0 : -1"
               @click="difficulty = option"
-              @keydown="moveRadio($event, difficulties, difficulty, v => difficulty = v)"
+              @keydown="moveRadio($event, difficulties, difficulty, v => difficulty = v, 'difficulty')"
             >
               {{ t(difficultyLabels[option]) }}
             </UiChip>
@@ -240,12 +357,13 @@ async function enter(resume = false) {
             :placeholder="t('Deixe vazio para criar novo link')"
             wrapper-class="!border-[#42465e] focus-within:!border-[var(--color-accent)]"
             class="tracking-[0.06em] uppercase placeholder:normal-case placeholder:tracking-normal"
+            @keydown="onChallengeInputKeydown"
           />
         </div>
 
         <UiNotice v-if="message" tone="danger">{{ t(message) }}</UiNotice>
 
-        <div class="flex flex-wrap items-center gap-3 pt-1 max-[600px]:gap-2">
+        <div ref="modeActionsEl" class="flex flex-wrap items-center gap-3 pt-1 max-[600px]:gap-2" @keydown="onActionsKeydown($event, modeActionsEl)">
           <GameAction variant="dialog-primary" type="submit" class="gap-2 whitespace-nowrap" :disabled="pending">
             {{ t(modality === 'practice' ? 'Começar treino' : modality === 'challenge' ? (challengeInput.trim() ? 'Entrar no desafio' : 'Criar desafio') : 'Começar partida') }}
             <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>

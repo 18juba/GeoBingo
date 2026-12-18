@@ -19,9 +19,11 @@ const groups = computed(() => [
     title: t('Geral'),
     items: [
       { keys: '1–4', desc: t('Atalhos rápidos no menu principal') },
+      { keys: t('Setas / Enter'), desc: t('Navegar e confirmar opções') },
       { keys: '/', desc: t('Focar busca') },
-      { keys: '[ / ]', desc: t('Data anterior ou próxima no ranking') },
-      { keys: 'Esc', desc: t('Fechar diálogo') },
+      { keys: '← → / [ ]', desc: t('Data anterior ou próxima no ranking') },
+      { keys: 'Ctrl+Enter', desc: t('Enviar relato') },
+      { keys: 'Esc', desc: t('Voltar ou fechar diálogo') },
       { keys: '?', desc: t('Abrir atalhos') },
     ],
   },

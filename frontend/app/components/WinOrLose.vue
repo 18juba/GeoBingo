@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { gsap } from 'gsap'
+import { moveFocusByArrow } from '~/utils/keyboard'
 const { t } = useI18n()
 const props = defineProps<{
   titulo: string
@@ -16,6 +17,7 @@ const props = defineProps<{
 const aberto = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ primario: []; secundario: [] }>()
 const content = ref<HTMLElement>()
+const actionsEl = ref<HTMLElement>()
 const primaryBtn = ref<{ focus: () => void }>()
 const copied = ref(false)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
@@ -50,7 +52,7 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
-  <GameDialog v-model:open="aberto" :title="titulo" :description="texto" :dismissible="false" flow @after:enter="animate">
+  <GameDialog v-model:open="aberto" :title="titulo" :description="texto" :dismiss-on-outside="false" flow @after:enter="animate">
     <div class="modal-navigation">
       <ModalDismiss :label="secundario" @dismiss="emit('secundario')" />
       <ModalDismiss :label="t('Revisar cartela')" close @dismiss="aberto = false" />
@@ -65,7 +67,7 @@ onBeforeUnmount(() => {
         <UiCallout v-if="curiosidade" data-result tone="success" :label="t('Você sabia?')">
           {{ curiosidade }}
         </UiCallout>
-        <div data-result class="mt-2 flex flex-wrap gap-2.5 max-[480px]:justify-center">
+        <div ref="actionsEl" data-result class="mt-2 flex flex-wrap gap-2.5 max-[480px]:justify-center" @keydown="moveFocusByArrow($event, actionsEl, { orientation: 'horizontal' })">
           <GameAction ref="primaryBtn" variant="dialog-primary" class="gap-2" @click="emit('primario')">
             {{ primario }}
             <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
@@ -76,6 +78,11 @@ onBeforeUnmount(() => {
           </GameAction>
           <GameAction v-if="rankingTo" variant="secondary" :to="rankingTo">{{ t('Ver ranking') }}</GameAction>
         </div>
+        <p aria-hidden="true" class="flex items-center gap-2 font-[var(--font-body)] text-[12px] text-[var(--color-ink-subtle)] max-[600px]:hidden max-[480px]:justify-center">
+          <span class="inline-flex items-center gap-1"><UiKbd>← →</UiKbd> {{ t('alternar') }}</span>
+          <span>·</span>
+          <span class="inline-flex items-center gap-1"><UiKbd>Esc</UiKbd> {{ t('fechar') }}</span>
+        </p>
       </div>
       <PixelGlobe v-if="imagem === '/images/globo.gif'" data-result class="size-[168px] shrink-0 object-contain max-[480px]:order-first max-[480px]:size-[112px]" :alt="alt" />
       <img v-else data-result class="size-[168px] shrink-0 object-contain [image-rendering:pixelated] max-[480px]:order-first max-[480px]:size-[112px]" :src="imagem" :alt="alt">

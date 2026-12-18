@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { buildShareText, categoryHintKey, computeDailyStreak, localTodayISO, rarestCellPick, reasoningHint } from '~/utils/game-rules'
 import { countryAliases } from '~/utils/countries'
 import { translateCategoryLabel } from '~/utils/game-display'
+import { hasOpenOverlay, isEditableElement, shouldIgnoreGlobalEscape } from '~/utils/keyboard'
 import type GameBoardComponent from '~/components/GameBoard.vue'
 import type PostGamePanelComponent from '~/components/PostGamePanel.vue'
 import type { BoardAnswer } from '~/components/GameBoard.vue'
@@ -1108,10 +1109,13 @@ async function retry() {
 }
 
 function onGlobalKeydown(event: KeyboardEvent) {
-  if (hasActiveDialog.value || !board.value || submitting.value) return
-  if (document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')) return
-  const target = event.target as HTMLElement | null
-  if (target && (target.matches('input,textarea,select') || target.isContentEditable)) return
+  if (hasActiveDialog.value || submitting.value || hasOpenOverlay()) return
+  if (!shouldIgnoreGlobalEscape(event)) {
+    event.preventDefault()
+    requestExit()
+    return
+  }
+  if (!board.value || isEditableElement(event.target)) return
 
   if ((phase.value === 'win' || phase.value === 'loss') && !event.ctrlKey && !event.metaKey && !event.altKey && (event.key === 'f' || event.key === 'F')) {
     if (assistantState.value.showAction && assistantState.value.tone === 'fact') {
@@ -1200,7 +1204,10 @@ onBeforeUnmount(() => {
     </div>
     <UiPanel as="section" padding="none" class="panel mx-auto w-full max-w-[min(1180px,100%)] min-w-0 p-[clamp(20px,3vw,42px)] max-[600px]:px-2.5 max-[600px]:py-3 max-[480px]:px-2 max-[480px]:pt-2.5 max-[480px]:pb-0 short-game:p-[clamp(16px,2.4svh,26px)]" :aria-label="t('Cartela do GeoBingo')">
       <header class="flex flex-wrap items-center gap-[clamp(12px,2vw,28px)] border-b-2 border-[var(--color-border-subtle)] pb-4 max-[600px]:gap-x-2 max-[600px]:gap-y-1.5 max-[600px]:pb-2.5 short-game:gap-2.5 short-game:pb-2.5">
-        <GameAction class="back shrink-0 min-[601px]:absolute min-[601px]:top-[max(12px,env(safe-area-inset-top))] min-[601px]:left-[max(16px,env(safe-area-inset-left))] max-[600px]:min-h-10 max-[600px]:px-2.5 max-[600px]:py-1 max-[600px]:text-[18px]" @click="requestExit">‹ {{ t('Voltar') }}</GameAction>
+        <div class="inline-flex shrink-0 items-center gap-1.5 min-[601px]:absolute min-[601px]:top-[max(12px,env(safe-area-inset-top))] min-[601px]:left-[max(16px,env(safe-area-inset-left))]">
+          <GameAction class="back shrink-0 max-[600px]:min-h-10 max-[600px]:px-2.5 max-[600px]:py-1 max-[600px]:text-[18px]" aria-keyshortcuts="Escape" @click="requestExit">‹ {{ t('Voltar') }}</GameAction>
+          <UiKbd aria-hidden="true">Esc</UiKbd>
+        </div>
         <img src="/images/group-6.svg" alt="" class="w-[clamp(140px,17vw,230px)] max-[600px]:hidden short-game:w-[clamp(135px,15vw,200px)]">
         <h1 class="text-[clamp(1.45rem,2.4vw,2.2rem)] leading-none font-normal max-[600px]:text-[24px]">
           {{ t(session?.modality === 'practice' ? 'Treino' : (session?.modality === 'challenge' || isChallengeRoute) ? 'Desafio' : requestedDate ? 'Cartela' : 'Cartela do dia') }}

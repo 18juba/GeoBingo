@@ -5,20 +5,40 @@ const props = withDefaults(defineProps<{
   description: string
   flow?: boolean
   dismissible?: boolean
+  dismissOnOutside?: boolean
   size?: 'sm' | 'md' | 'lg'
   mobileTop?: boolean
   onCloseFocus?: (event: Event) => void
+  onEscape?: (event: KeyboardEvent) => void
 }>(), {
   flow: false,
   dismissible: true,
+  dismissOnOutside: undefined,
   size: 'md',
   mobileTop: false,
 })
 const { restoreFocus } = useDialogFocus(open)
+const outsideAllowed = computed(() => props.dismissOnOutside ?? props.dismissible)
 function handleCloseAutoFocus(event: Event) {
   if (props.onCloseFocus) props.onCloseFocus(event)
   else restoreFocus(event)
 }
+const contentBindings = computed(() => ({
+  onCloseAutoFocus: handleCloseAutoFocus,
+  onInteractOutside: (event: Event) => {
+    if (!outsideAllowed.value) event.preventDefault()
+  },
+  onPointerDownOutside: (event: Event) => {
+    if (!outsideAllowed.value) event.preventDefault()
+  },
+  onEscapeKeyDown: (event: KeyboardEvent) => {
+    if (props.onEscape) {
+      props.onEscape(event)
+      return
+    }
+    if (!props.dismissible) event.preventDefault()
+  },
+}))
 const sizeClasses = {
   sm: 'max-w-[500px]',
   md: 'max-w-[580px]',
@@ -27,8 +47,8 @@ const sizeClasses = {
 </script>
 
 <template>
-  <UModal v-model:open="open" :title="title" :description="description" :dismissible="dismissible" :close="false"
-    :content="{ onCloseAutoFocus: handleCloseAutoFocus }"
+  <UModal v-model:open="open" :title="title" :description="description" :dismissible="true" :close="false"
+    :content="contentBindings"
     :ui="{
       content: [
         'w-[calc(100vw-32px)] max-h-[calc(100dvh-32px)] sm:max-h-[calc(100dvh-32px)] border-2 border-[var(--color-border-strong)] rounded-xl bg-[linear-gradient(115deg,#1d1f33,#16172a)] text-[var(--color-ink)] shadow-[0_24px_80px_#0008] focus:outline-none',

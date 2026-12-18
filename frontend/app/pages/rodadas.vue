@@ -2,6 +2,7 @@
 import { themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameTheme } from '#shared/game-themes'
 import { normalizeCountry } from '~/utils/countries'
+import { shouldIgnoreGlobalKey } from '~/utils/keyboard'
 
 const { t, formatDay } = useI18n()
 useSeoMeta({ title: () => 'GeoBingo · ' + t('Cartelas passadas') })
@@ -14,6 +15,7 @@ const loading = ref(true)
 const error = ref(false)
 const listEl = ref<HTMLElement>()
 const datePickerRef = ref<{ focus: () => void }>()
+const playButtonRef = ref<{ focus: () => void }>()
 let request: AbortController | undefined
 
 const showTheme = computed(() => visibleGameThemes.length > 1)
@@ -62,7 +64,23 @@ function pickDate(date: string) {
   })
 }
 
+function playDate(date: string) {
+  void navigateTo({ path: '/game', query: { date, theme: theme.value, session: 'new' } })
+}
+
 function onListKeydown(event: KeyboardEvent, index: number) {
+  if (event.key === 'Enter') {
+    const date = boards.value[index]
+    if (!date) return
+    event.preventDefault()
+    playDate(date)
+    return
+  }
+  if (event.key === 'ArrowRight') {
+    event.preventDefault()
+    playButtonRef.value?.focus()
+    return
+  }
   let next = index
   if (event.key === 'ArrowDown') next = Math.min(boards.value.length - 1, index + 1)
   else if (event.key === 'ArrowUp') next = Math.max(0, index - 1)
@@ -77,11 +95,17 @@ function onListKeydown(event: KeyboardEvent, index: number) {
   buttons?.[next]?.focus()
 }
 
+function onPlayKeydown(event: KeyboardEvent) {
+  if (event.key !== 'ArrowLeft') return
+  const active = listEl.value?.querySelector<HTMLButtonElement>('button[aria-current="true"]')
+    ?? listEl.value?.querySelector<HTMLButtonElement>('button')
+  if (!active) return
+  event.preventDefault()
+  active.focus()
+}
+
 function onPageKeydown(event: KeyboardEvent) {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.key !== '/') return
-  if (document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')) return
-  const target = event.target as HTMLElement | null
-  if (target && (target.matches('input,textarea,select') || target.isContentEditable)) return
+  if (shouldIgnoreGlobalKey(event) || event.key !== '/') return
   event.preventDefault()
   datePickerRef.value?.focus()
 }
@@ -163,8 +187,15 @@ onBeforeUnmount(() => {
             <p v-if="showTheme" class="mt-1 text-[22px] text-[var(--color-ink-muted)]">{{ formatDay(visibleDate, true) }}</p>
             <PixelGlobe alt="" width="100" height="100" class="absolute top-0 right-0 size-[76px] max-[480px]:size-14" />
           </header>
-          <GameAction variant="dialog-primary" :to="{ path: '/game', query: { date: visibleDate, theme, session: 'new' } }">
+          <GameAction
+            ref="playButtonRef"
+            variant="dialog-primary"
+            class="gap-2"
+            :to="{ path: '/game', query: { date: visibleDate, theme, session: 'new' } }"
+            @keydown="onPlayKeydown"
+          >
             {{ t('Jogar esta cartela') }}
+            <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
           </GameAction>
         </template>
         <template v-else>

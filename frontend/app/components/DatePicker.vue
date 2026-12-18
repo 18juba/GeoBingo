@@ -189,9 +189,16 @@ function onInputKeydown(event: KeyboardEvent) {
     shouldFocusGrid = true
     if (!open.value) open.value = true
     else focusActiveDay()
-  } else if (event.key === 'Escape' && open.value) {
-    event.preventDefault()
-    open.value = false
+  } else if (event.key === 'Escape') {
+    if (open.value) {
+      event.preventDefault()
+      event.stopPropagation()
+      open.value = false
+    } else if (query.value) {
+      event.preventDefault()
+      event.stopPropagation()
+      query.value = ''
+    }
   }
 }
 

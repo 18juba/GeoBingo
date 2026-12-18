@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { localTodayISO, parseLocalBackup, serializeLocalBackup } from '~/utils/game-rules'
+import { moveFocusByArrow } from '~/utils/keyboard'
 
 const { t } = useI18n()
 useSeoMeta({ title: () => 'GeoBingo · ' + t('Configurações') })
@@ -9,6 +10,7 @@ const passport = usePassport()
 const history = useGameHistory()
 const lastNonZeroEffects = ref(settings.value.effects > 0 ? settings.value.effects : 75)
 const fileInput = ref<HTMLInputElement>()
+const backupActionsEl = ref<HTMLElement>()
 const backupStatus = ref<{ tone: 'success' | 'danger'; message: string } | null>(null)
 
 const effectsEnabled = computed(() => settings.value.effects > 0)
@@ -156,7 +158,7 @@ async function onImportFile(event: Event) {
               <p class="mt-1 font-[var(--font-body)] text-[14px] leading-[1.4] text-[var(--color-ink-muted)]">{{ t('Exporte ou importe seu Passaporte e histórico em JSON.') }}</p>
               <UiNotice v-if="backupStatus" :tone="backupStatus.tone" class="mt-2">{{ backupStatus.message }}</UiNotice>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div ref="backupActionsEl" class="flex flex-wrap gap-2" @keydown="moveFocusByArrow($event, backupActionsEl, { orientation: 'horizontal' })">
               <GameAction variant="board" type="button" @click="exportBackup">
                 <UIcon name="i-pixelarticons-download" class="mr-1.5 size-4" aria-hidden="true" />
                 {{ t('Exportar') }}

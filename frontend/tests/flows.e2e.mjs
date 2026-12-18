@@ -224,7 +224,7 @@ test('keyboard navigation, type-to-search, shortcuts modal and skip link', { tim
     await page.keyboard.press('ArrowUp')
     await page.keyboard.press('Enter')
     await page.getByRole('heading', { name: 'Nova partida' }).waitFor()
-    await page.getByRole('button', { name: 'Começar partida', exact: true }).focus()
+    // Pressing Enter on the active mode radio should advance immediately.
     await page.keyboard.press('Enter')
     await page.getByLabel('Nome ou apelido').fill('KB Player')
     await page.keyboard.press('Enter')
@@ -238,6 +238,19 @@ test('keyboard navigation, type-to-search, shortcuts modal and skip link', { tim
     await page.getByRole('dialog').waitFor({ state: 'hidden' })
     await page.keyboard.press('h')
     await page.locator('aside').getByText(/Dica|Outra dica/).waitFor()
+    // Pressing Escape on an empty board exits straight back to the menu.
+    await page.keyboard.press('Escape')
+    await page.waitForURL(url => url.pathname === '/')
+    // Pressing Escape on sub-pages returns to the main menu.
+    await page.goto(baseURL + '/passaporte')
+    await page.getByRole('group', { name: 'Filtrar por continente' }).waitFor()
+    const passportSearch = page.getByRole('searchbox', { name: 'Buscar país' })
+    await passportSearch.fill('bra')
+    await page.keyboard.press('Escape')
+    assert.equal(await passportSearch.inputValue(), '')
+    assert.equal(new URL(page.url()).pathname, '/passaporte')
+    await page.keyboard.press('Escape')
+    await page.waitForURL(url => url.pathname === '/')
     // On mobile viewports, KBD hints and the shortcuts modal trigger must stay hidden.
     await page.setViewportSize({ width: 360, height: 800 })
     assert.equal(await page.getByRole('button', { name: 'Atalhos de teclado' }).isVisible(), false)

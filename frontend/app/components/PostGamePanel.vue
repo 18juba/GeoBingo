@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { durationLabel } from '~/utils/game-display'
+import { moveFocusByArrow } from '~/utils/keyboard'
 import type { ChallengeDuelOutcome, ChallengeDuelPlayer } from '~/utils/game-rules'
 import type { GameModality } from '#shared/game-contract'
 
@@ -32,6 +33,18 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const playAgainRef = ref<{ $el?: HTMLElement } | null>(null)
+const rankingNameRef = ref<{ focus: () => void }>()
+const actionsEl = ref<HTMLElement>()
+
+watch(
+  () => props.rankingStatus,
+  status => {
+    if (status === 'needs-name') {
+      void nextTick(() => rankingNameRef.value?.focus())
+    }
+  },
+  { immediate: true },
+)
 
 function focusPlayAgain() {
   const el = playAgainRef.value?.$el
@@ -71,6 +84,7 @@ defineExpose({ focusPlayAgain })
       <label for="ranking-player-name" class="sr-only">{{ t('Nome ou apelido') }}</label>
       <UiInput
         id="ranking-player-name"
+        ref="rankingNameRef"
         v-model="rankingNameInput"
         variant="accent"
         size="sm"
@@ -79,7 +93,10 @@ defineExpose({ focusPlayAgain })
         :placeholder="t('Seu nome ou apelido')"
         wrapper-class="min-w-[180px] flex-1"
       />
-      <GameAction variant="board-primary" type="submit" :disabled="!rankingNameInput.trim()">{{ t('Publicar no ranking') }}</GameAction>
+      <GameAction variant="board-primary" type="submit" class="gap-2" :disabled="!rankingNameInput.trim()">
+        {{ t('Publicar no ranking') }}
+        <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
+      </GameAction>
     </form>
     <UiNotice v-else-if="rankingStatus === 'publishing'">{{ t('Publicando resultado no ranking…') }}</UiNotice>
     <UiNotice v-else-if="rankingStatus === 'published'" tone="success">{{ t('Resultado publicado no ranking.') }}</UiNotice>
@@ -159,7 +176,7 @@ defineExpose({ focusPlayAgain })
       </ol>
     </UiPanel>
 
-    <div class="post-game-actions flex flex-wrap gap-2.5">
+    <div ref="actionsEl" class="post-game-actions flex flex-wrap gap-2.5" @keydown="moveFocusByArrow($event, actionsEl, { orientation: 'horizontal' })">
       <GameAction ref="playAgainRef" variant="board-primary" class="action play-again" @click="emit('retry')">{{ t(modality === 'challenge' ? 'Novo desafio' : 'Jogar novamente') }}</GameAction>
       <GameAction v-if="props.shareText" class="action" type="button" @click="emit('copyShare')">
         <UIcon :name="copiedShare ? 'i-pixelarticons-check' : 'i-pixelarticons-share'" class="mr-1.5 size-4" aria-hidden="true" />

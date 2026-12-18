@@ -13,10 +13,13 @@ withDefaults(defineProps<{
   size: 'md',
 })
 
-const el = ref<HTMLElement>()
+const el = ref<HTMLElement | { $el?: HTMLElement }>()
 defineExpose({
   el,
-  focus: (options?: FocusOptions) => el.value?.focus(options),
+  focus: (options?: FocusOptions) => {
+    const target = el.value instanceof HTMLElement ? el.value : el.value?.$el
+    if (target instanceof HTMLElement) target.focus(options)
+  },
 })
 
 const styles = {

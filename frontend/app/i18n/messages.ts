@@ -845,7 +845,10 @@ export const messages: Record<string, [string, string]> = {
   'Pedir dica': ['Request hint', 'Pedir pista'],
   'Focar busca': ['Focus search', 'Enfocar búsqueda'],
   'Data anterior ou próxima no ranking': ['Previous or next leaderboard date', 'Fecha anterior o siguiente en la clasificación'],
-  'Fechar diálogo': ['Close dialog', 'Cerrar diálogo'],
+  'Voltar ou fechar diálogo': ['Go back or close dialog', 'Volver o cerrar diálogo'],
+  'Setas / Enter': ['Arrows / Enter', 'Flechas / Enter'],
+  'Navegar e confirmar opções': ['Navigate and confirm options', 'Navegar y confirmar opciones'],
+  'Enviar relato': ['Submit report', 'Enviar reporte'],
   'Abrir atalhos': ['Open shortcuts', 'Abrir atajos'],
   'Cartela completa. Pressione Ctrl+Enter para enviar.': [
     'Board complete. Press Ctrl+Enter to submit.',

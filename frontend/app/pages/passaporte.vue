@@ -2,6 +2,7 @@
 import boardCountries from '~/utils/board-countries.json'
 import { countryAliases, normalizeCountry } from '~/utils/countries'
 import { isLocalBoardImage, optionImageCandidates } from '~/utils/game-display'
+import { moveFocusByArrow, shouldIgnoreGlobalKey } from '~/utils/keyboard'
 import type { EntityFact, FactLocale } from '#shared/game-contract'
 
 const { t, locale, countryName, formatDay } = useI18n()
@@ -22,6 +23,8 @@ const factsError = ref(false)
 const factsCache = ref<Record<string, EntityFact[]>>({})
 const failedImages = ref<Record<string, boolean>>({})
 const searchInputRef = ref<{ focus: () => void }>()
+const continentGroupEl = ref<HTMLElement>()
+const activeContinentIndex = ref(0)
 const gridEl = ref<HTMLElement>()
 const activeCountryId = ref('')
 
@@ -170,11 +173,24 @@ function onGridKeydown(event: KeyboardEvent, currentIndex: number) {
   })
 }
 
+function onSearchKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && query.value) {
+    event.preventDefault()
+    event.stopPropagation()
+    query.value = ''
+  }
+}
+
+function onContinentKeydown(event: KeyboardEvent) {
+  const moved = moveFocusByArrow(event, continentGroupEl.value, { orientation: 'horizontal' })
+  if (!moved || !continentGroupEl.value) return
+  const buttons = Array.from(continentGroupEl.value.querySelectorAll<HTMLButtonElement>('button'))
+  const nextIndex = buttons.indexOf(moved as HTMLButtonElement)
+  if (nextIndex !== -1) activeContinentIndex.value = nextIndex
+}
+
 function onPageKeydown(event: KeyboardEvent) {
-  if (dialogOpen.value || event.ctrlKey || event.metaKey || event.altKey || event.key !== '/') return
-  if (document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')) return
-  const target = event.target as HTMLElement | null
-  if (target && (target.matches('input,textarea,select') || target.isContentEditable)) return
+  if (dialogOpen.value || shouldIgnoreGlobalKey(event) || event.key !== '/') return
   event.preventDefault()
   searchInputRef.value?.focus()
 }
@@ -221,6 +237,7 @@ watch(locale, () => {
           clearable
           :clear-label="t('Limpar busca')"
           wrapper-class="w-full"
+          @keydown="onSearchKeydown"
         >
           <template #trailing>
             <UiKbd v-if="!query" aria-hidden="true">/</UiKbd>
@@ -228,23 +245,27 @@ watch(locale, () => {
         </UiInput>
       </div>
 
-      <div class="mb-5 flex flex-wrap gap-1.5" role="group" :aria-label="t('Filtrar por continente')">
+      <div ref="continentGroupEl" class="mb-5 flex flex-wrap gap-1.5" role="group" :aria-label="t('Filtrar por continente')" @keydown="onContinentKeydown">
         <UiChip
           size="xs"
           class="whitespace-nowrap"
           :active="selectedContinents.length === 0"
           :aria-pressed="selectedContinents.length === 0"
+          :tabindex="activeContinentIndex === 0 ? 0 : -1"
+          @focus="activeContinentIndex = 0"
           @click="clearContinents"
         >
           {{ t('Todos') }} ({{ passport.discoveredCount.value }}/{{ catalog.length }})
         </UiChip>
         <UiChip
-          v-for="cont in continentStats"
+          v-for="(cont, ci) in continentStats"
           :key="cont.name"
           size="xs"
           class="whitespace-nowrap"
           :active="selectedContinents.includes(cont.name)"
           :aria-pressed="selectedContinents.includes(cont.name)"
+          :tabindex="activeContinentIndex === ci + 1 ? 0 : -1"
+          @focus="activeContinentIndex = ci + 1"
           @click="toggleContinent(cont.name)"
         >
           {{ t(cont.name) }} ({{ cont.unlocked }}/{{ cont.total }})

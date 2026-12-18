@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { hasOpenOverlay, isEditableElement } from '~/utils/keyboard'
+
 useGameSettings(true)
 const { t, locale } = useI18n()
 const shortcutsOpen = useState('shortcuts-open', () => false)
@@ -6,14 +8,13 @@ useHead(() => ({ htmlAttrs: { lang: locale.value } }))
 
 function onGlobalShortcut(event: KeyboardEvent) {
   if (event.ctrlKey || event.metaKey || event.altKey || event.key !== '?') return
-  const target = event.target as HTMLElement | null
-  if (target && (target.matches('input,textarea,select') || target.isContentEditable)) return
+  if (isEditableElement(event.target)) return
   if (shortcutsOpen.value) {
     event.preventDefault()
     shortcutsOpen.value = false
     return
   }
-  if (document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')) return
+  if (hasOpenOverlay()) return
   event.preventDefault()
   shortcutsOpen.value = true
 }

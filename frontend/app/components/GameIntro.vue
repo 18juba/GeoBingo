@@ -2,7 +2,7 @@
 const { t } = useI18n()
 const { read: readName, write: writeName, maxLength } = usePlayerName()
 const open = defineModel<boolean>('open', { required: true })
-withDefaults(defineProps<{ cancellable?: boolean; football?: boolean; session?: boolean }>(), { cancellable: true })
+const props = withDefaults(defineProps<{ cancellable?: boolean; football?: boolean; session?: boolean }>(), { cancellable: true })
 const emit = defineEmits<{ start: [name: string] }>()
 const name = ref('')
 const starting = ref(false)
@@ -31,9 +31,15 @@ function begin() {
 function afterLeave() {
   if (starting.value) emit('start', name.value.trim())
 }
+
+function handleEscape(event: KeyboardEvent) {
+  if (props.cancellable || starting.value) return
+  event.preventDefault()
+  void navigateTo('/')
+}
 </script>
 <template>
-  <GameDialog v-model:open="open" :dismissible="cancellable" size="sm"
+  <GameDialog v-model:open="open" :dismissible="cancellable" :on-escape="handleEscape" size="sm"
     :title="t('Como você se chama?')"
     :description="t(session ? 'Este nome identifica a sua partida.' : 'Este nome aparece no ranking do dia.')"
     flow @after:enter="focusName" @after:leave="afterLeave">
@@ -65,8 +71,9 @@ function afterLeave() {
       </div>
     </form>
     <div class="flex flex-wrap items-center gap-3 border-t border-[var(--color-border-subtle)] px-9 py-4 max-[600px]:px-5">
-      <GameAction type="submit" form="intro-name-form" variant="dialog-primary" :disabled="!name.trim() || starting">
+      <GameAction type="submit" form="intro-name-form" variant="dialog-primary" class="gap-2" :disabled="!name.trim() || starting">
         {{ t('Começar partida') }}
+        <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
       </GameAction>
     </div>
     <AccessibilityTools />

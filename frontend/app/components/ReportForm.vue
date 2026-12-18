@@ -45,6 +45,12 @@ async function send() {
     sending.value = false
   }
 }
+function onTextareaKeydown(event: KeyboardEvent) {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    event.preventDefault()
+    void send()
+  }
+}
 </script>
 <template>
   <form class="report-form grid gap-4 text-[22px] leading-[1.2]" novalidate :aria-busy="sending" @submit.prevent="send">
@@ -83,11 +89,15 @@ async function send() {
         :invalid="detailsError"
         :aria-describedby="detailsError ? id + '-status' : undefined"
         @input="detailsError = false"
+        @keydown="onTextareaKeydown"
       />
     </div>
 
     <div class="flex flex-wrap items-center gap-3 pt-1">
-      <GameAction variant="dialog-primary" type="submit" :disabled="sending">{{ t(sending ? 'Enviando…' : 'Enviar') }}</GameAction>
+      <GameAction variant="dialog-primary" type="submit" class="gap-2" :aria-keyshortcuts="'Control+Enter Meta+Enter'" :disabled="sending">
+        {{ t(sending ? 'Enviando…' : 'Enviar') }}
+        <UiKbd aria-hidden="true" tone="accent">Ctrl+↵</UiKbd>
+      </GameAction>
       <UiNotice
         v-if="message"
         :id="id + '-status'"

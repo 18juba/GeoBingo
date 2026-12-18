@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ChallengeBoard } from '#shared/game-contract'
+import { moveFocusByArrow } from '~/utils/keyboard'
 
 const props = defineProps<{
   challenge: ChallengeBoard
@@ -23,6 +24,8 @@ const copiedLink = ref(false)
 const canShare = ref(false)
 const codeInput = ref<{ select: () => void }>()
 const nameInput = ref<{ focus: () => void }>()
+const startBtn = ref<{ focus: () => void }>()
+const inviteActionsEl = ref<HTMLElement>()
 let copyCodeTimer: ReturnType<typeof setTimeout> | undefined
 let copyLinkTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -43,6 +46,14 @@ watch(
     if (!playerName.value) {
       playerName.value = (value || readStoredName()).trim()
     }
+  },
+  { immediate: true },
+)
+
+watch(
+  () => isHost.value && Boolean(opponentParticipant.value) && !isStarted.value,
+  ready => {
+    if (ready) void nextTick(() => startBtn.value?.focus())
   },
   { immediate: true },
 )
@@ -134,14 +145,17 @@ function submitJoin() {
       </p>
       <div class="flex flex-wrap items-center gap-3 pt-1">
         <GameAction
+          ref="startBtn"
           variant="board-primary"
           type="button"
+          class="gap-2"
           :disabled="pending"
           :aria-busy="pending"
           @click="emit('start')"
         >
-          <UIcon name="i-pixelarticons-play" class="mr-1.5 size-4" aria-hidden="true" />
+          <UIcon name="i-pixelarticons-play" class="size-4" aria-hidden="true" />
           {{ t(pending ? 'Iniciando…' : 'Iniciar jogo') }}
+          <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
         </GameAction>
       </div>
     </template>
@@ -184,7 +198,7 @@ function submitJoin() {
           wrapper-class="min-w-[140px] flex-1 !border-[var(--color-border-subtle)]"
           @click="selectCode"
         />
-        <div class="flex flex-wrap gap-2">
+        <div ref="inviteActionsEl" class="flex flex-wrap gap-2" @keydown="moveFocusByArrow($event, inviteActionsEl, { orientation: 'horizontal' })">
           <GameAction variant="board-primary" type="button" class="flex-1 sm:flex-none" @click="copyCode">
             <UIcon :name="copiedCode ? 'i-pixelarticons-check' : 'i-pixelarticons-copy'" class="mr-1.5 size-4" aria-hidden="true" />
             {{ t(copiedCode ? 'Código copiado!' : 'Copiar código') }}
@@ -217,8 +231,9 @@ function submitJoin() {
             :placeholder="t('Seu nome ou apelido')"
             wrapper-class="min-w-[200px] flex-1"
           />
-          <GameAction variant="board-primary" type="submit" :disabled="!playerName.trim() || pending">
+          <GameAction variant="board-primary" type="submit" class="gap-2" :disabled="!playerName.trim() || pending">
             {{ t(isStarted ? 'Entrar e jogar' : 'Entrar no desafio') }}
+            <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
           </GameAction>
         </div>
       </form>

@@ -2,6 +2,7 @@
 import type { GameTheme } from '#shared/game-themes'
 import type { Leaderboard } from '#shared/game-contract'
 import { durationLabel } from '~/utils/game-display'
+import { shouldIgnoreGlobalKey } from '~/utils/keyboard'
 
 const { t, formatDay } = useI18n()
 const { publishedFor } = usePlayerName()
@@ -92,17 +93,18 @@ const newerDate = computed(() => {
 })
 
 function onRankingKeydown(event: KeyboardEvent) {
-  if (event.ctrlKey || event.metaKey || event.altKey) return
-  if (document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')) return
-  const target = event.target as HTMLElement | null
-  if (target && (target.matches('input,textarea,select') || target.isContentEditable)) return
+  if (shouldIgnoreGlobalKey(event)) return
   if (event.key === '/' && dates.value.length > 1) {
     event.preventDefault()
     datePickerRef.value?.focus()
-  } else if (event.key === '[' && olderDate.value) {
+    return
+  }
+  const inGroup = event.target instanceof Element && Boolean(event.target.closest('[role="group"],[role="radiogroup"],[role="listbox"],[role="grid"]'))
+  if (inGroup) return
+  if ((event.key === '[' || event.key === 'ArrowLeft') && olderDate.value) {
     event.preventDefault()
     selectRankingDate(olderDate.value)
-  } else if (event.key === ']' && newerDate.value) {
+  } else if ((event.key === ']' || event.key === 'ArrowRight') && newerDate.value) {
     event.preventDefault()
     selectRankingDate(newerDate.value)
   }

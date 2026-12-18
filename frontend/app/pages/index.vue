@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computeDailyStreak, localTodayISO } from '~/utils/game-rules'
+import { focusableItems, moveFocusByArrow, shouldIgnoreGlobalKey } from '~/utils/keyboard'
 
 const { t } = useI18n()
 useSeoMeta({ title: 'Geobingo' })
@@ -8,29 +9,75 @@ const introOpen = ref(false)
 const creditsOpen = ref(false)
 const shortcutsOpen = useState('shortcuts-open', () => false)
 const navEl = ref<HTMLElement>()
+const utilityEl = ref<HTMLElement>()
+const footerEl = ref<HTMLElement>()
 const currentStreak = computed(() => computeDailyStreak(games.value, localTodayISO()).current)
 
+const rowItemSelector = 'button:not(:disabled):not([tabindex="-1"]), a[href]'
+
+function focusFirstIn(container: HTMLElement | undefined) {
+  focusableItems(container, rowItemSelector)[0]?.focus()
+}
+
+function focusLastIn(container: HTMLElement | undefined) {
+  const items = focusableItems(container, rowItemSelector)
+  items[items.length - 1]?.focus()
+}
+
 function onNavKeydown(event: KeyboardEvent) {
-  const items = Array.from(navEl.value?.querySelectorAll<HTMLElement>('button, a') ?? [])
+  const items = focusableItems(navEl.value, 'button, a')
   if (!items.length) return
   const index = items.indexOf(document.activeElement as HTMLElement)
   if (index === -1) return
-  let next = index
-  if (event.key === 'ArrowDown') next = (index + 1) % items.length
-  else if (event.key === 'ArrowUp') next = (index - 1 + items.length) % items.length
-  else if (event.key === 'Home') next = 0
-  else if (event.key === 'End') next = items.length - 1
-  else return
-  event.preventDefault()
-  items[next]?.focus()
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    if (index === items.length - 1) focusFirstIn(utilityEl.value)
+    else items[index + 1]?.focus()
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    if (index === 0) focusLastIn(footerEl.value)
+    else items[index - 1]?.focus()
+  } else if (event.key === 'Home') {
+    event.preventDefault()
+    items[0]?.focus()
+  } else if (event.key === 'End') {
+    event.preventDefault()
+    items[items.length - 1]?.focus()
+  }
+}
+
+function onUtilityKeydown(event: KeyboardEvent) {
+  if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    focusLastIn(navEl.value)
+    return
+  }
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    focusFirstIn(footerEl.value)
+    return
+  }
+  if (event.target instanceof Element && event.target.closest('[role="group"]')) return
+  moveFocusByArrow(event, utilityEl.value, { selector: rowItemSelector, orientation: 'horizontal' })
+}
+
+function onFooterKeydown(event: KeyboardEvent) {
+  if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    focusFirstIn(utilityEl.value)
+    return
+  }
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    focusFirstIn(navEl.value)
+    return
+  }
+  moveFocusByArrow(event, footerEl.value, { selector: rowItemSelector, orientation: 'horizontal' })
 }
 
 function onMenuShortcut(event: KeyboardEvent) {
   if (introOpen.value || creditsOpen.value || shortcutsOpen.value) return
-  if (event.ctrlKey || event.metaKey || event.altKey) return
-  if (document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')) return
-  const target = event.target as HTMLElement | null
-  if (target && (target.matches('input,textarea,select') || target.isContentEditable)) return
+  if (shouldIgnoreGlobalKey(event)) return
   if (event.key === '1') {
     event.preventDefault()
     introOpen.value = true
@@ -90,7 +137,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onMenuShortcut))
           <MenuButton to="/passaporte" shortcut="4">{{ t('Passaporte') }}</MenuButton>
         </nav>
 
-        <div class="mt-6 flex w-[410px] max-w-full items-center justify-center gap-2 max-[900px]:w-[min(410px,100%)] max-[480px]:mt-4 short-desktop:mt-4">
+        <div ref="utilityEl" class="mt-6 flex w-[410px] max-w-full items-center justify-center gap-2 max-[900px]:w-[min(410px,100%)] max-[480px]:mt-4 short-desktop:mt-4" @keydown="onUtilityKeydown">
           <LanguageSelector subtle />
           <span aria-hidden="true" class="h-6 w-px bg-[var(--color-border-subtle)]" />
           <UiIconButton
@@ -125,7 +172,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onMenuShortcut))
       />
     </div>
 
-    <footer class="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-5 pt-1 pb-[max(14px,env(safe-area-inset-bottom))] max-[480px]:px-3.5">
+    <footer ref="footerEl" class="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-5 pt-1 pb-[max(14px,env(safe-area-inset-bottom))] max-[480px]:px-3.5" @keydown="onFooterKeydown">
       <ReportProblem subtle />
       <div class="flex items-center gap-1">
         <GameAction
