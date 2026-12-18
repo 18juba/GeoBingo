@@ -63,7 +63,7 @@ O navegador nunca fala diretamente com a API Go. O **BFF (Backend for Frontend)*
 - **Curiosidades (`entity_facts`):**
   - Fatos `derived` gerados por `go run . -seed` **nunca** sobrescrevem linhas `curated` nem o `status` revisado (`draft` | `approved` | `rejected`).
   - `GET /sessions/{id}/facts` libera fatos apenas para casas já validadas (treino em andamento) ou após o fim da partida (em derrota, apenas casas corretas).
-  - `GET /sessions/{id}/preview-facts` libera apenas curiosidades `curated` cujas `spoiler_tags` não conflitam com as 6 pistas da cartela ativa (removendo `spoiler_tags` da resposta).
+  - `GET /sessions/{id}/preview-facts` libera apenas curiosidades `curated` para a partida ativa (excluindo `derived` e removendo `spoiler_tags` da resposta).
   - Variáveis úteis: `CURATED_FACTS_JSON_PATH` (importação automática no `-seed`) e `TEST_DATABASE_URL` (testes de integração PostgreSQL).
 
 ## Identidade visual e UX
@@ -112,7 +112,7 @@ Componentes base em `frontend/app/components/`: `GameAction` (botões/links de a
 - Não crie markup cru para inputs, textareas, switches, badges, chips, callouts, botões de ação ou botões de ícone quando existir componente em `components/ui/` ou `GameAction`.
 - Não use hexadecimais soltos quando já houver token semântico em `frontend/app/assets/css/main.css`.
 - Não exponha campos internos na API pública ou no BFF (`snapshot`, `cells`, `entity_ids`, `session_key`, `rule_value`), nem encaminhe stacks/erros do banco ou cookies upstream.
-- Não chame `/guesses` nem exiba acertos ou fatos `derived` antes da submissão no modo **Diário** (no modo oficial, apenas curiosidades `curated` filtradas via `GET /sessions/{id}/preview-facts` em tom neutro).
+- Não chame `/guesses` nem exiba acertos ou fatos `derived` antes da submissão no modo **Diário** (no modo oficial, apenas curiosidades `curated` via `GET /sessions/{id}/preview-facts` em tom neutro).
 - Não coloque spoilers em dicas durante a partida (`frontend/tests/flows.e2e.mjs` verifica contra `/Kabul|Brasília|Brasil|Acertou|Tente de novo|combina com/i` e, no leitor de tela, `/Correct|Incorrect|Kabul|Brasília/`).
 - Não aplique `image-rendering: pixelated` em URLs remotas (`image_url` fallback).
 - Não duplique controles desktop/mobile no DOM; reposicione o mesmo elemento com classes responsivas.
