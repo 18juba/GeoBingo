@@ -17,7 +17,7 @@ export default gameHandler(async event => {
   }
 
   const headers = challengeParticipantHeaders(event)
-  if (!headers?.['X-Challenge-Participant']) throw createError({ statusCode: 409 })
+  if (!headers) throw createError({ statusCode: 409 })
 
   await gameAPI(event, `/challenges/${code}/progress`, { filled_count: filledCount }, headers)
   return { ok: true, filledCount }
