@@ -104,7 +104,6 @@ async function onImportFile(event: Event) {
           <div class="flex min-h-[88px] items-center justify-between gap-6 border-b border-[var(--color-border-subtle)] py-4 max-[900px]:flex-wrap max-[900px]:gap-3.5">
             <div>
               <label class="text-[28px] max-[480px]:text-[25px]" for="effects-toggle">{{ t('Efeitos sonoros') }}</label>
-              <p class="mt-1 font-[var(--font-body)] text-[14px] leading-[1.4] text-[var(--color-ink-muted)]">{{ t('Sons sutis em 8-bit ao escolher, acertar ou concluir a cartela.') }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-4">
               <div v-if="effectsEnabled" class="flex items-center gap-2.5">
@@ -135,7 +134,6 @@ async function onImportFile(event: Event) {
           <div class="flex min-h-[88px] items-center justify-between gap-6 border-b border-[var(--color-border-subtle)] py-4 max-[900px]:flex-wrap max-[900px]:gap-3.5">
             <div>
               <label class="text-[28px] max-[480px]:text-[25px]" for="voice-toggle">{{ t('Assistente de voz') }}</label>
-              <p class="mt-1 font-[var(--font-body)] text-[14px] leading-[1.4] text-[var(--color-ink-muted)]">{{ t('Ler em voz alta as instruções e opções do jogo.') }}</p>
               <WorldNotice v-if="!voiceSupported" class="!mt-2">{{ t('Voz indisponível neste navegador.') }}</WorldNotice>
             </div>
             <UiSwitch
@@ -155,7 +153,6 @@ async function onImportFile(event: Event) {
           <div class="flex min-h-[88px] items-center justify-between gap-6 py-4 max-[900px]:flex-wrap max-[900px]:gap-3.5">
             <div>
               <h2 class="text-[28px] leading-[1.1] font-normal max-[480px]:text-[25px]">{{ t('Backup local') }}</h2>
-              <p class="mt-1 font-[var(--font-body)] text-[14px] leading-[1.4] text-[var(--color-ink-muted)]">{{ t('Exporte ou importe seu Passaporte e histórico em JSON.') }}</p>
               <UiNotice v-if="backupStatus" :tone="backupStatus.tone" class="mt-2">{{ backupStatus.message }}</UiNotice>
             </div>
             <div ref="backupActionsEl" class="flex flex-wrap gap-2" @keydown="moveFocusByArrow($event, backupActionsEl, { orientation: 'horizontal' })">

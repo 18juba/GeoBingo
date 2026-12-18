@@ -114,7 +114,6 @@ export const messages: Record<string, [string, string]> = {
   'Globo terrestre em pixel art': ['Pixel art globe', 'Globo terráqueo en pixel art'],
   'Acessibilidade e idioma': ['Accessibility and language', 'Accesibilidad e idioma'],
   'Assistente de voz': ['Voice assistant', 'Asistente de voz'],
-  'Ler em voz alta as instruções e opções do jogo.': ['Read game instructions and options aloud.', 'Leer en voz alta las instrucciones y opciones del juego.'],
   'Voz indisponível neste navegador.': ['Speech is unavailable in this browser.', 'La voz no está disponible en este navegador.'],
   'Ativado': ['Enabled', 'Activado'],
   'Desativado': ['Disabled', 'Desactivado'],
@@ -425,7 +424,6 @@ export const messages: Record<string, [string, string]> = {
   'Carregando curiosidades…': ['Loading facts…', 'Cargando curiosidades…'],
   'Não foi possível carregar as curiosidades agora.': ['Could not load facts right now.', 'No se pudieron cargar las curiosidades ahora.'],
   'Efeitos sonoros': ['Sound effects', 'Efectos de sonido'],
-  'Sons sutis em 8-bit ao escolher, acertar ou concluir a cartela.': ['Subtle 8-bit sounds when picking, matching, or finishing the board.', 'Sonidos sutiles en 8-bit al elegir, acertar o completar el cartón.'],
   'Volume dos efeitos': ['Effects volume', 'Volumen de efectos'],
   // New geography categories
   'Membro da União Africana': ['African Union member', 'Miembro de la Unión Africana'],
@@ -815,10 +813,6 @@ export const messages: Record<string, [string, string]> = {
   'Nenhum resultado publicado nesta data.': ['No results published on this date.', 'No hay resultados publicados en esta fecha.'],
   'Jogar cartela de hoje': ["Play today's board", 'Jugar el cartón de hoy'],
   'Backup local': ['Local backup', 'Copia local'],
-  'Exporte ou importe seu Passaporte e histórico em JSON.': [
-    'Export or import your Passport and history as JSON.',
-    'Exporta o importa tu Pasaporte e historial en JSON.',
-  ],
   'Exportar': ['Export', 'Exportar'],
   'Importar': ['Import', 'Importar'],
   'Importar backup': ['Import backup', 'Importar copia'],
