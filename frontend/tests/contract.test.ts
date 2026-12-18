@@ -84,7 +84,7 @@ test('challenge and review projections enforce schemas and strip private fields'
     joined: true,
     participant_token: 'f'.repeat(64),
     participants: [
-      { id: 1, player_name: 'Lucas', is_host: true, is_self: true, joined_at: '2026-12-15T12:00:00Z', finished: false },
+      { id: 1, player_name: 'Lucas', is_host: true, is_self: true, joined_at: '2026-12-15T12:00:00Z', filled_count: 4, finished: false },
     ],
     expires_at: '2026-12-22T00:00:00Z',
     snapshot: 'secret',
@@ -94,6 +94,7 @@ test('challenge and review projections enforce schemas and strip private fields'
   expect(waitingChallenge.status).toBe('waiting')
   expect(waitingChallenge.board).toBeUndefined()
   expect(waitingChallenge.participants).toHaveLength(1)
+  expect(waitingChallenge.participants[0]?.filledCount).toBe(4)
   expect(JSON.stringify(waitingChallenge)).not.toMatch(/secret|snapshot|hidden|participant_token|ffffff/)
 
   const startedChallenge = publicChallenge({
@@ -145,11 +146,16 @@ test('BFF upstream path allowlist permits passport facts, review, and challenges
     '/themes/geography/challenges/ABCD2345',
     '/themes/geography/challenges/ABCD2345/join',
     '/themes/geography/challenges/ABCD2345/start',
+    '/themes/geography/challenges/ABCD2345/progress',
+    '/themes/geography/daily/today/leaderboard',
+    '/themes/geography/daily/2026-12-15/leaderboard',
     '/challenges/ABCD2345',
     '/challenges/ABCD2345/join',
     '/challenges/ABCD2345/start',
+    '/challenges/ABCD2345/progress',
     `/sessions/${token}/review`,
     `/sessions/${token}/facts?locale=es-ES&entity_id=ZAF`,
+    `/sessions/${token}/preview-facts?locale=pt-BR&entity_id=BRA`,
   ]) {
     expect(isAllowedGameAPIPath(ok)).toBe(true)
   }

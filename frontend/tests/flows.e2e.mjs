@@ -52,6 +52,10 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     await page.goto(baseURL)
     await page.waitForFunction(() => document.getElementById('__nuxt')?.__vue_app__?.config.globalProperties.$nuxt?.isHydrating === false, null, { timeout: 60000 })
     await page.getByRole('button', { name: 'Jogar', exact: true }).click()
+    if (width >= 1280) {
+      const setupButtons = await page.getByRole('dialog').locator('button.whitespace-nowrap').evaluateAll(buttons => buttons.map(b => b.getBoundingClientRect().top))
+      assert.ok(setupButtons.length > 0 && setupButtons.every(y => Math.abs(y - setupButtons[0]) <= 2), 'GameSetup buttons should stay on one row on desktop')
+    }
     await page.getByRole('button', { name: 'Começar partida', exact: true }).click()
     const nameInput = page.getByLabel('Nome ou apelido')
     const startAction = page.getByRole('button', { name: 'Começar partida' })
@@ -176,6 +180,12 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     await page.getByRole('link', { name: 'Volver al menú', exact: true }).click()
     await page.getByRole('button', { name: 'Reportar un problema', exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Cerrar reporte' }).click()
+    if (width >= 1280) {
+      await page.goto(baseURL + '/passaporte')
+      await page.getByRole('group', { name: 'Filtrar por continente' }).waitFor()
+      const chipTops = await page.getByRole('group', { name: 'Filtrar por continente' }).locator('button').evaluateAll(btns => btns.map(b => b.getBoundingClientRect().top))
+      assert.ok(chipTops.length === 8 && chipTops.every(y => Math.abs(y - chipTops[0]) <= 2), 'Passport continent chips should stay on one row on desktop')
+    }
     assert.deepEqual(errors, [])
     console.log(`PASS ${width}px: neutral answers, hints, persisted reports, language independence, keyboard/focus, speech controls, exit alignment, submitted results`)
   } catch (error) {

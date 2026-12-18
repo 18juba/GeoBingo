@@ -1,9 +1,15 @@
 <script setup lang="ts">
+import { localTodayISO, parseLocalBackup, serializeLocalBackup } from '~/utils/game-rules'
+
 const { t } = useI18n()
 useSeoMeta({ title: () => 'GeoBingo · ' + t('Configurações') })
 const { settings, storageError, voiceSupported } = useGameSettings()
 const audio = useGameAudio()
+const passport = usePassport()
+const history = useGameHistory()
 const lastNonZeroEffects = ref(settings.value.effects > 0 ? settings.value.effects : 75)
+const fileInput = ref<HTMLInputElement>()
+const backupStatus = ref<{ tone: 'success' | 'danger'; message: string } | null>(null)
 
 const effectsEnabled = computed(() => settings.value.effects > 0)
 
@@ -23,6 +29,57 @@ function onEffectsInput(event: Event) {
   if (!Number.isFinite(next)) return
   settings.value.effects = Math.max(0, Math.min(100, Math.round(next)))
   if (settings.value.effects > 0) lastNonZeroEffects.value = settings.value.effects
+}
+
+function exportBackup() {
+  if (!import.meta.client) return
+  passport.load()
+  history.load()
+  const content = serializeLocalBackup(passport.entries.value, history.games.value)
+  const blob = new Blob([content], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `geobingo-backup-${localTodayISO()}.json`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+  backupStatus.value = { tone: 'success', message: t('Backup exportado.') }
+}
+
+function triggerImport() {
+  fileInput.value?.click()
+}
+
+async function onImportFile(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  if (file.size > 512 * 1024) {
+    backupStatus.value = { tone: 'danger', message: t('Arquivo de backup inválido.') }
+    return
+  }
+  try {
+    const raw = await file.text()
+    const parsed = parseLocalBackup(raw)
+    if (!parsed) {
+      backupStatus.value = { tone: 'danger', message: t('Arquivo de backup inválido.') }
+      return
+    }
+    const addedCountries = passport.mergeEntries(parsed.passport)
+    const addedGames = history.mergeGames(parsed.history)
+    backupStatus.value = {
+      tone: 'success',
+      message: t('Backup importado: +{countries} países e +{games} partidas.', {
+        countries: addedCountries,
+        games: addedGames,
+      }),
+    }
+  } catch {
+    backupStatus.value = { tone: 'danger', message: t('Arquivo de backup inválido.') }
+  }
 }
 </script>
 <template>
@@ -73,7 +130,7 @@ function onEffectsInput(event: Event) {
             </div>
           </div>
 
-          <div class="flex min-h-[88px] items-center justify-between gap-6 py-4 max-[900px]:flex-wrap max-[900px]:gap-3.5">
+          <div class="flex min-h-[88px] items-center justify-between gap-6 border-b border-[var(--color-border-subtle)] py-4 max-[900px]:flex-wrap max-[900px]:gap-3.5">
             <div>
               <label class="text-[28px] max-[480px]:text-[25px]" for="voice-toggle">{{ t('Assistente de voz') }}</label>
               <p class="mt-1 font-[var(--font-body)] text-[14px] leading-[1.4] text-[var(--color-ink-muted)]">{{ t('Ler em voz alta as instruções e opções do jogo.') }}</p>
@@ -88,9 +145,35 @@ function onEffectsInput(event: Event) {
             />
           </div>
 
-          <div v-if="settings.voice && voiceSupported" class="flex min-h-[72px] items-center justify-between gap-6 border-t border-[var(--color-border-subtle)] py-4 max-[900px]:flex-wrap max-[900px]:gap-3.5">
+          <div v-if="settings.voice && voiceSupported" class="flex min-h-[72px] items-center justify-between gap-6 border-b border-[var(--color-border-subtle)] py-4 max-[900px]:flex-wrap max-[900px]:gap-3.5">
             <span id="voice-lang-label" class="text-[28px] max-[480px]:text-[25px]">{{ t('Idioma da voz') }}</span>
             <LanguageSelector voice labelledby="voice-lang-label" />
+          </div>
+
+          <div class="flex min-h-[88px] items-center justify-between gap-6 py-4 max-[900px]:flex-wrap max-[900px]:gap-3.5">
+            <div>
+              <h2 class="text-[28px] leading-[1.1] font-normal max-[480px]:text-[25px]">{{ t('Backup local') }}</h2>
+              <p class="mt-1 font-[var(--font-body)] text-[14px] leading-[1.4] text-[var(--color-ink-muted)]">{{ t('Exporte ou importe seu Passaporte e histórico em JSON.') }}</p>
+              <UiNotice v-if="backupStatus" :tone="backupStatus.tone" class="mt-2">{{ backupStatus.message }}</UiNotice>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <GameAction variant="board" type="button" @click="exportBackup">
+                <UIcon name="i-pixelarticons-download" class="mr-1.5 size-4" aria-hidden="true" />
+                {{ t('Exportar') }}
+              </GameAction>
+              <GameAction variant="board" type="button" @click="triggerImport">
+                <UIcon name="i-pixelarticons-upload" class="mr-1.5 size-4" aria-hidden="true" />
+                {{ t('Importar') }}
+              </GameAction>
+              <input
+                ref="fileInput"
+                type="file"
+                accept="application/json,.json"
+                class="sr-only"
+                :aria-label="t('Importar backup')"
+                @change="onImportFile"
+              >
+            </div>
           </div>
         </div>
         <AccessibilityTools />

@@ -33,6 +33,20 @@ export function useGameHistory() {
     try { localStorage.setItem('geobingo-history', JSON.stringify(games.value)) }
     catch { storageError.value = true }
   }
+  function mergeGames(incoming: readonly SavedGame[]): number {
+    load()
+    const seen = new Set(games.value.map(v => v.id))
+    const fresh = incoming.filter(v => {
+      if (seen.has(v.id)) return false
+      seen.add(v.id)
+      return true
+    })
+    if (fresh.length === 0) return 0
+    games.value = [...games.value, ...fresh].sort((a, b) => a.date.localeCompare(b.date)).slice(-100)
+    try { localStorage.setItem('geobingo-history', JSON.stringify(games.value)) }
+    catch { storageError.value = true }
+    return fresh.length
+  }
   onMounted(load)
-  return { games, loaded, storageError, save }
+  return { games, loaded, storageError, load, save, mergeGames }
 }

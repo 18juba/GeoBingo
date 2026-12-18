@@ -65,6 +65,33 @@ export function usePassport() {
     return newlyUnlocked
   }
 
+  function mergeEntries(incoming: Readonly<Record<string, PassportEntry>>): number {
+    load()
+    const next = { ...entries.value }
+    let added = 0
+    for (const [rawId, entry] of Object.entries(incoming)) {
+      const id = rawId.trim().toUpperCase()
+      if (!ISO3_RE.test(id)) continue
+      const existing = next[id]
+      if (!existing) {
+        next[id] = { firstAt: entry.firstAt, count: entry.count }
+        added++
+      } else {
+        const earliest = entry.firstAt < existing.firstAt ? entry.firstAt : existing.firstAt
+        next[id] = { firstAt: earliest, count: Math.max(existing.count, entry.count) }
+      }
+    }
+    entries.value = next
+    if (import.meta.client) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+      } catch {
+        // Ignore storage quota or private-mode failures.
+      }
+    }
+    return added
+  }
+
   const discoveredIds = computed(() => Object.keys(entries.value).sort())
   const discoveredCount = computed(() => discoveredIds.value.length)
   const isDiscovered = (id: string) => Boolean(entries.value[id.toUpperCase()])
@@ -80,6 +107,7 @@ export function usePassport() {
     isDiscovered,
     entryFor,
     recordDiscovery,
+    mergeEntries,
     load,
   }
 }

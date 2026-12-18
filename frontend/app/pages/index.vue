@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import { computeDailyStreak, localTodayISO } from '~/utils/game-rules'
+
 const { t } = useI18n()
 useSeoMeta({ title: 'Geobingo' })
+const { games } = useGameHistory()
 const introOpen = ref(false)
 const creditsOpen = ref(false)
+const currentStreak = computed(() => computeDailyStreak(games.value, localTodayISO()).current)
 </script>
 
 <template>
@@ -51,6 +55,19 @@ const creditsOpen = ref(false)
             variant="ghost"
             size="md"
           />
+          <template v-if="currentStreak > 0">
+            <span aria-hidden="true" class="h-6 w-px bg-[var(--color-border-subtle)]" />
+            <UiBadge
+              tone="warning"
+              size="sm"
+              class="gap-1 !border-transparent !bg-transparent !px-1.5 tabular-nums"
+              :title="t(currentStreak === 1 ? '1 dia seguido' : '{count} dias seguidos', { count: currentStreak })"
+              :aria-label="t(currentStreak === 1 ? '1 dia seguido' : '{count} dias seguidos', { count: currentStreak })"
+            >
+              <UIcon name="i-pixelarticons-zap" class="size-4 shrink-0" aria-hidden="true" />
+              {{ currentStreak }}
+            </UiBadge>
+          </template>
         </div>
       </section>
 

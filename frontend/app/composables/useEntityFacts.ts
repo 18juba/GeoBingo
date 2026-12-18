@@ -101,21 +101,21 @@ export function useEntityFacts() {
     }
   }
 
-  async function loadCatalogFacts(theme: GameTheme, match: string, entityId: string, signal?: AbortSignal): Promise<Record<string, EntityFact[]>> {
+  async function loadPreviewFacts(theme: GameTheme, match: string, entityId: string, signal?: AbortSignal): Promise<Record<string, EntityFact[]>> {
     const loc = locale.value as FactLocale
     const key = cacheKey(match, loc)
     const bucket = cache.value[key]
     if (bucket && Object.prototype.hasOwnProperty.call(bucket, entityId)) {
       return bucket
     }
-    const requestId = `catalog|${key}|${entityId}`
+    const requestId = `preview|${key}|${entityId}`
     if (inFlightKey === requestId && loading.value) {
       return cache.value[key] ?? {}
     }
     inFlightKey = requestId
     loading.value = true
     try {
-      const response = await api.catalogFacts(theme, loc, [entityId], signal)
+      const response = await api.previewFacts(theme, match, loc, entityId, signal)
       const curatedOnly = (response.facts[entityId] ?? []).filter(item => item.source === 'curated')
       const previous = cache.value[key] ?? {}
       const merged = { ...previous, [entityId]: curatedOnly }
@@ -143,7 +143,7 @@ export function useEntityFacts() {
     ensureFact,
     rotateFact,
     loadFacts,
-    loadCatalogFacts,
+    loadPreviewFacts,
     reset,
   }
 }

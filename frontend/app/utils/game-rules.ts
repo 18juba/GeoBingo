@@ -388,3 +388,132 @@ export function resolveChallengeDuel(participants: readonly ChallengeDuelPlayer[
   }
   return { state: 'draw', winnerId: null, reason: null, self, opponent }
 }
+
+export interface RarityEntry {
+  entityId: string
+  pickCount: number
+  totalPicks: number
+  percentage: number
+}
+
+/**
+ * Finds the rarest valid cell pick (lowest percentage, breaking ties by lowest pickCount).
+ */
+export function rarestCellPick(rarity: readonly (RarityEntry | null | undefined)[] | undefined): RarityEntry | null {
+  if (!rarity || rarity.length === 0) return null
+  let best: RarityEntry | null = null
+  for (const entry of rarity) {
+    if (!entry) continue
+    if (
+      !best
+      || entry.percentage < best.percentage
+      || (entry.percentage === best.percentage && entry.pickCount < best.pickCount)
+    ) {
+      best = entry
+    }
+  }
+  return best
+}
+
+export interface LocalBackupPassportEntry {
+  firstAt: string
+  count: number
+}
+
+export interface LocalBackupGame {
+  id: string
+  date: string
+  player: string
+  seconds: number
+  won: boolean
+  countries: string[]
+}
+
+export interface LocalBackupPayload {
+  version: 1
+  exportedAt: string
+  passport: Record<string, LocalBackupPassportEntry>
+  history: LocalBackupGame[]
+}
+
+const BACKUP_ISO3_RE = /^[A-Z]{3}$/
+const BACKUP_ISO2_RE = /^[a-z]{2}$/
+const BACKUP_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const MAX_BACKUP_BYTES = 512 * 1024
+
+export function serializeLocalBackup(
+  passport: Readonly<Record<string, LocalBackupPassportEntry>>,
+  history: readonly LocalBackupGame[],
+): string {
+  const payload: LocalBackupPayload = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    passport: { ...passport },
+    history: [...history].slice(-100),
+  }
+  return JSON.stringify(payload, null, 2)
+}
+
+export function parseLocalBackup(raw: string): { passport: Record<string, LocalBackupPassportEntry>; history: LocalBackupGame[] } | null {
+  if (typeof raw !== 'string' || raw.length === 0 || raw.length > MAX_BACKUP_BYTES) return null
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return null
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+  const obj = parsed as { version?: unknown; passport?: unknown; history?: unknown }
+  if (obj.version !== 1) return null
+  if (obj.passport !== undefined && (!obj.passport || typeof obj.passport !== 'object' || Array.isArray(obj.passport))) return null
+  if (obj.history !== undefined && !Array.isArray(obj.history)) return null
+
+  const passport: Record<string, LocalBackupPassportEntry> = {}
+  if (obj.passport) {
+    for (const [key, value] of Object.entries(obj.passport as Record<string, unknown>)) {
+      const id = key.trim().toUpperCase()
+      if (!BACKUP_ISO3_RE.test(id) || !value || typeof value !== 'object' || Array.isArray(value)) continue
+      const item = value as { firstAt?: unknown; count?: unknown }
+      if (typeof item.firstAt !== 'string' || !BACKUP_DATE_RE.test(item.firstAt.slice(0, 10))) continue
+      const count = typeof item.count === 'number' && Number.isSafeInteger(item.count) && item.count > 0 ? Math.min(item.count, 9999) : 1
+      passport[id] = { firstAt: item.firstAt.slice(0, 10), count }
+    }
+  }
+
+  const history: LocalBackupGame[] = []
+  if (Array.isArray(obj.history)) {
+    for (const item of obj.history) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue
+      const v = item as Record<string, unknown>
+      if (
+        typeof v.id === 'string' && v.id.length > 0 && v.id.length <= 80
+        && typeof v.date === 'string' && BACKUP_DATE_RE.test(v.date)
+        && typeof v.player === 'string' && v.player.length <= 40
+        && typeof v.seconds === 'number' && Number.isSafeInteger(v.seconds) && v.seconds >= 0
+        && typeof v.won === 'boolean'
+        && Array.isArray(v.countries) && v.countries.length === 9
+        && v.countries.every((c: unknown) => typeof c === 'string' && BACKUP_ISO2_RE.test(c))
+      ) {
+        history.push({
+          id: v.id,
+          date: v.date,
+          player: v.player,
+          seconds: v.seconds,
+          won: v.won,
+          countries: [...(v.countries as string[])],
+        })
+      }
+    }
+  }
+
+  return { passport, history: history.slice(-100) }
+}
+
+/**
+ * Returns today's date in YYYY-MM-DD using the user's local timezone.
+ */
+export function localTodayISO(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now)
+  const get = (type: string) => parts.find(p => p.type === type)?.value || ''
+  return `${get('year')}-${get('month')}-${get('day')}`
+}

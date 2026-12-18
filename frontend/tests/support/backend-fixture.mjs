@@ -44,6 +44,7 @@ const server = createServer(async (req, res) => {
       is_host: p.is_host,
       is_self: Boolean(token && p.token === token),
       joined_at: p.joined_at,
+      filled_count: p.filled_count ?? 0,
       finished: p.finished,
       ...(p.won !== undefined ? { won: p.won } : {}),
       ...(p.correct_count !== undefined ? { correct_count: p.correct_count } : {}),
@@ -91,17 +92,29 @@ const server = createServer(async (req, res) => {
       }
       return reply(200, formatChallenge(room, token, false))
     }
+    if (action === 'progress' && req.method === 'POST') {
+      const caller = token ? room.participants.find(p => p.token === token) : null
+      if (!caller) return reply(409, { error: 'not member' })
+      const count = body?.filled_count
+      if (typeof count !== 'number' || !Number.isInteger(count) || count < 0 || count > 9) return reply(400, { error: 'bad count' })
+      if (!caller.finished) caller.filled_count = count
+      return reply(200, { ok: true, filled_count: count })
+    }
     return reply(404, { error: 'not found' })
   }
-  const directChalMatch = /^\/challenges\/([A-Z0-9]{6,16})(?:\/(join|start))?$/.exec(path)
+  const directChalMatch = /^\/challenges\/([A-Z0-9]{6,16})(?:\/(join|start|progress))?$/.exec(path)
   if (directChalMatch) return handleChallengeAction('', directChalMatch[1], directChalMatch[2])
 
   const [, , theme] = path.split('/')
   if (themes.includes(theme)) {
     if (req.method === 'GET' && path.endsWith('/dates')) return reply(200, { theme, dates: [today, '2000-01-01', '2999-01-01'] })
     if (req.method === 'GET' && path.endsWith('/leaderboard')) {
-      const entries = leaderboardState.get(theme) || [{ position: 1, result_id: 83, player_name: 'LuaSul', duration_ms: 44000, attempts: 11 }]
-      return reply(200, { theme, date: today, entries })
+      const dateMatch = /\/daily\/(\d{4}-\d{2}-\d{2})\/leaderboard$/.exec(path)
+      const date = dateMatch ? dateMatch[1] : today
+      const entries = date === today
+        ? (leaderboardState.get(theme) || [{ position: 1, result_id: 83, player_name: 'LuaSul', duration_ms: 44000, attempts: 11 }])
+        : []
+      return reply(200, { theme, date, entries })
     }
     if (req.method === 'GET' && path.endsWith('/entities')) return reply(200, { theme, entities: theme === 'geography'
       ? countries.map(({ id, code, name, flag }) => ({ id, name, aliases: [], image_url: flag ? `https://flags.restcountries.com/v5/w160/${code}.png` : null }))
@@ -142,7 +155,7 @@ const server = createServer(async (req, res) => {
       challengeState.set(code, room)
       return reply(201, formatChallenge(room, token, Boolean(token)))
     }
-    const chalActionMatch = /\/challenges\/([A-Z0-9]{6,16})(?:\/(join|start))?$/.exec(path)
+    const chalActionMatch = /\/challenges\/([A-Z0-9]{6,16})(?:\/(join|start|progress))?$/.exec(path)
     if (chalActionMatch) {
       return handleChallengeAction(theme, chalActionMatch[1], chalActionMatch[2])
     }
@@ -172,10 +185,22 @@ const server = createServer(async (req, res) => {
       return reply(201, session)
     }
   }
-  const match = /^\/sessions\/([a-f0-9]{64})(\/(?:guesses|submit|result|facts|review))?$/.exec(path)
+  const match = /^\/sessions\/([a-f0-9]{64})(\/(?:guesses|submit|result|facts|preview-facts|review))?$/.exec(path)
   const recordEntry = match && sessionState.get(match[1])
   const session = recordEntry?.session
   if (session && !match[2] && req.method === 'GET') return reply(200, session)
+  if (session && match[2] === '/preview-facts' && req.method === 'GET') {
+    const locale = parsedUrl.searchParams.get('locale') || 'pt-BR'
+    const entityId = (parsedUrl.searchParams.get('entity_id') || '').toUpperCase()
+    if (!entityId) return reply(400, { error: 'entity_id required' })
+    const facts = {
+      [entityId]: [
+        { id: 1, entity_id: entityId, category: 'geography', fact_text: `Fato curado 1 sobre ${entityId} (${locale}).`, source: 'curated' },
+        { id: 2, entity_id: entityId, category: 'culture', fact_text: `Fato curado 2 sobre ${entityId} (${locale}).`, source: 'curated' },
+      ],
+    }
+    return reply(200, { theme: session.theme, locale, facts })
+  }
   if (session && match[2] === '/facts' && req.method === 'GET') {
     if (!session.finished && session.modality !== 'practice') return reply(409, { error: 'facts not ready' })
     const locale = parsedUrl.searchParams.get('locale') || 'pt-BR'

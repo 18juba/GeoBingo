@@ -149,10 +149,10 @@ export async function gameBody(event: H3Event, limit = 4096): Promise<unknown> {
     request.on('data', data); request.once('end', end); request.once('error', failed); request.once('aborted', failed)
   })
 }
-const THEME_API_ROUTE = /^\/themes\/(geography|football_brasileirao|football_conmebol)\/(entities|sessions|challenges(?:\/[A-Z0-9]{6,16}(?:\/(?:join|start))?)?|daily\/(today\/leaderboard|dates))$/
-const CHALLENGE_API_ROUTE = /^\/challenges\/[A-Z0-9]{6,16}(?:\/(?:join|start))?$/
+const THEME_API_ROUTE = /^\/themes\/(geography|football_brasileirao|football_conmebol)\/(entities|sessions|challenges(?:\/[A-Z0-9]{6,16}(?:\/(?:join|start|progress))?)?|daily\/((?:today|\d{4}-\d{2}-\d{2})\/leaderboard|dates))$/
+const CHALLENGE_API_ROUTE = /^\/challenges\/[A-Z0-9]{6,16}(?:\/(?:join|start|progress))?$/
 const SESSION_API_ROUTE = /^\/sessions\/[a-f0-9]{64}(?:\/(?:guesses|submit|result|review))?$/
-const SESSION_FACTS_API_ROUTE = /^\/sessions\/[a-f0-9]{64}\/facts\?locale=(?:pt-BR|en-US|es-ES)(?:&entity_id=(?:[A-Z]{3}|[a-z0-9]+(?:-[a-z0-9]+)*))?$/
+const SESSION_FACTS_API_ROUTE = /^\/sessions\/[a-f0-9]{64}\/(?:facts|preview-facts)\?locale=(?:pt-BR|en-US|es-ES)(?:&entity_id=(?:[A-Z]{3}|[a-z0-9]+(?:-[a-z0-9]+)*))?$/
 const CATALOG_FACTS_API_ROUTE = /^\/themes\/(geography|football_brasileirao|football_conmebol)\/facts\?locale=(?:pt-BR|en-US|es-ES)&ids=(?:[A-Z]{3}|[a-z0-9]+(?:-[a-z0-9]+)*)(?:,(?:[A-Z]{3}|[a-z0-9]+(?:-[a-z0-9]+)*)){0,49}$/
 
 export function isAllowedGameAPIPath(path: string): boolean {

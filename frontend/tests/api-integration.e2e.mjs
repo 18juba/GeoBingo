@@ -96,6 +96,13 @@ test('sessions isolate credentials and project only game data; archives only loa
   const challengeSession = await challengeSessionRes.json()
   assert.equal(challengeSession.modality, 'challenge')
   assert.equal(challengeSession.challengeCode, createdChallenge.code)
+  const progressRes = await fetch(base + `/api/game/challenges/${createdChallenge.code}/progress`, post({ filledCount: 5 }, { cookie: hostChallengeCookie }))
+  assert.equal(progressRes.status, 200)
+  const afterProgress = await (await fetch(base + `/api/game/challenges/${createdChallenge.code}`, { headers: { cookie: guestChallengeCookie } })).json()
+  assert.equal(afterProgress.participants.find(p => p.isHost)?.filledCount, 5)
+  const pastLbRes = await fetch(base + '/api/game/leaderboard?theme=geography&date=2000-01-01')
+  assert.equal(pastLbRes.status, 200)
+  assert.equal((await pastLbRes.json()).date, '2000-01-01')
 })
 
 test('only full submissions bound to the current session return verdicts', async () => {
@@ -117,6 +124,9 @@ test('only full submissions bound to the current session return verdicts', async
   assert.equal((await submit({ matrix }, { 'content-type': 'text/plain' })).status, 415)
   assert.equal((await fetch(sessionUrl + '/submit?match=other', post({ matrix }, { cookie }))).status, 409)
   assert.equal((await fetch(sessionUrl + '/guesses', post({ matrix }, { cookie }))).status, 404)
+  const previewFactsRes = await fetch(sessionUrl + `/preview-facts?match=${match}&locale=pt-BR&entity_id=BRA`, { headers: { cookie } })
+  assert.equal(previewFactsRes.status, 200)
+  assert.equal((await previewFactsRes.json()).facts.BRA[0].source, 'curated')
   assert.ok((await fixture('calls')).every(call => !call.path.endsWith('/guesses') && !call.path.endsWith('/submit')))
   const result = await submit({ matrix })
   assert.equal(result.status, 200)

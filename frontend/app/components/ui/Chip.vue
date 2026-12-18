@@ -2,7 +2,7 @@
 const props = withDefaults(defineProps<{
   active?: boolean
   tone?: 'accent' | 'success' | 'warning' | 'danger' | 'neutral'
-  size?: 'sm' | 'md'
+  size?: 'xs' | 'sm' | 'md'
 }>(), {
   active: false,
   tone: 'accent',
@@ -33,6 +33,7 @@ const toneClasses = {
 }
 
 const sizeClasses = {
+  xs: 'min-h-9 px-2.5 py-1 text-[17px] leading-[1.1]',
   sm: 'min-h-10 px-3 py-1 text-[19px] leading-[1.1]',
   md: 'min-h-11 px-3.5 py-1.5 text-[22px] leading-[1.1]',
 }

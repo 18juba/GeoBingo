@@ -1,0 +1,174 @@
+<script setup lang="ts">
+import { durationLabel } from '~/utils/game-display'
+import type { ChallengeDuelOutcome, ChallengeDuelPlayer } from '~/utils/game-rules'
+import type { GameModality } from '#shared/game-contract'
+
+type ScoreboardPlayer = ChallengeDuelPlayer & { filledCount?: number }
+
+const props = defineProps<{
+  results: boolean[] | null
+  correctCount: number
+  won: boolean
+  modality?: GameModality
+  football: boolean
+  rankingStatus: 'idle' | 'needs-name' | 'publishing' | 'published' | 'error'
+  maxNameLength: number
+  shareText: string
+  copiedShare: boolean
+  rarestPickLabel?: string
+  currentStreak?: number
+  challengeDuel: ChallengeDuelOutcome
+  challengeScoreboard: ScoreboardPlayer[]
+}>()
+
+const rankingNameInput = defineModel<string>('rankingNameInput', { default: '' })
+
+const emit = defineEmits<{
+  retry: []
+  copyShare: []
+  publishRanking: []
+  submitRankingName: []
+}>()
+
+const { t } = useI18n()
+const playAgainRef = ref<{ $el?: HTMLElement } | null>(null)
+
+function focusPlayAgain() {
+  const el = playAgainRef.value?.$el
+  if (el instanceof HTMLElement) el.focus({ preventScroll: true })
+}
+
+defineExpose({ focusPlayAgain })
+</script>
+
+<template>
+  <UiPanel variant="elevated" padding="sm" class="post-game mt-4 grid gap-3 !p-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p v-if="results" role="status" class="text-[clamp(20px,1.8vw,25px)]">{{ t('{count} de 9 respostas corretas.', { count: correctCount }) }}</p>
+      <div class="flex flex-wrap items-center gap-2">
+        <UiBadge
+          v-if="rarestPickLabel"
+          tone="accent"
+          size="sm"
+          class="gap-1 !font-[var(--font-body)] !text-[13px]"
+        >
+          <UIcon name="i-pixelarticons-sparkle" class="size-3.5 shrink-0" aria-hidden="true" />
+          {{ rarestPickLabel }}
+        </UiBadge>
+        <UiBadge
+          v-if="currentStreak && currentStreak > 0 && modality === 'daily'"
+          tone="warning"
+          size="sm"
+          class="gap-1 tabular-nums"
+        >
+          <UIcon name="i-pixelarticons-zap" class="size-3.5 shrink-0" aria-hidden="true" />
+          {{ t(currentStreak === 1 ? '1 dia seguido' : '{count} dias seguidos', { count: currentStreak }) }}
+        </UiBadge>
+      </div>
+    </div>
+
+    <form v-if="rankingStatus === 'needs-name'" class="flex flex-wrap items-center gap-2" @submit.prevent="emit('submitRankingName')">
+      <label for="ranking-player-name" class="sr-only">{{ t('Nome ou apelido') }}</label>
+      <UiInput
+        id="ranking-player-name"
+        v-model="rankingNameInput"
+        variant="accent"
+        size="sm"
+        :maxlength="maxNameLength"
+        required
+        :placeholder="t('Seu nome ou apelido')"
+        wrapper-class="min-w-[180px] flex-1"
+      />
+      <GameAction variant="board-primary" type="submit" :disabled="!rankingNameInput.trim()">{{ t('Publicar no ranking') }}</GameAction>
+    </form>
+    <UiNotice v-else-if="rankingStatus === 'publishing'">{{ t('Publicando resultado no ranking…') }}</UiNotice>
+    <UiNotice v-else-if="rankingStatus === 'published'" tone="success">{{ t('Resultado publicado no ranking.') }}</UiNotice>
+    <UiNotice v-else-if="rankingStatus === 'error'" tone="danger">{{ t('Não foi possível publicar o resultado no ranking.') }}</UiNotice>
+
+    <UiPanel v-if="modality === 'challenge' && challengeScoreboard.length > 0" variant="default" padding="sm" class="grid gap-2.5 !rounded-md !border !border-[var(--color-border-subtle)] !p-3.5" aria-live="polite">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p
+          v-if="challengeDuel.state === 'self-won'"
+          class="flex items-center gap-1.5 text-[22px] leading-none text-[var(--color-success-ink)]"
+        >
+          <UIcon name="i-pixelarticons-trophy" class="size-4 shrink-0" aria-hidden="true" />
+          <span>{{ t('Você venceu o desafio!') }}</span>
+        </p>
+        <p
+          v-else-if="challengeDuel.state === 'opponent-won' && challengeDuel.opponent"
+          class="flex items-center gap-1.5 text-[22px] leading-none text-white"
+        >
+          <UIcon name="i-pixelarticons-trophy" class="size-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+          <span>{{ t('{name} venceu o desafio.', { name: challengeDuel.opponent.playerName }) }}</span>
+        </p>
+        <p
+          v-else-if="challengeDuel.state === 'draw'"
+          class="text-[22px] leading-none text-[var(--color-accent-soft)]"
+        >
+          {{ t('Empate!') }}
+        </p>
+        <p
+          v-else
+          class="flex items-center gap-1.5 font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]"
+        >
+          <UIcon name="i-pixelarticons-clock" class="size-4 shrink-0 text-[var(--color-accent)] motion-safe:animate-pulse" aria-hidden="true" />
+          <span>
+            {{ challengeDuel.opponent
+              ? t('Aguardando {name} terminar…', { name: challengeDuel.opponent.playerName })
+              : t('Aguardando o outro jogador terminar…') }}
+          </span>
+        </p>
+        <UiBadge v-if="challengeDuel.reason" tone="neutral" size="sm">
+          {{ t(challengeDuel.reason === 'score' ? 'Mais acertos' : 'Desempate por tempo') }}
+        </UiBadge>
+      </div>
+      <ol class="grid gap-1.5">
+        <li
+          v-for="participant in challengeScoreboard"
+          :key="participant.id"
+          class="flex flex-wrap items-center justify-between gap-2 rounded border px-3 py-1.5 text-[18px]"
+          :class="participant.id === challengeDuel.winnerId
+            ? 'border-[var(--color-success-border)] bg-[var(--color-success-bg)]'
+            : participant.isSelf
+              ? 'border-[var(--color-accent)] bg-[var(--color-accent-bg)]'
+              : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]'"
+        >
+          <span class="flex min-w-0 items-center gap-1.5 text-white">
+            <UIcon
+              v-if="participant.id === challengeDuel.winnerId"
+              name="i-pixelarticons-trophy"
+              class="size-4 shrink-0 text-[var(--color-success-ink)]"
+              aria-hidden="true"
+            />
+            <span class="truncate">{{ participant.playerName }}</span>
+            <span v-if="participant.isSelf" class="font-[var(--font-body)] text-[12px] text-[var(--color-accent)]">({{ t('Você') }})</span>
+          </span>
+          <span
+            v-if="participant.finished"
+            class="tabular-nums"
+            :class="participant.id === challengeDuel.winnerId ? 'text-[var(--color-success-ink)]' : 'text-[var(--color-ink-muted)]'"
+          >
+            {{ participant.correctCount ?? 0 }}/9 · {{ durationLabel(Math.floor((participant.durationMs ?? 0) / 1000)) }}
+          </span>
+          <span v-else class="font-[var(--font-body)] text-[13px] text-[var(--color-ink-muted)] tabular-nums">
+            {{ typeof participant.filledCount === 'number'
+              ? `${participant.filledCount}/9 · ${t('Jogando…')}`
+              : t('Jogando…') }}
+          </span>
+        </li>
+      </ol>
+    </UiPanel>
+
+    <div class="post-game-actions flex flex-wrap gap-2.5">
+      <GameAction ref="playAgainRef" variant="board-primary" class="action play-again" @click="emit('retry')">{{ t(modality === 'challenge' ? 'Novo desafio' : 'Jogar novamente') }}</GameAction>
+      <GameAction v-if="props.shareText" class="action" type="button" @click="emit('copyShare')">
+        <UIcon :name="copiedShare ? 'i-pixelarticons-check' : 'i-pixelarticons-share'" class="mr-1.5 size-4" aria-hidden="true" />
+        {{ t(copiedShare ? 'Resultado copiado!' : 'Compartilhar') }}
+      </GameAction>
+      <GameAction v-if="rankingStatus === 'error'" class="action" @click="emit('publishRanking')">{{ t('Publicar no ranking') }}</GameAction>
+      <GameAction v-if="won && modality === 'daily'" class="action" to="/ranking">{{ t('Ver ranking') }}</GameAction>
+      <GameAction v-if="!football" class="action" to="/passaporte">{{ t('Passaporte') }}</GameAction>
+      <GameAction class="action" to="/">{{ t('Voltar ao menu') }}</GameAction>
+    </div>
+  </UiPanel>
+</template>

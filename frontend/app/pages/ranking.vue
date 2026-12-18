@@ -4,19 +4,48 @@ import type { Leaderboard } from '#shared/game-contract'
 import { durationLabel } from '~/utils/game-display'
 
 const { t, formatDay } = useI18n()
-useSeoMeta({ title: () => 'GeoBingo · ' + t('Ranking de hoje') })
+const { publishedFor } = usePlayerName()
 const api = useGameApi()
 const theme = ref<GameTheme>('geography')
+const dates = ref<string[]>([])
+const selectedDate = ref('')
+const dateQuery = ref('')
+const todayDate = ref('')
 const day = ref('')
 const ranking = ref<Leaderboard['entries']>([])
 const loading = ref(true)
 const error = ref(false)
 let request: AbortController | undefined
+let datesRequest: AbortController | undefined
+
+const isViewingPastDate = computed(() => Boolean(selectedDate.value && todayDate.value && selectedDate.value !== todayDate.value))
+const headingText = computed(() => isViewingPastDate.value ? t('Ranking') : t('Ranking de hoje'))
+useSeoMeta({ title: () => 'GeoBingo · ' + headingText.value })
+
+const ownName = computed(() => day.value ? publishedFor(day.value).toLowerCase() : '')
+const isOwnEntry = (player: string) => Boolean(ownName.value && player.trim().toLowerCase() === ownName.value)
+const playLink = computed(() => isViewingPastDate.value && selectedDate.value
+  ? { path: '/game', query: { date: selectedDate.value } }
+  : '/game')
 
 const podiumOrder = (position: number) => position === 1 ? 'order-2' : position === 2 ? 'order-1' : 'order-3'
 const entryFor = (position: number) => ranking.value[position - 1]
 
-async function loadRanking() {
+async function loadDates() {
+  datesRequest?.abort()
+  const controller = new AbortController()
+  datesRequest = controller
+  try {
+    const result = await api.dates(theme.value, controller.signal)
+    if (!controller.signal.aborted) {
+      dates.value = result.dates
+    }
+  } catch {
+    // Non-blocking: today's leaderboard still loads without archive dates.
+  }
+}
+
+async function loadRanking(targetDate = selectedDate.value) {
   request?.abort()
   const controller = new AbortController()
   request = controller
@@ -25,10 +54,15 @@ async function loadRanking() {
   day.value = ''
   ranking.value = []
   try {
-    const data = await api.leaderboard(theme.value, controller.signal)
+    const dateParam = targetDate && (!todayDate.value || targetDate !== todayDate.value) ? targetDate : undefined
+    const data = await api.leaderboard(theme.value, controller.signal, dateParam)
     if (!controller.signal.aborted) {
       day.value = data.date
       ranking.value = data.entries
+      if (!dateParam) {
+        todayDate.value = data.date
+        if (!selectedDate.value) selectedDate.value = data.date
+      }
     }
   } catch {
     if (!controller.signal.aborted) error.value = true
@@ -37,22 +71,61 @@ async function loadRanking() {
   }
 }
 
-watch(theme, loadRanking)
-onMounted(loadRanking)
-onBeforeUnmount(() => request?.abort())
+function selectRankingDate(date: string) {
+  selectedDate.value = date
+  dateQuery.value = ''
+  void loadRanking(date)
+}
+
+watch(theme, () => {
+  todayDate.value = ''
+  selectedDate.value = ''
+  dateQuery.value = ''
+  void loadDates()
+  void loadRanking('')
+})
+onMounted(() => {
+  void loadDates()
+  void loadRanking('')
+})
+onBeforeUnmount(() => {
+  request?.abort()
+  datesRequest?.abort()
+})
 </script>
 <template>
   <WorldPage>
     <WorldBackLink chevron />
     <WorldSplit>
       <template #menu>
-        <h1 class="mb-2 text-[clamp(48px,7vw,78px)] leading-[1.02] font-normal short-desktop:text-[clamp(42px,9svh,68px)]">{{ t('Ranking de hoje') }}</h1>
-        <p v-if="day" class="mb-5 text-[24px] text-[var(--color-accent)] short-desktop:mb-3">{{ formatDay(day, true) }}</p>
+        <h1 class="mb-2 text-[clamp(48px,7vw,78px)] leading-[1.02] font-normal short-desktop:text-[clamp(42px,9svh,68px)]">{{ headingText }}</h1>
+        <p v-if="day" class="mb-4 text-[24px] text-[var(--color-accent)] short-desktop:mb-3">{{ formatDay(day, true) }}</p>
         <ThemeButtons v-model="theme" class="mt-2" />
+        <DatePicker
+          v-if="dates.length > 1"
+          :model-value="selectedDate || day"
+          v-model:query="dateQuery"
+          :available-dates="dates"
+          :placeholder="t('Data')"
+          :aria-label="t('Filtrar ranking por data')"
+          :disabled="loading"
+          class="mt-3"
+          @update:model-value="selectRankingDate"
+          @select="selectRankingDate"
+        />
+        <GameAction
+          v-if="isViewingPastDate && todayDate"
+          variant="subtle"
+          size="sm"
+          class="mt-2 !px-0 !text-[18px] text-[var(--color-accent)]"
+          @click="selectRankingDate(todayDate)"
+        >
+          {{ t('Voltar para hoje') }}
+        </GameAction>
         <WorldNotice v-if="loading" role="status">{{ t('Carregando ranking…') }}</WorldNotice>
         <template v-if="error">
           <WorldNotice role="alert">{{ t('Não foi possível carregar o ranking.') }}</WorldNotice>
-          <GameAction variant="secondary" type="button" class="mt-3" @click="loadRanking">{{ t('Tentar novamente') }}</GameAction>
+          <GameAction variant="secondary" type="button" class="mt-3" @click="loadRanking()">{{ t('Tentar novamente') }}</GameAction>
         </template>
       </template>
 
@@ -63,7 +136,12 @@ onBeforeUnmount(() => request?.abort())
         <template v-if="!loading && !error">
           <UiPanel v-if="!ranking.length" variant="default" padding="lg" class="flex min-h-[260px] flex-col items-center justify-center gap-4 !border text-center">
             <PixelGlobe alt="" width="110" height="110" class="size-[110px] opacity-80" />
-            <p class="font-[var(--font-body)] text-[16px] text-[var(--color-ink-muted)]">{{ t('Nenhum resultado publicado hoje.') }}</p>
+            <p class="font-[var(--font-body)] text-[16px] text-[var(--color-ink-muted)]">
+              {{ t(isViewingPastDate ? 'Nenhum resultado publicado nesta data.' : 'Nenhum resultado publicado hoje.') }}
+            </p>
+            <GameAction variant="board-primary" :to="playLink">
+              {{ t(isViewingPastDate ? 'Jogar esta cartela' : 'Jogar cartela de hoje') }}
+            </GameAction>
           </UiPanel>
 
           <template v-else>
@@ -85,8 +163,12 @@ onBeforeUnmount(() => request?.abort())
                     ? 'size-24 max-[480px]:size-[68px] short-desktop:size-[clamp(62px,11svh,92px)]'
                     : 'size-[72px] max-[480px]:size-[52px] short-desktop:size-[clamp(52px,9.5svh,70px)]'"
                 >
-                <strong class="block text-[30px] leading-[1.1] font-normal [overflow-wrap:anywhere] max-[480px]:line-clamp-2 max-[480px]:text-[clamp(17px,4.8vw,21px)] max-[480px]:leading-[1.08]">
+                <strong
+                  class="block text-[30px] leading-[1.1] font-normal [overflow-wrap:anywhere] max-[480px]:line-clamp-2 max-[480px]:text-[clamp(17px,4.8vw,21px)] max-[480px]:leading-[1.08]"
+                  :class="entryFor(position) && isOwnEntry(entryFor(position)!.player) && 'text-[var(--color-accent-soft)]'"
+                >
                   {{ entryFor(position)?.player || '—' }}
+                  <span v-if="entryFor(position) && isOwnEntry(entryFor(position)!.player)" class="ml-1 font-[var(--font-body)] text-[12px] text-[var(--color-accent)]">({{ t('Você') }})</span>
                 </strong>
                 <span class="text-[22px] text-[var(--color-ink-muted)] tabular-nums max-[480px]:text-[18px]">
                   {{ entryFor(position) ? durationLabel(Math.floor(entryFor(position)!.seconds)) : t('Sem resultado') }}
@@ -115,10 +197,16 @@ onBeforeUnmount(() => request?.abort())
               <li
                 v-for="game in ranking.slice(3)"
                 :key="game.position"
-                class="mt-2 flex items-center gap-4 rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] px-5 py-3 first:mt-0"
+                class="mt-2 flex items-center gap-4 rounded-md border px-5 py-3 first:mt-0"
+                :class="isOwnEntry(game.player)
+                  ? 'border-[var(--color-accent)] bg-[var(--color-accent-bg)]'
+                  : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]'"
               >
                 <span class="min-w-6 text-[var(--color-ink-subtle)] tabular-nums">{{ game.position }}</span>
-                <strong class="min-w-0 font-normal [overflow-wrap:anywhere]">{{ game.player }}</strong>
+                <strong class="min-w-0 font-normal [overflow-wrap:anywhere]">
+                  {{ game.player }}
+                  <span v-if="isOwnEntry(game.player)" class="ml-1.5 font-[var(--font-body)] text-[12px] text-[var(--color-accent)]">({{ t('Você') }})</span>
+                </strong>
                 <span class="ml-auto whitespace-nowrap text-[var(--color-accent)] tabular-nums">{{ durationLabel(Math.floor(game.seconds)) }}</span>
               </li>
             </ol>

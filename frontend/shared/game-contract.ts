@@ -7,7 +7,7 @@ export interface BoardCategory { slug: string; label: string; group: string }
 export interface GameBoard { date: string; rows: BoardCategory[]; columns: BoardCategory[] }
 export interface GameResult { won: boolean; cells: boolean[] }
 export interface GameSession { match: string; board: GameBoard; modality: GameModality; challengeCode?: string; matrix: string[][]; attempts: number; durationMs: number; won: boolean; finished: boolean; cellResults?: boolean[] }
-export interface ChallengeParticipant { id: number; playerName: string; isHost: boolean; isSelf: boolean; joinedAt: string; finished: boolean; won?: boolean; correctCount?: number; durationMs?: number }
+export interface ChallengeParticipant { id: number; playerName: string; isHost: boolean; isSelf: boolean; joinedAt: string; filledCount?: number; finished: boolean; won?: boolean; correctCount?: number; durationMs?: number }
 export interface ChallengeBoard { code: string; theme: GameTheme; difficulty: GameDifficulty; status: ChallengeStatus; startedAt?: string; board?: GameBoard; participants: ChallengeParticipant[]; joined: boolean; expiresAt: string }
 export interface CellRarity { entityId: string; pickCount: number; totalPicks: number; percentage: number }
 export interface SessionReview { theme: GameTheme; modality: GameModality; examples: string[][]; rarity?: (CellRarity | null)[] }
@@ -127,12 +127,17 @@ export function publicChallenge(value: unknown, expectedTheme?: GameTheme): Chal
     if (durationMs !== undefined && (typeof durationMs !== 'number' || !Number.isSafeInteger(durationMs) || durationMs < 0)) {
       throw new Error('Invalid challenge participant')
     }
+    const filledCount = entry.filled_count === undefined ? undefined : entry.filled_count
+    if (filledCount !== undefined && (typeof filledCount !== 'number' || !Number.isSafeInteger(filledCount) || filledCount < 0 || filledCount > 9)) {
+      throw new Error('Invalid challenge participant')
+    }
     return {
       id: entry.id,
       playerName: entry.player_name.trim(),
       isHost: entry.is_host,
       isSelf: entry.is_self,
       joinedAt: entry.joined_at,
+      ...(filledCount !== undefined ? { filledCount } : {}),
       finished: entry.finished,
       ...(won !== undefined ? { won } : {}),
       ...(correctCount !== undefined ? { correctCount } : {}),
