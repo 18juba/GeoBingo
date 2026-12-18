@@ -55,12 +55,13 @@ const containerClass = computed(() => {
       </div>
       <GameAction
         v-if="showAction"
-        class="action shrink-0 text-[19px]"
+        class="action shrink-0 gap-1.5 text-[19px]"
         :disabled="!canRequestAction"
         :aria-keyshortcuts="shortcut || undefined"
         @click="emit('action')"
       >
         {{ actionLabel || t('Dica') }} ▸
+        <UiKbd v-if="shortcut && canRequestAction" aria-hidden="true" class="ml-0.5">{{ shortcut.toUpperCase() }}</UiKbd>
       </GameAction>
     </div>
     <AccessibilityTools class="assistant-reading !border-t-0 !bg-transparent !p-0" :class="showContent && '!border-t !border-[var(--color-border-subtle)] !pt-2'" />

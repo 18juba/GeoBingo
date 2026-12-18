@@ -112,6 +112,7 @@ onBeforeUnmount(() => {
           :placeholder="t(showTheme ? 'Tema ou data' : 'Data')"
           :aria-label="t('Cartelas passadas')"
           :disabled="loading"
+          shortcut="/"
           @update:model-value="selectedDate = $event"
           @select="pickDate"
         />

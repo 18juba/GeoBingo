@@ -5,11 +5,13 @@ const props = withDefaults(defineProps<{
   ariaLabel?: string
   disabled?: boolean
   compact?: boolean
+  shortcut?: string
 }>(), {
   placeholder: '',
   ariaLabel: '',
   disabled: false,
   compact: false,
+  shortcut: '',
 })
 
 const modelValue = defineModel<string>({ default: '' })
@@ -365,6 +367,7 @@ function cellAriaLabel(cell: CalendarCell) {
           :disabled="disabled"
           @keydown="onInputKeydown"
         >
+        <UiKbd v-if="shortcut && !query" aria-hidden="true">{{ shortcut }}</UiKbd>
         <UiIconButton
           v-if="query"
           icon="i-pixelarticons-close"

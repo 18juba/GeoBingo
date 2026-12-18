@@ -16,10 +16,12 @@ const props = defineProps<{
 const aberto = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ primario: []; secundario: [] }>()
 const content = ref<HTMLElement>()
+const primaryBtn = ref<{ focus: () => void }>()
 const copied = ref(false)
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 let animation: gsap.core.Tween | undefined
 function animate() {
+  primaryBtn.value?.focus()
   if (!content.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   animation?.kill()
   animation = gsap.fromTo(content.value.querySelectorAll('[data-result]'), { opacity: 0, y: 10, scale: 0.96 }, {
@@ -64,7 +66,10 @@ onBeforeUnmount(() => {
           {{ curiosidade }}
         </UiCallout>
         <div data-result class="mt-2 flex flex-wrap gap-2.5 max-[480px]:justify-center">
-          <GameAction variant="dialog-primary" @click="emit('primario')">{{ primario }}</GameAction>
+          <GameAction ref="primaryBtn" variant="dialog-primary" class="gap-2" @click="emit('primario')">
+            {{ primario }}
+            <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
+          </GameAction>
           <GameAction v-if="shareText" variant="secondary" type="button" @click="share">
             <UIcon :name="copied ? 'i-pixelarticons-check' : 'i-pixelarticons-share'" class="mr-1.5 size-4" aria-hidden="true" />
             {{ t(copied ? 'Resultado copiado!' : 'Compartilhar') }}

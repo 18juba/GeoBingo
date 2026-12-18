@@ -216,6 +216,8 @@ test('keyboard navigation, type-to-search, shortcuts modal and skip link', { tim
     await page.getByRole('heading', { name: 'Atalhos de teclado' }).waitFor()
     await page.keyboard.press('Escape')
     await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    assert.equal(await page.getByRole('button', { name: 'Atalhos de teclado' }).isVisible(), true)
+    assert.equal(await page.locator('kbd').first().isVisible(), true)
     await page.getByRole('button', { name: 'Jogar', exact: true }).focus()
     await page.keyboard.press('ArrowDown')
     assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Cartelas passadas')
@@ -236,5 +238,9 @@ test('keyboard navigation, type-to-search, shortcuts modal and skip link', { tim
     await page.getByRole('dialog').waitFor({ state: 'hidden' })
     await page.keyboard.press('h')
     await page.locator('aside').getByText(/Dica|Outra dica/).waitFor()
+    // On mobile viewports, KBD hints and the shortcuts modal trigger must stay hidden.
+    await page.setViewportSize({ width: 360, height: 800 })
+    assert.equal(await page.getByRole('button', { name: 'Atalhos de teclado' }).isVisible(), false)
+    assert.equal(await page.locator('kbd:visible').count(), 0)
   } finally { await browser.close() }
 })

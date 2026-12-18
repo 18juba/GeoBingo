@@ -27,6 +27,7 @@ definePageMeta({
 
 const { t, locale, countryName, formatDay } = useI18n()
 const { read: readStoredName, write: writeStoredName, rememberPublished, maxLength: maxNameLength } = usePlayerName()
+const shortcutsOpen = useState('shortcuts-open', () => false)
 const api = useGameApi()
 const audio = useGameAudio()
 const passport = usePassport()
@@ -268,7 +269,7 @@ const assistantState = computed(() => {
             showAction: entityFacts.hasMultiple(match, answer.id),
             actionLabel: t('Outra curiosidade'),
             canRequestAction: true,
-            shortcut: '',
+            shortcut: 'f',
           }
         }
       }
@@ -343,7 +344,7 @@ const assistantState = computed(() => {
         showAction: entityFacts.hasMultiple(match, factEntityId.value),
         actionLabel: t('Outra curiosidade'),
         canRequestAction: true,
-        shortcut: '',
+        shortcut: 'f',
       }
     }
   }
@@ -1334,13 +1335,26 @@ onBeforeUnmount(() => {
         <UiNotice v-if="historyStorageError" class="mt-2 !text-[14px]">{{ t('Não foi possível salvar esta partida no histórico do navegador.') }}</UiNotice>
       </div>
       <footer class="game-actions mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-4 max-[480px]:sticky max-[480px]:bottom-0 max-[480px]:z-10 max-[480px]:-mx-2 max-[480px]:mt-4 max-[480px]:flex-nowrap max-[480px]:gap-2 max-[480px]:rounded-b-[10px] max-[480px]:bg-[rgb(22_23_42/0.96)] max-[480px]:px-2 max-[480px]:pt-2.5 max-[480px]:pb-[max(10px,env(safe-area-inset-bottom))] max-[480px]:backdrop-blur-sm short-game:mt-2.5 short-game:pt-2.5">
-        <ReportProblem subtle class="text-[18px] max-[480px]:shrink-0 max-[480px]:px-2 max-[480px]:text-[15px] max-[480px]:tracking-normal" />
+        <div class="flex items-center gap-1">
+          <ReportProblem subtle class="text-[18px] max-[480px]:shrink-0 max-[480px]:px-2 max-[480px]:text-[15px] max-[480px]:tracking-normal" />
+          <GameAction
+            variant="subtle"
+            size="sm"
+            class="gap-1.5 max-[600px]:hidden"
+            :aria-label="t('Atalhos de teclado')"
+            :title="t('Atalhos de teclado')"
+            @click="shortcutsOpen = true"
+          >
+            <UIcon name="i-pixelarticons-keyboard" class="size-4 shrink-0" aria-hidden="true" />
+            <UiKbd aria-hidden="true">?</UiKbd>
+          </GameAction>
+        </div>
         <p v-if="board && isPracticeSession && phase === 'play'" role="status" class="text-[18px] text-[var(--color-accent-soft)] tabular-nums">
           {{ t('{count} de 9 corretas', { count: practiceCorrectCount }) }}
         </p>
         <GameAction
           v-else-if="board"
-          class="action submit-board max-w-full text-center [overflow-wrap:anywhere] max-[480px]:flex-1"
+          class="action submit-board max-w-full gap-2 text-center [overflow-wrap:anywhere] max-[480px]:flex-1"
           :variant="canSubmit ? 'board-primary' : 'board'"
           :class="{ ready: canSubmit }"
           :disabled="!canSubmit"
@@ -1350,6 +1364,7 @@ onBeforeUnmount(() => {
         >
           {{ t(submitting || phase === 'reveal' ? 'Conferindo…' : 'Enviar cartela') }}
           <span v-if="!submitting && phase === 'play' && count < 9" class="ml-1.5 opacity-75 tabular-nums">({{ count }}/9)</span>
+          <UiKbd v-if="canSubmit" aria-hidden="true" tone="accent">Ctrl+↵</UiKbd>
         </GameAction>
       </footer>
     </UiPanel>

@@ -221,7 +221,11 @@ watch(locale, () => {
           clearable
           :clear-label="t('Limpar busca')"
           wrapper-class="w-full"
-        />
+        >
+          <template #trailing>
+            <UiKbd v-if="!query" aria-hidden="true">/</UiKbd>
+          </template>
+        </UiInput>
       </div>
 
       <div class="mb-5 flex flex-wrap gap-1.5" role="group" :aria-label="t('Filtrar por continente')">

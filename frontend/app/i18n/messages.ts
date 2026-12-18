@@ -853,6 +853,12 @@ export const messages: Record<string, [string, string]> = {
   ],
   'Dia anterior': ['Previous day', 'Día anterior'],
   'Próximo dia': ['Next day', 'Día siguiente'],
+  'Atalhos rápidos no menu principal': ['Quick shortcuts on main menu', 'Atajos rápidos en el menú principal'],
+  'navegar': ['navigate', 'navegar'],
+  'escolher': ['select', 'elegir'],
+  'fechar': ['close', 'cerrar'],
+  'alternar': ['switch', 'alternar'],
+  'continuar': ['continue', 'continuar'],
 }
 
 export function translate(locale: Locale, key: string, values: Record<string, string | number> = {}) {

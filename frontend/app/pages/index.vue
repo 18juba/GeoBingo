@@ -24,6 +24,30 @@ function onNavKeydown(event: KeyboardEvent) {
   event.preventDefault()
   items[next]?.focus()
 }
+
+function onMenuShortcut(event: KeyboardEvent) {
+  if (introOpen.value || creditsOpen.value || shortcutsOpen.value) return
+  if (event.ctrlKey || event.metaKey || event.altKey) return
+  if (document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')) return
+  const target = event.target as HTMLElement | null
+  if (target && (target.matches('input,textarea,select') || target.isContentEditable)) return
+  if (event.key === '1') {
+    event.preventDefault()
+    introOpen.value = true
+  } else if (event.key === '2') {
+    event.preventDefault()
+    void navigateTo('/rodadas')
+  } else if (event.key === '3') {
+    event.preventDefault()
+    void navigateTo('/ranking')
+  } else if (event.key === '4') {
+    event.preventDefault()
+    void navigateTo('/passaporte')
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onMenuShortcut))
+onBeforeUnmount(() => window.removeEventListener('keydown', onMenuShortcut))
 </script>
 
 <template>
@@ -60,10 +84,10 @@ function onNavKeydown(event: KeyboardEvent) {
             short-desktop:mt-[clamp(22px,7svh,58px)] short-desktop:gap-[clamp(8px,1.6svh,13px)]"
           @keydown="onNavKeydown"
         >
-          <MenuButton play-icon @click="introOpen = true">{{ t('Jogar') }}</MenuButton>
-          <MenuButton to="/rodadas">{{ t('Cartelas passadas') }}</MenuButton>
-          <MenuButton to="/ranking">{{ t('Ranking de hoje') }}</MenuButton>
-          <MenuButton to="/passaporte">{{ t('Passaporte') }}</MenuButton>
+          <MenuButton play-icon shortcut="1" @click="introOpen = true">{{ t('Jogar') }}</MenuButton>
+          <MenuButton to="/rodadas" shortcut="2">{{ t('Cartelas passadas') }}</MenuButton>
+          <MenuButton to="/ranking" shortcut="3">{{ t('Ranking de hoje') }}</MenuButton>
+          <MenuButton to="/passaporte" shortcut="4">{{ t('Passaporte') }}</MenuButton>
         </nav>
 
         <div class="mt-6 flex w-[410px] max-w-full items-center justify-center gap-2 max-[900px]:w-[min(410px,100%)] max-[480px]:mt-4 short-desktop:mt-4">
@@ -104,13 +128,17 @@ function onNavKeydown(event: KeyboardEvent) {
     <footer class="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-5 pt-1 pb-[max(14px,env(safe-area-inset-bottom))] max-[480px]:px-3.5">
       <ReportProblem subtle />
       <div class="flex items-center gap-1">
-        <UiIconButton
-          icon="i-pixelarticons-keyboard"
-          :label="t('Atalhos de teclado')"
-          variant="ghost"
+        <GameAction
+          variant="subtle"
           size="sm"
+          class="gap-1.5 max-[600px]:hidden"
+          :aria-label="t('Atalhos de teclado')"
+          :title="t('Atalhos de teclado')"
           @click="shortcutsOpen = true"
-        />
+        >
+          <UIcon name="i-pixelarticons-keyboard" class="size-4 shrink-0" aria-hidden="true" />
+          <UiKbd aria-hidden="true">?</UiKbd>
+        </GameAction>
         <GameAction variant="subtle" size="sm" @click="creditsOpen = true">
           {{ t('Créditos') }}
         </GameAction>

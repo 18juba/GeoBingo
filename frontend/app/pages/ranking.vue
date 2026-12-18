@@ -144,6 +144,7 @@ onBeforeUnmount(() => {
             :aria-label="t('Filtrar ranking por data')"
             :disabled="loading"
             compact
+            shortcut="/"
             @update:model-value="selectRankingDate"
             @select="selectRankingDate"
           />

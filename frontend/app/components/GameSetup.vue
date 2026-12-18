@@ -28,6 +28,7 @@ const title = computed(() => t(step.value === 'theme' ? 'Escolha um tema' : 'Nov
 const description = computed(() => t(step.value === 'theme' ? 'Selecione o tema da partida.' : 'Escolha entre desafio diário, treino ou desafio entre amigos.'))
 const pending = ref(false)
 const heading = ref<HTMLElement>()
+const contentEl = ref<HTMLElement>()
 const message = ref('')
 const resumeModality = ref<GameModality | null>(null)
 const resumeChallengeCode = ref('')
@@ -68,11 +69,17 @@ watch(theme, () => {
 
 onBeforeUnmount(() => sessionProbe?.abort())
 
+function focusCurrentChoice() {
+  const target = contentEl.value?.querySelector<HTMLButtonElement>('[role="radio"][aria-checked="true"]')
+  if (target) target.focus()
+  else heading.value?.focus()
+}
+
 async function setStep(value: typeof step.value) {
   step.value = value
   if (value === 'mode') void checkActiveSession()
   await nextTick()
-  heading.value?.focus()
+  focusCurrentChoice()
 }
 
 function moveRadio<T extends string>(event: KeyboardEvent, items: readonly T[], current: T, set: (value: T) => void) {
@@ -148,11 +155,11 @@ async function enter(resume = false) {
 </script>
 
 <template>
-  <GameDialog v-model:open="open" :title="title" :description="description" size="lg" flow>
+  <GameDialog v-model:open="open" :title="title" :description="description" size="lg" flow @after:enter="focusCurrentChoice">
     <div class="modal-navigation">
       <ModalDismiss :label="t('Voltar ao menu')" close @dismiss="open = false" />
     </div>
-    <section class="dialog-scroll grid min-h-0 gap-5 overflow-auto px-9 pt-6 pb-7 max-[600px]:px-5 max-[600px]:py-5 short-dialog:gap-3.5 short-dialog:py-4">
+    <section ref="contentEl" class="dialog-scroll grid min-h-0 gap-5 overflow-auto px-9 pt-6 pb-7 max-[600px]:px-5 max-[600px]:py-5 short-dialog:gap-3.5 short-dialog:py-4">
       <div class="grid gap-1">
         <h2 ref="heading" tabindex="-1" class="text-[clamp(34px,4.2vw,50px)] leading-[1.05] font-normal focus:outline-none short-dialog:text-[clamp(30px,5.6svh,44px)]">{{ title }}</h2>
         <p v-if="hasMultipleThemes && step === 'mode'" class="text-[22px] text-[var(--color-accent)]">{{ t(themeLabels[theme]) }}</p>
@@ -169,8 +176,14 @@ async function enter(resume = false) {
           </button>
         </div>
         <div class="flex flex-wrap items-center gap-3 pt-1">
-          <GameAction variant="dialog-primary" type="submit" class="whitespace-nowrap">{{ t('Continuar') }}</GameAction>
-          <GameAction variant="dialog" type="button" class="whitespace-nowrap" @click="open = false">{{ t('Cancelar') }}</GameAction>
+          <GameAction variant="dialog-primary" type="submit" class="gap-2 whitespace-nowrap">
+            {{ t('Continuar') }}
+            <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
+          </GameAction>
+          <GameAction variant="dialog" type="button" class="gap-2 whitespace-nowrap" @click="open = false">
+            {{ t('Cancelar') }}
+            <UiKbd aria-hidden="true">Esc</UiKbd>
+          </GameAction>
         </div>
       </form>
 
@@ -233,8 +246,9 @@ async function enter(resume = false) {
         <UiNotice v-if="message" tone="danger">{{ t(message) }}</UiNotice>
 
         <div class="flex flex-wrap items-center gap-3 pt-1 max-[600px]:gap-2">
-          <GameAction variant="dialog-primary" type="submit" class="whitespace-nowrap" :disabled="pending">
+          <GameAction variant="dialog-primary" type="submit" class="gap-2 whitespace-nowrap" :disabled="pending">
             {{ t(modality === 'practice' ? 'Começar treino' : modality === 'challenge' ? (challengeInput.trim() ? 'Entrar no desafio' : 'Criar desafio') : 'Começar partida') }}
+            <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
           </GameAction>
           <GameAction v-if="resumeModality" variant="secondary" type="button" class="whitespace-nowrap" :disabled="pending" @click="enter(true)">
             {{ t('Retomar partida') }}

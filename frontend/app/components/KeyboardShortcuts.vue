@@ -18,6 +18,7 @@ const groups = computed(() => [
   {
     title: t('Geral'),
     items: [
+      { keys: '1–4', desc: t('Atalhos rápidos no menu principal') },
       { keys: '/', desc: t('Focar busca') },
       { keys: '[ / ]', desc: t('Data anterior ou próxima no ranking') },
       { keys: 'Esc', desc: t('Fechar diálogo') },
@@ -50,7 +51,7 @@ const groups = computed(() => [
           >
             <dt class="font-[var(--font-body)] text-[14px] text-[var(--color-ink-soft)]">{{ item.desc }}</dt>
             <dd class="shrink-0">
-              <kbd class="rounded border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2 py-0.5 font-[var(--font-body)] text-[12px] text-[var(--color-accent-soft)]">{{ item.keys }}</kbd>
+              <UiKbd size="sm" tone="accent" always-visible>{{ item.keys }}</UiKbd>
             </dd>
           </div>
         </dl>

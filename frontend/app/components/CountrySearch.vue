@@ -270,6 +270,13 @@ function confirm() {
           {{ t('Limpar casa') }}
         </GameAction>
       </div>
+      <p aria-hidden="true" class="flex items-center justify-end gap-2 border-t border-[var(--color-border-subtle)] pt-2 font-[var(--font-body)] text-[12px] text-[var(--color-ink-subtle)] max-[600px]:hidden">
+        <span class="inline-flex items-center gap-1"><UiKbd>↑↓</UiKbd> {{ t('navegar') }}</span>
+        <span>·</span>
+        <span class="inline-flex items-center gap-1"><UiKbd>↵</UiKbd> {{ t('escolher') }}</span>
+        <span>·</span>
+        <span class="inline-flex items-center gap-1"><UiKbd>Esc</UiKbd> {{ t('fechar') }}</span>
+      </p>
     </section>
     <AccessibilityTools />
   </GameDialog>
