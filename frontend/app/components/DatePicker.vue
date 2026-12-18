@@ -4,10 +4,12 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   ariaLabel?: string
   disabled?: boolean
+  compact?: boolean
 }>(), {
   placeholder: '',
   ariaLabel: '',
   disabled: false,
+  compact: false,
 })
 
 const modelValue = defineModel<string>({ default: '' })
@@ -21,6 +23,10 @@ const anchorEl = ref<HTMLElement>()
 const inputEl = ref<HTMLInputElement>()
 const triggerEl = ref<{ focus: () => void }>()
 let shouldFocusGrid = false
+
+defineExpose({
+  focus: () => inputEl.value?.focus(),
+})
 
 function parseIso(iso: string) {
   const [y = 2026, m = 1, d = 1] = iso.split('-').map(Number)
@@ -336,8 +342,9 @@ function cellAriaLabel(cell: CalendarCell) {
     <template #anchor>
       <div
         ref="anchorEl"
-        class="mt-6 flex items-center gap-2 rounded-lg border-2 bg-[var(--color-surface-input)] py-1.5 pr-1.5 pl-4 text-[var(--color-accent)] motion-safe:transition-colors motion-safe:duration-150 focus-within:border-[var(--color-focus)] short-desktop:mt-4"
+        class="flex items-center gap-2 rounded-lg border-2 bg-[var(--color-surface-input)] py-1.5 pr-1.5 pl-4 text-[var(--color-accent)] motion-safe:transition-colors motion-safe:duration-150 focus-within:border-[var(--color-focus)]"
         :class="[
+          compact ? 'min-w-0 flex-1' : 'mt-6 short-desktop:mt-4',
           open ? 'border-[var(--color-focus)]' : 'border-[var(--color-border-subtle)]',
           !disabled && availableDates.length && 'cursor-pointer',
         ]"

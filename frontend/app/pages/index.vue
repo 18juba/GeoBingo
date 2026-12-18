@@ -6,12 +6,31 @@ useSeoMeta({ title: 'Geobingo' })
 const { games } = useGameHistory()
 const introOpen = ref(false)
 const creditsOpen = ref(false)
+const shortcutsOpen = useState('shortcuts-open', () => false)
+const navEl = ref<HTMLElement>()
 const currentStreak = computed(() => computeDailyStreak(games.value, localTodayISO()).current)
+
+function onNavKeydown(event: KeyboardEvent) {
+  const items = Array.from(navEl.value?.querySelectorAll<HTMLElement>('button, a') ?? [])
+  if (!items.length) return
+  const index = items.indexOf(document.activeElement as HTMLElement)
+  if (index === -1) return
+  let next = index
+  if (event.key === 'ArrowDown') next = (index + 1) % items.length
+  else if (event.key === 'ArrowUp') next = (index - 1 + items.length) % items.length
+  else if (event.key === 'Home') next = 0
+  else if (event.key === 'End') next = items.length - 1
+  else return
+  event.preventDefault()
+  items[next]?.focus()
+}
 </script>
 
 <template>
   <main
-    class="relative flex min-h-svh flex-col overflow-hidden bg-[radial-gradient(ellipse_at_83%_40%,rgba(35,39,73,.48)_0%,rgba(16,18,32,.12)_38%,transparent_62%),linear-gradient(112deg,#080a12_0%,#10121e_48%,#17192c_100%)]"
+    id="main-content"
+    tabindex="-1"
+    class="relative flex min-h-svh flex-col overflow-hidden bg-[radial-gradient(ellipse_at_83%_40%,rgba(35,39,73,.48)_0%,rgba(16,18,32,.12)_38%,transparent_62%),linear-gradient(112deg,#080a12_0%,#10121e_48%,#17192c_100%)] focus:outline-none"
   >
     <h1 class="sr-only">GeoBingo</h1>
     <div
@@ -34,10 +53,12 @@ const currentStreak = computed(() => computeDailyStreak(games.value, localTodayI
         >
 
         <nav
+          ref="navEl"
           class="mt-[84px] flex w-[410px] max-w-full flex-col gap-[14px]
             max-[900px]:mt-10 max-[900px]:w-[min(410px,100%)]
             max-[480px]:mt-7 max-[480px]:gap-2.5
             short-desktop:mt-[clamp(22px,7svh,58px)] short-desktop:gap-[clamp(8px,1.6svh,13px)]"
+          @keydown="onNavKeydown"
         >
           <MenuButton play-icon @click="introOpen = true">{{ t('Jogar') }}</MenuButton>
           <MenuButton to="/rodadas">{{ t('Cartelas passadas') }}</MenuButton>
@@ -82,9 +103,18 @@ const currentStreak = computed(() => computeDailyStreak(games.value, localTodayI
 
     <footer class="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 px-5 pt-1 pb-[max(14px,env(safe-area-inset-bottom))] max-[480px]:px-3.5">
       <ReportProblem subtle />
-      <GameAction variant="subtle" size="sm" @click="creditsOpen = true">
-        {{ t('Créditos') }}
-      </GameAction>
+      <div class="flex items-center gap-1">
+        <UiIconButton
+          icon="i-pixelarticons-keyboard"
+          :label="t('Atalhos de teclado')"
+          variant="ghost"
+          size="sm"
+          @click="shortcutsOpen = true"
+        />
+        <GameAction variant="subtle" size="sm" @click="creditsOpen = true">
+          {{ t('Créditos') }}
+        </GameAction>
+      </div>
     </footer>
     <GameSetup v-model:open="introOpen" />
     <GameCredits v-model:open="creditsOpen" />

@@ -11,6 +11,7 @@ const props = defineProps<{
   rowClue?: string
   columnClue?: string
   hasCurrentAnswer?: boolean
+  initialQuery?: string
   onCloseFocus?: (event: Event) => void
 }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -22,7 +23,7 @@ const placeholder = computed(() => t(props.football ? 'Buscar clube' : 'Buscar p
 
 const query = ref('')
 const chosen = ref('')
-const input = ref<{ focus: () => void }>()
+const input = ref<{ el?: HTMLInputElement; focus: () => void }>()
 const list = ref<HTMLElement>()
 const scrollTop = ref(0)
 const rowHeight = ref(50)
@@ -78,7 +79,7 @@ watch([open, results], () => {
 
 watch(open, value => {
   if (value) {
-    query.value = ''
+    query.value = props.initialQuery || ''
     scrollTop.value = 0
     if (list.value) list.value.scrollTop = 0
     rowHeight.value = 50
@@ -89,6 +90,10 @@ watch(open, value => {
 async function focusInput() {
   await nextTick()
   input.value?.focus()
+  if (props.initialQuery && input.value?.el) {
+    const end = input.value.el.value.length
+    input.value.el.setSelectionRange(end, end)
+  }
   onScroll()
 }
 

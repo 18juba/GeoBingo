@@ -21,6 +21,9 @@ const factsLoading = ref(false)
 const factsError = ref(false)
 const factsCache = ref<Record<string, EntityFact[]>>({})
 const failedImages = ref<Record<string, boolean>>({})
+const searchInputRef = ref<{ focus: () => void }>()
+const gridEl = ref<HTMLElement>()
+const activeCountryId = ref('')
 
 const continents = ['África', 'América do Norte', 'América do Sul', 'Antártida', 'Ásia', 'Europa', 'Oceania'] as const
 
@@ -115,6 +118,70 @@ function openCountry(country: CatalogCountry) {
   void loadFactsFor(country)
 }
 
+const firstDiscoveredId = computed(() => filtered.value.find(item => item.discovered)?.id || '')
+const focusableCountryId = computed(() =>
+  filtered.value.some(item => item.discovered && item.id === activeCountryId.value)
+    ? activeCountryId.value
+    : firstDiscoveredId.value,
+)
+
+function gridColumnCount(): number {
+  if (!gridEl.value) return 5
+  const cols = getComputedStyle(gridEl.value).gridTemplateColumns.trim().split(/\s+/).filter(Boolean).length
+  return Math.max(1, cols)
+}
+
+function onGridKeydown(event: KeyboardEvent, currentIndex: number) {
+  const list = filtered.value
+  if (!list.length) return
+  const cols = gridColumnCount()
+  let step = 0
+  let target = -1
+  if (event.key === 'ArrowRight') step = 1
+  else if (event.key === 'ArrowLeft') step = -1
+  else if (event.key === 'ArrowDown') step = cols
+  else if (event.key === 'ArrowUp') step = -cols
+  else if (event.key === 'Home') target = list.findIndex(item => item.discovered)
+  else if (event.key === 'End') {
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (list[i]!.discovered) { target = i; break }
+    }
+  } else return
+  event.preventDefault()
+
+  if (step !== 0) {
+    for (let i = currentIndex + step; i >= 0 && i < list.length; i += step) {
+      if (list[i]!.discovered) { target = i; break }
+    }
+    if (target === -1) {
+      const unit = step > 0 ? 1 : -1
+      for (let i = currentIndex + unit; i >= 0 && i < list.length; i += unit) {
+        if (list[i]!.discovered) { target = i; break }
+      }
+    }
+  }
+  if (target === -1 || target === currentIndex) return
+  const chosen = list[target]
+  if (!chosen) return
+  activeCountryId.value = chosen.id
+  void nextTick(() => {
+    const btn = gridEl.value?.querySelector<HTMLButtonElement>(`button[data-country-id="${chosen.id}"]`)
+    btn?.focus()
+  })
+}
+
+function onPageKeydown(event: KeyboardEvent) {
+  if (dialogOpen.value || event.ctrlKey || event.metaKey || event.altKey || event.key !== '/') return
+  if (document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')) return
+  const target = event.target as HTMLElement | null
+  if (target && (target.matches('input,textarea,select') || target.isContentEditable)) return
+  event.preventDefault()
+  searchInputRef.value?.focus()
+}
+
+onMounted(() => window.addEventListener('keydown', onPageKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', onPageKeydown))
+
 watch(locale, () => {
   if (dialogOpen.value && activeCountry.value) {
     void loadFactsFor(activeCountry.value)
@@ -143,6 +210,7 @@ watch(locale, () => {
 
       <div class="mb-4">
         <UiInput
+          ref="searchInputRef"
           v-model="query"
           type="search"
           variant="search"
@@ -179,18 +247,22 @@ watch(locale, () => {
         </UiChip>
       </div>
 
-      <div v-if="filtered.length" class="grid grid-cols-5 gap-2.5 max-[980px]:grid-cols-4 max-[720px]:grid-cols-3 max-[480px]:grid-cols-2">
+      <div v-if="filtered.length" ref="gridEl" class="grid grid-cols-5 gap-2.5 max-[980px]:grid-cols-4 max-[720px]:grid-cols-3 max-[480px]:grid-cols-2">
         <button
-          v-for="country in filtered"
+          v-for="(country, index) in filtered"
           :key="country.id"
+          :data-country-id="country.id"
           type="button"
           :disabled="!country.discovered"
+          :tabindex="country.discovered ? (country.id === focusableCountryId ? 0 : -1) : undefined"
           class="group flex min-h-[112px] flex-col items-center justify-center gap-1.5 rounded-lg border-2 px-2.5 py-3 text-center focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-safe:transition-[transform,border-color,background-color] motion-safe:duration-150"
           :class="country.discovered
             ? 'cursor-pointer border-[var(--color-success-border)]/75 bg-[var(--color-surface-elevated)] hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-hover)] motion-safe:active:scale-[0.98]'
             : 'cursor-default border-[var(--color-border-subtle)] bg-[var(--color-surface)]/70 opacity-60'"
           :aria-label="country.discovered ? `${country.displayName} · ${t('Ver curiosidades')}` : `${t('País bloqueado')} · ${t(country.continent)}`"
+          @focus="country.discovered && (activeCountryId = country.id)"
           @click="openCountry(country)"
+          @keydown="onGridKeydown($event, index)"
         >
           <template v-if="country.discovered">
             <img

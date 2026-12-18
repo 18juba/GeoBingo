@@ -90,6 +90,10 @@ const cells = ref<(BoardAnswer | null)[]>(Array(9).fill(null))
 const current = ref(0)
 const count = computed(() => cells.value.filter(Boolean).length)
 const search = ref(false)
+const initialSearchQuery = ref('')
+watch(search, value => {
+  if (!value) initialSearchQuery.value = ''
+})
 const taken = (p: BoardAnswer) => cells.value.some((v, i) => i !== current.value && v?.code === p.code)
 const usedCodes = computed(() => cells.value.filter((p, i) => p && i !== current.value).map(p => p!.code))
 
@@ -496,7 +500,7 @@ async function showCellFact(entityId: string, rotate = false) {
   else entityFacts.ensureFact(theme.value, match, entityId)
 }
 
-function openCell(index: number) {
+function openCell(index: number, preset = '') {
   if (intro.value || submitting.value || !board.value || phase.value === 'reveal') return
   current.value = index
   if (phase.value === 'win' || phase.value === 'loss') {
@@ -526,7 +530,23 @@ function openCell(index: number) {
   feedback.value = ''
   practiceError.value = ''
   assistantMode.value = 'default'
+  initialSearchQuery.value = preset
   search.value = true
+}
+
+function onTypeSearch(index: number, char: string) {
+  openCell(index, char)
+}
+
+function jumpEmptyCell(direction: 1 | -1) {
+  for (let offset = 1; offset <= 8; offset++) {
+    const idx = (current.value + offset * direction + 9) % 9
+    if (!cells.value[idx] && !session.value?.matrix.flat()[idx]) {
+      current.value = idx
+      void focusBoardCell(idx)
+      return
+    }
+  }
 }
 
 function nextEmptyCell(from: number): number | null {
@@ -1087,19 +1107,42 @@ async function retry() {
 }
 
 function onGlobalKeydown(event: KeyboardEvent) {
-  if (hasActiveDialog.value || phase.value !== 'play' || !board.value || submitting.value) return
+  if (hasActiveDialog.value || !board.value || submitting.value) return
   if (document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')) return
   const target = event.target as HTMLElement | null
   if (target && (target.matches('input,textarea,select') || target.isContentEditable)) return
+
+  if ((phase.value === 'win' || phase.value === 'loss') && !event.ctrlKey && !event.metaKey && !event.altKey && (event.key === 'f' || event.key === 'F')) {
+    if (assistantState.value.showAction && assistantState.value.tone === 'fact') {
+      event.preventDefault()
+      onAssistantAction()
+    }
+    return
+  }
+  if (phase.value !== 'play') return
 
   if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && canSubmit.value) {
     event.preventDefault()
     void submit()
     return
   }
-  if (!event.ctrlKey && !event.metaKey && !event.altKey && (event.key === 'h' || event.key === 'H')) {
-    event.preventDefault()
-    requestHint()
+  if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+    const lower = event.key.toLowerCase()
+    if (lower === 'h') {
+      event.preventDefault()
+      requestHint()
+    } else if (lower === 'n') {
+      event.preventDefault()
+      jumpEmptyCell(event.shiftKey ? -1 : 1)
+    } else if (lower === 'f') {
+      if (assistantMode.value === 'fact' && assistantState.value.showAction) {
+        event.preventDefault()
+        onAssistantAction()
+      } else {
+        event.preventDefault()
+        openCell(current.value, event.key)
+      }
+    }
   }
 }
 
@@ -1149,7 +1192,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main ref="root" class="game relative isolate grid min-h-svh content-center px-[clamp(12px,3.5vw,56px)] py-[clamp(76px,9vh,100px)] text-[clamp(1.08rem,1.75vw,1.65rem)] leading-[1.15] text-[#f7f7fb] max-[600px]:content-start max-[600px]:pt-[max(10px,env(safe-area-inset-top))] max-[600px]:pr-[max(6px,env(safe-area-inset-right))] max-[600px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[600px]:pl-[max(6px,env(safe-area-inset-left))] short-game:pt-[clamp(60px,9svh,72px)] short-game:pb-3 short-game:text-[clamp(18px,1.6vw,23px)]">
+  <main id="main-content" ref="root" tabindex="-1" class="game relative isolate grid min-h-svh content-center px-[clamp(12px,3.5vw,56px)] py-[clamp(76px,9vh,100px)] text-[clamp(1.08rem,1.75vw,1.65rem)] leading-[1.15] text-[#f7f7fb] focus:outline-none max-[600px]:content-start max-[600px]:pt-[max(10px,env(safe-area-inset-top))] max-[600px]:pr-[max(6px,env(safe-area-inset-right))] max-[600px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[600px]:pl-[max(6px,env(safe-area-inset-left))] short-game:pt-[clamp(60px,9svh,72px)] short-game:pb-3 short-game:text-[clamp(18px,1.6vw,23px)]">
     <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#03040a] max-[600px]:bg-[radial-gradient(#40445d_1px,transparent_1px),radial-gradient(#25293f_1px,transparent_1px),linear-gradient(112deg,#080a12,#10121e_48%,#17192c)] max-[600px]:[background-size:143px_131px,193px_173px,100%_100%]" aria-hidden="true">
       <div ref="stars" class="pointer-events-none fixed -inset-3 bg-[url(/images/game-starfield.webp)] bg-cover bg-center max-[600px]:hidden" />
       <div class="pointer-events-none fixed bottom-0 left-[-4%] aspect-[752/444] w-[48%] bg-[url(/images/globo-tile.webp)] bg-contain bg-left-bottom bg-no-repeat [image-rendering:pixelated] max-[600px]:hidden" />
@@ -1244,7 +1287,11 @@ onBeforeUnmount(() => {
           @select="openCell"
           @move="moveCell"
           @clear="clearCell"
+          @type-search="onTypeSearch"
         />
+        <p class="sr-only" aria-live="polite">
+          {{ !isPracticeSession && count === 9 && phase === 'play' ? t('Cartela completa. Pressione Ctrl+Enter para enviar.') : '' }}
+        </p>
         <GameAssistant
           :show-content="assistantState.showContent"
           :label="assistantState.label"
@@ -1315,6 +1362,7 @@ onBeforeUnmount(() => {
       :row-clue="rows[currentRow]"
       :column-clue="columns[currentCol]"
       :has-current-answer="Boolean(cells[current])"
+      :initial-query="initialSearchQuery"
       :on-close-focus="onSearchCloseFocus"
       @select="confirmCountry"
       @clear="clearCell(current)"

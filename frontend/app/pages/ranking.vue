@@ -10,6 +10,7 @@ const theme = ref<GameTheme>('geography')
 const dates = ref<string[]>([])
 const selectedDate = ref('')
 const dateQuery = ref('')
+const datePickerRef = ref<{ focus: () => void }>()
 const todayDate = ref('')
 const day = ref('')
 const ranking = ref<Leaderboard['entries']>([])
@@ -77,6 +78,36 @@ function selectRankingDate(date: string) {
   void loadRanking(date)
 }
 
+const currentDateIndex = computed(() => {
+  const active = selectedDate.value || day.value
+  return dates.value.indexOf(active)
+})
+const olderDate = computed(() => {
+  const idx = currentDateIndex.value
+  return idx >= 0 && idx < dates.value.length - 1 ? dates.value[idx + 1]! : ''
+})
+const newerDate = computed(() => {
+  const idx = currentDateIndex.value
+  return idx > 0 ? dates.value[idx - 1]! : ''
+})
+
+function onRankingKeydown(event: KeyboardEvent) {
+  if (event.ctrlKey || event.metaKey || event.altKey) return
+  if (document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')) return
+  const target = event.target as HTMLElement | null
+  if (target && (target.matches('input,textarea,select') || target.isContentEditable)) return
+  if (event.key === '/' && dates.value.length > 1) {
+    event.preventDefault()
+    datePickerRef.value?.focus()
+  } else if (event.key === '[' && olderDate.value) {
+    event.preventDefault()
+    selectRankingDate(olderDate.value)
+  } else if (event.key === ']' && newerDate.value) {
+    event.preventDefault()
+    selectRankingDate(newerDate.value)
+  }
+}
+
 watch(theme, () => {
   todayDate.value = ''
   selectedDate.value = ''
@@ -87,10 +118,12 @@ watch(theme, () => {
 onMounted(() => {
   void loadDates()
   void loadRanking('')
+  window.addEventListener('keydown', onRankingKeydown)
 })
 onBeforeUnmount(() => {
   request?.abort()
   datesRequest?.abort()
+  window.removeEventListener('keydown', onRankingKeydown)
 })
 </script>
 <template>
@@ -101,18 +134,36 @@ onBeforeUnmount(() => {
         <h1 class="mb-2 text-[clamp(48px,7vw,78px)] leading-[1.02] font-normal short-desktop:text-[clamp(42px,9svh,68px)]">{{ headingText }}</h1>
         <p v-if="day" class="mb-4 text-[24px] text-[var(--color-accent)] short-desktop:mb-3">{{ formatDay(day, true) }}</p>
         <ThemeButtons v-model="theme" class="mt-2" />
-        <DatePicker
-          v-if="dates.length > 1"
-          :model-value="selectedDate || day"
-          v-model:query="dateQuery"
-          :available-dates="dates"
-          :placeholder="t('Data')"
-          :aria-label="t('Filtrar ranking por data')"
-          :disabled="loading"
-          class="mt-3"
-          @update:model-value="selectRankingDate"
-          @select="selectRankingDate"
-        />
+        <div v-if="dates.length > 1" class="mt-3 flex items-center gap-2">
+          <DatePicker
+            ref="datePickerRef"
+            :model-value="selectedDate || day"
+            v-model:query="dateQuery"
+            :available-dates="dates"
+            :placeholder="t('Data')"
+            :aria-label="t('Filtrar ranking por data')"
+            :disabled="loading"
+            compact
+            @update:model-value="selectRankingDate"
+            @select="selectRankingDate"
+          />
+          <UiIconButton
+            icon="i-pixelarticons-chevron-left"
+            :label="t('Dia anterior')"
+            variant="surface"
+            size="md"
+            :disabled="loading || !olderDate"
+            @click="olderDate && selectRankingDate(olderDate)"
+          />
+          <UiIconButton
+            icon="i-pixelarticons-chevron-right"
+            :label="t('Próximo dia')"
+            variant="surface"
+            size="md"
+            :disabled="loading || !newerDate"
+            @click="newerDate && selectRankingDate(newerDate)"
+          />
+        </div>
         <GameAction
           v-if="isViewingPastDate && todayDate"
           variant="subtle"

@@ -26,6 +26,7 @@ const emit = defineEmits<{
   select: [index: number]
   move: [index: number]
   clear: [index: number]
+  typeSearch: [index: number, char: string]
 }>()
 
 const { t } = useI18n()
@@ -70,6 +71,20 @@ function onCellKeydown(event: KeyboardEvent, index: number) {
     event.preventDefault()
     emit('clear', index)
     return
+  }
+
+  if (
+    props.phase === 'play'
+    && !cellLocked(row, col)
+    && !event.ctrlKey && !event.metaKey && !event.altKey
+    && event.key.length === 1 && /^\p{L}$/u.test(event.key)
+  ) {
+    const lower = event.key.toLowerCase()
+    if (lower !== 'h' && lower !== 'n' && lower !== 'f') {
+      event.preventDefault()
+      emit('typeSearch', index, event.key)
+      return
+    }
   }
 
   let next = index
@@ -145,7 +160,7 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
           type="button"
           class="cell flex min-h-[clamp(80px,8vw,122px)] min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border p-[.45em] text-center text-[clamp(15px,1.7vw,25px)] leading-[1.15] break-words enabled:hover:brightness-120 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] disabled:cursor-default group-[.readonly]:opacity-100 motion-safe:transition-[transform,background-color,border-color] motion-safe:duration-150 motion-safe:enabled:active:scale-[.97] max-[480px]:min-h-[78px] max-[480px]:gap-1 max-[480px]:px-1 max-[480px]:py-1.5 max-[480px]:text-[clamp(12px,3.4vw,16px)] short-game:min-h-[clamp(56px,10.5svh,90px)]"
           :class="[
-            (phase === 'play' || reviewable) && current === l * 3 + k && 'active outline-2 -outline-offset-2 outline-[#87d1df] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]',
+            (phase === 'play' || reviewable) && current === l * 3 + k && 'active ring-2 ring-inset ring-[#87d1df]',
             results?.[l * 3 + k] === true
               ? 'correct border-[var(--color-success-border)] bg-[var(--color-success-bg)] [&_small]:text-[var(--color-success-ink)]'
               : results?.[l * 3 + k] === false

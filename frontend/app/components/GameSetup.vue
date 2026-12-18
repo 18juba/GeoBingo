@@ -158,7 +158,7 @@ async function enter(resume = false) {
         <p v-if="hasMultipleThemes && step === 'mode'" class="text-[22px] text-[var(--color-accent)]">{{ t(themeLabels[theme]) }}</p>
       </div>
 
-      <template v-if="step === 'theme'">
+      <form v-if="step === 'theme'" class="grid gap-5 short-dialog:gap-3.5" @submit.prevent="setStep('mode')">
         <div class="grid gap-2.5" role="radiogroup" :aria-label="t('Tema')">
           <button v-for="option in visibleGameThemes" :key="option" :class="choiceStyle" type="button"
             role="radio" :aria-checked="theme === option" :tabindex="theme === option ? 0 : -1"
@@ -169,12 +169,12 @@ async function enter(resume = false) {
           </button>
         </div>
         <div class="flex flex-wrap items-center gap-3 pt-1">
-          <GameAction variant="dialog-primary" type="button" class="whitespace-nowrap" @click="setStep('mode')">{{ t('Continuar') }}</GameAction>
+          <GameAction variant="dialog-primary" type="submit" class="whitespace-nowrap">{{ t('Continuar') }}</GameAction>
           <GameAction variant="dialog" type="button" class="whitespace-nowrap" @click="open = false">{{ t('Cancelar') }}</GameAction>
         </div>
-      </template>
+      </form>
 
-      <template v-else>
+      <form v-else class="grid gap-5 short-dialog:gap-3.5" @submit.prevent="enter()">
         <div class="grid grid-cols-3 gap-2.5 max-[520px]:grid-cols-1" role="radiogroup" :aria-label="t('Modo de jogo')">
           <button :class="choiceStyle" type="button" role="radio"
             :aria-checked="modality === 'daily'" :tabindex="modality === 'daily' ? 0 : -1"
@@ -233,7 +233,7 @@ async function enter(resume = false) {
         <UiNotice v-if="message" tone="danger">{{ t(message) }}</UiNotice>
 
         <div class="flex flex-wrap items-center gap-3 pt-1 max-[600px]:gap-2">
-          <GameAction variant="dialog-primary" type="button" class="whitespace-nowrap" :disabled="pending" @click="enter()">
+          <GameAction variant="dialog-primary" type="submit" class="whitespace-nowrap" :disabled="pending">
             {{ t(modality === 'practice' ? 'Começar treino' : modality === 'challenge' ? (challengeInput.trim() ? 'Entrar no desafio' : 'Criar desafio') : 'Começar partida') }}
           </GameAction>
           <GameAction v-if="resumeModality" variant="secondary" type="button" class="whitespace-nowrap" :disabled="pending" @click="enter(true)">
@@ -241,7 +241,7 @@ async function enter(resume = false) {
           </GameAction>
           <GameAction v-if="hasMultipleThemes" variant="dialog" type="button" class="whitespace-nowrap" @click="setStep('theme')">{{ t('Voltar') }}</GameAction>
         </div>
-      </template>
+      </form>
     </section>
     <AccessibilityTools />
   </GameDialog>

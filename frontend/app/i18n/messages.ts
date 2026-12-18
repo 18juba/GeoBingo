@@ -828,6 +828,31 @@ export const messages: Record<string, [string, string]> = {
     'Backup imported: +{countries} countries and +{games} games.',
     'Copia importada: +{countries} países y +{games} partidas.',
   ],
+  'Pular para o conteúdo': ['Skip to content', 'Saltar al contenido'],
+  'Atalhos de teclado': ['Keyboard shortcuts', 'Atajos de teclado'],
+  'Use o teclado para navegar e jogar mais rápido.': [
+    'Use the keyboard to navigate and play faster.',
+    'Usa el teclado para navegar y jugar más rápido.',
+  ],
+  'Na cartela': ['On the board', 'En el cartón'],
+  'Geral': ['General', 'General'],
+  'Setas / 1–9': ['Arrows / 1–9', 'Flechas / 1–9'],
+  'Navegar entre as casas': ['Move between cells', 'Moverse entre las casillas'],
+  'Enter / A–Z': ['Enter / A–Z', 'Enter / A–Z'],
+  'Abrir busca de país': ['Open country search', 'Abrir búsqueda de país'],
+  'Próxima ou anterior casa vazia': ['Next or previous empty cell', 'Casilla vacía siguiente o anterior'],
+  'Limpar casa selecionada': ['Clear selected cell', 'Limpiar casilla seleccionada'],
+  'Pedir dica': ['Request hint', 'Pedir pista'],
+  'Focar busca': ['Focus search', 'Enfocar búsqueda'],
+  'Data anterior ou próxima no ranking': ['Previous or next leaderboard date', 'Fecha anterior o siguiente en la clasificación'],
+  'Fechar diálogo': ['Close dialog', 'Cerrar diálogo'],
+  'Abrir atalhos': ['Open shortcuts', 'Abrir atajos'],
+  'Cartela completa. Pressione Ctrl+Enter para enviar.': [
+    'Board complete. Press Ctrl+Enter to submit.',
+    'Cartón completo. Pulsa Ctrl+Enter para enviar.',
+  ],
+  'Dia anterior': ['Previous day', 'Día anterior'],
+  'Próximo dia': ['Next day', 'Día siguiente'],
 }
 
 export function translate(locale: Locale, key: string, values: Record<string, string | number> = {}) {

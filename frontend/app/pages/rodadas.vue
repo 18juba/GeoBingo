@@ -13,6 +13,7 @@ const selectedDate = ref('')
 const loading = ref(true)
 const error = ref(false)
 const listEl = ref<HTMLElement>()
+const datePickerRef = ref<{ focus: () => void }>()
 let request: AbortController | undefined
 
 const showTheme = computed(() => visibleGameThemes.length > 1)
@@ -76,9 +77,24 @@ function onListKeydown(event: KeyboardEvent, index: number) {
   buttons?.[next]?.focus()
 }
 
+function onPageKeydown(event: KeyboardEvent) {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.key !== '/') return
+  if (document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')) return
+  const target = event.target as HTMLElement | null
+  if (target && (target.matches('input,textarea,select') || target.isContentEditable)) return
+  event.preventDefault()
+  datePickerRef.value?.focus()
+}
+
 watch(theme, loadDates)
-onMounted(loadDates)
-onBeforeUnmount(() => request?.abort())
+onMounted(() => {
+  void loadDates()
+  window.addEventListener('keydown', onPageKeydown)
+})
+onBeforeUnmount(() => {
+  request?.abort()
+  window.removeEventListener('keydown', onPageKeydown)
+})
 </script>
 
 <template>
@@ -89,6 +105,7 @@ onBeforeUnmount(() => request?.abort())
         <h1 class="mb-4 text-[clamp(40px,5.2vw,58px)] leading-[1.05] font-normal short-desktop:mb-3 short-desktop:text-[clamp(38px,7.5svh,54px)]">{{ t('Cartelas passadas') }}</h1>
         <ThemeButtons v-model="theme" />
         <DatePicker
+          ref="datePickerRef"
           :model-value="visibleDate || ''"
           v-model:query="query"
           :available-dates="dates"
@@ -108,6 +125,7 @@ onBeforeUnmount(() => request?.abort())
           <li v-for="(date, index) in boards" :key="date">
             <button
               type="button"
+              :tabindex="visibleDate === date ? 0 : -1"
               class="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg border border-transparent px-4 py-2 text-left hover:bg-[var(--color-overlay-hover)] aria-[current=true]:border-[var(--color-accent)] aria-[current=true]:bg-[linear-gradient(90deg,#151b2b,#222c3f)] motion-safe:transition-[background-color,border-color] motion-safe:duration-150 short-desktop:min-h-12"
               :aria-current="visibleDate === date ? 'true' : undefined"
               @click="selectedDate = date"
