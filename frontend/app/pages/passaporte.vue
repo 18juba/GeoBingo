@@ -156,9 +156,10 @@ watch(locale, () => {
         />
       </div>
 
-      <div class="mb-5 flex flex-wrap gap-2" role="group" :aria-label="t('Filtrar por continente')">
+      <div class="mb-5 flex flex-wrap gap-1.5" role="group" :aria-label="t('Filtrar por continente')">
         <UiChip
           size="sm"
+          class="!min-h-9 !px-2.5 !py-1 !text-[17px] whitespace-nowrap"
           :active="selectedContinents.length === 0"
           :aria-pressed="selectedContinents.length === 0"
           @click="clearContinents"
@@ -169,6 +170,7 @@ watch(locale, () => {
           v-for="cont in continentStats"
           :key="cont.name"
           size="sm"
+          class="!min-h-9 !px-2.5 !py-1 !text-[17px] whitespace-nowrap"
           :active="selectedContinents.includes(cont.name)"
           :aria-pressed="selectedContinents.includes(cont.name)"
           @click="toggleContinent(cont.name)"
