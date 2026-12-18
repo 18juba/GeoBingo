@@ -22,7 +22,7 @@ function handleCloseAutoFocus(event: Event) {
 const sizeClasses = {
   sm: 'max-w-[500px]',
   md: 'max-w-[580px]',
-  lg: 'max-w-[640px]',
+  lg: 'max-w-[680px]',
 }
 </script>
 

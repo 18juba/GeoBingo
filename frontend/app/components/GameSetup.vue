@@ -148,7 +148,7 @@ async function enter(resume = false) {
 </script>
 
 <template>
-  <GameDialog v-model:open="open" :title="title" :description="description" flow>
+  <GameDialog v-model:open="open" :title="title" :description="description" size="lg" flow>
     <div class="modal-navigation">
       <ModalDismiss :label="t('Voltar ao menu')" close @dismiss="open = false" />
     </div>
@@ -169,8 +169,8 @@ async function enter(resume = false) {
           </button>
         </div>
         <div class="flex flex-wrap items-center gap-3 pt-1">
-          <GameAction variant="dialog-primary" type="button" @click="setStep('mode')">{{ t('Continuar') }}</GameAction>
-          <GameAction variant="dialog" type="button" @click="open = false">{{ t('Cancelar') }}</GameAction>
+          <GameAction variant="dialog-primary" type="button" class="whitespace-nowrap" @click="setStep('mode')">{{ t('Continuar') }}</GameAction>
+          <GameAction variant="dialog" type="button" class="whitespace-nowrap" @click="open = false">{{ t('Cancelar') }}</GameAction>
         </div>
       </template>
 
@@ -233,13 +233,13 @@ async function enter(resume = false) {
         <UiNotice v-if="message" tone="danger">{{ t(message) }}</UiNotice>
 
         <div class="flex flex-wrap items-center gap-3 pt-1 max-[600px]:gap-2">
-          <GameAction variant="dialog-primary" type="button" :disabled="pending" @click="enter()">
+          <GameAction variant="dialog-primary" type="button" class="whitespace-nowrap" :disabled="pending" @click="enter()">
             {{ t(modality === 'practice' ? 'Começar treino' : modality === 'challenge' ? (challengeInput.trim() ? 'Entrar no desafio' : 'Criar desafio') : 'Começar partida') }}
           </GameAction>
-          <GameAction v-if="resumeModality" variant="secondary" type="button" :disabled="pending" @click="enter(true)">
+          <GameAction v-if="resumeModality" variant="secondary" type="button" class="whitespace-nowrap" :disabled="pending" @click="enter(true)">
             {{ t('Retomar partida') }}
           </GameAction>
-          <GameAction v-if="hasMultipleThemes" variant="dialog" type="button" @click="setStep('theme')">{{ t('Voltar') }}</GameAction>
+          <GameAction v-if="hasMultipleThemes" variant="dialog" type="button" class="whitespace-nowrap" @click="setStep('theme')">{{ t('Voltar') }}</GameAction>
         </div>
       </template>
     </section>
