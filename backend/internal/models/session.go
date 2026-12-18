@@ -51,12 +51,17 @@ type ChallengeJoinRequest struct {
 	PlayerName string `json:"player_name"`
 }
 
+type ChallengeProgressRequest struct {
+	FilledCount int `json:"filled_count"`
+}
+
 type ChallengeParticipant struct {
 	ID           int64     `json:"id"`
 	PlayerName   string    `json:"player_name"`
 	IsHost       bool      `json:"is_host"`
 	IsSelf       bool      `json:"is_self"`
 	JoinedAt     time.Time `json:"joined_at"`
+	FilledCount  int       `json:"filled_count"`
 	Finished     bool      `json:"finished"`
 	Won          *bool     `json:"won,omitempty"`
 	CorrectCount *int      `json:"correct_count,omitempty"`

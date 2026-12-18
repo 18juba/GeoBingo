@@ -68,6 +68,9 @@ func (f *fakeSessionRepo) JoinChallenge(context.Context, string, string, string,
 func (f *fakeSessionRepo) StartChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error) {
 	return f.challenge, f.challengeErr
 }
+func (f *fakeSessionRepo) UpdateChallengeProgress(context.Context, string, string, string, int) error {
+	return f.challengeErr
+}
 func (f *fakeSessionRepo) GetDailyCellPicks(context.Context, int64) (map[int]map[string]int, error) {
 	return f.cellPicks, nil
 }

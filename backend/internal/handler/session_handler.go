@@ -16,11 +16,13 @@ type sessionService interface {
 	Guess(context.Context, string, models.Guess) (*models.SessionGuessResult, error)
 	Submit(context.Context, string, models.BoardSubmission) (*models.SessionSubmitResult, error)
 	Facts(context.Context, string, string, string) (*models.SessionFactsResponse, error)
+	PreviewFacts(context.Context, string, string, string) (*models.SessionFactsResponse, error)
 	Review(context.Context, string) (*models.SessionReviewResponse, error)
 	CreateChallenge(context.Context, string, models.ChallengeRequest) (*models.ChallengeBoard, error)
 	GetChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error)
 	JoinChallenge(context.Context, string, string, models.ChallengeJoinRequest, string) (*models.ChallengeBoard, error)
 	StartChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error)
+	UpdateChallengeProgress(context.Context, string, string, string, int) error
 }
 
 const challengeParticipantHeader = "X-Challenge-Participant"
@@ -161,6 +163,19 @@ func (h *SessionHandler) Facts(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, result)
 }
 
+func (h *SessionHandler) PreviewFacts(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	query := r.URL.Query()
+	result, err := h.service.PreviewFacts(r.Context(), r.PathValue("id"), query.Get("locale"), query.Get("entity_id"))
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, result)
+}
+
 func (h *SessionHandler) Review(w http.ResponseWriter, r *http.Request) {
 	if h.unavailable(w) {
 		return
@@ -230,4 +245,20 @@ func (h *SessionHandler) StartChallenge(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	writeJSON(w, http.StatusOK, result)
+}
+
+func (h *SessionHandler) UpdateChallengeProgress(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	var request models.ChallengeProgressRequest
+	if !decodeSessionBody(w, r, &request) {
+		return
+	}
+	participantToken := strings.TrimSpace(r.Header.Get(challengeParticipantHeader))
+	if err := h.service.UpdateChallengeProgress(r.Context(), r.PathValue("theme"), r.PathValue("code"), participantToken, request.FilledCount); err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "filled_count": request.FilledCount})
 }

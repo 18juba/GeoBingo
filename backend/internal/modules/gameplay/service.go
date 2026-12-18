@@ -32,6 +32,7 @@ type sessionRepository interface {
 	GetChallenge(context.Context, string, string, string) (*models.ChallengeBoard, *models.BoardSnapshot, error)
 	JoinChallenge(context.Context, string, string, string, string) (*models.ChallengeBoard, error)
 	StartChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error)
+	UpdateChallengeProgress(context.Context, string, string, string, int) error
 	GetDailyCellPicks(context.Context, int64) (map[int]map[string]int, error)
 }
 
@@ -201,6 +202,17 @@ func (s *Service) StartChallenge(ctx context.Context, theme, code, participantTo
 		return nil, err
 	}
 	return s.repo.StartChallenge(ctx, mode, code, participantToken)
+}
+
+func (s *Service) UpdateChallengeProgress(ctx context.Context, theme, code, participantToken string, filledCount int) error {
+	if filledCount < 0 || filledCount > models.BoardSize*models.BoardSize {
+		return ErrInvalidSessionRequest
+	}
+	mode, err := parseOptionalTheme(theme)
+	if err != nil {
+		return err
+	}
+	return s.repo.UpdateChallengeProgress(ctx, mode, code, participantToken, filledCount)
 }
 
 // Review returns valid candidate examples and (for daily boards) answer rarity strictly after a session finishes.

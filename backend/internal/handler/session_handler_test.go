@@ -51,6 +51,11 @@ func (s *sessionServiceStub) Facts(_ context.Context, _ string, locale, entityID
 	s.lastEntity = entityID
 	return s.factsRes, s.factsErr
 }
+func (s *sessionServiceStub) PreviewFacts(_ context.Context, _ string, locale, entityID string) (*models.SessionFactsResponse, error) {
+	s.lastLocale = locale
+	s.lastEntity = entityID
+	return s.factsRes, s.factsErr
+}
 func (s *sessionServiceStub) Review(context.Context, string) (*models.SessionReviewResponse, error) {
 	return s.reviewRes, s.reviewErr
 }
@@ -65,6 +70,9 @@ func (s *sessionServiceStub) JoinChallenge(context.Context, string, string, mode
 }
 func (s *sessionServiceStub) StartChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error) {
 	return s.challengeRes, s.challengeErr
+}
+func (s *sessionServiceStub) UpdateChallengeProgress(context.Context, string, string, string, int) error {
+	return s.challengeErr
 }
 
 func TestSessionHandlerRejectsNonJSONContentTypeAndOversizedBody(t *testing.T) {
@@ -236,5 +244,26 @@ func TestSessionHandlerReviewAndChallenges(t *testing.T) {
 	h.StartChallenge(res, req)
 	if res.Code != http.StatusConflict {
 		t.Fatalf("esperava 409 em StartChallenge sem 2 jogadores, recebeu %d", res.Code)
+	}
+
+	stub.challengeErr = nil
+	req = httptest.NewRequest(http.MethodPost, "/challenges/ABCD2345/progress", strings.NewReader(`{"filled_count":4}`))
+	req.Header.Set("Content-Type", "application/json")
+	res = httptest.NewRecorder()
+	h.UpdateChallengeProgress(res, req)
+	if res.Code != http.StatusOK {
+		t.Fatalf("esperava 200 em UpdateChallengeProgress, recebeu %d: %s", res.Code, res.Body.String())
+	}
+
+	stub.factsRes = &models.SessionFactsResponse{
+		Theme:  "geography",
+		Locale: "pt-BR",
+		Facts:  map[string][]models.EntityFact{"BRA": {{ID: 2, EntityID: "BRA", Category: "nature", FactText: "Amazon.", Source: "curated"}}},
+	}
+	req = httptest.NewRequest(http.MethodGet, "/sessions/"+strings.Repeat("a", 64)+"/preview-facts?locale=pt-BR&entity_id=BRA", nil)
+	res = httptest.NewRecorder()
+	h.PreviewFacts(res, req)
+	if res.Code != http.StatusOK {
+		t.Fatalf("esperava 200 em PreviewFacts, recebeu %d: %s", res.Code, res.Body.String())
 	}
 }

@@ -83,7 +83,7 @@ func loadChallengeParticipants(ctx context.Context, q challengeQueryer, code, se
 		selfToken = ""
 	}
 	rows, err := q.Query(ctx, `
-		SELECT id, participant_token, player_name, is_host, joined_at, completed_at, won, correct_count, duration_ms
+		SELECT id, participant_token, player_name, is_host, joined_at, filled_count, completed_at, won, correct_count, duration_ms
 		FROM challenge_participants
 		WHERE challenge_code = $1
 		ORDER BY joined_at ASC, id ASC
@@ -99,7 +99,7 @@ func loadChallengeParticipants(ctx context.Context, q challengeQueryer, code, se
 		var p models.ChallengeParticipant
 		var token string
 		var completedAt *time.Time
-		if err := rows.Scan(&p.ID, &token, &p.PlayerName, &p.IsHost, &p.JoinedAt, &completedAt, &p.Won, &p.CorrectCount, &p.DurationMS); err != nil {
+		if err := rows.Scan(&p.ID, &token, &p.PlayerName, &p.IsHost, &p.JoinedAt, &p.FilledCount, &completedAt, &p.Won, &p.CorrectCount, &p.DurationMS); err != nil {
 			return nil, false, err
 		}
 		if selfToken != "" && token == selfToken {
@@ -442,6 +442,54 @@ func (r *PostgresRepository) StartChallenge(ctx context.Context, theme, code, pa
 	return &challenge, nil
 }
 
+func (r *PostgresRepository) UpdateChallengeProgress(ctx context.Context, theme, code, participantToken string, filledCount int) error {
+	normalized := normalizeChallengeCode(code)
+	if !validChallengeCode(normalized) {
+		return ErrChallengeNotFound
+	}
+	if !validParticipantToken(participantToken) {
+		return ErrChallengeNotMember
+	}
+	if filledCount < 0 || filledCount > models.BoardSize*models.BoardSize {
+		return ErrInvalidSessionRequest
+	}
+	var exists bool
+	var err error
+	if theme != "" {
+		err = r.db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM challenge_boards WHERE code = $1 AND theme = $2 AND expires_at > NOW())`, normalized, theme).Scan(&exists)
+	} else {
+		err = r.db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM challenge_boards WHERE code = $1 AND expires_at > NOW())`, normalized).Scan(&exists)
+	}
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return ErrChallengeNotFound
+	}
+	tag, err := r.db.Exec(ctx, `
+		UPDATE challenge_participants
+		SET filled_count = $1
+		WHERE challenge_code = $2 AND participant_token = $3 AND completed_at IS NULL
+	`, filledCount, normalized, participantToken)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		var isMember bool
+		if checkErr := r.db.QueryRow(ctx, `
+			SELECT EXISTS (
+				SELECT 1 FROM challenge_participants WHERE challenge_code = $1 AND participant_token = $2
+			)
+		`, normalized, participantToken).Scan(&isMember); checkErr != nil {
+			return checkErr
+		}
+		if !isMember {
+			return ErrChallengeNotMember
+		}
+	}
+	return nil
+}
+
 func recordChallengeParticipantResult(ctx context.Context, tx pgx.Tx, sessionID string, completedAt *time.Time, won bool, results []bool, durationMS int64) error {
 	var hasTable bool
 	if err := tx.QueryRow(ctx, `SELECT to_regclass('challenge_participants') IS NOT NULL`).Scan(&hasTable); err != nil || !hasTable {
@@ -455,7 +503,7 @@ func recordChallengeParticipantResult(ctx context.Context, tx pgx.Tx, sessionID 
 	}
 	_, err := tx.Exec(ctx, `
 		UPDATE challenge_participants
-		SET completed_at = $2, won = $3, correct_count = $4, duration_ms = $5
+		SET filled_count = 9, completed_at = $2, won = $3, correct_count = $4, duration_ms = $5
 		WHERE session_id = $1 AND completed_at IS NULL
 	`, sessionID, completedAt, won, correct, durationMS)
 	return err

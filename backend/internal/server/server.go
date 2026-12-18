@@ -39,19 +39,23 @@ func NewWithObservability(address string, handlers Handlers, metrics *observabil
 		mux.HandleFunc("GET /themes/{theme}/challenges/{code}", handlers.Sessions.GetChallenge)
 		mux.HandleFunc("POST /themes/{theme}/challenges/{code}/join", handlers.Sessions.JoinChallenge)
 		mux.HandleFunc("POST /themes/{theme}/challenges/{code}/start", handlers.Sessions.StartChallenge)
+		mux.HandleFunc("POST /themes/{theme}/challenges/{code}/progress", handlers.Sessions.UpdateChallengeProgress)
 		mux.HandleFunc("GET /challenges/{code}", handlers.Sessions.GetChallenge)
 		mux.HandleFunc("POST /challenges/{code}/join", handlers.Sessions.JoinChallenge)
 		mux.HandleFunc("POST /challenges/{code}/start", handlers.Sessions.StartChallenge)
+		mux.HandleFunc("POST /challenges/{code}/progress", handlers.Sessions.UpdateChallengeProgress)
 		mux.HandleFunc("GET /sessions/{id}", handlers.Sessions.Get)
 		mux.HandleFunc("POST /sessions/{id}/guesses", handlers.Sessions.Guess)
 		mux.HandleFunc("POST /sessions/{id}/submit", handlers.Sessions.Submit)
 		mux.HandleFunc("GET /sessions/{id}/result", handlers.Sessions.Result)
 		mux.HandleFunc("POST /sessions/{id}/result", handlers.Sessions.PublishResult)
 		mux.HandleFunc("GET /sessions/{id}/facts", handlers.Sessions.Facts)
+		mux.HandleFunc("GET /sessions/{id}/preview-facts", handlers.Sessions.PreviewFacts)
 		mux.HandleFunc("GET /sessions/{id}/review", handlers.Sessions.Review)
 	}
 	if handlers.Ranking != nil {
 		mux.HandleFunc("GET /themes/{theme}/daily/today/leaderboard", handlers.Ranking.Leaderboard)
+		mux.HandleFunc("GET /themes/{theme}/daily/{date}/leaderboard", handlers.Ranking.LeaderboardByDate)
 	}
 	mux.HandleFunc("GET /health/live", handlers.Health.Live)
 	mux.HandleFunc("GET /health/ready", handlers.Health.Ready)
