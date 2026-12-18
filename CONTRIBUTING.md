@@ -95,6 +95,7 @@ Primitivos auto-importados de `frontend/app/components/ui/`:
 | `UiCallout` | Caixas sutis de curiosidade, feedback ou alerta | `as` (`div`, `p`, `li`), `tone` (`default`, `accent`, `success`, `warning`, `danger`), `label` |
 | `UiSwitch` | Controles liga/desliga (`role="switch"`) | `v-model`, `id`, `disabled`, `labelOn`, `labelOff` |
 | `UiIconButton` | Botões/links quadrados só com ícone `pixelarticons` | `icon`, `label`, `to`, `variant` (`ghost`, `surface`, `accent`), `size` (`sm`, `md`), `active`; expõe `focus()` |
+| `UiKbd` | Dicas discretas de atalho de teclado (ocultas no mobile `<= 600px`) | `size` (`xs`, `sm`), `tone` (`muted`, `accent`), `alwaysVisible` |
 | `UiNotice` | Mensagens inline de status, carregamento ou erro | `tone` (`muted`, `accent`, `success`, `danger`), `role` |
 
 Componentes base em `frontend/app/components/`: `GameAction` (botões/links de ação, variantes `dialog`, `dialog-primary`, `secondary`, `board`, `board-primary`, `subtle`, `size` `sm`/`md`, expõe `focus()`), `GameDialog`, `ModalDismiss`, `MenuButton`, `DatePicker`, `WorldPage`, `WorldSplit`, `WorldBackLink`, `WorldNotice`, `GameBoard` e `GameAssistant`.
