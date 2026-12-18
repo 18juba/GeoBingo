@@ -24,7 +24,7 @@ O navegador nunca fala diretamente com a API Go. O **BFF (Backend for Frontend)*
 | --- | --- |
 | Nova rota HTTP no backend | `backend/internal/handler/`, `internal/handler/errors.go`, `internal/server/server.go`, `internal/app/modules.go` |
 | Novo caso de uso entre módulos | Interface no consumidor em `internal/modules/<domínio>/` + wiring em `internal/app/modules.go` |
-| Nova tabela ou coluna | Par sequencial em `backend/db/migrations/` (próxima: `000014_<nome>.{up,down}.sql`) |
+| Nova tabela ou coluna | Par sequencial em `backend/db/migrations/` (próxima: `000017_<nome>.{up,down}.sql`) |
 | Nova rota ou contrato BFF | `frontend/server/api/game/...`, `frontend/server/utils/game-api.ts`, `frontend/shared/game-contract.ts`, `frontend/app/composables/useGameApi.ts`, `frontend/tests/contract.test.ts`, `frontend/tests/support/backend-fixture.mjs` |
 | Nova categoria ou dica conceitual | Migration `.up`/`.down`, `backend/internal/modules/catalog/`, `frontend/app/utils/game-rules.ts`, `frontend/app/i18n/messages.ts`, `frontend/tests/game.test.ts` |
 | Curiosidades de países (`entity_facts`) | `backend/internal/modules/catalog/facts.go`, `importer/facts_seeder.go`, `backend/data/facts/README.md`, `frontend/app/composables/useEntityFacts.ts` |
@@ -63,6 +63,7 @@ O navegador nunca fala diretamente com a API Go. O **BFF (Backend for Frontend)*
 - **Curiosidades (`entity_facts`):**
   - Fatos `derived` gerados por `go run . -seed` **nunca** sobrescrevem linhas `curated` nem o `status` revisado (`draft` | `approved` | `rejected`).
   - `GET /sessions/{id}/facts` libera fatos apenas para casas já validadas (treino em andamento) ou após o fim da partida (em derrota, apenas casas corretas).
+  - `GET /sessions/{id}/preview-facts` libera apenas curiosidades `curated` cujas `spoiler_tags` não conflitam com as 6 pistas da cartela ativa (removendo `spoiler_tags` da resposta).
   - Variáveis úteis: `CURATED_FACTS_JSON_PATH` (importação automática no `-seed`) e `TEST_DATABASE_URL` (testes de integração PostgreSQL).
 
 ## Identidade visual e UX
@@ -111,7 +112,7 @@ Componentes base em `frontend/app/components/`: `GameAction` (botões/links de a
 - Não crie markup cru para inputs, textareas, switches, badges, chips, callouts, botões de ação ou botões de ícone quando existir componente em `components/ui/` ou `GameAction`.
 - Não use hexadecimais soltos quando já houver token semântico em `frontend/app/assets/css/main.css`.
 - Não exponha campos internos na API pública ou no BFF (`snapshot`, `cells`, `entity_ids`, `session_key`, `rule_value`), nem encaminhe stacks/erros do banco ou cookies upstream.
-- Não chame `/guesses` nem exiba acertos/curiosidades antes da submissão no modo **Diário**.
+- Não chame `/guesses` nem exiba acertos ou fatos `derived` antes da submissão no modo **Diário** (no modo oficial, apenas curiosidades `curated` filtradas via `GET /sessions/{id}/preview-facts` em tom neutro).
 - Não coloque spoilers em dicas durante a partida (`frontend/tests/flows.e2e.mjs` verifica contra `/Kabul|Brasília|Brasil|Acertou|Tente de novo|combina com/i` e, no leitor de tela, `/Correct|Incorrect|Kabul|Brasília/`).
 - Não aplique `image-rendering: pixelated` em URLs remotas (`image_url` fallback).
 - Não duplique controles desktop/mobile no DOM; reposicione o mesmo elemento com classes responsivas.
