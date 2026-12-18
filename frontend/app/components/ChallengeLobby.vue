@@ -18,11 +18,13 @@ const { t } = useI18n()
 const { read: readStoredName, maxLength } = usePlayerName()
 
 const playerName = ref('')
-const copied = ref(false)
+const copiedCode = ref(false)
+const copiedLink = ref(false)
 const canShare = ref(false)
-const linkInput = ref<{ select: () => void }>()
+const codeInput = ref<{ select: () => void }>()
 const nameInput = ref<{ focus: () => void }>()
-let copyTimer: ReturnType<typeof setTimeout> | undefined
+let copyCodeTimer: ReturnType<typeof setTimeout> | undefined
+let copyLinkTimer: ReturnType<typeof setTimeout> | undefined
 
 const selfParticipant = computed(() => props.challenge.participants.find(p => p.isSelf) ?? null)
 const hostParticipant = computed(() => props.challenge.participants.find(p => p.isHost) ?? props.challenge.participants[0] ?? null)
@@ -52,21 +54,40 @@ onMounted(() => {
   }
 })
 
-onBeforeUnmount(() => clearTimeout(copyTimer))
+onBeforeUnmount(() => {
+  clearTimeout(copyCodeTimer)
+  clearTimeout(copyLinkTimer)
+})
 
-function selectLink() {
-  linkInput.value?.select()
+function selectCode() {
+  codeInput.value?.select()
+}
+
+async function copyCode() {
+  if (!props.challenge.code || !import.meta.client) return
+  try {
+    await navigator.clipboard.writeText(props.challenge.code)
+    copiedCode.value = true
+    copiedLink.value = false
+    clearTimeout(copyCodeTimer)
+    clearTimeout(copyLinkTimer)
+    copyCodeTimer = setTimeout(() => { copiedCode.value = false }, 2400)
+  } catch {
+    selectCode()
+  }
 }
 
 async function copyLink() {
   if (!props.shareUrl || !import.meta.client) return
   try {
     await navigator.clipboard.writeText(props.shareUrl)
-    copied.value = true
-    clearTimeout(copyTimer)
-    copyTimer = setTimeout(() => { copied.value = false }, 2400)
+    copiedLink.value = true
+    copiedCode.value = false
+    clearTimeout(copyLinkTimer)
+    clearTimeout(copyCodeTimer)
+    copyLinkTimer = setTimeout(() => { copiedLink.value = false }, 2400)
   } catch {
-    selectLink()
+    // Clipboard unavailable; user can copy the room code instead.
   }
 }
 
@@ -152,21 +173,25 @@ function submitJoin() {
       </p>
 
       <div v-if="showLinkBar" class="flex flex-wrap items-stretch gap-2 max-[600px]:grid">
-        <label for="challenge-share-link" class="sr-only">{{ t('Link do desafio') }}</label>
+        <label for="challenge-room-code" class="sr-only">{{ t('Código da sala') }}</label>
         <UiInput
-          id="challenge-share-link"
-          ref="linkInput"
-          :model-value="shareUrl"
-          font="body"
+          id="challenge-room-code"
+          ref="codeInput"
+          :model-value="challenge.code"
           size="sm"
           readonly
-          wrapper-class="flex-1 !border-[var(--color-border-subtle)]"
-          @click="selectLink"
+          class="tracking-[0.12em] tabular-nums"
+          wrapper-class="min-w-[140px] flex-1 !border-[var(--color-border-subtle)]"
+          @click="selectCode"
         />
         <div class="flex flex-wrap gap-2">
-          <GameAction variant="board-primary" type="button" class="flex-1 sm:flex-none" @click="copyLink">
-            <UIcon :name="copied ? 'i-pixelarticons-check' : 'i-pixelarticons-copy'" class="mr-1.5 size-4" aria-hidden="true" />
-            {{ t(copied ? 'Link copiado!' : 'Copiar link') }}
+          <GameAction variant="board-primary" type="button" class="flex-1 sm:flex-none" @click="copyCode">
+            <UIcon :name="copiedCode ? 'i-pixelarticons-check' : 'i-pixelarticons-copy'" class="mr-1.5 size-4" aria-hidden="true" />
+            {{ t(copiedCode ? 'Código copiado!' : 'Copiar código') }}
+          </GameAction>
+          <GameAction variant="board" type="button" class="flex-1 sm:flex-none" @click="copyLink">
+            <UIcon :name="copiedLink ? 'i-pixelarticons-check' : 'i-pixelarticons-link'" class="mr-1.5 size-4" aria-hidden="true" />
+            {{ t(copiedLink ? 'Link copiado!' : 'Copiar link') }}
           </GameAction>
           <GameAction v-if="canShare" variant="board" type="button" @click="shareLink">
             <UIcon name="i-pixelarticons-share" class="mr-1.5 size-4" aria-hidden="true" />

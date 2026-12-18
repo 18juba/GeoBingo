@@ -753,7 +753,9 @@ export const messages: Record<string, [string, string]> = {
     'Includes overseas territories, island dependencies, and permanent observer states.',
     'Incluye territorios de ultramar, dependencias insulares y observadores permanentes.',
   ],
-  'Link do desafio': ['Challenge link', 'Enlace del desafío'],
+  'Código da sala': ['Room code', 'Código de la sala'],
+  'Copiar código': ['Copy code', 'Copiar código'],
+  'Código copiado!': ['Code copied!', '¡Código copiado!'],
   'Este desafio já tem dois jogadores.': [
     'This challenge already has two players.',
     'Este desafío ya tiene dos jugadores.',
