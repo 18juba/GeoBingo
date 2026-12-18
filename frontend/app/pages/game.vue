@@ -310,10 +310,11 @@ const assistantState = computed(() => {
     const fact = entityFacts.activeFact(match, factEntityId.value)
     if (fact) {
       const answer = countries.value.find(item => item.id === factEntityId.value)
+      const verifiedCorrect = isPracticeSession.value && Boolean(session.value?.matrix.flat().includes(factEntityId.value))
       return {
         showContent: true,
         label: answer ? `${t('Você sabia?')} · ${answerName(answer)}` : t('Você sabia?'),
-        tone: 'fact' as const,
+        tone: verifiedCorrect ? ('fact' as const) : ('default' as const),
         message: fact.text,
         showAction: entityFacts.hasMultiple(match, factEntityId.value),
         actionLabel: t('Outra curiosidade'),
@@ -528,7 +529,22 @@ function choose(answer: BoardAnswer) {
   cells.value[current.value] = answer
   search.value = false
   feedback.value = 'Resposta registrada.'
-  assistantMode.value = 'default'
+  if (!football.value && session.value) {
+    const match = session.value.match
+    factEntityId.value = answer.id
+    assistantMode.value = 'fact'
+    void entityFacts.loadCatalogFacts(theme.value, match, answer.id).then(bucket => {
+      if (alive && session.value?.match === match && phase.value === 'play' && !isPracticeSession.value && assistantMode.value === 'fact' && factEntityId.value === answer.id) {
+        if ((bucket[answer.id]?.length ?? 0) > 0) {
+          entityFacts.rotateFact(theme.value, match, answer.id)
+        } else {
+          assistantMode.value = 'default'
+        }
+      }
+    })
+  } else {
+    assistantMode.value = 'default'
+  }
   if (wasEmpty) {
     const next = nextEmptyCell(current.value)
     if (next !== null) current.value = next
@@ -683,9 +699,14 @@ function onSearchCloseFocus(event: Event) {
 
 function clearCell(index: number) {
   if (phase.value !== 'play' || submitting.value || session.value?.matrix.flat()[index]) return
-  if (!cells.value[index]) return
+  const removed = cells.value[index]
+  if (!removed) return
   cells.value[index] = null
   search.value = false
+  if (factEntityId.value === removed.id) {
+    factEntityId.value = ''
+    assistantMode.value = 'default'
+  }
   feedback.value = 'Resposta removida.'
   void focusBoardCell(index)
 }
@@ -736,6 +757,18 @@ watch(locale, () => {
     void entityFacts.loadFacts(theme.value, session.value.match, factEntityId.value).then(() => {
       if (alive && session.value && factEntityId.value) {
         entityFacts.rotateFact(theme.value, session.value.match, factEntityId.value)
+      }
+    })
+  } else if (assistantMode.value === 'fact' && factEntityId.value) {
+    const match = session.value.match
+    const entityId = factEntityId.value
+    void entityFacts.loadCatalogFacts(theme.value, match, entityId).then(bucket => {
+      if (alive && session.value?.match === match && phase.value === 'play' && assistantMode.value === 'fact' && factEntityId.value === entityId) {
+        if ((bucket[entityId]?.length ?? 0) > 0) {
+          entityFacts.rotateFact(theme.value, match, entityId)
+        } else {
+          assistantMode.value = 'default'
+        }
       }
     })
   }

@@ -79,7 +79,8 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     assert.equal(await page.locator('.cell.correct,.cell.wrong,.cell small').count(), 0)
     assert.doesNotMatch(await page.locator('.board').getAttribute('aria-label') || '', /correto|incorreto/i)
     assert.doesNotMatch((await page.locator('.board .cell').nth(1).getAttribute('aria-label')), /correto|incorreto/i)
-    assert.match(await page.locator('.bubble').innerText(), /Resposta registrada/)
+    await page.locator('.bubble').filter({ hasText: /Fato curado \d+ sobre AFG/ }).waitFor()
+    assert.doesNotMatch(await page.locator('aside').getAttribute('class') || '', /success-border/)
     for (let i = 0; i < 3; i++) await page.locator('aside .action').click()
     assert.doesNotMatch(await page.locator('aside').innerText(), /Kabul|Brasília|Brasil|Acertou|Tente de novo|combina com/i)
 

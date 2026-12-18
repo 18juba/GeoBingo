@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import boardCountries from '~/utils/board-countries.json'
 import { countryAliases, normalizeCountry } from '~/utils/countries'
-import { computeDailyStreak } from '~/utils/game-rules'
 import { isLocalBoardImage, optionImageCandidates } from '~/utils/game-display'
 import type { EntityFact, FactLocale } from '#shared/game-contract'
 
@@ -10,14 +9,12 @@ useSeoMeta({ title: () => 'GeoBingo · ' + t('Passaporte') })
 
 const api = useGameApi()
 const passport = usePassport()
-const { games } = useGameHistory()
 
 type CatalogCountry = { id: string; code: string; name: string; flag: boolean; capital: string; continent: string }
 const catalog = boardCountries as CatalogCountry[]
 
 const query = ref('')
-const selectedContinent = ref('all')
-const onlyDiscovered = ref(false)
+const selectedContinents = ref<string[]>([])
 const activeCountry = ref<CatalogCountry | null>(null)
 const dialogOpen = ref(false)
 const factsLoading = ref(false)
@@ -27,14 +24,17 @@ const failedImages = ref<Record<string, boolean>>({})
 
 const continents = ['África', 'América do Norte', 'América do Sul', 'Antártida', 'Ásia', 'Europa', 'Oceania'] as const
 
-const todayISO = computed(() => {
-  const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
-  const get = (type: string) => parts.find(p => p.type === type)?.value || ''
-  return `${get('year')}-${get('month')}-${get('day')}`
-})
+function clearContinents() {
+  selectedContinents.value = []
+}
 
-const streak = computed(() => computeDailyStreak(games.value, todayISO.value))
-const progressPct = computed(() => Math.round((passport.discoveredCount.value / Math.max(1, catalog.length)) * 100))
+function toggleContinent(continent: string) {
+  if (selectedContinents.value.includes(continent)) {
+    selectedContinents.value = selectedContinents.value.filter(item => item !== continent)
+  } else {
+    selectedContinents.value = [...selectedContinents.value, continent]
+  }
+}
 
 const continentStats = computed(() => {
   const byCont = new Map<string, { total: number; unlocked: number }>()
@@ -69,8 +69,7 @@ const localizedCatalog = computed(() =>
 const filtered = computed(() => {
   const term = normalizeCountry(query.value)
   return localizedCatalog.value.filter(item => {
-    if (selectedContinent.value !== 'all' && item.continent !== selectedContinent.value) return false
-    if (onlyDiscovered.value && !item.discovered) return false
+    if (selectedContinents.value.length > 0 && !selectedContinents.value.includes(item.continent)) return false
     if (term && !item.searchKeys.some(key => key.includes(term))) return false
     return true
   })
@@ -142,35 +141,7 @@ watch(locale, () => {
         </div>
       </header>
 
-      <div class="mb-6 grid grid-cols-4 gap-3 max-[760px]:grid-cols-2">
-        <UiPanel padding="sm">
-          <p class="font-[var(--font-body)] text-[12px] tracking-[0.06em] text-[var(--color-ink-muted)] uppercase">{{ t('Carimbados') }}</p>
-          <p class="mt-1 text-[34px] leading-none text-[var(--color-accent-soft)] tabular-nums">{{ progressPct }}%</p>
-          <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-elevated)]" aria-hidden="true">
-            <div class="h-full bg-[var(--color-primary)] motion-safe:transition-[width] motion-safe:duration-300" :style="{ width: progressPct + '%' }" />
-          </div>
-        </UiPanel>
-        <UiPanel padding="sm">
-          <p class="font-[var(--font-body)] text-[12px] tracking-[0.06em] text-[var(--color-ink-muted)] uppercase">{{ t('Sequência atual') }}</p>
-          <p class="mt-1 flex items-center gap-1.5 text-[34px] leading-none text-[var(--color-warning-ink)] tabular-nums">
-            <UIcon name="i-pixelarticons-zap" class="size-6 shrink-0" aria-hidden="true" />
-            {{ streak.current }}
-          </p>
-        </UiPanel>
-        <UiPanel padding="sm">
-          <p class="font-[var(--font-body)] text-[12px] tracking-[0.06em] text-[var(--color-ink-muted)] uppercase">{{ t('Melhor sequência') }}</p>
-          <p class="mt-1 text-[34px] leading-none text-white tabular-nums">{{ streak.best }}</p>
-        </UiPanel>
-        <UiPanel padding="sm">
-          <p class="font-[var(--font-body)] text-[12px] tracking-[0.06em] text-[var(--color-ink-muted)] uppercase">{{ t('Vitórias no diário') }}</p>
-          <p class="mt-1 text-[34px] leading-none text-[var(--color-success-ink)] tabular-nums">
-            {{ streak.totalWins }}
-            <small v-if="streak.totalGames > 0" class="ml-1 font-[var(--font-body)] text-[13px] text-[var(--color-ink-muted)]">({{ streak.winRate }}%)</small>
-          </p>
-        </UiPanel>
-      </div>
-
-      <div class="mb-4 flex flex-wrap items-center gap-3">
+      <div class="mb-4">
         <UiInput
           v-model="query"
           type="search"
@@ -181,38 +152,26 @@ watch(locale, () => {
           :placeholder="t('Buscar país')"
           clearable
           :clear-label="t('Limpar busca')"
-          wrapper-class="min-w-[220px] flex-1"
+          wrapper-class="w-full"
         />
-        <UiChip
-          :tone="onlyDiscovered ? 'success' : 'neutral'"
-          :active="onlyDiscovered"
-          :aria-pressed="onlyDiscovered"
-          class="min-h-11 rounded-lg text-[20px]"
-          @click="onlyDiscovered = !onlyDiscovered"
-        >
-          <UIcon :name="onlyDiscovered ? 'i-pixelarticons-check' : 'i-pixelarticons-flag'" class="size-4" aria-hidden="true" />
-          {{ t('Apenas carimbados') }}
-        </UiChip>
       </div>
 
-      <div class="mb-5 flex flex-wrap gap-2" role="tablist" :aria-label="t('Filtrar por continente')">
+      <div class="mb-5 flex flex-wrap gap-2" role="group" :aria-label="t('Filtrar por continente')">
         <UiChip
-          role="tab"
           size="sm"
-          :active="selectedContinent === 'all'"
-          :aria-selected="selectedContinent === 'all'"
-          @click="selectedContinent = 'all'"
+          :active="selectedContinents.length === 0"
+          :aria-pressed="selectedContinents.length === 0"
+          @click="clearContinents"
         >
           {{ t('Todos') }} ({{ passport.discoveredCount.value }}/{{ catalog.length }})
         </UiChip>
         <UiChip
           v-for="cont in continentStats"
           :key="cont.name"
-          role="tab"
           size="sm"
-          :active="selectedContinent === cont.name"
-          :aria-selected="selectedContinent === cont.name"
-          @click="selectedContinent = cont.name"
+          :active="selectedContinents.includes(cont.name)"
+          :aria-pressed="selectedContinents.includes(cont.name)"
+          @click="toggleContinent(cont.name)"
         >
           {{ t(cont.name) }} ({{ cont.unlocked }}/{{ cont.total }})
         </UiChip>

@@ -251,9 +251,6 @@ function confirm() {
               {{ country.name }}
               <UiBadge v-if="used.has(country.code)" tone="neutral" size="xs" class="ml-2 !bg-[#383c57] !text-[#d5d8e6]">{{ t('Já usado') }}</UiBadge>
             </span>
-            <span v-if="country.continent" class="ml-auto shrink-0 truncate font-[var(--font-body)] text-[13px] text-[var(--color-ink-muted)] max-[600px]:max-w-[90px] max-[600px]:text-[12px]">
-              {{ country.continent }}
-            </span>
           </li>
           <li v-if="results.length > windowStart + visibleResults.length" role="presentation" :style="{ height: (results.length - windowStart - visibleResults.length) * rowHeight + 'px' }" />
           <li v-if="!results.length" class="px-1 py-3 font-[var(--font-body)] text-[15px] text-[var(--color-ink-muted)]" role="presentation">
