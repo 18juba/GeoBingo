@@ -3,6 +3,7 @@ import catalog from '../app/utils/board-countries.json'
 import { allCategoryHintKeys, buildShareText, categoryHintKey, computeDailyStreak, parseLocalBackup, pickNextFactId, rarestCellPick, reasoningHint, resolveChallengeDuel, serializeLocalBackup } from '../app/utils/game-rules'
 import { isLocalBoardImage, optionImageCandidates, translateCategoryLabel } from '../app/utils/game-display'
 import { countryAliases, countryName, normalizeCountry } from '../app/utils/countries'
+import { assistants, isAssistantName } from '../app/utils/assistants'
 import { locales, messages, translate } from '../app/i18n/messages'
 
 describe('public game data', () => {
@@ -179,5 +180,20 @@ describe('languages and country identity', () => {
     const gb = catalog.find(p => p.code === 'gb')!
     expect(countryAliases(gb).map(normalizeCountry)).toContain('inglaterra')
     for (const locale of locales) for (const country of catalog) expect(countryName(country.code, locale)).toBeTruthy()
+  })
+  test('assistants expose valid origin flags, translations and strict name guard', () => {
+    expect(isAssistantName('Edson')).toBe(true)
+    expect(isAssistantName('Guilherme')).toBe(true)
+    expect(isAssistantName('toString')).toBe(false)
+    expect(isAssistantName('unknown')).toBe(false)
+    expect(isAssistantName(null)).toBe(false)
+    for (const bird of Object.values(assistants)) {
+      const origin = catalog.find(country => country.code === bird.originFlag)
+      expect(origin?.flag).toBe(true)
+      expect(messages[bird.species]).toBeDefined()
+      expect(messages[bird.presentation]).toBeDefined()
+      expect(messages[bird.description]).toBeDefined()
+      expect(messages[bird.greeting]).toBeDefined()
+    }
   })
 })

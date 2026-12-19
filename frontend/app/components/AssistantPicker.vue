@@ -1,72 +1,143 @@
 <script setup lang="ts">
 import { assistants, type AssistantName } from '~/utils/assistants'
+import { countryName } from '~/utils/countries'
 
-const props = defineProps<{ initial: AssistantName }>()
+const open = defineModel<boolean>('open', { required: true })
+const props = withDefaults(defineProps<{
+  initial: AssistantName
+  cancellable?: boolean
+}>(), { cancellable: true })
 const emit = defineEmits<{ confirm: [name: AssistantName]; back: [] }>()
-const selected = ref(props.initial)
+
+const selected = ref<AssistantName>(props.initial)
+const confirming = ref(false)
 const group = ref<HTMLElement>()
 const audio = useGameAudio()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
-onMounted(() => group.value?.querySelector<HTMLInputElement>('input:checked')?.focus({ preventScroll: true }))
+watch(open, value => {
+  if (value) {
+    selected.value = props.initial
+    confirming.value = false
+  }
+})
+
+function focusSelected() {
+  group.value?.querySelector<HTMLInputElement>('input:checked')?.focus({ preventScroll: true })
+}
+
+function confirm() {
+  if (confirming.value) return
+  confirming.value = true
+  emit('confirm', selected.value)
+}
+
+function handleEscape(event: KeyboardEvent) {
+  event.preventDefault()
+  if (confirming.value) return
+  emit('back')
+}
 </script>
 
 <template>
-  <section class="picker min-h-svh px-5 py-8 text-[var(--color-ink)] max-sm:px-3 max-sm:py-4">
-    <div class="mx-auto max-w-[960px]">
-      <header class="flex items-center justify-between border-b border-[var(--color-border-subtle)] pb-3">
-        <span lang="en" class="text-[34px] leading-none">Geo<span class="text-[var(--color-accent)]">Bingo</span></span>
-        <GameAction variant="subtle" class="text-[25px]" @click="emit('back')">‹ {{ t('Voltar') }}</GameAction>
-      </header>
-      <h1 id="picker-heading" class="mt-8 mb-5 text-[clamp(38px,6vw,64px)] leading-none">{{ t('Escolha seu assistente') }}</h1>
-      <div ref="group" role="radiogroup" aria-labelledby="picker-heading" class="grid grid-cols-2 gap-5 max-sm:grid-cols-1 max-sm:gap-3">
-        <UiPanel v-for="(bird, name) in assistants" :key="name" as="article" padding="none"
-          class="card relative overflow-hidden" :class="{ chosen: selected === name }">
-          <input :id="'pick-' + name" v-model="selected" type="radio" name="assistant" :value="name"
-            class="sr-only" :aria-labelledby="'name-' + name" :aria-describedby="'bio-' + name" @change="audio.play('switch')">
-          <label :for="'pick-' + name" class="flex h-full cursor-pointer flex-col max-sm:grid max-sm:grid-cols-[76px_1fr]">
-            <span class="scene relative grid h-[186px] place-items-end justify-center overflow-hidden max-sm:h-full" :class="{ warm: name === 'Guilherme' }" aria-hidden="true">
-              <svg viewBox="0 0 248 96" preserveAspectRatio="none" shape-rendering="crispEdges" class="absolute inset-0 size-full">
-                <rect v-for="i in 46" :key="i" :x="((i - 1) * 73 + 15) % 248" :y="((i - 1) * 43 + 7) % 78" width="1" height="1" fill="currentColor" opacity=".45"/>
-                <path class="moon" d="M190 13h8v2h3v3h2v8h-2v3h-3v2h-8v-2h-3v-3h-2v-8h2v-3h3z"/>
-                <path class="ridge" d="M0 76h13v-5h11v-5h13v-6h17v4h10v6h17v6h12v4h36v-4h13v-4h18v-4h13v-6h14v-4h14v5h13v7h16v6h18v20H0z"/>
-                <path class="hill" d="M0 83h26v-3h23v3h35v4h48v-4h31v-5h26v-3h21v3h18v3h20v15H0z"/>
-              </svg>
-              <span class="absolute bottom-3 left-1/2 h-2 w-[116px] -translate-x-1/2 rounded-[50%] bg-[var(--color-bg-deep)]/50 max-sm:hidden" />
-              <AssistantSprite :character="name" :class="name === 'Edson' ? 'size-[146px]' : 'size-48'" class="relative max-sm:mb-4 max-sm:size-[74px]" />
-            </span>
-            <span class="flex flex-1 flex-col px-6 pt-4 pb-5 max-sm:p-3">
-              <span class="font-body text-xs font-semibold tracking-widest text-[var(--color-accent-soft)] uppercase">{{ t(bird.species) }}</span>
-              <span :id="'name-' + name" class="mt-1 mb-2 text-[48px] leading-none max-sm:text-3xl">{{ name }}</span>
-              <span :id="'bio-' + name" class="mb-4 font-body text-[17px] leading-normal text-[var(--color-ink-soft)] max-sm:mb-2 max-sm:text-sm">{{ t(bird.personality) }}</span>
-              <span class="mt-auto border-t border-[var(--color-border-subtle)] pt-3 text-[23px] leading-none max-sm:pt-2">{{ t('Origem') }}</span>
-              <span class="mt-1 font-body text-[15px] leading-normal text-[var(--color-ink-muted)] max-sm:text-sm">{{ t(bird.origin) }}</span>
-            </span>
-            <span class="marker" aria-hidden="true">{{ selected === name ? '✓' : '' }}</span>
-          </label>
-        </UiPanel>
-      </div>
-      <UiPanel padding="sm" class="mt-5 flex flex-wrap items-center justify-between gap-3 !border">
-        <span aria-live="polite" class="flex items-center gap-3 text-2xl text-[var(--color-ink-soft)]">
-          <AssistantSprite :character="selected" class="size-10" />“{{ t(assistants[selected].greeting) }}”
-        </span>
-        <GameAction variant="dialog-primary" class="max-sm:w-full" @click="emit('confirm', selected)">{{ t('Jogar com {name}', { name: selected }) }} ▸</GameAction>
-      </UiPanel>
+  <GameDialog
+    v-model:open="open"
+    size="md"
+    :dismiss-on-outside="false"
+    :on-escape="handleEscape"
+    :title="t('Escolha seu assistente')"
+    :description="t(assistants[selected].description)"
+    flow
+    @after:enter="focusSelected"
+  >
+    <div class="modal-navigation">
+      <ModalDismiss :label="t(cancellable ? 'Voltar' : 'Voltar ao menu')" close @dismiss="emit('back')" />
     </div>
-  </section>
-</template>
+    <form
+      id="assistant-picker-form"
+      class="dialog-scroll grid min-h-0 gap-4 overflow-auto px-7 pt-5 pb-5 max-[600px]:px-4 max-[600px]:py-4"
+      @submit.prevent="confirm"
+    >
+      <h2 id="picker-heading" class="text-[clamp(30px,4vw,38px)] leading-[1.05] font-normal text-white">
+        {{ t('Escolha seu assistente') }}
+      </h2>
 
-<style scoped>
-.picker { background: linear-gradient(#080912bc, #080912e0), url('/images/game-starfield.webp') center / cover; }
-.card.chosen { border-color: var(--color-accent-soft); }
-.card:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 3px; }
-.marker { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 23px; height: 23px; border: 2px solid var(--color-ink-subtle); border-radius: 50%; background: var(--color-surface); font: bold 16px/1 system-ui; }
-.chosen .marker { background: var(--color-accent-soft); border-color: var(--color-accent-soft); color: var(--color-bg-deep); }
-.scene { background: linear-gradient(#172039, #283b51); --moon: #44617b; --ridge: #263c56; --hill: #203348; }
-.warm { background: linear-gradient(#302630, #504137); --moon: #926043; --ridge: #4b493c; --hill: #303f34; }
-.moon { fill: var(--moon); } .ridge { fill: var(--ridge); } .hill { fill: var(--hill); }
-@media (max-width: 639px) {
-  .marker { left: 8px; top: 8px; }
-  .scene svg { inset: auto auto 0 -100px; width: 288px; height: 112px; }
-}
-</style>
+      <div ref="group" role="radiogroup" aria-labelledby="picker-heading" class="grid grid-cols-2 gap-4 max-[480px]:grid-cols-1 max-[480px]:gap-2.5">
+        <label
+          v-for="(bird, name) in assistants"
+          :key="name"
+          :for="'pick-' + name"
+          class="relative flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 px-4 pt-5 pb-4 text-center motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 has-[input:focus-visible]:outline-[3px] has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--color-focus)] max-[480px]:flex-row max-[480px]:gap-3.5 max-[480px]:px-3.5 max-[480px]:py-3 max-[480px]:text-left"
+          :class="selected === name
+            ? 'border-[var(--color-accent)] bg-[var(--color-accent-bg)] text-[var(--color-accent-soft)]'
+            : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-card)] text-[var(--color-ink)] hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-hover)]'"
+        >
+          <input
+            :id="'pick-' + name"
+            v-model="selected"
+            type="radio"
+            name="assistant"
+            :value="name"
+            class="sr-only"
+            :aria-labelledby="'pick-name-' + name"
+            :aria-describedby="'pick-meta-' + name"
+            @change="audio.play('switch')"
+          >
+          <span
+            aria-hidden="true"
+            class="absolute top-2.5 right-2.5 grid size-5 place-items-center rounded-full border"
+            :class="selected === name
+              ? 'border-[var(--color-accent-soft)] bg-[var(--color-accent-soft)] text-[var(--color-bg-deep)]'
+              : 'border-[var(--color-border-strong)] bg-[var(--color-surface)]'"
+          >
+            <UIcon v-if="selected === name" name="i-pixelarticons-check" class="size-3.5" />
+          </span>
+
+          <span class="grid h-[120px] shrink-0 place-items-end justify-center max-[480px]:h-[76px] max-[480px]:w-[82px]" aria-hidden="true">
+            <AssistantSprite
+              :character="name"
+              :pose="selected === name ? 'celebrate' : 'idle'"
+              :class="name === 'Edson' ? 'size-[94px] max-[480px]:size-[66px]' : 'size-[116px] max-[480px]:size-[80px]'"
+            />
+          </span>
+
+          <span class="flex w-full min-w-0 flex-1 flex-col items-center gap-1.5 max-[480px]:items-start max-[480px]:pr-6">
+            <span class="grid gap-0.5 text-center max-[480px]:text-left">
+              <span class="text-[26px] leading-[1.05] max-[480px]:text-[24px]">
+                <span :id="'pick-name-' + name">{{ name }}</span>,
+              </span>
+              <span
+                class="text-[20px] leading-[1.1] max-[480px]:text-[19px]"
+                :class="selected === name ? 'text-[var(--color-accent-soft)]/90' : 'text-[var(--color-ink-muted)]'"
+              >
+                {{ t(bird.presentation) }}
+              </span>
+            </span>
+            <img
+              :src="'/images/board/' + bird.originFlag + '.png'"
+              alt=""
+              :title="countryName(bird.originFlag, locale)"
+              width="26"
+              height="17"
+              class="mt-auto block shrink-0 rounded-[2px] border border-white/10 object-contain [image-rendering:pixelated]"
+            >
+            <span :id="'pick-meta-' + name" class="sr-only">
+              {{ t(bird.species) }} · {{ t('Origem') }}: {{ countryName(bird.originFlag, locale) }} · {{ t(bird.description) }}
+            </span>
+          </span>
+        </label>
+      </div>
+
+      <p aria-live="polite" class="min-h-[2.8em] border-t border-[var(--color-border-subtle)] pt-3 font-[var(--font-body)] text-[14px] leading-[1.4] text-[var(--color-ink-soft)]">
+        {{ t(assistants[selected].description) }}
+      </p>
+    </form>
+
+    <div class="border-t border-[var(--color-border-subtle)] px-7 py-4 max-[600px]:px-4">
+      <GameAction type="submit" form="assistant-picker-form" variant="dialog-primary" class="w-full gap-2 whitespace-nowrap">
+        {{ t('Jogar com {name}', { name: selected }) }}
+        <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
+      </GameAction>
+    </div>
+  </GameDialog>
+</template>

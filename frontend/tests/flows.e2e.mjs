@@ -287,17 +287,20 @@ test('assistant selection, reactions, sound effects and resume', async () => {
       await page.goto(baseURL + '/game?modality=' + modality)
       await page.getByLabel('Nome ou apelido').fill('Sprite QA')
       await page.getByRole('button', { name: 'Começar partida' }).click()
-      await page.getByRole('radiogroup', { name: 'Escolha seu assistente' }).waitFor()
+      const pickerDialog = page.getByRole('dialog')
+      await pickerDialog.getByRole('radiogroup', { name: 'Escolha seu assistente' }).waitFor()
+      assert.equal(await pickerDialog.locator('img[src="/images/board/in.png"]').count(), 1)
+      assert.equal(await pickerDialog.locator('img[src="/images/board/br.png"]').count(), 1)
       if (modality === 'practice') {
         await page.keyboard.press('Escape')
         await page.getByLabel('Nome ou apelido').waitFor()
         assert.equal(await page.getByLabel('Nome ou apelido').inputValue(), 'Sprite QA')
         await page.getByRole('button', { name: 'Começar partida' }).click()
-        await page.getByRole('radiogroup', { name: 'Escolha seu assistente' }).waitFor()
+        await pickerDialog.getByRole('radiogroup', { name: 'Escolha seu assistente' }).waitFor()
       }
       if (screenshotDir) {
         await mkdir(screenshotDir, { recursive: true })
-        await page.screenshot({ path: `${screenshotDir}/assistants-${modality}.png`, fullPage: true })
+        await page.screenshot({ path: `${screenshotDir}/assistants-${modality}.png` })
       }
       await page.locator('label[for="pick-Edson"]').click()
       if (name === 'Guilherme') await page.keyboard.press('ArrowRight')
@@ -331,7 +334,21 @@ test('assistant selection, reactions, sound effects and resume', async () => {
         }
         await page.getByRole('dialog').locator('[data-character="Guilherme"][data-pose="celebrate"]').waitFor()
         await page.getByRole('button', { name: 'Jogar novamente' }).click()
-        await page.getByRole('radiogroup', { name: 'Escolha seu assistente' }).waitFor()
+        await page.locator('aside .assistant-sprite[data-character="Guilherme"]').waitFor()
+        assert.equal(await page.getByRole('radiogroup', { name: 'Escolha seu assistente' }).count(), 0)
+        // Changing assistant in Settings updates subsequent games without re-prompting.
+        await page.goto(baseURL + '/configuracoes')
+        await page.getByRole('radiogroup', { name: 'Assistente' }).waitFor()
+        await page.getByRole('radio', { name: 'Edson', exact: true }).click()
+        assert.equal(await page.getByRole('radio', { name: 'Edson', exact: true }).getAttribute('aria-checked'), 'true')
+        if (screenshotDir) {
+          await page.screenshot({ path: `${screenshotDir}/settings-assistant.png` })
+        }
+        await page.goto(baseURL + '/game?session=new&modality=practice')
+        await page.getByLabel('Nome ou apelido').fill('Sprite QA')
+        await page.getByRole('button', { name: 'Começar partida' }).click()
+        await page.locator('aside .assistant-sprite[data-character="Edson"]').waitFor()
+        assert.equal(await page.getByRole('radiogroup', { name: 'Escolha seu assistente' }).count(), 0)
       }
       await page.close()
     }
