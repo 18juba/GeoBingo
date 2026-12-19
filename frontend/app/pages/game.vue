@@ -1231,7 +1231,6 @@ onBeforeUnmount(() => {
   clearTimeout(copyShareTimer)
   document.removeEventListener('visibilitychange', onChallengeVisibilityChange)
   window.removeEventListener('keydown', onGlobalKeydown)
-  if ('speechSynthesis' in window) window.speechSynthesis.cancel()
   reveal?.kill()
   motion?.revert()
 })
@@ -1291,7 +1290,7 @@ onBeforeUnmount(() => {
           <span v-if="football" class="text-[var(--color-ink-muted)]">· {{ t(themeLabels[theme]) }}</span>
           <template v-if="!showChallengeLobby">
             <span class="text-[var(--color-ink-subtle)]" aria-hidden="true">·</span>
-            <span data-live-ignore class="text-white">{{ time }}</span>
+            <span class="text-white">{{ time }}</span>
           </template>
           <UiBadge v-if="board && phase === 'play'" tone="accent" size="sm" class="!border-transparent !bg-[var(--color-surface-elevated)] !font-sans !text-[0.88em]" :aria-label="t(isPracticeSession ? '{count} de 9 corretas' : '{count} de 9 casas preenchidas', { count: isPracticeSession ? practiceCorrectCount : count })">{{ isPracticeSession ? practiceCorrectCount : count }}/9</UiBadge>
         </div>

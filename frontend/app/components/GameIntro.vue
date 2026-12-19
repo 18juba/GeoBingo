@@ -76,6 +76,5 @@ function handleEscape(event: KeyboardEvent) {
         <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
       </GameAction>
     </div>
-    <AccessibilityTools />
   </GameDialog>
 </template>

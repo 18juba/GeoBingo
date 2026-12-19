@@ -86,6 +86,5 @@ onBeforeUnmount(() => {
       </div>
       <AssistantSprite data-result :character="character" pose="celebrate" class="size-[168px] max-[480px]:order-first max-[480px]:size-[112px]" />
     </section>
-    <AccessibilityTools />
   </GameDialog>
 </template>

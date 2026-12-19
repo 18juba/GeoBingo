@@ -20,6 +20,5 @@ const open = ref(false)
       <h2 class="text-[clamp(34px,4.5vw,44px)] leading-[1.05] font-normal">{{ t('Reportar problema') }}</h2>
       <ReportForm />
     </section>
-    <AccessibilityTools />
   </GameDialog>
 </template>

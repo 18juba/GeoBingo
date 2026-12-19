@@ -82,6 +82,5 @@ onBeforeUnmount(() => {
       </div>
       <img :src="offlineGlobe" width="124" height="133" alt="" class="w-[128px] shrink-0 [image-rendering:pixelated] max-[480px]:order-first max-[480px]:w-[92px]">
     </section>
-    <AccessibilityTools />
   </GameDialog>
 </template>

@@ -43,6 +43,5 @@ const programmers = [
         </ul>
       </section>
     </div>
-    <AccessibilityTools />
   </GameDialog>
 </template>

@@ -9,27 +9,6 @@ const baseURL = process.env.TEST_BASE_URL || 'http://127.0.0.1:3015'
 const upstream = process.env.TEST_UPSTREAM_URL || 'http://127.0.0.1:8080'
 const screenshotDir = process.env.TEST_SCREENSHOTS
 
-async function speechProbe(context) {
-  await context.addInitScript(() => {
-    if (!localStorage.getItem('geobingo-settings')) localStorage.setItem('geobingo-settings', JSON.stringify({voice:true, language:'pt-BR',interfaceLanguage:'pt-BR'}))
-    window.__speech = { spoken: [], paused: 0, resumed: 0, cancelled: 0 }
-    let timer, current, generation = 0, paused = false
-    const complete = (utterance, token) => {
-      if (!utterance || window.__speech.hold) return
-      timer = setTimeout(() => { if (token === generation && !paused && !window.__speech.hold) utterance.onend?.() }, 70)
-    }
-    const speech = {
-      cancel() { generation++; clearTimeout(timer); current = null; paused = false; window.__speech.cancelled++ },
-      pause() { paused = true; clearTimeout(timer); window.__speech.paused++ },
-      resume() { paused = false; complete(current, generation); window.__speech.resumed++ },
-      speak(utterance) {
-        window.__speech.spoken.push({ text: utterance.text, lang: utterance.lang })
-        current = utterance; complete(utterance, ++generation)
-      },
-    }
-    Object.defineProperty(window, 'speechSynthesis', { value: speech, configurable: true })
-  })
-}
 async function choose(page, index, country) {
   await page.locator('.board .cell').nth(index).click()
   await page.getByRole('combobox').fill(country.name)
@@ -40,7 +19,6 @@ async function choose(page, index, country) {
 for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game, languages, reports and accessibility (${width}×${height})`, { timeout: 180000 }, async () => {
   const browser = await chromium.launch({ headless: true, channel: process.env.TEST_BROWSER_CHANNEL })
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })
-  await speechProbe(context)
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -118,22 +96,6 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     await page.getByRole('heading', { name: 'Daily board' }).waitFor()
     assert.match(await page.locator('.cell').first().innerText(), /Brazil/)
     assert.match(await page.locator('header').innerText(), /QA GeoBingo/)
-    await page.waitForTimeout(800)
-    await page.waitForFunction(() => document.querySelector('.assistant-reading button[aria-pressed]')?.disabled)
-    await page.evaluate(() => { window.__speech.hold = true })
-    await page.locator('.assistant-reading').getByRole('button', { name: 'Read screen', exact: true }).click()
-    await page.locator('.assistant-reading').getByRole('button', { name: 'Pause', exact: true }).click()
-    await page.locator('.assistant-reading').getByRole('button', { name: 'Resume reading' }).click()
-    await page.locator('.assistant-reading').getByRole('button', { name: 'Stop', exact: true }).click()
-    await page.locator('.assistant-reading').getByRole('button', { name: 'Repeat', exact: true }).click()
-    await page.waitForFunction(() => window.__speech.spoken.length > 0)
-    const speech = await page.evaluate(() => window.__speech)
-    assert.ok(speech.paused && speech.resumed && speech.cancelled)
-    assert.ok(speech.spoken.every(item => item.lang === 'pt-BR'))
-    assert.ok(speech.spoken.every(item => !/Correct|Incorrect|Kabul|Brasília/.test(item.text)))
-    await page.locator('.assistant-reading').getByRole('button', { name: 'Stop', exact: true }).click()
-
-    await page.evaluate(() => { window.__speech.hold = false })
     await page.locator('.back').click()
     const exit = page.getByRole('dialog')
     const rects = await exit.locator('.exit-actions button').evaluateAll(buttons => buttons.map(button => {
@@ -176,12 +138,11 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
 
     await page.goto(baseURL + '/configuracoes')
     await page.getByRole('heading', { name: 'Configuración', exact: true }).waitFor()
-    await page.getByRole('group', { name: 'Idioma de la voz', exact: true }).getByRole('button', { name: 'English (United States)' }).click()
+    assert.equal(await page.locator('#voice-toggle').count(), 0)
     await page.reload()
     await page.getByRole('heading', { name: 'Configuración', exact: true }).waitFor()
     const settings = await page.evaluate(() => JSON.parse(localStorage.getItem('geobingo-settings')))
-    assert.equal(settings.interfaceLanguage, 'es-ES'); assert.equal(settings.language, 'en-US')
-    await page.waitForFunction(() => window.__speech.spoken.some(item => item.lang === 'en-US'))
+    assert.equal(settings.interfaceLanguage, 'es-ES')
     await page.getByRole('switch').click()
     await page.getByRole('link', { name: 'Volver al menú', exact: true }).click()
     await page.getByRole('button', { name: 'Reportar un problema', exact: true }).click()
@@ -193,7 +154,7 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
       assert.ok(chipTops.length === 8 && chipTops.every(y => Math.abs(y - chipTops[0]) <= 2), 'Passport continent chips should stay on one row on desktop')
     }
     assert.deepEqual(errors, [])
-    console.log(`PASS ${width}px: neutral answers, hints, persisted reports, language independence, keyboard/focus, speech controls, exit alignment, submitted results`)
+    console.log(`PASS ${width}px: neutral answers, hints, persisted reports, language persistence, keyboard/focus, exit alignment, submitted results`)
   } catch (error) {
     if (screenshotDir) {
       await mkdir(screenshotDir, { recursive: true })

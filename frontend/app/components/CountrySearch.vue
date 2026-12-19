@@ -278,6 +278,5 @@ function confirm() {
         <span class="inline-flex items-center gap-1"><UiKbd>Esc</UiKbd> {{ t('fechar') }}</span>
       </p>
     </section>
-    <AccessibilityTools />
   </GameDialog>
 </template>

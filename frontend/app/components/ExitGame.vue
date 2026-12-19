@@ -41,6 +41,5 @@ function onActionsKeydown(event: KeyboardEvent) {
         <span class="inline-flex items-center gap-1"><UiKbd>Esc</UiKbd> {{ t('continuar') }}</span>
       </p>
     </section>
-    <AccessibilityTools />
   </GameDialog>
 </template>

@@ -6,7 +6,7 @@ import { moveFocusByArrow } from '~/utils/keyboard'
 
 const { t, locale } = useI18n()
 useSeoMeta({ title: () => 'GeoBingo · ' + t('Configurações') })
-const { settings, storageError, voiceSupported, load: loadSettings } = useGameSettings()
+const { settings, storageError, load: loadSettings } = useGameSettings()
 const api = useGameApi()
 const audio = useGameAudio()
 const passport = usePassport()
@@ -268,25 +268,6 @@ async function submitImport() {
             </div>
           </div>
 
-          <div class="flex min-h-[88px] items-center justify-between gap-6 border-b border-[var(--color-border-subtle)] py-4 max-[900px]:flex-wrap max-[900px]:gap-3.5">
-            <div>
-              <label class="text-[28px] max-[480px]:text-[25px]" for="voice-toggle">{{ t('Assistente de voz') }}</label>
-              <WorldNotice v-if="!voiceSupported" class="!mt-2">{{ t('Voz indisponível neste navegador.') }}</WorldNotice>
-            </div>
-            <UiSwitch
-              id="voice-toggle"
-              v-model="settings.voice"
-              :disabled="!voiceSupported"
-              :label-on="t('Ativado')"
-              :label-off="t('Desativado')"
-            />
-          </div>
-
-          <div v-if="settings.voice && voiceSupported" class="flex min-h-[72px] items-center justify-between gap-6 border-b border-[var(--color-border-subtle)] py-4 max-[900px]:flex-wrap max-[900px]:gap-3.5">
-            <span id="voice-lang-label" class="text-[28px] max-[480px]:text-[25px]">{{ t('Idioma da voz') }}</span>
-            <LanguageSelector voice labelledby="voice-lang-label" />
-          </div>
-
           <div class="grid gap-3 py-4">
             <div class="flex min-h-[56px] items-center justify-between gap-6 max-[900px]:flex-wrap max-[900px]:gap-3.5">
               <div>
@@ -354,7 +335,6 @@ async function submitImport() {
             </form>
           </div>
         </div>
-        <AccessibilityTools />
       </UiPanel>
       <WorldNotice v-if="storageError" role="status">{{ t('Não foi possível salvar as preferências neste navegador.') }}</WorldNotice>
     </section>

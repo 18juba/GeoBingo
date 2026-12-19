@@ -377,6 +377,5 @@ async function enter(resume = false) {
         </div>
       </form>
     </section>
-    <AccessibilityTools />
   </GameDialog>
 </template>

@@ -27,7 +27,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { settings } = useGameSettings()
 
 const containerClass = computed(() => {
   if (props.tone === 'fact') return 'border-[var(--color-success-border)] bg-[var(--color-success-bg)]/55'
@@ -38,12 +37,12 @@ const containerClass = computed(() => {
 
 <template>
   <aside
-    v-if="showContent || settings.voice"
+    v-if="showContent"
     class="mt-4 flex flex-col gap-2.5 rounded-lg border px-3.5 py-2.5 motion-safe:transition-[background-color,border-color] motion-safe:duration-150 short-game:mt-3 short-game:py-2"
     :class="containerClass"
     :aria-label="t('Assistente') + ' · ' + character"
   >
-    <div v-if="showContent" class="flex flex-wrap items-center gap-3 max-[480px]:gap-2">
+    <div class="flex flex-wrap items-center gap-3 max-[480px]:gap-2">
       <AssistantSprite :key="pose + message" :character="character" :pose="pose" class="size-10 max-[480px]:size-9" />
       <div class="min-w-0 flex-1" aria-live="polite">
         <span
@@ -68,6 +67,5 @@ const containerClass = computed(() => {
         <UiKbd v-if="shortcut && canRequestAction" aria-hidden="true" class="ml-0.5">{{ shortcut.toUpperCase() }}</UiKbd>
       </GameAction>
     </div>
-    <AccessibilityTools class="assistant-reading !border-t-0 !bg-transparent !p-0" :class="showContent && '!border-t !border-[var(--color-border-subtle)] !pt-2'" />
   </aside>
 </template>

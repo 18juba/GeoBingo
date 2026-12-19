@@ -3,8 +3,6 @@ import { isAssistantName, type AssistantName } from '~/utils/assistants'
 
 export function useGameSettings(initialize = false) {
   const settings = useState('game-settings', () => ({
-    voice: false,
-    language: 'pt-BR' as Locale,
     interfaceLanguage: 'pt-BR' as Locale,
     music: 50,
     effects: 75,
@@ -12,18 +10,12 @@ export function useGameSettings(initialize = false) {
   }))
   const loaded = useState('settings-loaded', () => false)
   const storageError = useState('settings-storage-error', () => false)
-  const voiceSupported = useState('voice-supported', () => false)
 
   function load() {
-    if (!import.meta.client) return
-    voiceSupported.value = 'speechSynthesis' in window
-    if (loaded.value) return
+    if (!import.meta.client || loaded.value) return
     loaded.value = true
     try {
       const data = JSON.parse(localStorage.getItem('geobingo-settings') || '{}')
-      if (typeof data.voice === 'boolean') settings.value.voice = data.voice
-      const language = data.language === 'en' ? 'en-US' : data.language === 'es' ? 'es-ES' : data.language
-      if (locales.includes(language)) settings.value.language = language
       if (locales.includes(data.interfaceLanguage)) settings.value.interfaceLanguage = data.interfaceLanguage
       if (isAssistantName(data.assistant)) settings.value.assistant = data.assistant
       for (const key of ['music', 'effects'] as const) {
@@ -41,8 +33,7 @@ export function useGameSettings(initialize = false) {
         storageError.value = false
       }
       catch { storageError.value = true }
-      if (!value.voice && 'speechSynthesis' in window) window.speechSynthesis.cancel()
     }, { deep: true })
   }
-  return { settings, storageError, voiceSupported, load }
+  return { settings, storageError, load }
 }

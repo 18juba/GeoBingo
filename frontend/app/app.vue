@@ -63,6 +63,5 @@ const pageTransition = {
     <NuxtPage :transition="pageTransition" />
     <KeyboardShortcuts v-model:open="shortcutsOpen" />
     <OfflineNotice />
-    <ScreenReaderHost />
   </UApp>
 </template>
