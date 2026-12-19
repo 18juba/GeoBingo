@@ -103,6 +103,29 @@ test('sessions isolate credentials and project only game data; archives only loa
   const pastLbRes = await fetch(base + '/api/game/leaderboard?theme=geography&date=2000-01-01')
   assert.equal(pastLbRes.status, 200)
   assert.equal((await pastLbRes.json()).date, '2000-01-01')
+
+  // Short-lived backup export/import codes enforce origin, content type, size, and strict schema.
+  const backupPayload = {
+    passport: { BRA: { firstAt: '2026-12-10', count: 2 } },
+    history: [{ id: 'g1', date: '2026-12-10', player: 'Host', seconds: 35, won: true, countries: ['br', 'ar', 'uy', 'cl', 'pe', 'co', 'ec', 'bo', 'py'] }],
+  }
+  assert.equal((await fetch(base + '/api/game/backups', post(backupPayload, { origin: 'https://untrusted.invalid' }))).status, 403)
+  assert.equal((await fetch(base + '/api/game/backups', post(backupPayload, { 'content-type': 'text/plain' }))).status, 415)
+  assert.equal((await fetch(base + '/api/game/backups', post({ passport: { bra: { firstAt: '2026-12-10', count: 1 } }, history: [] }))).status, 400)
+  assert.equal((await fetch(base + '/api/game/backups', post(' '.repeat(65 * 1024)))).status, 413)
+  const backupCreateRes = await fetch(base + '/api/game/backups', post(backupPayload))
+  assert.equal(backupCreateRes.status, 200)
+  const backupCreated = await backupCreateRes.json()
+  assert.match(backupCreated.code, /^[A-Z0-9]{6,16}$/)
+  assert.equal(typeof backupCreated.expiresAt, 'string')
+  const backupReadRes = await fetch(base + `/api/game/backups/${backupCreated.code.toLowerCase()}`)
+  assert.equal(backupReadRes.status, 200)
+  const backupRead = await backupReadRes.json()
+  assert.equal(backupRead.code, backupCreated.code)
+  assert.deepEqual(backupRead.passport, backupPayload.passport)
+  assert.deepEqual(backupRead.history, backupPayload.history)
+  assert.equal((await fetch(base + '/api/game/backups/bad-code!')).status, 400)
+  assert.equal((await fetch(base + '/api/game/backups/ZZZZ9999')).status, 404)
 })
 
 test('only full submissions bound to the current session return verdicts', async () => {

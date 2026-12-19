@@ -11,6 +11,14 @@ export interface ChallengeParticipant { id: number; playerName: string; isHost: 
 export interface ChallengeBoard { code: string; theme: GameTheme; difficulty: GameDifficulty; status: ChallengeStatus; startedAt?: string; board?: GameBoard; participants: ChallengeParticipant[]; joined: boolean; expiresAt: string }
 export interface CellRarity { entityId: string; pickCount: number; totalPicks: number; percentage: number }
 export interface SessionReview { theme: GameTheme; modality: GameModality; examples: string[][]; rarity?: (CellRarity | null)[] }
+export interface BackupPassportEntry { firstAt: string; count: number }
+export interface BackupGame { id: string; date: string; player: string; seconds: number; won: boolean; countries: string[] }
+export interface BackupPayload { passport: Record<string, BackupPassportEntry>; history: BackupGame[] }
+export interface BackupCreated { code: string; expiresAt: string }
+export interface BackupRecord extends BackupPayload { code: string; expiresAt: string }
+export const MAX_BACKUP_BYTES = 64 * 1024
+export const MAX_BACKUP_PASSPORT_ENTRIES = 400
+export const MAX_BACKUP_HISTORY_ENTRIES = 100
 export interface PublishedResult { published: true; playerName: string; durationMs: number }
 export interface Leaderboard { date: string; entries: { position: number; player: string; seconds: number }[] }
 export interface EntityFact { id: number; entityId: string; category: string; text: string; source: 'derived' | 'curated' }
@@ -19,6 +27,7 @@ export interface GuessResponse { correct: boolean; reason?: 'incorrect' | 'repea
 export const SUPPORTED_FACT_LOCALES = ['pt-BR', 'en-US', 'es-ES'] as const
 export type FactLocale = typeof SUPPORTED_FACT_LOCALES[number]
 export const isChallengeCode = (value: unknown): value is string => typeof value === 'string' && /^[A-Z0-9]{6,16}$/.test(value)
+export const isBackupCode = isChallengeCode
 export const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const DISALLOWED_NAME_CHARS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\u2800\u3164\uFFA0\u115F\u1160\u180E]/u
 const EXCESSIVE_COMBINING = /[\p{Mn}\p{Me}]{3,}/u
@@ -200,5 +209,119 @@ export function publicReview(value: unknown, theme: GameTheme): SessionReview {
     modality: value.modality,
     examples,
     ...(rarity ? { rarity } : {}),
+  }
+}
+
+const BACKUP_ISO3_RE = /^[A-Z]{3}$/
+const BACKUP_ISO2_RE = /^[a-z]{2}$/
+
+function isSafeBackupText(value: string): boolean {
+  return !DISALLOWED_NAME_CHARS.test(value)
+}
+
+export function normalizeBackupPayload(value: unknown): BackupPayload {
+  if (!record(value) || Object.keys(value).some(key => key !== 'passport' && key !== 'history')) {
+    throw new Error('Invalid backup payload')
+  }
+  if (!record(value.passport) || !Array.isArray(value.history)) {
+    throw new Error('Invalid backup payload')
+  }
+  const passportEntries = Object.entries(value.passport)
+  if (passportEntries.length > MAX_BACKUP_PASSPORT_ENTRIES || value.history.length > MAX_BACKUP_HISTORY_ENTRIES) {
+    throw new Error('Invalid backup payload')
+  }
+  const passport: Record<string, BackupPassportEntry> = {}
+  for (const [key, item] of passportEntries) {
+    const id = key.trim().toUpperCase()
+    if (!BACKUP_ISO3_RE.test(id) || id !== key || !record(item)) {
+      throw new Error('Invalid backup passport entry')
+    }
+    if (typeof item.firstAt !== 'string' || !isGameDate(item.firstAt)) {
+      throw new Error('Invalid backup passport entry')
+    }
+    if (typeof item.count !== 'number' || !Number.isSafeInteger(item.count) || item.count < 1 || item.count > 9999) {
+      throw new Error('Invalid backup passport entry')
+    }
+    passport[id] = { firstAt: item.firstAt, count: item.count }
+  }
+  const history: BackupGame[] = value.history.map(item => {
+    if (!record(item)
+      || typeof item.id !== 'string' || item.id.length === 0 || item.id.length > 80 || !isSafeBackupText(item.id)
+      || typeof item.date !== 'string' || !isGameDate(item.date)
+      || typeof item.player !== 'string' || Array.from(item.player).length > 40 || !isSafeBackupText(item.player)
+      || typeof item.seconds !== 'number' || !Number.isSafeInteger(item.seconds) || item.seconds < 0 || item.seconds > 1_000_000_000
+      || typeof item.won !== 'boolean'
+      || !Array.isArray(item.countries) || item.countries.length !== 9
+      || !item.countries.every(code => typeof code === 'string' && BACKUP_ISO2_RE.test(code))) {
+      throw new Error('Invalid backup game entry')
+    }
+    return {
+      id: item.id,
+      date: item.date,
+      player: item.player,
+      seconds: item.seconds,
+      won: item.won,
+      countries: [...item.countries],
+    }
+  })
+  return { passport, history }
+}
+
+export function buildBackupPayload(
+  passport: Readonly<Record<string, BackupPassportEntry>>,
+  history: readonly BackupGame[],
+): BackupPayload {
+  const cleanPassport: Record<string, BackupPassportEntry> = {}
+  for (const [rawKey, entry] of Object.entries(passport)) {
+    const id = rawKey.trim().toUpperCase()
+    const firstAt = entry.firstAt.slice(0, 10)
+    if (!BACKUP_ISO3_RE.test(id) || !isGameDate(firstAt)) continue
+    const count = Number.isSafeInteger(entry.count) && entry.count > 0 ? Math.min(entry.count, 9999) : 1
+    cleanPassport[id] = { firstAt, count }
+    if (Object.keys(cleanPassport).length >= MAX_BACKUP_PASSPORT_ENTRIES) break
+  }
+  const cleanHistory: BackupGame[] = []
+  for (const item of history.slice(-MAX_BACKUP_HISTORY_ENTRIES)) {
+    if (
+      item.id.length === 0 || item.id.length > 80 || !isSafeBackupText(item.id)
+      || !isGameDate(item.date)
+      || Array.from(item.player).length > 40 || !isSafeBackupText(item.player)
+      || !Number.isSafeInteger(item.seconds) || item.seconds < 0 || item.seconds > 1_000_000_000
+      || item.countries.length !== 9
+      || !item.countries.every(code => BACKUP_ISO2_RE.test(code))
+    ) {
+      continue
+    }
+    cleanHistory.push({
+      id: item.id,
+      date: item.date,
+      player: item.player,
+      seconds: item.seconds,
+      won: item.won,
+      countries: [...item.countries],
+    })
+  }
+  return { passport: cleanPassport, history: cleanHistory }
+}
+
+export function publicBackupCreated(value: unknown): BackupCreated {
+  if (!record(value) || !isBackupCode(value.code) || typeof value.expires_at !== 'string' || !value.expires_at.trim()) {
+    throw new Error('Invalid backup response')
+  }
+  return {
+    code: value.code,
+    expiresAt: value.expires_at,
+  }
+}
+
+export function publicBackupRecord(value: unknown): BackupRecord {
+  if (!record(value) || !isBackupCode(value.code) || typeof value.expires_at !== 'string' || !value.expires_at.trim()) {
+    throw new Error('Invalid backup response')
+  }
+  const payload = normalizeBackupPayload({ passport: value.passport, history: value.history })
+  return {
+    code: value.code,
+    ...payload,
+    expiresAt: value.expires_at,
   }
 }

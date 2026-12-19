@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import catalog from '../app/utils/board-countries.json'
-import { allCategoryHintKeys, buildShareText, categoryHintKey, computeDailyStreak, parseLocalBackup, pickNextFactId, rarestCellPick, reasoningHint, resolveChallengeDuel, serializeLocalBackup } from '../app/utils/game-rules'
+import { allCategoryHintKeys, buildShareText, categoryHintKey, computeDailyStreak, pickNextFactId, rarestCellPick, reasoningHint, resolveChallengeDuel } from '../app/utils/game-rules'
 import { isLocalBoardImage, optionImageCandidates, translateCategoryLabel } from '../app/utils/game-display'
 import { countryAliases, countryName, normalizeCountry } from '../app/utils/countries'
 import { assistants, isAssistantName } from '../app/utils/assistants'
@@ -135,20 +135,6 @@ describe('public game data', () => {
       { entityId: 'GUY', pickCount: 1, totalPicks: 10, percentage: 10 },
       null,
     ])).toEqual({ entityId: 'GUY', pickCount: 1, totalPicks: 10, percentage: 10 })
-  })
-  test('local backup serializes and validates strictly on import', () => {
-    const raw = serializeLocalBackup(
-      { BRA: { firstAt: '2026-12-10', count: 3 } },
-      [{ id: 'g1', date: '2026-12-10', player: 'Lucas', seconds: 42, won: true, countries: ['br', 'ar', 'uy', 'cl', 'pe', 'co', 'ec', 'bo', 'py'] }],
-    )
-    const parsed = parseLocalBackup(raw)
-    expect(parsed).toEqual({
-      passport: { BRA: { firstAt: '2026-12-10', count: 3 } },
-      history: [{ id: 'g1', date: '2026-12-10', player: 'Lucas', seconds: 42, won: true, countries: ['br', 'ar', 'uy', 'cl', 'pe', 'co', 'ec', 'bo', 'py'] }],
-    })
-    expect(parseLocalBackup('not-json')).toBeNull()
-    expect(parseLocalBackup(JSON.stringify({ version: 2 }))).toBeNull()
-    expect(parseLocalBackup(JSON.stringify({ version: 1, passport: { invalid: { firstAt: '2026-12-10', count: 1 } }, history: [{ bad: true }] }))).toEqual({ passport: {}, history: [] })
   })
 })
 describe('languages and country identity', () => {

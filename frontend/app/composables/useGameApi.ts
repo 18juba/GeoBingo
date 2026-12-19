@@ -1,4 +1,4 @@
-import type { ChallengeBoard, FactLocale, GameModality, GameResult, GameSession, GuessResponse, Leaderboard, PublishedResult, SessionFacts, SessionReview } from '#shared/game-contract'
+import type { BackupCreated, BackupPayload, BackupRecord, ChallengeBoard, FactLocale, GameModality, GameResult, GameSession, GuessResponse, Leaderboard, PublishedResult, SessionFacts, SessionReview } from '#shared/game-contract'
 import type { GameTheme, GameDifficulty } from '#shared/game-themes'
 
 export function useGameApi() {
@@ -57,5 +57,9 @@ export function useGameApi() {
     $fetch<GameResult & { durationMs: number; session: GameSession }>('/api/game/session/submit', { method: 'POST', query: { theme, match }, body: { matrix }, signal, retry: 0, timeout: 15000 })
   const publishResult = (theme: GameTheme, match: string, playerName: string, signal?: AbortSignal) =>
     $fetch<PublishedResult>('/api/game/session/result', { method: 'POST', query: { theme, match }, body: { playerName }, signal, retry: 0, timeout: 10000 })
-  return { dates, entities, leaderboard, session, startSession, guess, facts, previewFacts, catalogFacts, review, createChallenge, challenge, joinChallenge, startChallenge, updateChallengeProgress, submitSession, publishResult }
+  const createBackup = (payload: BackupPayload, signal?: AbortSignal) =>
+    $fetch<BackupCreated>('/api/game/backups', { method: 'POST', body: payload, signal, retry: 0, timeout: 10000 })
+  const getBackup = (code: string, signal?: AbortSignal) =>
+    $fetch<BackupRecord>(`/api/game/backups/${encodeURIComponent(code)}`, { signal, retry: 0, timeout: 10000 })
+  return { dates, entities, leaderboard, session, startSession, guess, facts, previewFacts, catalogFacts, review, createChallenge, challenge, joinChallenge, startChallenge, updateChallengeProgress, submitSession, publishResult, createBackup, getBackup }
 }

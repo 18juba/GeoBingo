@@ -1,25 +1,35 @@
 <script setup lang="ts">
+import { buildBackupPayload, isBackupCode } from '#shared/game-contract'
 import { assistants, type AssistantName } from '~/utils/assistants'
 import { countryName } from '~/utils/countries'
-import { localTodayISO, parseLocalBackup, serializeLocalBackup } from '~/utils/game-rules'
 import { moveFocusByArrow } from '~/utils/keyboard'
 
 const { t, locale } = useI18n()
 useSeoMeta({ title: () => 'GeoBingo · ' + t('Configurações') })
 const { settings, storageError, voiceSupported, load: loadSettings } = useGameSettings()
+const api = useGameApi()
 const audio = useGameAudio()
 const passport = usePassport()
 const history = useGameHistory()
 const assistantNames = Object.keys(assistants) as AssistantName[]
 const assistantGroupEl = ref<HTMLElement>()
 const lastNonZeroEffects = ref(settings.value.effects > 0 ? settings.value.effects : 75)
-const fileInput = ref<HTMLInputElement>()
 const backupActionsEl = ref<HTMLElement>()
-const backupStatus = ref<{ tone: 'success' | 'danger'; message: string } | null>(null)
+const exportCodeInput = ref<{ select: () => void }>()
+const importCodeInput = ref<{ focus: () => void }>()
+const backupPending = ref(false)
+const exportedCode = ref('')
+const copiedExportCode = ref(false)
+const importOpen = ref(false)
+const importCode = ref('')
+const importInvalid = ref(false)
+const backupStatus = ref<{ tone: 'muted' | 'success' | 'danger'; message: string } | null>(null)
+let copyExportTimer: ReturnType<typeof setTimeout> | undefined
 
 const effectsEnabled = computed(() => settings.value.effects > 0)
 
 onMounted(loadSettings)
+onBeforeUnmount(() => clearTimeout(copyExportTimer))
 
 function selectAssistant(name: AssistantName) {
   if (settings.value.assistant === name) return
@@ -61,45 +71,96 @@ function onEffectsInput(event: Event) {
   if (settings.value.effects > 0) lastNonZeroEffects.value = settings.value.effects
 }
 
-function exportBackup() {
-  if (!import.meta.client) return
+function httpStatusOf(error: unknown): number | undefined {
+  if (!error || typeof error !== 'object') return undefined
+  const record = error as { statusCode?: number; status?: number; response?: { status?: number } }
+  return record.statusCode ?? record.status ?? record.response?.status
+}
+
+function selectExportCode() {
+  exportCodeInput.value?.select()
+}
+
+async function copyExportCode() {
+  if (!exportedCode.value || !import.meta.client) return
+  try {
+    await navigator.clipboard.writeText(exportedCode.value)
+    copiedExportCode.value = true
+    clearTimeout(copyExportTimer)
+    copyExportTimer = setTimeout(() => { copiedExportCode.value = false }, 2400)
+  } catch {
+    selectExportCode()
+  }
+}
+
+async function exportBackup() {
+  if (!import.meta.client || backupPending.value) return
   passport.load()
   history.load()
-  const content = serializeLocalBackup(passport.entries.value, history.games.value)
-  const blob = new Blob([content], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `geobingo-backup-${localTodayISO()}.json`
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  URL.revokeObjectURL(url)
-  backupStatus.value = { tone: 'success', message: t('Backup exportado.') }
-}
-
-function triggerImport() {
-  fileInput.value?.click()
-}
-
-async function onImportFile(event: Event) {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (!file) return
-  if (file.size > 512 * 1024) {
-    backupStatus.value = { tone: 'danger', message: t('Arquivo de backup inválido.') }
+  const payload = buildBackupPayload(passport.entries.value, history.games.value)
+  importOpen.value = false
+  importInvalid.value = false
+  if (Object.keys(payload.passport).length === 0 && payload.history.length === 0) {
+    exportedCode.value = ''
+    backupStatus.value = { tone: 'muted', message: t('Nenhum dado local para exportar.') }
     return
   }
+  backupPending.value = true
+  backupStatus.value = null
+  copiedExportCode.value = false
   try {
-    const raw = await file.text()
-    const parsed = parseLocalBackup(raw)
-    if (!parsed) {
-      backupStatus.value = { tone: 'danger', message: t('Arquivo de backup inválido.') }
-      return
+    const created = await api.createBackup(payload)
+    exportedCode.value = created.code
+    backupStatus.value = { tone: 'success', message: t('Código válido por 24 horas.') }
+    void nextTick(selectExportCode)
+  } catch (error) {
+    const status = httpStatusOf(error)
+    backupStatus.value = {
+      tone: 'danger',
+      message: status === 429
+        ? t('Muitas tentativas em sequência. Aguarde alguns segundos e tente novamente.')
+        : t('Não foi possível exportar agora.'),
     }
-    const addedCountries = passport.mergeEntries(parsed.passport)
-    const addedGames = history.mergeGames(parsed.history)
+  } finally {
+    backupPending.value = false
+  }
+}
+
+function toggleImport() {
+  if (backupPending.value) return
+  importOpen.value = !importOpen.value
+  importInvalid.value = false
+  if (importOpen.value) {
+    exportedCode.value = ''
+    copiedExportCode.value = false
+    backupStatus.value = null
+    void nextTick(() => importCodeInput.value?.focus())
+  }
+}
+
+function closeImport() {
+  if (backupPending.value) return
+  importOpen.value = false
+  importInvalid.value = false
+}
+
+async function submitImport() {
+  if (!import.meta.client || backupPending.value) return
+  const code = importCode.value.trim().toUpperCase()
+  if (!isBackupCode(code)) {
+    importInvalid.value = true
+    backupStatus.value = { tone: 'danger', message: t('Código de backup inválido.') }
+    return
+  }
+  backupPending.value = true
+  importInvalid.value = false
+  backupStatus.value = null
+  try {
+    const record = await api.getBackup(code)
+    const addedCountries = passport.mergeEntries(record.passport)
+    const addedGames = history.mergeGames(record.history)
+    importCode.value = ''
+    importOpen.value = false
     backupStatus.value = {
       tone: 'success',
       message: t('Backup importado: +{countries} países e +{games} partidas.', {
@@ -107,8 +168,21 @@ async function onImportFile(event: Event) {
         games: addedGames,
       }),
     }
-  } catch {
-    backupStatus.value = { tone: 'danger', message: t('Arquivo de backup inválido.') }
+  } catch (error) {
+    const status = httpStatusOf(error)
+    importInvalid.value = status === 400 || status === 404
+    backupStatus.value = {
+      tone: 'danger',
+      message: status === 404
+        ? t('Código não encontrado ou expirado.')
+        : status === 400
+          ? t('Código de backup inválido.')
+          : status === 429
+            ? t('Muitas tentativas em sequência. Aguarde alguns segundos e tente novamente.')
+            : t('Não foi possível importar agora.'),
+    }
+  } finally {
+    backupPending.value = false
   }
 }
 </script>
@@ -213,29 +287,71 @@ async function onImportFile(event: Event) {
             <LanguageSelector voice labelledby="voice-lang-label" />
           </div>
 
-          <div class="flex min-h-[88px] items-center justify-between gap-6 py-4 max-[900px]:flex-wrap max-[900px]:gap-3.5">
-            <div>
-              <h2 class="text-[28px] leading-[1.1] font-normal max-[480px]:text-[25px]">{{ t('Backup local') }}</h2>
-              <UiNotice v-if="backupStatus" :tone="backupStatus.tone" class="mt-2">{{ backupStatus.message }}</UiNotice>
+          <div class="grid gap-3 py-4">
+            <div class="flex min-h-[56px] items-center justify-between gap-6 max-[900px]:flex-wrap max-[900px]:gap-3.5">
+              <div>
+                <h2 class="text-[28px] leading-[1.1] font-normal max-[480px]:text-[25px]">{{ t('Backup dos Dados') }}</h2>
+                <p class="mt-1 font-[var(--font-body)] text-[14px] leading-snug text-[var(--color-ink-muted)]">{{ t('Exportar ou Importar dados de partidas e passaporte') }}</p>
+                <UiNotice v-if="backupStatus" :tone="backupStatus.tone" class="mt-2">{{ backupStatus.message }}</UiNotice>
+              </div>
+              <div ref="backupActionsEl" class="flex shrink-0 flex-wrap gap-2" @keydown="moveFocusByArrow($event, backupActionsEl, { orientation: 'horizontal' })">
+                <GameAction variant="board" size="sm" type="button" :disabled="backupPending" :aria-busy="backupPending && !importOpen" @click="exportBackup">
+                  <UIcon name="i-pixelarticons-download" class="mr-1.5 size-3.5" aria-hidden="true" />
+                  {{ t(backupPending && !importOpen ? 'Exportando…' : 'Exportar') }}
+                </GameAction>
+                <GameAction variant="board" size="sm" type="button" :disabled="backupPending" :aria-expanded="importOpen" @click="toggleImport">
+                  <UIcon name="i-pixelarticons-upload" class="mr-1.5 size-3.5" aria-hidden="true" />
+                  {{ t('Importar') }}
+                </GameAction>
+              </div>
             </div>
-            <div ref="backupActionsEl" class="flex flex-wrap gap-2" @keydown="moveFocusByArrow($event, backupActionsEl, { orientation: 'horizontal' })">
-              <GameAction variant="board" type="button" @click="exportBackup">
-                <UIcon name="i-pixelarticons-download" class="mr-1.5 size-4" aria-hidden="true" />
-                {{ t('Exportar') }}
+
+            <div v-if="exportedCode" class="flex flex-wrap items-center gap-2 max-[600px]:grid">
+              <label for="backup-export-code" class="sr-only">{{ t('Código de exportação') }}</label>
+              <UiInput
+                id="backup-export-code"
+                ref="exportCodeInput"
+                :model-value="exportedCode"
+                size="sm"
+                readonly
+                class="tracking-[0.12em] tabular-nums"
+                wrapper-class="min-w-[160px] flex-1 !border-[var(--color-border-subtle)]"
+                @click="selectExportCode"
+              />
+              <GameAction variant="board-primary" size="sm" type="button" class="flex-1 sm:flex-none" @click="copyExportCode">
+                <UIcon :name="copiedExportCode ? 'i-pixelarticons-check' : 'i-pixelarticons-copy'" class="mr-1.5 size-3.5" aria-hidden="true" />
+                {{ t(copiedExportCode ? 'Código copiado!' : 'Copiar código') }}
               </GameAction>
-              <GameAction variant="board" type="button" @click="triggerImport">
-                <UIcon name="i-pixelarticons-upload" class="mr-1.5 size-4" aria-hidden="true" />
-                {{ t('Importar') }}
-              </GameAction>
-              <input
-                ref="fileInput"
-                type="file"
-                accept="application/json,.json"
-                class="sr-only"
-                :aria-label="t('Importar backup')"
-                @change="onImportFile"
-              >
             </div>
+
+            <form v-if="importOpen" class="flex flex-wrap items-center gap-2 max-[600px]:grid" @submit.prevent="submitImport">
+              <label for="backup-import-code" class="sr-only">{{ t('Código de importação') }}</label>
+              <UiInput
+                id="backup-import-code"
+                ref="importCodeInput"
+                v-model="importCode"
+                variant="accent"
+                size="sm"
+                :maxlength="16"
+                autocomplete="off"
+                spellcheck="false"
+                :invalid="importInvalid"
+                :placeholder="t('Ex.: ABCD2345')"
+                class="uppercase tracking-[0.12em] tabular-nums"
+                wrapper-class="min-w-[180px] flex-1"
+                @update:model-value="importInvalid = false"
+                @keydown.esc.prevent.stop="closeImport"
+              />
+              <div class="flex flex-wrap gap-2">
+                <GameAction variant="board-primary" size="sm" type="submit" class="flex-1 gap-1.5 sm:flex-none" :disabled="!importCode.trim() || backupPending" :aria-busy="backupPending">
+                  {{ t(backupPending ? 'Importando…' : 'Confirmar') }}
+                  <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
+                </GameAction>
+                <GameAction variant="dialog" size="sm" type="button" :disabled="backupPending" @click="closeImport">
+                  {{ t('Cancelar') }}
+                </GameAction>
+              </div>
+            </form>
           </div>
         </div>
         <AccessibilityTools />

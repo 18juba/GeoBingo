@@ -16,6 +16,7 @@ const footballRows = [category('defeated-flamengo-rj', 'Venceu Flamengo', 'oppon
 const footballColumns = [category('defeated-gremio-rs', 'Venceu Grêmio', 'opponent:gremio-rs'), category('defeated-cruzeiro-mg', 'Venceu Cruzeiro', 'opponent:cruzeiro-mg'), category('defeated-vasco-rj', 'Venceu Vasco', 'opponent:vasco-rj')]
 const sessionState = new Map()
 const challengeState = new Map()
+const backupState = new Map()
 const leaderboardState = new Map()
 let calls = [], config = {}
 
@@ -25,7 +26,7 @@ const server = createServer(async (req, res) => {
   const parsedUrl = new URL(req.url, 'http://localhost')
   const path = parsedUrl.pathname
   const reply = (status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'set-cookie': 'fixture-upstream-only=1' }); res.end(JSON.stringify(body)) }
-  if (path === '/__test/reset') { calls = []; config = {}; sessionState.clear(); challengeState.clear(); leaderboardState.clear(); return reply(200, {}) }
+  if (path === '/__test/reset') { calls = []; config = {}; sessionState.clear(); challengeState.clear(); backupState.clear(); leaderboardState.clear(); return reply(200, {}) }
   if (path === '/__test/calls') return reply(200, calls)
   if (path === '/__test/config') { config = JSON.parse(raw || '{}'); return reply(200, {}) }
   const body = raw ? JSON.parse(raw) : null
@@ -104,6 +105,24 @@ const server = createServer(async (req, res) => {
   }
   const directChalMatch = /^\/challenges\/([A-Z0-9]{6,16})(?:\/(join|start|progress))?$/.exec(path)
   if (directChalMatch) return handleChallengeAction('', directChalMatch[1], directChalMatch[2])
+
+  if (path === '/backups' && req.method === 'POST') {
+    const code = 'BKUP' + randomBytes(2).toString('hex').toUpperCase()
+    const record = {
+      code,
+      passport: body?.passport || {},
+      history: body?.history || [],
+      expires_at: new Date(Date.now() + 24 * 3600_000).toISOString(),
+    }
+    backupState.set(code, record)
+    return reply(201, { code: record.code, expires_at: record.expires_at })
+  }
+  const backupMatch = /^\/backups\/([A-Z0-9]{6,16})$/.exec(path)
+  if (backupMatch && req.method === 'GET') {
+    const record = backupState.get(backupMatch[1])
+    if (!record) return reply(404, { error: 'backup not found' })
+    return reply(200, record)
+  }
 
   const [, , theme] = path.split('/')
   if (themes.includes(theme)) {

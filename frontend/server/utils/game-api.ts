@@ -151,6 +151,7 @@ export async function gameBody(event: H3Event, limit = 4096): Promise<unknown> {
 }
 const THEME_API_ROUTE = /^\/themes\/(geography|football_brasileirao|football_conmebol)\/(entities|sessions|challenges(?:\/[A-Z0-9]{6,16}(?:\/(?:join|start|progress))?)?|daily\/((?:today|\d{4}-\d{2}-\d{2})\/leaderboard|dates))$/
 const CHALLENGE_API_ROUTE = /^\/challenges\/[A-Z0-9]{6,16}(?:\/(?:join|start|progress))?$/
+const BACKUP_API_ROUTE = /^\/backups(?:\/[A-Z0-9]{6,16})?$/
 const SESSION_API_ROUTE = /^\/sessions\/[a-f0-9]{64}(?:\/(?:guesses|submit|result|review))?$/
 const SESSION_FACTS_API_ROUTE = /^\/sessions\/[a-f0-9]{64}\/(?:facts|preview-facts)\?locale=(?:pt-BR|en-US|es-ES)(?:&entity_id=(?:[A-Z]{3}|[a-z0-9]+(?:-[a-z0-9]+)*))?$/
 const CATALOG_FACTS_API_ROUTE = /^\/themes\/(geography|football_brasileirao|football_conmebol)\/facts\?locale=(?:pt-BR|en-US|es-ES)&ids=(?:[A-Z]{3}|[a-z0-9]+(?:-[a-z0-9]+)*)(?:,(?:[A-Z]{3}|[a-z0-9]+(?:-[a-z0-9]+)*)){0,49}$/
@@ -159,6 +160,7 @@ export function isAllowedGameAPIPath(path: string): boolean {
   return path === '/health/live'
     || THEME_API_ROUTE.test(path)
     || CHALLENGE_API_ROUTE.test(path)
+    || BACKUP_API_ROUTE.test(path)
     || SESSION_API_ROUTE.test(path)
     || SESSION_FACTS_API_ROUTE.test(path)
     || CATALOG_FACTS_API_ROUTE.test(path)
@@ -194,10 +196,10 @@ export function requestTheme(event: H3Event) {
   return theme
 }
 
-export async function jsonGameBody(event: H3Event) {
+export async function jsonGameBody(event: H3Event, limit = 4096) {
   sameOrigin(event)
   if (getHeader(event, 'content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
     throw createError({ statusCode: 415 })
   }
-  return gameBody(event)
+  return gameBody(event, limit)
 }

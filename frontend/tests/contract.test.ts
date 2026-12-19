@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { publicBoard, publicChallenge, publicFacts, publicResult, publicReview, submissionMatrix, isChallengeCode, isGameDate, normalizePlayerName } from '../shared/game-contract'
+import { buildBackupPayload, normalizeBackupPayload, publicBackupCreated, publicBackupRecord, publicBoard, publicChallenge, publicFacts, publicResult, publicReview, submissionMatrix, isBackupCode, isChallengeCode, isGameDate, normalizePlayerName } from '../shared/game-contract'
 import { safeEntityImage } from '../server/utils/game-session'
 import { isAllowedGameAPIPath } from '../server/utils/game-api'
 const category = { slug: 'europe', label: 'Europa', group_key: 'continent', rule_type: 'secret', rule_value: 'hidden', candidates: ['AAA'] }
@@ -153,6 +153,8 @@ test('BFF upstream path allowlist permits passport facts, review, and challenges
     '/challenges/ABCD2345/join',
     '/challenges/ABCD2345/start',
     '/challenges/ABCD2345/progress',
+    '/backups',
+    '/backups/ABCD2345',
     `/sessions/${token}/review`,
     `/sessions/${token}/facts?locale=es-ES&entity_id=ZAF`,
     `/sessions/${token}/preview-facts?locale=pt-BR&entity_id=BRA`,
@@ -164,8 +166,34 @@ test('BFF upstream path allowlist permits passport facts, review, and challenges
     '/themes/geography/facts?locale=pt-BR&ids=',
     '/themes/geography/challenges/bad-code',
     '/themes/geography/challenges/../../health/live',
+    '/backups/bad-code',
+    '/backups/../../health/live',
     `/sessions/${token}/admin`,
   ]) {
     expect(isAllowedGameAPIPath(bad)).toBe(false)
   }
+})
+test('backup contract validates payloads and projects server responses strictly', () => {
+  expect(isBackupCode('ABCD2345')).toBe(true)
+  expect(isBackupCode('bad-code')).toBe(false)
+  const game = { id: 'g1', date: '2026-12-10', player: 'Lucas', seconds: 42, won: true, countries: ['br', 'ar', 'uy', 'cl', 'pe', 'co', 'ec', 'bo', 'py'] }
+  const built = buildBackupPayload(
+    { bra: { firstAt: '2026-12-10T15:30:00Z', count: 3 }, invalid: { firstAt: '2026-12-10', count: 1 } },
+    [game, { ...game, id: 'bad', countries: ['BR'] }],
+  )
+  expect(built).toEqual({ passport: { BRA: { firstAt: '2026-12-10', count: 3 } }, history: [game] })
+  expect(normalizeBackupPayload(built)).toEqual(built)
+  expect(() => normalizeBackupPayload({ passport: { bra: { firstAt: '2026-12-10', count: 1 } }, history: [] })).toThrow()
+  expect(() => normalizeBackupPayload({ passport: {}, history: [], extra: true })).toThrow()
+  expect(() => normalizeBackupPayload({ passport: {}, history: [{ ...game, seconds: -1 }] })).toThrow()
+  expect(publicBackupCreated({ code: 'ABCD2345', expires_at: '2026-12-20T00:00:00Z', extra: 'hidden' })).toEqual({
+    code: 'ABCD2345',
+    expiresAt: '2026-12-20T00:00:00Z',
+  })
+  expect(publicBackupRecord({ code: 'ABCD2345', ...built, expires_at: '2026-12-20T00:00:00Z', extra: 'hidden' })).toEqual({
+    code: 'ABCD2345',
+    ...built,
+    expiresAt: '2026-12-20T00:00:00Z',
+  })
+  expect(() => publicBackupRecord({ code: 'bad', passport: {}, history: [], expires_at: '2026-12-20T00:00:00Z' })).toThrow()
 })
