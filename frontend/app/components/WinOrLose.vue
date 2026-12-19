@@ -1,12 +1,12 @@
 <script setup lang="ts">
+import type { AssistantName } from '~/utils/assistants'
 import { gsap } from 'gsap'
 import { moveFocusByArrow } from '~/utils/keyboard'
 const { t } = useI18n()
 const props = defineProps<{
   titulo: string
   texto: string
-  imagem: string
-  alt: string
+  character: AssistantName
   primario: string
   secundario: string
   rankingTo?: string
@@ -84,8 +84,7 @@ onBeforeUnmount(() => {
           <span class="inline-flex items-center gap-1"><UiKbd>Esc</UiKbd> {{ t('fechar') }}</span>
         </p>
       </div>
-      <PixelGlobe v-if="imagem === '/images/globo.gif'" data-result class="size-[168px] shrink-0 object-contain max-[480px]:order-first max-[480px]:size-[112px]" :alt="alt" />
-      <img v-else data-result class="size-[168px] shrink-0 object-contain [image-rendering:pixelated] max-[480px]:order-first max-[480px]:size-[112px]" :src="imagem" :alt="alt">
+      <AssistantSprite data-result :character="character" pose="celebrate" class="size-[168px] max-[480px]:order-first max-[480px]:size-[112px]" />
     </section>
     <AccessibilityTools />
   </GameDialog>

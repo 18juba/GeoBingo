@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { assistants, type AssistantName } from '~/utils/assistants'
 import { gsap } from 'gsap'
 import { buildShareText, categoryHintKey, computeDailyStreak, localTodayISO, rarestCellPick, reasoningHint } from '~/utils/game-rules'
 import { countryAliases } from '~/utils/countries'
@@ -59,6 +60,10 @@ const resultOpen = ref(false)
 const won = ref(false)
 const results = ref<boolean[] | null>(null)
 const intro = ref(!shouldResume && !isChallengeRoute)
+const character = ref<AssistantName>('Guilherme')
+const pickingAssistant = ref(false)
+let assistantConfirmed = false
+let pendingForceNew = false
 const name = ref('')
 const rankingNameInput = ref('')
 const exitOpen = ref(false)
@@ -367,7 +372,7 @@ const assistantState = computed(() => {
     ? t(feedback.value)
     : hint.value
       ? playHintMessage()
-      : t('Cruze a linha e a coluna.')
+      : t(assistants[character.value].greeting)
 
   return {
     showContent: true,
@@ -380,6 +385,19 @@ const assistantState = computed(() => {
     shortcut: 'h',
   }
 })
+const assistantPose = computed(() => {
+  if (assistantState.value.tone === 'error') return 'encourage'
+  if (phase.value === 'play') {
+    if (assistantMode.value === 'fact' && isPracticeSession.value) return 'celebrate'
+    if (assistantState.value.shortcut === 'f') return 'explain'
+    if (hint.value && !feedback.value) return 'hint'
+  }
+  if (assistantState.value.tone === 'fact') return 'explain'
+  if (phase.value === 'win') return 'celebrate'
+  if (phase.value === 'loss') return 'encourage'
+  return 'idle'
+})
+
 const displayDate = computed(() => {
   const raw = board.value?.date || requestedDate
   return raw ? formatDay(raw, true) : ''
@@ -848,8 +866,31 @@ watch(count, value => {
   }
 })
 
+function confirmAssistant(choice: AssistantName) {
+  character.value = choice
+  assistantConfirmed = true
+  pickingAssistant.value = false
+  audio.play('accept')
+  void loadBoard(pendingForceNew)
+}
+
+function leavePicker() {
+  audio.play('back')
+  if (isChallengeRoute || pendingForceNew) {
+    void navigateTo('/')
+    return
+  }
+  pickingAssistant.value = false
+  intro.value = true
+}
+
 async function loadBoard(forceNew = false) {
   if (board.value || intro.value) return
+  if ((!shouldResume || forceNew) && !assistantConfirmed) {
+    pendingForceNew = forceNew
+    pickingAssistant.value = true
+    return
+  }
   loading.value = true
   loadError.value = ''
   resumeUnavailable.value = false
@@ -881,6 +922,16 @@ async function loadBoard(forceNew = false) {
       mismatch.resumeMismatch = shouldResume && !forceNew
       throw mismatch
     }
+    const assistantKey = `geobingo-assistant-${theme.value}`
+    if (shouldResume && !forceNew) character.value = 'Edson'
+    try {
+      if (shouldResume && !forceNew) {
+        const saved = JSON.parse(localStorage.getItem(assistantKey) || 'null')
+        if (saved?.match === data.match && saved.name === 'Guilherme') character.value = 'Guilherme'
+      } else {
+        localStorage.setItem(assistantKey, JSON.stringify({ match: data.match, name: character.value }))
+      }
+    } catch { /* The selection still works for the current game without storage. */ }
     session.value = data
     board.value = data.board
     const byId = new Map(countries.value.map(answer => [answer.id, answer]))
@@ -1105,10 +1156,18 @@ async function retry() {
   phase.value = 'play'
   board.value = null
   session.value = undefined
+  assistantConfirmed = false
   void loadBoard(true)
 }
 
 function onGlobalKeydown(event: KeyboardEvent) {
+  if (pickingAssistant.value) {
+    if (event.key === 'Escape' && !event.defaultPrevented && !hasOpenOverlay()) {
+      event.preventDefault()
+      leavePicker()
+    }
+    return
+  }
   if (hasActiveDialog.value || submitting.value || hasOpenOverlay()) return
   if (!shouldIgnoreGlobalEscape(event)) {
     event.preventDefault()
@@ -1197,11 +1256,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main id="main-content" ref="root" tabindex="-1" class="game relative isolate grid min-h-svh content-center px-[clamp(12px,3.5vw,56px)] py-[clamp(76px,9vh,100px)] text-[clamp(1.08rem,1.75vw,1.65rem)] leading-[1.15] text-[#f7f7fb] focus:outline-none max-[600px]:content-start max-[600px]:pt-[max(10px,env(safe-area-inset-top))] max-[600px]:pr-[max(6px,env(safe-area-inset-right))] max-[600px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[600px]:pl-[max(6px,env(safe-area-inset-left))] short-game:pt-[clamp(60px,9svh,72px)] short-game:pb-3 short-game:text-[clamp(18px,1.6vw,23px)]">
-    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#03040a] max-[600px]:bg-[radial-gradient(#40445d_1px,transparent_1px),radial-gradient(#25293f_1px,transparent_1px),linear-gradient(112deg,#080a12,#10121e_48%,#17192c)] max-[600px]:[background-size:143px_131px,193px_173px,100%_100%]" aria-hidden="true">
+  <main id="main-content" ref="root" tabindex="-1" :class="pickingAssistant ? 'focus:outline-none' : 'game relative isolate grid min-h-svh content-center px-[clamp(12px,3.5vw,56px)] py-[clamp(76px,9vh,100px)] text-[clamp(1.08rem,1.75vw,1.65rem)] leading-[1.15] text-[#f7f7fb] focus:outline-none max-[600px]:content-start max-[600px]:pt-[max(10px,env(safe-area-inset-top))] max-[600px]:pr-[max(6px,env(safe-area-inset-right))] max-[600px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[600px]:pl-[max(6px,env(safe-area-inset-left))] short-game:pt-[clamp(60px,9svh,72px)] short-game:pb-3 short-game:text-[clamp(18px,1.6vw,23px)]'">
+    <AssistantPicker v-if="pickingAssistant" :initial="character" @confirm="confirmAssistant" @back="leavePicker" />
+    <div v-show="!pickingAssistant" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#03040a] max-[600px]:bg-[radial-gradient(#40445d_1px,transparent_1px),radial-gradient(#25293f_1px,transparent_1px),linear-gradient(112deg,#080a12,#10121e_48%,#17192c)] max-[600px]:[background-size:143px_131px,193px_173px,100%_100%]" aria-hidden="true">
       <div ref="stars" class="pointer-events-none fixed -inset-3 bg-[url(/images/game-starfield.webp)] bg-cover bg-center max-[600px]:hidden" />
       <div class="pointer-events-none fixed bottom-0 left-[-4%] aspect-[752/444] w-[48%] bg-[url(/images/globo-tile.webp)] bg-contain bg-left-bottom bg-no-repeat [image-rendering:pixelated] max-[600px]:hidden" />
     </div>
+    <template v-if="!pickingAssistant">
     <UiPanel as="section" padding="none" class="panel mx-auto w-full max-w-[min(1180px,100%)] min-w-0 p-[clamp(20px,3vw,42px)] max-[600px]:px-2.5 max-[600px]:py-3 max-[480px]:px-2 max-[480px]:pt-2.5 max-[480px]:pb-0 short-game:p-[clamp(16px,2.4svh,26px)]" :aria-label="t('Cartela do GeoBingo')">
       <header class="flex flex-wrap items-center gap-[clamp(12px,2vw,28px)] border-b-2 border-[var(--color-border-subtle)] pb-4 max-[600px]:gap-x-2 max-[600px]:gap-y-1.5 max-[600px]:pb-2.5 short-game:gap-2.5 short-game:pb-2.5">
         <div class="inline-flex shrink-0 items-center gap-1.5 min-[601px]:absolute min-[601px]:top-[max(12px,env(safe-area-inset-top))] min-[601px]:left-[max(16px,env(safe-area-inset-left))]">
@@ -1301,6 +1362,8 @@ onBeforeUnmount(() => {
           {{ !isPracticeSession && count === 9 && phase === 'play' ? t('Cartela completa. Pressione Ctrl+Enter para enviar.') : '' }}
         </p>
         <GameAssistant
+          :character="character"
+          :pose="assistantPose"
           :show-content="assistantState.showContent"
           :label="assistantState.label"
           :tone="assistantState.tone"
@@ -1394,8 +1457,7 @@ onBeforeUnmount(() => {
       v-model:open="resultOpen"
       :titulo="t('Bingo!')"
       :texto="t('{name}, você completou a cartela em {time}.', { name: name || t('Jogador'), time })"
-      imagem="/images/globo.gif"
-      :alt="t('Globo terrestre em pixel art')"
+      :character="character"
       :primario="t(session?.modality === 'challenge' ? 'Novo desafio' : 'Jogar novamente')"
       :secundario="t('Voltar ao menu')"
       :ranking-to="won && session?.modality === 'daily' ? '/ranking' : undefined"
@@ -1405,5 +1467,6 @@ onBeforeUnmount(() => {
       @primario="retry"
       @secundario="navigateTo('/')"
     />
+    </template>
   </main>
 </template>

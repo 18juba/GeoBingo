@@ -204,6 +204,7 @@ test('archive switches themes without revealing clues before starting a game', a
     await play.click()
     await page.getByLabel('Nome ou apelido').fill('Archive QA')
     await page.getByRole('button', { name: 'Começar partida' }).click()
+    await page.getByRole('button', { name: 'Jogar com Guilherme' }).click()
     await page.locator('.board strong').filter({ hasText: 'Venceu Flamengo' }).waitFor()
     await page.locator('.board .cell').first().click()
     await page.getByRole('combobox', { name: 'Buscar clube' }).waitFor()

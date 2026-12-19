@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import type { AssistantName, AssistantPose } from '~/utils/assistants'
 const props = withDefaults(defineProps<{
+  character: AssistantName
+  pose?: AssistantPose
   showContent?: boolean
   message: string
   label?: string
@@ -9,6 +12,7 @@ const props = withDefaults(defineProps<{
   canRequestAction?: boolean
   shortcut?: string
 }>(), {
+  pose: 'idle',
   showContent: true,
   label: '',
   tone: 'default',
@@ -37,10 +41,10 @@ const containerClass = computed(() => {
     v-if="showContent || settings.voice"
     class="mt-4 flex flex-col gap-2.5 rounded-lg border px-3.5 py-2.5 motion-safe:transition-[background-color,border-color] motion-safe:duration-150 short-game:mt-3 short-game:py-2"
     :class="containerClass"
-    :aria-label="t('Assistente')"
+    :aria-label="t('Assistente') + ' · ' + character"
   >
     <div v-if="showContent" class="flex flex-wrap items-center gap-3 max-[480px]:gap-2">
-      <img src="/images/board/assistant.png" alt="" class="size-10 shrink-0 object-contain [image-rendering:pixelated] max-[480px]:size-9">
+      <AssistantSprite :key="pose + message" :character="character" :pose="pose" class="size-10 max-[480px]:size-9" />
       <div class="min-w-0 flex-1" aria-live="polite">
         <span
           v-if="label"

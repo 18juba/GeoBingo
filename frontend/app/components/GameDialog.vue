@@ -17,6 +17,8 @@ const props = withDefaults(defineProps<{
   size: 'md',
   mobileTop: false,
 })
+const audio = useGameAudio()
+watch(open, value => audio.play(value ? 'open' : 'close'))
 const { restoreFocus } = useDialogFocus(open)
 const outsideAllowed = computed(() => props.dismissOnOutside ?? props.dismissible)
 function handleCloseAutoFocus(event: Event) {

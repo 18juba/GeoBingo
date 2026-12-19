@@ -68,6 +68,9 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     assert.ok(nameLabel && startButton)
     assert.ok(startButton.y >= 0 && startButton.y + startButton.height <= height, 'Start button should remain visible')
     await startAction.click()
+    await page.getByRole('radio', { name: 'Edson', exact: true }).press('Space')
+    await page.getByRole('button', { name: 'Jogar com Edson' }).click()
+    await page.locator('aside [data-character="Edson"]').waitFor()
     await page.waitForURL(url => url.pathname === '/game' && url.searchParams.get('session') === 'resume')
     await page.locator('.board .cell').first().waitFor()
     if (height === 600) {
@@ -84,6 +87,9 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     assert.doesNotMatch(await page.locator('.board').getAttribute('aria-label') || '', /correto|incorreto/i)
     assert.doesNotMatch((await page.locator('.board .cell').nth(1).getAttribute('aria-label')), /correto|incorreto/i)
     await page.locator('.bubble').filter({ hasText: /Fato curado \d+ sobre AFG/ }).waitFor()
+    const sprite = page.locator('aside .assistant-sprite')
+    assert.equal(await sprite.getAttribute('data-pose'), 'explain')
+    assert.equal(await sprite.evaluate(el => getComputedStyle(el).animationName), 'none')
     assert.doesNotMatch(await page.locator('aside').getAttribute('class') || '', /success-border/)
     for (let i = 0; i < 3; i++) await page.locator('aside .action').click()
     assert.doesNotMatch(await page.locator('aside').innerText(), /Kabul|Brasília|Brasil|Acertou|Tente de novo|combina com/i)
@@ -228,6 +234,7 @@ test('keyboard navigation, type-to-search, shortcuts modal and skip link', { tim
     await page.keyboard.press('Enter')
     await page.getByLabel('Nome ou apelido').fill('KB Player')
     await page.keyboard.press('Enter')
+    await page.getByRole('button', { name: 'Jogar com Guilherme' }).press('Enter')
     await page.waitForURL(url => url.pathname === '/game' && url.searchParams.get('session') === 'resume')
     await page.locator('.board .cell').first().waitFor()
     await page.locator('.board .cell').first().focus()
@@ -237,7 +244,7 @@ test('keyboard navigation, type-to-search, shortcuts modal and skip link', { tim
     await page.keyboard.press('Escape')
     await page.getByRole('dialog').waitFor({ state: 'hidden' })
     await page.keyboard.press('h')
-    await page.locator('aside').getByText(/Dica|Outra dica/).waitFor()
+    await page.locator('aside .assistant-sprite[data-pose="hint"]').waitFor()
     // Pressing Escape on an empty board exits straight back to the menu.
     await page.keyboard.press('Escape')
     await page.waitForURL(url => url.pathname === '/')
@@ -255,5 +262,78 @@ test('keyboard navigation, type-to-search, shortcuts modal and skip link', { tim
     await page.setViewportSize({ width: 360, height: 800 })
     assert.equal(await page.getByRole('button', { name: 'Atalhos de teclado' }).isVisible(), false)
     assert.equal(await page.locator('kbd:visible').count(), 0)
+  } finally { await browser.close() }
+})
+
+test('assistant selection, reactions, sound effects and resume', async () => {
+  const browser = await chromium.launch({ headless: true, channel: process.env.TEST_BROWSER_CHANNEL })
+  try {
+    for (const [name, modality, effects] of [['Guilherme', 'practice', 65], ['Edson', 'daily', 0]]) {
+      const page = await browser.newPage({ viewport: { width: effects ? 1184 : 360, height: 808 }, reducedMotion: 'reduce' })
+      page.setDefaultTimeout(10000)
+      await page.addInitScript(level => {
+        localStorage.setItem('geobingo-settings', JSON.stringify({ effects: level }))
+        window.playedClips = []
+        // Audio elements are detached, so listen on each new clip directly.
+        const NativeAudio = window.Audio
+        window.Audio = class extends NativeAudio {
+          constructor(src) {
+            super(src)
+            this.addEventListener('playing', () => window.playedClips.push(new URL(this.src).pathname))
+          }
+        }
+      }, effects)
+      await fetch(upstream + '/__test/reset', { method: 'POST' })
+      await page.goto(baseURL + '/game?modality=' + modality)
+      await page.getByLabel('Nome ou apelido').fill('Sprite QA')
+      await page.getByRole('button', { name: 'Começar partida' }).click()
+      await page.getByRole('radiogroup', { name: 'Escolha seu assistente' }).waitFor()
+      if (modality === 'practice') {
+        await page.keyboard.press('Escape')
+        await page.getByLabel('Nome ou apelido').waitFor()
+        assert.equal(await page.getByLabel('Nome ou apelido').inputValue(), 'Sprite QA')
+        await page.getByRole('button', { name: 'Começar partida' }).click()
+        await page.getByRole('radiogroup', { name: 'Escolha seu assistente' }).waitFor()
+      }
+      if (screenshotDir) {
+        await mkdir(screenshotDir, { recursive: true })
+        await page.screenshot({ path: `${screenshotDir}/assistants-${modality}.png`, fullPage: true })
+      }
+      await page.locator('label[for="pick-Edson"]').click()
+      if (name === 'Guilherme') await page.keyboard.press('ArrowRight')
+      assert.equal(await page.getByRole('radio', { name, exact: true }).isChecked(), true)
+      if (effects) await page.waitForFunction(() => window.playedClips.includes('/audio/ui/ui_tab_switch.ogg'))
+      await page.getByRole('button', { name: 'Jogar com ' + name }).click()
+      const sprite = page.locator('aside .assistant-sprite[data-character="' + name + '"]')
+      await sprite.waitFor()
+      await page.keyboard.press('h')
+      await page.locator('aside [data-pose="hint"]').waitFor()
+      assert.equal(await sprite.evaluate(el => getComputedStyle(el).animationName), 'none')
+      for (const [index, code] of ['af', 'br'].entries()) {
+        await page.locator('.board .cell').nth(index).click()
+        await page.getByRole('combobox').fill(catalog.find(item => item.code === code).name)
+        await page.locator('#country-option-' + code).click()
+        const pose = modality === 'daily' ? 'explain' : index === 0 ? 'encourage' : 'celebrate'
+        await page.locator('aside [data-pose="' + pose + '"]').waitFor()
+      }
+      if (effects) await page.waitForFunction(() => window.playedClips.includes('/audio/ui/ui_achievement.ogg'))
+      else assert.deepEqual(await page.evaluate(() => window.playedClips), [])
+      await page.reload()
+      await sprite.waitFor()
+      assert.equal(await page.getByRole('radiogroup', { name: 'Escolha seu assistente' }).count(), 0)
+      if (modality === 'practice') {
+        const remaining = ['ar', 'uy', 'ao', 'pt', 'st', 'al', 'dz', 'ad']
+        for (const [i, code] of remaining.entries()) {
+          await page.locator('.board .cell').nth(i === 0 ? 0 : i + 1).click()
+          await page.getByRole('combobox').fill(catalog.find(item => item.code === code).name)
+          await page.locator('#country-option-' + code).click()
+          await page.locator('.board .cell.correct').nth(i + 1).waitFor()
+        }
+        await page.getByRole('dialog').locator('[data-character="Guilherme"][data-pose="celebrate"]').waitFor()
+        await page.getByRole('button', { name: 'Jogar novamente' }).click()
+        await page.getByRole('radiogroup', { name: 'Escolha seu assistente' }).waitFor()
+      }
+      await page.close()
+    }
   } finally { await browser.close() }
 })

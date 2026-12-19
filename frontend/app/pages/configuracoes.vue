@@ -21,7 +21,7 @@ function toggleEffects() {
     settings.value.effects = 0
   } else {
     settings.value.effects = lastNonZeroEffects.value || 75
-    audio.play('correct')
+    audio.play('accept')
   }
 }
 
@@ -117,7 +117,7 @@ async function onImportFile(event: Event) {
                   :value="settings.effects"
                   class="w-28 cursor-pointer accent-[var(--color-accent)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
                   @input="onEffectsInput"
-                  @change="audio.play('select')"
+                  @change="audio.play('volume')"
                 >
                 <span class="w-10 text-right font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">{{ settings.effects }}%</span>
               </div>

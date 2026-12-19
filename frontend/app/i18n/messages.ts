@@ -2,6 +2,17 @@ export const locales = ['pt-BR', 'en-US', 'es-ES'] as const
 export type Locale = typeof locales[number]
 // Portuguese is both the default and the resource key. Interpolation is text only.
 export const messages: Record<string, [string, string]> = {
+  "Escolha seu assistente": ["Choose your assistant", "Elige tu asistente"],
+  "Pavão-azul": ["Indian peafowl", "Pavo real común"],
+  "Jandaia-verdadeira": ["Jandaya parakeet", "Aratinga jandaya"],
+  "Origem": ["Origin", "Origen"],
+  "Jogar com {name}": ["Play with {name}", "Jugar con {name}"],
+  "Paciente e observador, ele estuda a cartela e dá uma pista de cada vez.": ["Patient and observant, he studies the board and gives one hint at a time.", "Paciente y observador, estudia el cartón y da una pista a la vez."],
+  "Nativo do subcontinente indiano, o pavão-azul vive tanto na Índia quanto no Sri Lanka.": ["Native to the Indian subcontinent, the Indian peafowl lives in both India and Sri Lanka.", "Originario del subcontinente indio, el pavo real común vive tanto en la India como en Sri Lanka."],
+  "Falante e brincalhão, ele puxa conversa a cada pista e bate as asas quando você acerta.": ["Chatty and playful, he starts a conversation with every hint and flaps his wings when you get it right.", "Hablador y juguetón, charla contigo con cada pista y bate las alas cuando aciertas."],
+  "Nativa do Brasil, a jandaia-verdadeira pode ser encontrada até no litoral nordestino.": ["Native to Brazil, the jandaya parakeet can even be found along its northeastern coast.", "Originaria de Brasil, la aratinga jandaya se encuentra incluso en la costa nordeste del país."],
+  "Bora! Qual pista a gente segue primeiro?": ["Let’s go! Which clue shall we follow first?", "¡Vamos! ¿Qué pista seguimos primero?"],
+  "Vamos por partes. O que a linha e a coluna têm em comum?": ["One step at a time. What do the row and column have in common?", "Vamos por partes. ¿Qué tienen en común la fila y la columna?"],
   "Nova partida": ["New game", "Nueva partida"],
   "Selecione o tema da partida.": ["Select the game theme.", "Selecciona el tema de la partida."],
   "Escolha entre desafio diário ou treino.": ["Choose between daily challenge or practice.", "Elige entre desafío diario o práctica."],
