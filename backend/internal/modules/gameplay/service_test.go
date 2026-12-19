@@ -31,6 +31,11 @@ type fakeSessionRepo struct {
 	challenge     *models.ChallengeBoard
 	challengeSnap *models.BoardSnapshot
 	challengeErr  error
+	backupCreated *models.BackupCreated
+	backupRecord  *models.BackupRecord
+	backupErr     error
+	lastBackupIn  models.BackupPayload
+	lastBackupCod string
 	cellPicks     map[int]map[string]int
 }
 
@@ -70,6 +75,14 @@ func (f *fakeSessionRepo) StartChallenge(context.Context, string, string, string
 }
 func (f *fakeSessionRepo) UpdateChallengeProgress(context.Context, string, string, string, int) error {
 	return f.challengeErr
+}
+func (f *fakeSessionRepo) CreateBackup(_ context.Context, payload models.BackupPayload) (*models.BackupCreated, error) {
+	f.lastBackupIn = payload
+	return f.backupCreated, f.backupErr
+}
+func (f *fakeSessionRepo) GetBackup(_ context.Context, code string) (*models.BackupRecord, error) {
+	f.lastBackupCod = code
+	return f.backupRecord, f.backupErr
 }
 func (f *fakeSessionRepo) GetDailyCellPicks(context.Context, int64) (map[int]map[string]int, error) {
 	return f.cellPicks, nil
@@ -293,5 +306,55 @@ func TestServiceChallengeSessionCreation(t *testing.T) {
 	sess, err := svc.Create(context.Background(), "geography", models.SessionRequest{Modality: "challenge", ChallengeCode: "abcd2345"})
 	if err != nil || sess.Modality != "challenge" || sess.ChallengeCode != "ABCD2345" {
 		t.Fatalf("sessão de desafio inesperada: %+v %v", sess, err)
+	}
+}
+
+func TestServiceBackupValidation(t *testing.T) {
+	repo := &fakeSessionRepo{
+		backupCreated: &models.BackupCreated{Code: "ABCD2345"},
+		backupRecord: &models.BackupRecord{
+			Code:     "ABCD2345",
+			Passport: map[string]models.BackupPassportEntry{"BRA": {FirstAt: "2026-12-10", Count: 3}},
+			History:  []models.BackupGame{},
+		},
+	}
+	svc := NewService(repo, nil, nil, nil)
+
+	valid := models.BackupPayload{
+		Passport: map[string]models.BackupPassportEntry{"BRA": {FirstAt: "2026-12-10", Count: 3}},
+		History: []models.BackupGame{
+			{ID: "g1", Date: "2026-12-10", Player: "Lucas", Seconds: 42, Won: true, Countries: []string{"br", "ar", "uy", "cl", "pe", "co", "ec", "bo", "py"}},
+		},
+	}
+	created, err := svc.CreateBackup(context.Background(), valid)
+	if err != nil || created.Code != "ABCD2345" {
+		t.Fatalf("esperava criação de backup válida, recebeu %+v %v", created, err)
+	}
+	if len(repo.lastBackupIn.Passport) != 1 || len(repo.lastBackupIn.History) != 1 {
+		t.Fatalf("payload inesperado encaminhado ao repositório: %+v", repo.lastBackupIn)
+	}
+
+	invalidCases := []models.BackupPayload{
+		{Passport: map[string]models.BackupPassportEntry{"bra": {FirstAt: "2026-12-10", Count: 1}}},
+		{Passport: map[string]models.BackupPassportEntry{"BRA": {FirstAt: "2026-02-30", Count: 1}}},
+		{Passport: map[string]models.BackupPassportEntry{"BRA": {FirstAt: "2026-12-10", Count: 0}}},
+		{Passport: map[string]models.BackupPassportEntry{"BRA": {FirstAt: "2026-12-10", Count: 10000}}},
+		{History: []models.BackupGame{{ID: "", Date: "2026-12-10", Player: "Lucas", Seconds: 10, Won: true, Countries: []string{"br", "ar", "uy", "cl", "pe", "co", "ec", "bo", "py"}}}},
+		{History: []models.BackupGame{{ID: "g1", Date: "2026-12-10", Player: "Bad\nName", Seconds: 10, Won: true, Countries: []string{"br", "ar", "uy", "cl", "pe", "co", "ec", "bo", "py"}}}},
+		{History: []models.BackupGame{{ID: "g1", Date: "2026-12-10", Player: "Lucas", Seconds: 10, Won: true, Countries: []string{"BR", "ar", "uy", "cl", "pe", "co", "ec", "bo", "py"}}}},
+		{History: []models.BackupGame{{ID: "g1", Date: "2026-12-10", Player: "Lucas", Seconds: -1, Won: true, Countries: []string{"br", "ar", "uy", "cl", "pe", "co", "ec", "bo", "py"}}}},
+	}
+	for i, tc := range invalidCases {
+		if _, err := svc.CreateBackup(context.Background(), tc); !errors.Is(err, ErrInvalidBackup) {
+			t.Fatalf("caso inválido %d deveria retornar ErrInvalidBackup, recebeu %v", i, err)
+		}
+	}
+
+	if _, err := svc.GetBackup(context.Background(), "bad!"); !errors.Is(err, ErrBackupNotFound) {
+		t.Fatalf("código inválido deveria retornar ErrBackupNotFound, recebeu %v", err)
+	}
+	rec, err := svc.GetBackup(context.Background(), "  abcd2345  ")
+	if err != nil || rec.Code != "ABCD2345" || repo.lastBackupCod != "ABCD2345" {
+		t.Fatalf("normalização de código inesperada: %+v cod=%q err=%v", rec, repo.lastBackupCod, err)
 	}
 }

@@ -303,6 +303,10 @@ func (r *PostgresRepository) PruneSessions(ctx context.Context) (int64, error) {
 			if err := r.db.QueryRow(ctx, `SELECT to_regclass('challenge_boards') IS NOT NULL`).Scan(&hasChallenges); err == nil && hasChallenges {
 				_, _ = r.db.Exec(ctx, `DELETE FROM challenge_boards WHERE expires_at <= NOW()`)
 			}
+			var hasBackups bool
+			if err := r.db.QueryRow(ctx, `SELECT to_regclass('local_backups') IS NOT NULL`).Scan(&hasBackups); err == nil && hasBackups {
+				_, _ = r.db.Exec(ctx, `DELETE FROM local_backups WHERE expires_at <= NOW()`)
+			}
 			return total, nil
 		}
 	}

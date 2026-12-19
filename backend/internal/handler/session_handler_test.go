@@ -14,17 +14,20 @@ import (
 )
 
 type sessionServiceStub struct {
-	submitCalls  int
-	submitRes    *models.SessionSubmitResult
-	submitErr    error
-	factsRes     *models.SessionFactsResponse
-	factsErr     error
-	lastLocale   string
-	lastEntity   string
-	reviewRes    *models.SessionReviewResponse
-	reviewErr    error
-	challengeRes *models.ChallengeBoard
-	challengeErr error
+	submitCalls   int
+	submitRes     *models.SessionSubmitResult
+	submitErr     error
+	factsRes      *models.SessionFactsResponse
+	factsErr      error
+	lastLocale    string
+	lastEntity    string
+	reviewRes     *models.SessionReviewResponse
+	reviewErr     error
+	challengeRes  *models.ChallengeBoard
+	challengeErr  error
+	backupCreated *models.BackupCreated
+	backupRecord  *models.BackupRecord
+	backupErr     error
 }
 
 func (s *sessionServiceStub) GetResult(context.Context, string) (*models.GameResult, error) {
@@ -73,6 +76,12 @@ func (s *sessionServiceStub) StartChallenge(context.Context, string, string, str
 }
 func (s *sessionServiceStub) UpdateChallengeProgress(context.Context, string, string, string, int) error {
 	return s.challengeErr
+}
+func (s *sessionServiceStub) CreateBackup(context.Context, models.BackupPayload) (*models.BackupCreated, error) {
+	return s.backupCreated, s.backupErr
+}
+func (s *sessionServiceStub) GetBackup(context.Context, string) (*models.BackupRecord, error) {
+	return s.backupRecord, s.backupErr
 }
 
 func TestSessionHandlerRejectsNonJSONContentTypeAndOversizedBody(t *testing.T) {
@@ -265,5 +274,67 @@ func TestSessionHandlerReviewAndChallenges(t *testing.T) {
 	h.PreviewFacts(res, req)
 	if res.Code != http.StatusOK {
 		t.Fatalf("esperava 200 em PreviewFacts, recebeu %d: %s", res.Code, res.Body.String())
+	}
+}
+
+func TestSessionHandlerBackups(t *testing.T) {
+	stub := &sessionServiceStub{
+		backupCreated: &models.BackupCreated{Code: "ABCD2345"},
+		backupRecord: &models.BackupRecord{
+			Code:     "ABCD2345",
+			Passport: map[string]models.BackupPassportEntry{"BRA": {FirstAt: "2026-12-10", Count: 2}},
+			History:  []models.BackupGame{},
+		},
+	}
+	h := NewSessionHandler(stub)
+
+	req := httptest.NewRequest(http.MethodPost, "/backups", strings.NewReader(`{"passport":{"BRA":{"firstAt":"2026-12-10","count":2}},"history":[]}`))
+	req.Header.Set("Content-Type", "application/json")
+	res := httptest.NewRecorder()
+	h.CreateBackup(res, req)
+	if res.Code != http.StatusCreated {
+		t.Fatalf("esperava 201 em CreateBackup, recebeu %d: %s", res.Code, res.Body.String())
+	}
+
+	req = httptest.NewRequest(http.MethodPost, "/backups", strings.NewReader(`{"passport":{},"history":[],"extra":true}`))
+	req.Header.Set("Content-Type", "application/json")
+	res = httptest.NewRecorder()
+	h.CreateBackup(res, req)
+	if res.Code != http.StatusBadRequest {
+		t.Fatalf("esperava 400 para campo extra em CreateBackup, recebeu %d", res.Code)
+	}
+
+	big := `{"passport":{},"history":[]}` + strings.Repeat(" ", maxBackupBodyBytes)
+	req = httptest.NewRequest(http.MethodPost, "/backups", strings.NewReader(big))
+	req.Header.Set("Content-Type", "application/json")
+	res = httptest.NewRecorder()
+	h.CreateBackup(res, req)
+	if res.Code != http.StatusBadRequest || !strings.Contains(res.Body.String(), "65536") {
+		t.Fatalf("esperava 400 citando limite de 65536 bytes, recebeu %d: %s", res.Code, res.Body.String())
+	}
+
+	stub.backupErr = gameplay.ErrInvalidBackup
+	req = httptest.NewRequest(http.MethodPost, "/backups", strings.NewReader(`{"passport":{},"history":[]}`))
+	req.Header.Set("Content-Type", "application/json")
+	res = httptest.NewRecorder()
+	h.CreateBackup(res, req)
+	if res.Code != http.StatusBadRequest {
+		t.Fatalf("esperava 400 em ErrInvalidBackup, recebeu %d", res.Code)
+	}
+
+	stub.backupErr = nil
+	req = httptest.NewRequest(http.MethodGet, "/backups/ABCD2345", nil)
+	res = httptest.NewRecorder()
+	h.GetBackup(res, req)
+	if res.Code != http.StatusOK {
+		t.Fatalf("esperava 200 em GetBackup, recebeu %d: %s", res.Code, res.Body.String())
+	}
+
+	stub.backupErr = gameplay.ErrBackupNotFound
+	req = httptest.NewRequest(http.MethodGet, "/backups/ZZZZ9999", nil)
+	res = httptest.NewRecorder()
+	h.GetBackup(res, req)
+	if res.Code != http.StatusNotFound {
+		t.Fatalf("esperava 404 em GetBackup inexistente, recebeu %d", res.Code)
 	}
 }

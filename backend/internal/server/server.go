@@ -44,6 +44,8 @@ func NewWithObservability(address string, handlers Handlers, metrics *observabil
 		mux.HandleFunc("POST /challenges/{code}/join", handlers.Sessions.JoinChallenge)
 		mux.HandleFunc("POST /challenges/{code}/start", handlers.Sessions.StartChallenge)
 		mux.HandleFunc("POST /challenges/{code}/progress", handlers.Sessions.UpdateChallengeProgress)
+		mux.HandleFunc("POST /backups", handlers.Sessions.CreateBackup)
+		mux.HandleFunc("GET /backups/{code}", handlers.Sessions.GetBackup)
 		mux.HandleFunc("GET /sessions/{id}", handlers.Sessions.Get)
 		mux.HandleFunc("POST /sessions/{id}/guesses", handlers.Sessions.Guess)
 		mux.HandleFunc("POST /sessions/{id}/submit", handlers.Sessions.Submit)

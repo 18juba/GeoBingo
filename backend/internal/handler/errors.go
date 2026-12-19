@@ -15,7 +15,10 @@ import (
 	"net/http"
 )
 
-const maxJSONBodyBytes = 4 << 10
+const (
+	maxJSONBodyBytes   = 4 << 10
+	maxBackupBodyBytes = 64 << 10
+)
 
 func ensureSingleJSONValue(decoder *json.Decoder) error {
 	var extra any
@@ -30,9 +33,13 @@ func ensureSingleJSONValue(decoder *json.Decoder) error {
 }
 
 func requestBodyErrorMessage(err error, fallback string) string {
+	return requestBodyErrorMessageWithLimit(err, maxJSONBodyBytes, fallback)
+}
+
+func requestBodyErrorMessageWithLimit(err error, limit int64, fallback string) string {
 	var maxBytesError *http.MaxBytesError
 	if errors.As(err, &maxBytesError) {
-		return fmt.Sprintf("o corpo da requisição excede o limite de %d bytes", maxJSONBodyBytes)
+		return fmt.Sprintf("o corpo da requisição excede o limite de %d bytes", limit)
 	}
 	return fallback
 }
@@ -59,11 +66,11 @@ func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 	case errors.Is(err, engine.ErrNoValidBoard), errors.Is(err, engine.ErrInsufficientCategories):
 		writeError(w, http.StatusUnprocessableEntity, err.Error())
 	case errors.Is(err, engine.ErrInvalidAnswer), errors.Is(err, engine.ErrDuplicateAnswer), errors.Is(err, engine.ErrInvalidDifficulty),
-		errors.Is(err, gameplay.ErrInvalidSessionRequest), errors.Is(err, engine.ErrUnsupportedTheme), errors.Is(err, game.ErrInvalidDate),
+		errors.Is(err, gameplay.ErrInvalidSessionRequest), errors.Is(err, gameplay.ErrInvalidBackup), errors.Is(err, engine.ErrUnsupportedTheme), errors.Is(err, game.ErrInvalidDate),
 		errors.Is(err, game.ErrInvalidCell), errors.Is(err, game.ErrInvalidMatrix), errors.Is(err, game.ErrInvalidTheme):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, engine.ErrUnknownEntity), errors.Is(err, gameplay.ErrSessionNotFound),
-		errors.Is(err, gameplay.ErrChallengeNotFound), errors.Is(err, boards.ErrBoardNotFound):
+		errors.Is(err, gameplay.ErrChallengeNotFound), errors.Is(err, gameplay.ErrBackupNotFound), errors.Is(err, boards.ErrBoardNotFound):
 		writeError(w, http.StatusNotFound, err.Error())
 	default:
 		slog.ErrorContext(r.Context(), "falha interna ao processar requisição", "route", r.Pattern, "error", err)

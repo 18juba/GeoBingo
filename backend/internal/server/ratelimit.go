@@ -218,6 +218,9 @@ func (l *ipRateLimiter) classify(r *http.Request) (string, RateLimitTier, bool) 
 		return "", RateLimitTier{}, false
 	}
 	if r.Method == http.MethodPost {
+		if path == "/backups" {
+			return "backup_create", l.cfg.SessionCreate, true
+		}
 		if strings.HasPrefix(path, "/themes/") && strings.HasSuffix(path, "/sessions") {
 			return "session_create", l.cfg.SessionCreate, true
 		}

@@ -33,6 +33,8 @@ type sessionRepository interface {
 	JoinChallenge(context.Context, string, string, string, string) (*models.ChallengeBoard, error)
 	StartChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error)
 	UpdateChallengeProgress(context.Context, string, string, string, int) error
+	CreateBackup(context.Context, models.BackupPayload) (*models.BackupCreated, error)
+	GetBackup(context.Context, string) (*models.BackupRecord, error)
 	GetDailyCellPicks(context.Context, int64) (map[int]map[string]int, error)
 }
 
@@ -213,6 +215,22 @@ func (s *Service) UpdateChallengeProgress(ctx context.Context, theme, code, part
 		return err
 	}
 	return s.repo.UpdateChallengeProgress(ctx, mode, code, participantToken, filledCount)
+}
+
+func (s *Service) CreateBackup(ctx context.Context, payload models.BackupPayload) (*models.BackupCreated, error) {
+	clean, err := validateBackupPayload(payload)
+	if err != nil {
+		return nil, err
+	}
+	return s.repo.CreateBackup(ctx, clean)
+}
+
+func (s *Service) GetBackup(ctx context.Context, code string) (*models.BackupRecord, error) {
+	normalized := normalizeChallengeCode(code)
+	if !validChallengeCode(normalized) {
+		return nil, ErrBackupNotFound
+	}
+	return s.repo.GetBackup(ctx, normalized)
 }
 
 // Review returns valid candidate examples and (for daily boards) answer rarity strictly after a session finishes.

@@ -23,6 +23,8 @@ type sessionService interface {
 	JoinChallenge(context.Context, string, string, models.ChallengeJoinRequest, string) (*models.ChallengeBoard, error)
 	StartChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error)
 	UpdateChallengeProgress(context.Context, string, string, string, int) error
+	CreateBackup(context.Context, models.BackupPayload) (*models.BackupCreated, error)
+	GetBackup(context.Context, string) (*models.BackupRecord, error)
 }
 
 const challengeParticipantHeader = "X-Challenge-Participant"
@@ -49,18 +51,22 @@ func requireJSONContentType(w http.ResponseWriter, r *http.Request) bool {
 }
 
 func decodeSessionBody(w http.ResponseWriter, r *http.Request, target any) bool {
+	return decodeJSONBodyWithLimit(w, r, target, maxJSONBodyBytes)
+}
+
+func decodeJSONBodyWithLimit(w http.ResponseWriter, r *http.Request, target any, limit int64) bool {
 	if !requireJSONContentType(w, r) {
 		return false
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, maxJSONBodyBytes)
+	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(target); err != nil {
-		writeError(w, http.StatusBadRequest, requestBodyErrorMessage(err, "corpo JSON inválido"))
+		writeError(w, http.StatusBadRequest, requestBodyErrorMessageWithLimit(err, limit, "corpo JSON inválido"))
 		return false
 	}
 	if err := ensureSingleJSONValue(decoder); err != nil {
-		writeError(w, http.StatusBadRequest, requestBodyErrorMessage(err, "o corpo deve conter um único objeto JSON"))
+		writeError(w, http.StatusBadRequest, requestBodyErrorMessageWithLimit(err, limit, "o corpo deve conter um único objeto JSON"))
 		return false
 	}
 	return true
@@ -261,4 +267,32 @@ func (h *SessionHandler) UpdateChallengeProgress(w http.ResponseWriter, r *http.
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "filled_count": request.FilledCount})
+}
+
+func (h *SessionHandler) CreateBackup(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	var payload models.BackupPayload
+	if !decodeJSONBodyWithLimit(w, r, &payload, maxBackupBodyBytes) {
+		return
+	}
+	created, err := h.service.CreateBackup(r.Context(), payload)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, created)
+}
+
+func (h *SessionHandler) GetBackup(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	record, err := h.service.GetBackup(r.Context(), r.PathValue("code"))
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, record)
 }
