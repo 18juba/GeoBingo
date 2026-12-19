@@ -128,7 +128,7 @@ function handleEscape(event: KeyboardEvent) {
         </label>
       </div>
 
-      <p aria-live="polite" class="min-h-[2.8em] border-t border-[var(--color-border-subtle)] pt-3 font-[var(--font-body)] text-[14px] leading-[1.4] text-[var(--color-ink-soft)]">
+      <p aria-live="polite" class="min-h-[2.9em] font-[var(--font-body)] text-[16px] leading-[1.45] text-[var(--color-ink-soft)]">
         {{ t(assistants[selected].description) }}
       </p>
     </form>
