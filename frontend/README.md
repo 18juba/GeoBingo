@@ -20,10 +20,10 @@ bun run sync:countries # Sincroniza app/utils/board-countries.json a partir de b
 
 ## Idiomas, acessibilidade e envio
 
-- `app/i18n/messages.ts` centraliza PT/EN/ES. `useI18n` traduz a interface sem remontar a partida. As preferências de interface e voz são independentes e persistidas em `geobingo-settings`; códigos antigos `en`/`es` são migrados.
+- `app/i18n/messages.ts` centraliza PT/EN/ES. `useI18n` traduz a interface sem remontar a partida. A preferência de idioma da interface é persistida em `geobingo-settings`.
 - `app/utils/countries.ts` usa nomes regionais do Intl e aliases dos três idiomas. A seleção e a validação usam códigos de país, preservando as respostas ao trocar o idioma.
 - `app/utils/game-rules.ts` usa somente as pistas públicas para produzir dicas. A validação ocorre no backend somente após Enviar cartela. O assistente não recebe respostas nem capitais. Antes do envio, DOM, nomes acessíveis e imagens não indicam correção.
-- `ScreenReaderHost`, `useScreenReader` e `AccessibilityTools` oferecem leitura da tela/modal atual, foco, campos e mudanças anunciadas. Ler, pausar/continuar, parar e repetir funcionam também dentro dos modais. Conteúdo oculto e dados internos não são narrados. A voz depende da Web Speech API e das vozes instaladas no navegador/sistema; a marcação semântica e os modais com foco contido continuam disponíveis aos leitores nativos.
+- A marcação semântica, os atributos ARIA e os modais com foco contido dão suporte aos leitores de tela nativos.
 - `ReportProblem` e `ReportForm` reutilizam o fluxo na home e na partida. O modal não navega nem altera a cartela. A rota `/reportar` também reutiliza o formulário.
 
 ### Armazenamento dos reportes
@@ -34,7 +34,7 @@ bun run sync:countries # Sincroniza app/utils/board-countries.json a partir de b
 
 `bun run test` executa os testes de contratos da API, catálogo público, dicas, traduções e aliases. `bun run test:e2e` executa os fluxos no navegador com o servidor iniciado em `http://127.0.0.1:3015` (`bun run dev --port 3015`). Os testes de navegador requerem Playwright e Chromium instalados no ambiente; `PLAYWRIGHT_MODULE` pode apontar para uma instalação existente e `TEST_BROWSER_CHANNEL=msedge` permite usar Edge. `TEST_BASE_URL` troca a URL; `TEST_SCREENSHOTS` habilita capturas.
 
-Os fluxos cobrem 1280/360 px, neutralidade antes do envio, resultados após envio, dicas repetidas, foco e teclado, leitura e seus controles, idiomas independentes/persistidos, reporte real sem perda de respostas e botões de saída lado a lado. A API de voz é instrumentada somente nos testes para observar a narração; a aplicação usa a API nativa. A qualidade sonora e a interoperabilidade com NVDA/VoiceOver precisam de avaliação manual nesses ambientes.
+Os fluxos cobrem 1280/360 px, neutralidade antes do envio, resultados após envio, dicas repetidas, foco e teclado, idioma persistido, reporte real sem perda de respostas e botões de saída lado a lado.
 
 ## Integração com a API Go existente
 
@@ -74,4 +74,4 @@ Os controles do Nuxt protegem o fluxo público do site. Em produção, mantenha 
 
 Quando não houver uma API Go e banco de testes disponíveis, execute `node tests/support/backend-fixture.mjs` em um terminal de testes, e inicie o Nuxt apontando `NUXT_GAME_API_BASE=http://127.0.0.1:8080`. A fixture implementa somente os contratos HTTP usados nos testes, escuta em loopback e nunca é importada pela aplicação. Não a execute ao mesmo tempo que a API real nessa porta.
 
-`bun run test:api` verifica projeção dos dados públicos, isolamento de credenciais, erros genéricos, bloqueio de datas futuras/rotas avulsas, limite do corpo e fluxo das cartelas anteriores. `bun run test:e2e` verifica envio completo, preservação de respostas em falha da API, idiomas, foco, leitura e resultado nos layouts móvel/desktop; usa a mesma fixture controlada. Esses testes não substituem uma verificação com PostgreSQL/Redis e a API Go real em execução.
+`bun run test:api` verifica projeção dos dados públicos, isolamento de credenciais, erros genéricos, bloqueio de datas futuras/rotas avulsas, limite do corpo e fluxo das cartelas anteriores. `bun run test:e2e` verifica envio completo, preservação de respostas em falha da API, idiomas, foco e resultado nos layouts móvel/desktop; usa a mesma fixture controlada. Esses testes não substituem uma verificação com PostgreSQL/Redis e a API Go real em execução.
