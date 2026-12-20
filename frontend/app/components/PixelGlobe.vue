@@ -4,7 +4,7 @@ defineOptions({ inheritAttrs: false })
 
 <template>
   <picture>
-    <source srcset="/images/report-globe.webp" media="(prefers-reduced-motion: reduce)">
+    <source srcset="/images/globo.png" media="(prefers-reduced-motion: reduce)">
     <img src="/images/globo.gif" alt="" class="[image-rendering:pixelated]" v-bind="$attrs">
   </picture>
 </template>
