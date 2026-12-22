@@ -40,6 +40,7 @@ export default gameHandler(async event => {
       } catch { /* ignore disappearing file */ }
     }
     if (dailyBytes + lineBytes > MAX_DAILY_FILE_BYTES || totalBytes + lineBytes > MAX_TOTAL_REPORTS_BYTES) {
+      console.warn(JSON.stringify({ level: 'warn', service: 'frontend', event: 'reports_quota_exceeded', dailyBytes, totalBytes, time: new Date().toISOString() }))
       throw createError({ statusCode: 503 })
     }
     await appendFile(join(directory, filename), line, { encoding: 'utf8', mode: 0o600 })

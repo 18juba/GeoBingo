@@ -1,6 +1,7 @@
 import type { H3Event } from 'h3'
 import { Buffer } from 'node:buffer'
 import { randomUUID } from 'node:crypto'
+import { isIP } from 'node:net'
 import { isGameTheme } from '../../shared/game-themes'
 
 const VALID_REQUEST_ID = /^[A-Za-z0-9_.-]{1,64}$/
@@ -36,6 +37,31 @@ export function gameDay(event: H3Event, offsetDays = 0) {
 export function isTrustedProxy(event: H3Event): boolean {
   const value = useRuntimeConfig(event).trustProxy
   return value === true || String(value).toLowerCase() === 'true'
+}
+export function resolveClientIP(
+  headers: { realIP?: string; forwardedFor?: string },
+  remoteAddress: string | undefined,
+  trustProxy: boolean,
+): string {
+  if (trustProxy) {
+    const realIP = headers.realIP?.trim()
+    if (realIP && isIP(realIP)) return realIP
+    if (headers.forwardedFor) {
+      const parts = headers.forwardedFor.split(',')
+      for (let i = parts.length - 1; i >= 0; i -= 1) {
+        const candidate = parts[i]?.trim()
+        if (candidate && isIP(candidate)) return candidate
+      }
+    }
+  }
+  return remoteAddress?.trim() || 'unknown'
+}
+export function clientIP(event: H3Event): string {
+  return resolveClientIP(
+    { realIP: getHeader(event, 'x-real-ip'), forwardedFor: getHeader(event, 'x-forwarded-for') },
+    event.node.req.socket?.remoteAddress,
+    isTrustedProxy(event),
+  )
 }
 export function isSecureRequest(event: H3Event): boolean {
   const config = useRuntimeConfig(event)
@@ -178,6 +204,11 @@ export async function gameAPI(event: H3Event, path: string, body?: Record<string
   } catch { throw createError({ statusCode: 503, statusMessage: 'Game service unavailable' }) }
   try {
     const headers: Record<string, string> = { ...(extraHeaders ?? {}), accept: 'application/json', 'x-request-id': requestIdFor(event) }
+    const ip = clientIP(event)
+    if (isIP(ip)) {
+      headers['x-real-ip'] = ip
+      headers['x-forwarded-for'] = ip
+    }
     if (body !== undefined) headers['content-type'] = 'application/json'
     return await $fetch(new URL(path, url).href, { method: body === undefined ? 'GET' : 'POST', body, timeout: 10000, retry: 0, redirect: 'error',
       headers, credentials: 'omit',

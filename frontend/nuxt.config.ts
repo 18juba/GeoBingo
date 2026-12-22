@@ -37,6 +37,10 @@ export default defineNuxtConfig({
   },
   routeRules: {
     '/**': { headers: securityHeaders },
+    '/sw.js': { headers: { 'Cache-Control': 'no-cache' } },
+    '/_nuxt/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
+    '/images/board/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
+    '/fonts/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
     '/': { prerender: true },
     '/reportar': { prerender: true },
     '/ranking': { prerender: true },

@@ -3,7 +3,19 @@ import { computeDailyStreak, localTodayISO } from '~/utils/game-rules'
 import { focusableItems, moveFocusByArrow, shouldIgnoreGlobalKey } from '~/utils/keyboard'
 
 const { t } = useI18n()
-useSeoMeta({ title: 'Geobingo' })
+const seoDescription = () => t('Desafio diário de geografia e futebol em grade 3×3 com bandeiras em pixel art e curiosidades.')
+useSeoMeta({
+  title: 'GeoBingo',
+  description: seoDescription,
+  ogTitle: 'GeoBingo',
+  ogDescription: seoDescription,
+  ogType: 'website',
+  ogImage: '/images/pwa-512.png',
+  twitterCard: 'summary',
+  twitterTitle: 'GeoBingo',
+  twitterDescription: seoDescription,
+  twitterImage: '/images/pwa-512.png',
+})
 const { games } = useGameHistory()
 const introOpen = ref(false)
 const creditsOpen = ref(false)

@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3'
-import { isTrustedProxy } from './game-api'
+import { clientIP } from './game-api'
 
 interface Bucket {
   tokens: number
@@ -9,19 +9,6 @@ interface Bucket {
 const MAX_BUCKETS = 10_000
 const IDLE_TTL_MS = 10 * 60 * 1000
 const buckets = new Map<string, Bucket>()
-
-function clientIP(event: H3Event): string {
-  if (isTrustedProxy(event)) {
-    const xff = getHeader(event, 'x-forwarded-for')
-    if (xff) {
-      const first = xff.split(',')[0]?.trim()
-      if (first) return first
-    }
-    const realIP = getHeader(event, 'x-real-ip')?.trim()
-    if (realIP) return realIP
-  }
-  return event.node.req.socket?.remoteAddress || 'unknown'
-}
 
 function evictStale(now: number) {
   const cutoff = now - IDLE_TTL_MS

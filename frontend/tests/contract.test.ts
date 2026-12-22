@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { buildBackupPayload, normalizeBackupPayload, publicBackupCreated, publicBackupRecord, publicBoard, publicChallenge, publicFacts, publicResult, publicReview, submissionMatrix, isBackupCode, isChallengeCode, isGameDate, normalizePlayerName } from '../shared/game-contract'
 import { safeEntityImage } from '../server/utils/game-session'
-import { isAllowedGameAPIPath } from '../server/utils/game-api'
+import { isAllowedGameAPIPath, resolveClientIP } from '../server/utils/game-api'
 const category = { slug: 'europe', label: 'Europa', group_key: 'continent', rule_type: 'secret', rule_value: 'hidden', candidates: ['AAA'] }
 test('board projection never exposes internal rules or solutions', () => {
   const result = publicBoard({ theme:'geography',play_date:'2000-01-01T00:00:00Z',rows:Array(3).fill(category),columns:Array(3).fill(category),connection:'secret' })
@@ -196,4 +196,11 @@ test('backup contract validates payloads and projects server responses strictly'
     expiresAt: '2026-12-20T00:00:00Z',
   })
   expect(() => publicBackupRecord({ code: 'bad', passport: {}, history: [], expires_at: '2026-12-20T00:00:00Z' })).toThrow()
+})
+test('resolveClientIP resists X-Forwarded-For spoofing and ignores proxy headers when untrusted', () => {
+  expect(resolveClientIP({ forwardedFor: '198.51.100.1, 203.0.113.7' }, '172.18.0.5', false)).toBe('172.18.0.5')
+  expect(resolveClientIP({ realIP: '198.51.100.42' }, '172.18.0.5', false)).toBe('172.18.0.5')
+  expect(resolveClientIP({ forwardedFor: '198.51.100.1, 203.0.113.7' }, '172.18.0.5', true)).toBe('203.0.113.7')
+  expect(resolveClientIP({ realIP: '198.51.100.42', forwardedFor: '203.0.113.7' }, '172.18.0.5', true)).toBe('198.51.100.42')
+  expect(resolveClientIP({ realIP: 'invalid', forwardedFor: '203.0.113.7, not-an-ip' }, '172.18.0.5', true)).toBe('203.0.113.7')
 })

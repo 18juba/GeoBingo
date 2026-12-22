@@ -2,6 +2,7 @@ export const locales = ['pt-BR', 'en-US', 'es-ES'] as const
 export type Locale = typeof locales[number]
 // Portuguese is both the default and the resource key. Interpolation is text only.
 export const messages: Record<string, [string, string]> = {
+  "Desafio diário de geografia e futebol em grade 3×3 com bandeiras em pixel art e curiosidades.": ["Daily 3×3 geography and football grid challenge with pixel art flags and trivia.", "Desafío diario de geografía y fútbol en cuadrícula 3×3 con banderas en pixel art y curiosidades."],
   "Escolha seu assistente": ["Choose your assistant", "Elige tu asistente"],
   "Pavão-azul": ["Indian peafowl", "Pavo real común"],
   "Jandaia-verdadeira": ["Jandaya parakeet", "Aratinga jandaya"],
