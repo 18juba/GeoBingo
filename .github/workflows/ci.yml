@@ -130,24 +130,13 @@ jobs:
           TEST_BASE_URL=http://127.0.0.1:13015 TEST_UPSTREAM_URL=http://127.0.0.1:18080 node --test --test-name-pattern="sessions isolate|only full submissions" tests/api-integration.e2e.mjs
 
   infra-validate:
-    name: Docker Compose & Observability validation
+    name: Docker Compose validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Validate Docker Compose files
         run: |
           docker compose config -q
-          docker compose -f docker-compose.yml -f observability/docker-compose.yml config -q
           docker compose -f docker-compose.test.yml config -q
           POSTGRES_USER=ci POSTGRES_PASSWORD=ci POSTGRES_DB=ci REDIS_PASS=ci NUXT_APP_ORIGIN=https://geobingo.example.com \
             docker compose -f docker-compose.yml -f docker-compose.prod.yml config -q
-      - name: Validate Prometheus config & alert rules
-        run: |
-          docker run --rm --entrypoint /bin/promtool \
-            -v "${{ github.workspace }}/observability/prometheus:/etc/prometheus:ro" \
-            prom/prometheus:v2.54.1 check config /etc/prometheus/prometheus.yml
-      - name: Validate Grafana Alloy config syntax
-        run: |
-          docker run --rm --entrypoint /bin/alloy \
-            -v "${{ github.workspace }}/observability/alloy:/etc/alloy:ro" \
-            grafana/alloy:v1.5.1 fmt /etc/alloy/config.alloy >/dev/null

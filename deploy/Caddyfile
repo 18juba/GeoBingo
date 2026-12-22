@@ -1,0 +1,20 @@
+# Substitua pelo seu domínio real (HTTPS automático via Let's Encrypt).
+geobingo.example.com {
+	encode zstd gzip
+
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+	@sw path /sw.js
+	header @sw Cache-Control "no-cache"
+
+	@immutable path /_nuxt/* /images/board/* /fonts/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	reverse_proxy 127.0.0.1:3000 {
+		# Sobrescreve os headers para impedir spoofing no rate limit.
+		# Se usar Cloudflare na frente, configure trusted_proxies no bloco global
+		# e encaminhe {client_ip} com allowlist de IPs da Cloudflare.
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Real-IP {remote_host}
+	}
+}

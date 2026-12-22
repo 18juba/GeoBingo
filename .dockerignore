@@ -11,7 +11,6 @@
 
 # Non-backend directories not needed for backend/data builds
 frontend
-observability
 countries_data
 
 # Python build/cache & generated artifacts (rebuilt cleanly inside Docker)

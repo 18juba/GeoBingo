@@ -11,7 +11,13 @@ x-backend-image: &backend-image
     dockerfile: backend/Dockerfile
 
 x-backend-env: &backend-env
-  DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-geobingo}:${POSTGRES_PASSWORD:-geobingo_local}@db:5432/${POSTGRES_DB:-geobingo}?sslmode=disable}
+  DATABASE_URL: ${DATABASE_URL:-}
+  DB_HOST: ${DB_HOST:-db}
+  DB_PORT: ${DB_PORT:-5432}
+  DB_USER: ${POSTGRES_USER:-geobingo}
+  DB_PASSWORD: ${POSTGRES_PASSWORD:-geobingo_local}
+  DB_NAME: ${POSTGRES_DB:-geobingo}
+  DB_SSLMODE: ${DB_SSLMODE:-disable}
   REDIS_ADDR: ${REDIS_ADDR:-redis:6379}
   REDIS_PASS: ${REDIS_PASS:-}
   REDIS_DB: ${REDIS_DB:-0}
@@ -24,7 +30,6 @@ x-backend-env: &backend-env
   BOARD_RECONCILE_SCHEDULE: ${BOARD_RECONCILE_SCHEDULE:-*/15 * * * *}
   SESSION_PRUNE_SCHEDULE: ${SESSION_PRUNE_SCHEDULE:-0 * * * *}
   HTTP_PORT: ":8080"
-  METRICS_PORT: ":9090"
   WORKER_HTTP_PORT: ":9091"
   LOG_LEVEL: ${LOG_LEVEL:-info}
   ENVIRONMENT: ${ENVIRONMENT:-development}
@@ -42,8 +47,6 @@ services:
     pids_limit: 256
     security_opt:
       - no-new-privileges:true
-    labels:
-      com.geobingo.logging: "true"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-geobingo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-geobingo_local}
@@ -69,8 +72,6 @@ services:
     pids_limit: 128
     security_opt:
       - no-new-privileges:true
-    labels:
-      com.geobingo.logging: "true"
     environment:
       REDIS_PASS: ${REDIS_PASS:-}
     command:
@@ -97,8 +98,6 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    labels:
-      com.geobingo.logging: "true"
     environment:
       <<: *backend-env
     command:
@@ -123,14 +122,10 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    labels:
-      com.geobingo.logging: "true"
     environment:
       <<: *backend-env
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
-    expose:
-      - "9090"
     networks:
       - internal
     healthcheck:
@@ -157,8 +152,6 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    labels:
-      com.geobingo.logging: "true"
     command: ["./geobingo-worker"]
     environment:
       <<: *backend-env
@@ -193,8 +186,6 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    labels:
-      com.geobingo.logging: "true"
     environment:
       NUXT_GAME_API_BASE: http://backend:8080
       NUXT_GAME_TIMEZONE: ${GAME_TIMEZONE:-America/Sao_Paulo}
