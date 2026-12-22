@@ -2,13 +2,14 @@ package main
 
 import (
 	"fmt"
-	"net"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
+
+	"GeoBingo/internal/database"
 
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
@@ -205,28 +206,7 @@ func loadDSN() (string, error) {
 		fmt.Fprintln(os.Stderr, "Aviso: .env não encontrado, usando variáveis de ambiente")
 	}
 
-	if dsn := strings.TrimSpace(os.Getenv("DATABASE_URL")); dsn != "" {
-		return dsn, nil
-	}
-
-	host := os.Getenv("DB_HOST")
-	port := os.Getenv("DB_PORT")
-	user := os.Getenv("DB_USER")
-	password := os.Getenv("DB_PASSWORD")
-	dbname := os.Getenv("DB_NAME")
-	if host == "" || port == "" || user == "" || dbname == "" {
-		return "", fmt.Errorf("variáveis de banco de dados incompletas")
-	}
-	query := url.Values{}
-	query.Set("sslmode", "disable")
-	dsnURL := &url.URL{
-		Scheme:   "postgres",
-		User:     url.UserPassword(user, password),
-		Host:     net.JoinHostPort(host, port),
-		Path:     "/" + dbname,
-		RawQuery: query.Encode(),
-	}
-	return dsnURL.String(), nil
+	return database.ResolveDSN()
 }
 
 func getMigrationsPath() string {

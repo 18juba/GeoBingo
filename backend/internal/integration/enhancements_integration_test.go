@@ -12,7 +12,7 @@ import (
 
 func TestGameplayEnhancementsMigrationCategoriesRarityAndChallenges(t *testing.T) {
 	pool := testPool(t)
-	for n := 4; n <= 15; n++ {
+	for n := 4; n <= 16; n++ {
 		applyMigration(t, pool, n)
 	}
 	ctx := context.Background()

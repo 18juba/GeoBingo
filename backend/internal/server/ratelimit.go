@@ -188,17 +188,18 @@ func (l *ipRateLimiter) evictLocked(now time.Time) {
 
 func clientIP(r *http.Request, trustProxy bool) string {
 	if trustProxy {
-		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-			for _, part := range strings.Split(xff, ",") {
-				candidate := strings.TrimSpace(part)
-				if ip := net.ParseIP(candidate); ip != nil {
-					return ip.String()
-				}
-			}
-		}
 		if realIP := strings.TrimSpace(r.Header.Get("X-Real-IP")); realIP != "" {
 			if ip := net.ParseIP(realIP); ip != nil {
 				return ip.String()
+			}
+		}
+		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+			parts := strings.Split(xff, ",")
+			for i := len(parts) - 1; i >= 0; i-- {
+				candidate := strings.TrimSpace(parts[i])
+				if ip := net.ParseIP(candidate); ip != nil {
+					return ip.String()
+				}
 			}
 		}
 	}

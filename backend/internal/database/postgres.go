@@ -3,8 +3,10 @@ package database
 import (
 	"context"
 	"fmt"
+	"net"
 	"net/url"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -59,12 +61,40 @@ func postgresConfig(dsn string) (*pgxpool.Config, error) {
 	return config, nil
 }
 
-func NewPostgresPool(ctx context.Context) (*pgxpool.Pool, error) {
-	url := os.Getenv("DATABASE_URL")
-	if url == "" {
-		return nil, fmt.Errorf("variável DATABASE_URL não foi definida")
+// ResolveDSN uses DATABASE_URL when set, otherwise builds a URL-escaped DSN from DB_* vars.
+func ResolveDSN() (string, error) {
+	if dsn := strings.TrimSpace(os.Getenv("DATABASE_URL")); dsn != "" {
+		return dsn, nil
 	}
-	config, err := postgresConfig(url)
+	host := strings.TrimSpace(os.Getenv("DB_HOST"))
+	port := strings.TrimSpace(os.Getenv("DB_PORT"))
+	user := os.Getenv("DB_USER")
+	password := os.Getenv("DB_PASSWORD")
+	dbname := strings.TrimSpace(os.Getenv("DB_NAME"))
+	if host == "" || port == "" || user == "" || dbname == "" {
+		return "", fmt.Errorf("variável DATABASE_URL não foi definida (ou DB_HOST/DB_PORT/DB_USER/DB_NAME incompletas)")
+	}
+	sslmode := strings.TrimSpace(os.Getenv("DB_SSLMODE"))
+	if sslmode == "" {
+		sslmode = "disable"
+	}
+	query := url.Values{}
+	query.Set("sslmode", sslmode)
+	return (&url.URL{
+		Scheme:   "postgres",
+		User:     url.UserPassword(user, password),
+		Host:     net.JoinHostPort(host, port),
+		Path:     "/" + dbname,
+		RawQuery: query.Encode(),
+	}).String(), nil
+}
+
+func NewPostgresPool(ctx context.Context) (*pgxpool.Pool, error) {
+	dsn, err := ResolveDSN()
+	if err != nil {
+		return nil, err
+	}
+	config, err := postgresConfig(dsn)
 	if err != nil {
 		return nil, err
 	}

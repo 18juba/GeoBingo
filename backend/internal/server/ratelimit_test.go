@@ -71,6 +71,30 @@ func TestRateLimiterBlocksExcessAndExemptsHealth(t *testing.T) {
 	}
 }
 
+func TestClientIPUsesTrustedProxySafely(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req.RemoteAddr = "172.18.0.5:43210"
+	req.Header.Set("X-Forwarded-For", "198.51.100.1, 203.0.113.7")
+
+	if got := clientIP(req, false); got != "172.18.0.5" {
+		t.Fatalf("proxy não confiável deveria usar RemoteAddr, recebeu %q", got)
+	}
+	// Rightmost valid entry avoids spoofing on the left when proxies append X-Forwarded-For.
+	if got := clientIP(req, true); got != "203.0.113.7" {
+		t.Fatalf("deveria usar o último IP válido em X-Forwarded-For, recebeu %q", got)
+	}
+
+	req.Header.Set("X-Real-IP", "198.51.100.42")
+	if got := clientIP(req, true); got != "198.51.100.42" {
+		t.Fatalf("deveria priorizar X-Real-IP válido, recebeu %q", got)
+	}
+
+	req.Header.Set("X-Real-IP", "not-an-ip")
+	if got := clientIP(req, true); got != "203.0.113.7" {
+		t.Fatalf("deveria ignorar X-Real-IP inválido e usar X-Forwarded-For, recebeu %q", got)
+	}
+}
+
 func TestLegacyStatelessDailyValidationRoutesAreRemoved(t *testing.T) {
 	httpServer := New("127.0.0.1:8080", Handlers{})
 	for _, path := range []string{
