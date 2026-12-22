@@ -40,8 +40,8 @@ func TestSessionsSurviveInstanceChanges(t *testing.T) {
 			t.Fatal(err)
 		}
 		t.Cleanup(otherPool.Close)
-		modules := app.NewModules(otherPool, nil, time.UTC, nil)
-		return modules, modules.HTTPServer(":0", nil, nil, nil).Handler, otherPool
+		modules := app.NewModules(otherPool, nil, time.UTC)
+		return modules, modules.HTTPServer(":0", nil).Handler, otherPool
 	}
 	first, routerA, poolA := newInstance(t)
 	_, routerB, _ := newInstance(t)

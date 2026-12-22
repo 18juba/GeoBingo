@@ -48,6 +48,6 @@ COPY --from=builder --chown=geobingo:geobingo /app/db ./db
 
 USER geobingo
 
-EXPOSE 8080 9090 9091
+EXPOSE 8080 9091
 
 CMD ["./geobingo-api", "-serve"]

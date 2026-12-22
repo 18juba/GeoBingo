@@ -8,7 +8,6 @@ import (
 
 	"GeoBingo/internal/cache"
 	"GeoBingo/internal/database"
-	"GeoBingo/internal/observability"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
@@ -19,20 +18,12 @@ const defaultGameTimezone = "America/Sao_Paulo"
 type Dependencies struct {
 	DB       *pgxpool.Pool
 	Redis    *redis.Client
-	Logger   *slog.Logger
-	Metrics  *observability.Metrics
 	Modules  *Modules
 	Location *time.Location
 }
 
 func New(ctx context.Context) (*Dependencies, error) {
-	return NewWithObservability(ctx, slog.Default(), nil)
-}
-
-func NewWithObservability(ctx context.Context, logger *slog.Logger, metrics *observability.Metrics) (*Dependencies, error) {
-	if logger == nil {
-		logger = slog.Default()
-	}
+	logger := slog.Default()
 
 	redisClient, err := cache.NewRedisClient(ctx)
 	if err != nil {
@@ -63,7 +54,7 @@ func NewWithObservability(ctx context.Context, logger *slog.Logger, metrics *obs
 		return nil, err
 	}
 
-	modules := NewModules(dbPool, redisClient, location, metrics)
+	modules := NewModules(dbPool, redisClient, location)
 	if err := modules.Boards.SetDifficulty(os.Getenv("BOARD_DIFFICULTY")); err != nil {
 		dbPool.Close()
 		if redisClient != nil {
@@ -74,8 +65,6 @@ func NewWithObservability(ctx context.Context, logger *slog.Logger, metrics *obs
 	return &Dependencies{
 		DB:       dbPool,
 		Redis:    redisClient,
-		Logger:   logger,
-		Metrics:  metrics,
 		Modules:  modules,
 		Location: location,
 	}, nil

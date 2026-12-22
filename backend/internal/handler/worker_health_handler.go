@@ -4,25 +4,42 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
-
-	"GeoBingo/internal/observability"
+	"sync/atomic"
 )
 
+type WorkerStatus struct {
+	ready atomic.Bool
+}
+
+func NewWorkerStatus() *WorkerStatus {
+	return &WorkerStatus{}
+}
+
+func (s *WorkerStatus) MarkReady() {
+	if s != nil {
+		s.ready.Store(true)
+	}
+}
+
+func (s *WorkerStatus) MarkUnready() {
+	if s != nil {
+		s.ready.Store(false)
+	}
+}
+
+func (s *WorkerStatus) Ready() bool {
+	return s != nil && s.ready.Load()
+}
+
 type WorkerHealthHandler struct {
-	status   *observability.WorkerStatus
+	status   *WorkerStatus
 	database Pinger
-	metrics  healthMetrics
 }
 
-func NewWorkerHealthHandler(status *observability.WorkerStatus) *WorkerHealthHandler {
-	return &WorkerHealthHandler{status: status}
-}
-
-func NewWorkerHealthHandlerWithDeps(status *observability.WorkerStatus, database Pinger, metrics healthMetrics) *WorkerHealthHandler {
+func NewWorkerHealthHandler(status *WorkerStatus, database Pinger) *WorkerHealthHandler {
 	return &WorkerHealthHandler{
 		status:   status,
 		database: database,
-		metrics:  metrics,
 	}
 }
 
@@ -47,14 +64,8 @@ func (h *WorkerHealthHandler) Ready(w http.ResponseWriter, r *http.Request) {
 			slog.ErrorContext(r.Context(), "PostgreSQL readiness check do worker falhou", "error", err)
 			checks["postgres"] = "error"
 			ready = false
-			if h.metrics != nil {
-				h.metrics.SetDependency("postgres", false)
-			}
 		} else {
 			checks["postgres"] = "ok"
-			if h.metrics != nil {
-				h.metrics.SetDependency("postgres", true)
-			}
 		}
 	}
 

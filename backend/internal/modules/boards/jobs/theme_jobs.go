@@ -10,7 +10,7 @@ import (
 )
 
 // ThemeJobs runs each theme even when another catalog cannot generate a board.
-// Each DailyBoardJob retains its own retries, metrics and immutable snapshots.
+// Each DailyBoardJob retains its own retries and immutable snapshots.
 type ThemeJobs struct{ Jobs []*DailyBoardJob }
 
 func (j *ThemeJobs) targetDate() time.Time {

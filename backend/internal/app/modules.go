@@ -7,11 +7,9 @@ import (
 	"GeoBingo/internal/modules/catalog"
 	"GeoBingo/internal/modules/gameplay"
 	"GeoBingo/internal/modules/ranking"
-	"GeoBingo/internal/observability"
 	"GeoBingo/internal/server"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
-	"log/slog"
 	"net/http"
 	"os"
 	"strings"
@@ -41,22 +39,22 @@ type Modules struct {
 	Ranking  *ranking.Service
 }
 
-func NewModules(db *pgxpool.Pool, redisClient *redis.Client, location *time.Location, metrics *observability.Metrics) *Modules {
+func NewModules(db *pgxpool.Pool, redisClient *redis.Client, location *time.Location) *Modules {
 	clock := game.NewClock(location)
 	catalogService := catalog.NewServiceWithCache(db, catalogCacheTTL())
-	boardService := boards.NewServiceWithMetrics(boards.NewPostgresRepository(db), catalogService, redisClient, location, metrics)
-	sessionService := gameplay.NewServiceWithMetrics(gameplay.NewPostgresRepository(db, catalogService), catalogService, boardService, clock, metrics)
+	boardService := boards.NewService(boards.NewPostgresRepository(db), catalogService, redisClient, location)
+	sessionService := gameplay.NewService(gameplay.NewPostgresRepository(db, catalogService), catalogService, boardService, clock)
 	sessionService.SetFactReader(catalogService)
 	rankingService := ranking.NewService(ranking.NewPostgresRepository(db), catalogService, boardService, clock)
 	return &Modules{Catalog: catalogService, Boards: boardService, Gameplay: sessionService, Ranking: rankingService}
 }
 
-func (m *Modules) HTTPServer(address string, health *handler.HealthHandler, metrics *observability.Metrics, logger *slog.Logger) *http.Server {
-	return server.NewWithObservability(address, server.Handlers{
+func (m *Modules) HTTPServer(address string, health *handler.HealthHandler) *http.Server {
+	return server.New(address, server.Handlers{
 		Boards:   handler.NewBoardHandler(m.Boards),
 		Entities: handler.NewEntityHandler(m.Catalog),
 		Sessions: handler.NewSessionHandler(m.Gameplay),
 		Ranking:  handler.NewRankingHandler(m.Ranking),
 		Health:   health,
-	}, metrics, logger)
+	})
 }

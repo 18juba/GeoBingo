@@ -3,10 +3,10 @@ package server
 import (
 	"log/slog"
 	"net/http"
+	"runtime/debug"
 	"time"
 
 	"GeoBingo/internal/handler"
-	"GeoBingo/internal/observability"
 )
 
 type Handlers struct {
@@ -18,10 +18,6 @@ type Handlers struct {
 }
 
 func New(address string, handlers Handlers) *http.Server {
-	return NewWithObservability(address, handlers, nil, nil)
-}
-
-func NewWithObservability(address string, handlers Handlers, metrics *observability.Metrics, logger *slog.Logger) *http.Server {
 	if handlers.Health == nil {
 		handlers.Health = handler.NewHealthHandler(nil, nil)
 	}
@@ -69,7 +65,7 @@ func NewWithObservability(address string, handlers Handlers, metrics *observabil
 	limiter := newIPRateLimiter(RateLimitConfigFromEnv())
 	return &http.Server{
 		Addr:              address,
-		Handler:           requestDeadline(requestTimeout, observability.HTTPMiddleware(metrics, logger)(rateLimitMiddleware(limiter, securityHeaders(mux)))),
+		Handler:           requestDeadline(requestTimeout, recoverMiddleware(rateLimitMiddleware(limiter, securityHeaders(mux)))),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
@@ -77,30 +73,13 @@ func NewWithObservability(address string, handlers Handlers, metrics *observabil
 	}
 }
 
-func NewMetricsServer(address string, metrics *observability.Metrics) *http.Server {
-	mux := http.NewServeMux()
-	if metrics == nil {
-		metrics = observability.NewMetrics("unknown")
-	}
-	mux.Handle("GET /metrics", metrics.Handler())
-	return operationalServer(address, mux)
-}
-
-func NewWorkerAdminServer(address string, healthHandler *handler.WorkerHealthHandler, metrics *observability.Metrics) *http.Server {
+func NewWorkerHealthServer(address string, healthHandler *handler.WorkerHealthHandler) *http.Server {
 	mux := http.NewServeMux()
 	if healthHandler == nil {
-		healthHandler = handler.NewWorkerHealthHandler(nil)
-	}
-	if metrics == nil {
-		metrics = observability.NewMetrics("unknown")
+		healthHandler = handler.NewWorkerHealthHandler(nil, nil)
 	}
 	mux.HandleFunc("GET /health/live", healthHandler.Live)
 	mux.HandleFunc("GET /health/ready", healthHandler.Ready)
-	mux.Handle("GET /metrics", metrics.Handler())
-	return operationalServer(address, mux)
-}
-
-func operationalServer(address string, mux http.Handler) *http.Server {
 	return &http.Server{
 		Addr:              address,
 		Handler:           securityHeaders(mux),
@@ -109,6 +88,47 @@ func operationalServer(address string, mux http.Handler) *http.Server {
 		WriteTimeout:      15 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
+}
+
+type statusWriter struct {
+	http.ResponseWriter
+	wroteHeader bool
+}
+
+func (w *statusWriter) WriteHeader(status int) {
+	w.wroteHeader = true
+	w.ResponseWriter.WriteHeader(status)
+}
+
+func (w *statusWriter) Write(body []byte) (int, error) {
+	w.wroteHeader = true
+	return w.ResponseWriter.Write(body)
+}
+
+func (w *statusWriter) Unwrap() http.ResponseWriter {
+	return w.ResponseWriter
+}
+
+func recoverMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		writer := &statusWriter{ResponseWriter: w}
+		defer func() {
+			if recovered := recover(); recovered != nil {
+				slog.ErrorContext(r.Context(), "pânico recuperado no handler HTTP",
+					"method", r.Method,
+					"route", r.Pattern,
+					"panic", recovered,
+					"stack", string(debug.Stack()),
+				)
+				if !writer.wroteHeader {
+					writer.Header().Set("Content-Type", "application/json")
+					writer.WriteHeader(http.StatusInternalServerError)
+					_, _ = writer.Write([]byte(`{"error":"erro interno do servidor"}`))
+				}
+			}
+		}()
+		next.ServeHTTP(writer, r)
+	})
 }
 
 func securityHeaders(next http.Handler) http.Handler {

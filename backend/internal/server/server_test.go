@@ -1,13 +1,9 @@
 package server
 
 import (
-	"io"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
-
-	"GeoBingo/internal/observability"
 )
 
 func TestHealthRoutesAreSeparated(t *testing.T) {
@@ -34,25 +30,5 @@ func TestHealthRoutesAreSeparated(t *testing.T) {
 				t.Fatalf("esperava status %d, recebeu %d", test.wantStatus, response.Code)
 			}
 		})
-	}
-
-}
-
-func TestMetricsServerExposesPrometheusEndpoint(t *testing.T) {
-	metrics := observability.NewMetrics("api")
-	server := NewMetricsServer("127.0.0.1:9090", metrics)
-	request := httptest.NewRequest(http.MethodGet, "/metrics", nil)
-	response := httptest.NewRecorder()
-	server.Handler.ServeHTTP(response, request)
-
-	if response.Code != http.StatusOK {
-		t.Fatalf("esperava status 200, recebeu %d", response.Code)
-	}
-	body, err := io.ReadAll(response.Body)
-	if err != nil {
-		t.Fatalf("falha ao ler resposta: %v", err)
-	}
-	if !strings.Contains(string(body), "geobingo_http_in_flight_requests") {
-		t.Fatalf("métrica HTTP não encontrada: %s", body)
 	}
 }

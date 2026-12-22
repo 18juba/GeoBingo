@@ -50,7 +50,7 @@ func TestModuleBoundaries(t *testing.T) {
 					t.Errorf("%s: shared game values depend on application/infrastructure %s", rel, dependency)
 				}
 			}
-			if first == "database" || first == "cache" || first == "observability" {
+			if first == "database" || first == "cache" {
 				if strings.HasPrefix(dependency, modulePrefix) {
 					t.Errorf("%s: infrastructure imports business module %s", rel, dependency)
 				}

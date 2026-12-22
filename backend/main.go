@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"sync"
+	"strings"
 	"syscall"
 	"time"
 
@@ -19,25 +19,38 @@ import (
 	"GeoBingo/internal/modules/boards/jobs"
 	"GeoBingo/internal/modules/catalog"
 	"GeoBingo/internal/modules/catalog/importer"
-	"GeoBingo/internal/observability"
-	appserver "GeoBingo/internal/server"
 
 	"github.com/joho/godotenv"
 )
 
 const defaultGameMode = "geography"
 
+func newLogger(service string) *slog.Logger {
+	level := slog.LevelInfo
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("LOG_LEVEL"))) {
+	case "debug":
+		level = slog.LevelDebug
+	case "warn", "warning":
+		level = slog.LevelWarn
+	case "error":
+		level = slog.LevelError
+	}
+	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: level})).With(
+		slog.String("service", service),
+	)
+}
+
 func main() {
 	_ = godotenv.Load()
-	logger := observability.NewLogger("api")
+	logger := newLogger("api")
 	slog.SetDefault(logger)
-	if err := run(); err != nil {
+	if err := run(logger); err != nil {
 		logger.Error("aplicação encerrada com erro", "error", err)
 		os.Exit(1)
 	}
 }
 
-func run() error {
+func run(logger *slog.Logger) error {
 	seedFlag := flag.Bool("seed", false, "Importa países, Brasileirão e CONMEBOL para o banco de dados e sai")
 	generateNextFlag := flag.Bool("generate-next-board", false, "Gera o tabuleiro de amanhã e sai")
 	generateDateFlag := flag.String("generate-board", "", "Gera o tabuleiro da data informada (AAAA-MM-DD) e sai")
@@ -112,23 +125,20 @@ func run() error {
 		fmt.Printf("Seed da CONMEBOL concluído: %d clubes, %d temporadas, %d partidas.\n", continental.Clubs, continental.Seasons, continental.Matches)
 		return nil
 	}
-	logger := slog.Default()
-	metrics := observability.NewMetrics("api")
-	dependencies, err := app.NewWithObservability(ctx, logger, metrics)
+
+	dependencies, err := app.New(ctx)
 	if err != nil {
 		return fmt.Errorf("falha ao inicializar dependências: %w", err)
 	}
 	defer dependencies.Close()
 
 	if *generateNextFlag {
-		dailyJob := jobs.NewDailyBoardJobWithObserver(
+		dailyJob := jobs.NewDailyBoardJob(
 			dependencies.Modules.Boards,
 			*themeFlag,
 			dependencies.Location,
 			jobs.DefaultRetryConfig(),
 			logger,
-			metrics,
-			jobs.TriggerManual,
 		)
 		board, err := dailyJob.Run(ctx)
 		if err != nil {
@@ -143,14 +153,12 @@ func run() error {
 		if err != nil {
 			return errors.New("a data deve estar no formato AAAA-MM-DD")
 		}
-		boardJob := jobs.NewBoardJobWithObserver(
+		boardJob := jobs.NewBoardJob(
 			dependencies.Modules.Boards,
 			*themeFlag,
 			date,
 			jobs.DefaultRetryConfig(),
 			logger,
-			metrics,
-			jobs.TriggerManual,
 		)
 		board, err := boardJob.RunPast(ctx)
 		if err != nil {
@@ -165,16 +173,9 @@ func run() error {
 		if address == "" {
 			address = ":8080"
 		}
-		metricsAddress := os.Getenv("METRICS_PORT")
-		if metricsAddress == "" {
-			metricsAddress = ":9090"
-		}
-		metrics.SetDependency("postgres", true)
-		metrics.SetDependency("redis", dependencies.Redis != nil)
-		healthHandler := handler.NewHealthHandlerWithMetrics(dependencies.DB, dependencies.Redis, metrics)
-		httpServer := dependencies.Modules.HTTPServer(address, healthHandler, metrics, logger)
-		metricsServer := appserver.NewMetricsServer(metricsAddress, metrics)
-		if err := runHTTPServers([]*http.Server{httpServer, metricsServer}, logger); err != nil {
+		healthHandler := handler.NewHealthHandler(dependencies.DB, dependencies.Redis)
+		httpServer := dependencies.Modules.HTTPServer(address, healthHandler)
+		if err := runHTTPServer(httpServer, logger); err != nil {
 			return fmt.Errorf("falha no servidor HTTP: %w", err)
 		}
 	}
@@ -182,50 +183,30 @@ func run() error {
 	return nil
 }
 
-func runHTTPServers(servers []*http.Server, logger *slog.Logger) error {
+func runHTTPServer(server *http.Server, logger *slog.Logger) error {
 	shutdownSignal, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	serverError := make(chan error, len(servers))
-	for _, server := range servers {
-		server := server
-		go func() {
-			logger.Info("servidor HTTP ouvindo", "address", server.Addr)
-			err := server.ListenAndServe()
-			if errors.Is(err, http.ErrServerClosed) {
-				serverError <- nil
-				return
-			}
-			serverError <- err
-		}()
-	}
+	serverError := make(chan error, 1)
+	go func() {
+		logger.Info("servidor HTTP ouvindo", "address", server.Addr)
+		err := server.ListenAndServe()
+		if errors.Is(err, http.ErrServerClosed) {
+			serverError <- nil
+			return
+		}
+		serverError <- err
+	}()
 
 	select {
 	case err := <-serverError:
 		stop()
-		shutdownErr := shutdownHTTPServers(servers)
-		return errors.Join(err, shutdownErr)
+		shutdownContext, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		return errors.Join(err, server.Shutdown(shutdownContext))
 	case <-shutdownSignal.Done():
-		return shutdownHTTPServers(servers)
+		shutdownContext, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		return server.Shutdown(shutdownContext)
 	}
-}
-
-func shutdownHTTPServers(servers []*http.Server) error {
-	shutdownContext, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-
-	errs := make([]error, len(servers))
-	var wg sync.WaitGroup
-	for i, srv := range servers {
-		if srv == nil {
-			continue
-		}
-		wg.Add(1)
-		go func(idx int, server *http.Server) {
-			defer wg.Done()
-			errs[idx] = server.Shutdown(shutdownContext)
-		}(i, srv)
-	}
-	wg.Wait()
-	return errors.Join(errs...)
 }

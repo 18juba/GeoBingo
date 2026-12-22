@@ -10,16 +10,11 @@ import (
 	"GeoBingo/internal/engine"
 	"GeoBingo/internal/models"
 	"GeoBingo/internal/modules/boards"
-	"GeoBingo/internal/observability"
 )
 
 const (
-	defaultAttemptTimeout  = 2 * time.Minute
-	defaultAttempts        = 3
-	TriggerManual          = "manual"
-	TriggerCron            = "cron"
-	TriggerStartupRecovery = "startup_recovery"
-	TriggerReconciliation  = "reconciliation"
+	defaultAttemptTimeout = 2 * time.Minute
+	defaultAttempts       = 3
 )
 
 type BoardGenerator interface {
@@ -61,20 +56,11 @@ type BoardJob struct {
 	date      time.Time
 	retry     RetryConfig
 	logger    *slog.Logger
-	observer  observability.JobObserver
-	trigger   string
 }
 
 func NewBoardJob(generator BoardGenerator, gameMode string, date time.Time, retry RetryConfig, logger *slog.Logger) *BoardJob {
-	return NewBoardJobWithObserver(generator, gameMode, date, retry, logger, nil, TriggerManual)
-}
-
-func NewBoardJobWithObserver(generator BoardGenerator, gameMode string, date time.Time, retry RetryConfig, logger *slog.Logger, observer observability.JobObserver, trigger string) *BoardJob {
 	if logger == nil {
 		logger = slog.Default()
-	}
-	if trigger == "" {
-		trigger = TriggerManual
 	}
 	return &BoardJob{
 		generator: generator,
@@ -82,8 +68,6 @@ func NewBoardJobWithObserver(generator BoardGenerator, gameMode string, date tim
 		date:      date,
 		retry:     normalizeRetryConfig(retry),
 		logger:    logger,
-		observer:  observer,
-		trigger:   trigger,
 	}
 }
 
@@ -106,29 +90,12 @@ func (j *BoardJob) RunPast(ctx context.Context) (*models.DailyBoard, error) {
 }
 
 func (j *BoardJob) run(ctx context.Context, operation string, action func(context.Context) (*models.DailyBoard, error)) (*models.DailyBoard, error) {
-	startedAt := time.Now()
 	board, err, attempts := runWithRetry(ctx, j.retry, j.logger, j.description(operation), func(attempt int) {
-		if j.observer != nil {
-			j.observer.ObserveJobAttempt("board_generation", j.gameMode, j.trigger)
-		}
-		j.logger.Debug("tentativa de geração iniciada", "job", "board_generation", "game_mode", j.gameMode, "trigger", j.trigger, "board_date", j.date.Format("2006-01-02"), "attempt", attempt)
+		j.logger.Debug("tentativa de geração iniciada", "job", "board_generation", "game_mode", j.gameMode, "board_date", j.date.Format("2006-01-02"), "attempt", attempt)
 	}, action)
 
-	result := "success"
 	if err != nil {
-		result = "failure"
-		j.logger.Error("job de geração de tabuleiro falhou", "job", "board_generation", "game_mode", j.gameMode, "trigger", j.trigger, "board_date", j.date.Format("2006-01-02"), "attempts", attempts, "error", err)
-	}
-	if j.observer != nil {
-		j.observer.ObserveJobResult(observability.JobEvent{
-			Job:       "board_generation",
-			GameMode:  j.gameMode,
-			Trigger:   j.trigger,
-			Result:    result,
-			Duration:  time.Since(startedAt),
-			Attempts:  attempts,
-			BoardDate: j.date,
-		})
+		j.logger.Error("job de geração de tabuleiro falhou", "job", "board_generation", "game_mode", j.gameMode, "board_date", j.date.Format("2006-01-02"), "attempts", attempts, "error", err)
 	}
 	return board, err
 }

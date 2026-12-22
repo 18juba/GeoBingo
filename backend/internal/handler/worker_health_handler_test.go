@@ -7,8 +7,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
-
-	"GeoBingo/internal/observability"
 )
 
 type stubPinger struct {
@@ -17,20 +15,9 @@ type stubPinger struct {
 
 func (s stubPinger) Ping(context.Context) error { return s.err }
 
-type stubHealthMetrics struct {
-	statuses map[string]bool
-}
-
-func (s *stubHealthMetrics) SetDependency(name string, up bool) {
-	if s.statuses == nil {
-		s.statuses = map[string]bool{}
-	}
-	s.statuses[name] = up
-}
-
 func TestWorkerHealthReadyChangesAfterSchedulerStarts(t *testing.T) {
-	status := observability.NewWorkerStatus()
-	handler := NewWorkerHealthHandler(status)
+	status := NewWorkerStatus()
+	handler := NewWorkerHealthHandler(status, nil)
 
 	request := httptest.NewRequest(http.MethodGet, "/health/ready", nil)
 	response := httptest.NewRecorder()
@@ -54,29 +41,22 @@ func TestWorkerHealthReadyChangesAfterSchedulerStarts(t *testing.T) {
 	}
 }
 
-func TestWorkerHealthReadyChecksPostgresAndUpdatesMetrics(t *testing.T) {
-	status := observability.NewWorkerStatus()
+func TestWorkerHealthReadyChecksPostgres(t *testing.T) {
+	status := NewWorkerStatus()
 	status.MarkReady()
-	metrics := &stubHealthMetrics{}
 
-	okHandler := NewWorkerHealthHandlerWithDeps(status, stubPinger{}, metrics)
+	okHandler := NewWorkerHealthHandler(status, stubPinger{})
 	rec := httptest.NewRecorder()
 	okHandler.Ready(rec, httptest.NewRequest(http.MethodGet, "/health/ready", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("esperava 200 com DB saudável, recebeu %d", rec.Code)
 	}
-	if !metrics.statuses["postgres"] {
-		t.Fatalf("esperava métrica postgres=true, recebeu %+v", metrics.statuses)
-	}
 
-	failHandler := NewWorkerHealthHandlerWithDeps(status, stubPinger{err: errors.New("connection refused")}, metrics)
+	failHandler := NewWorkerHealthHandler(status, stubPinger{err: errors.New("connection refused")})
 	rec = httptest.NewRecorder()
 	failHandler.Ready(rec, httptest.NewRequest(http.MethodGet, "/health/ready", nil))
 	if rec.Code != http.StatusServiceUnavailable {
 		t.Fatalf("esperava 503 com DB indisponível, recebeu %d", rec.Code)
-	}
-	if metrics.statuses["postgres"] {
-		t.Fatalf("esperava métrica postgres=false, recebeu %+v", metrics.statuses)
 	}
 	var payload healthResponse
 	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
@@ -87,19 +67,18 @@ func TestWorkerHealthReadyChecksPostgresAndUpdatesMetrics(t *testing.T) {
 	}
 }
 
-func TestAPIHealthReadyReportsDisabledRedisMetric(t *testing.T) {
-	metrics := &stubHealthMetrics{}
-	handler := NewHealthHandlerWithMetrics(stubPinger{}, nil, metrics)
+func TestAPIHealthReadyAllowsDisabledRedis(t *testing.T) {
+	handler := NewHealthHandler(stubPinger{}, nil)
 	rec := httptest.NewRecorder()
 	handler.Ready(rec, httptest.NewRequest(http.MethodGet, "/health/ready", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("esperava 200 sem redis configurado, recebeu %d", rec.Code)
 	}
-	if !metrics.statuses["postgres"] {
-		t.Fatalf("esperava postgres=true, recebeu %+v", metrics.statuses)
+	var payload healthResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+		t.Fatal(err)
 	}
-	up, exists := metrics.statuses["redis"]
-	if !exists || up {
-		t.Fatalf("esperava métrica redis=false quando redis=nil, recebeu %+v", metrics.statuses)
+	if payload.Checks["postgres"] != "ok" || payload.Checks["redis"] != "disabled" {
+		t.Fatalf("checks inesperados: %+v", payload.Checks)
 	}
 }

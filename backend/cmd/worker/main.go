@@ -16,7 +16,6 @@ import (
 	"GeoBingo/internal/app"
 	"GeoBingo/internal/handler"
 	"GeoBingo/internal/modules/boards/jobs"
-	"GeoBingo/internal/observability"
 	appserver "GeoBingo/internal/server"
 
 	"github.com/joho/godotenv"
@@ -24,17 +23,32 @@ import (
 
 const defaultGameThemes = "geography,football_brasileirao,football_conmebol"
 
+func newLogger(service string) *slog.Logger {
+	level := slog.LevelInfo
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("LOG_LEVEL"))) {
+	case "debug":
+		level = slog.LevelDebug
+	case "warn", "warning":
+		level = slog.LevelWarn
+	case "error":
+		level = slog.LevelError
+	}
+	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: level})).With(
+		slog.String("service", service),
+	)
+}
+
 func main() {
 	_ = godotenv.Load()
-	logger := observability.NewLogger("worker")
+	logger := newLogger("worker")
 	slog.SetDefault(logger)
-	if err := run(); err != nil {
+	if err := run(logger); err != nil {
 		logger.Error("worker encerrado com erro", "error", err)
 		os.Exit(1)
 	}
 }
 
-func run() error {
+func run(logger *slog.Logger) error {
 	onceFlag := new(bool)
 	flagSet := flag.NewFlagSet("geobingo-worker", flag.ContinueOnError)
 	flagSet.BoolVar(onceFlag, "once", false, "Executa a recuperação uma vez e encerra")
@@ -45,9 +59,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	logger := slog.Default()
-	metrics := observability.NewMetrics("worker")
-	dependencies, err := app.NewWithObservability(ctx, logger, metrics)
+	dependencies, err := app.New(ctx)
 	if err != nil {
 		return fmt.Errorf("falha ao inicializar dependências: %w", err)
 	}
@@ -60,14 +72,13 @@ func run() error {
 	schedule := os.Getenv("BOARD_GENERATION_SCHEDULE")
 	dailyJob := &jobs.ThemeJobs{}
 	for _, theme := range themes {
-		dailyJob.Jobs = append(dailyJob.Jobs, jobs.NewDailyBoardJobWithObserver(dependencies.Modules.Boards, theme, dependencies.Location, jobs.DefaultRetryConfig(), logger, metrics, jobs.TriggerCron))
+		dailyJob.Jobs = append(dailyJob.Jobs, jobs.NewDailyBoardJob(dependencies.Modules.Boards, theme, dependencies.Location, jobs.DefaultRetryConfig(), logger))
 	}
 	if *onceFlag {
 		return dailyJob.Recover(ctx)
 	}
 
-	metrics.SetDependency("postgres", true)
-	status := observability.NewWorkerStatus()
+	status := handler.NewWorkerStatus()
 
 	scheduler, err := jobs.NewScheduler(dailyJob, schedule, dependencies.Location, logger)
 	if err != nil {
@@ -109,18 +120,18 @@ func run() error {
 	if workerPort == "" {
 		workerPort = ":9091"
 	}
-	healthHandler := handler.NewWorkerHealthHandlerWithDeps(status, dependencies.DB, metrics)
-	adminServer := appserver.NewWorkerAdminServer(workerPort, healthHandler, metrics)
+	healthHandler := handler.NewWorkerHealthHandler(status, dependencies.DB)
+	healthServer := appserver.NewWorkerHealthServer(workerPort, healthHandler)
 
-	logger.Info("worker configurado", "themes", themes, "schedule", scheduleOrDefault(schedule), "admin_address", workerPort)
-	return runWorker(ctx, dailyJob.Recover, scheduler, adminServer, status, logger)
+	logger.Info("worker configurado", "themes", themes, "schedule", scheduleOrDefault(schedule), "health_address", workerPort)
+	return runWorker(ctx, dailyJob.Recover, scheduler, healthServer, status, logger)
 }
 
-func runWorker(ctx context.Context, recoverFn func(context.Context) error, scheduler *jobs.Scheduler, adminServer *http.Server, status *observability.WorkerStatus, logger *slog.Logger) error {
+func runWorker(ctx context.Context, recoverFn func(context.Context) error, scheduler *jobs.Scheduler, healthServer *http.Server, status *handler.WorkerStatus, logger *slog.Logger) error {
 	if ctx == nil {
 		ctx = context.Background()
 	}
-	if scheduler == nil || adminServer == nil || status == nil {
+	if scheduler == nil || healthServer == nil || status == nil {
 		return errors.New("worker não configurado")
 	}
 	if logger == nil {
@@ -130,11 +141,11 @@ func runWorker(ctx context.Context, recoverFn func(context.Context) error, sched
 	workerContext, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	// Start health/metrics listener immediately so /health/live and /metrics are reachable during startup recovery.
+	// Start health listener immediately so /health/live is reachable during startup recovery.
 	serverErrors := make(chan error, 1)
 	go func() {
-		logger.Info("servidor administrativo do worker ouvindo", "address", adminServer.Addr)
-		err := adminServer.ListenAndServe()
+		logger.Info("servidor de saúde do worker ouvindo", "address", healthServer.Addr)
+		err := healthServer.ListenAndServe()
 		if errors.Is(err, http.ErrServerClosed) {
 			serverErrors <- nil
 			return
@@ -165,22 +176,22 @@ func runWorker(ctx context.Context, recoverFn func(context.Context) error, sched
 	select {
 	case err := <-serverErrors:
 		cancel()
-		shutdownErr := shutdownWorkerServer(adminServer)
+		shutdownErr := shutdownWorkerServer(healthServer)
 		<-schedulerErrors
 		if err != nil {
-			return fmt.Errorf("servidor administrativo do worker: %w", err)
+			return fmt.Errorf("servidor de saúde do worker: %w", err)
 		}
 		return shutdownErr
 	case err := <-schedulerErrors:
 		cancel()
-		shutdownErr := shutdownWorkerServer(adminServer)
+		shutdownErr := shutdownWorkerServer(healthServer)
 		if ctx.Err() != nil {
 			return shutdownErr
 		}
 		return err
 	case <-ctx.Done():
 		cancel()
-		shutdownErr := shutdownWorkerServer(adminServer)
+		shutdownErr := shutdownWorkerServer(healthServer)
 		<-schedulerErrors
 		return shutdownErr
 	}
@@ -199,7 +210,7 @@ func scheduleOrDefault(schedule string) string {
 	return schedule
 }
 
-// Empty configuration enables both modes. Reject typos before starting jobs.
+// Empty configuration enables all themes. Reject typos before starting jobs.
 func parseGameThemes(value string) ([]string, error) {
 	if strings.TrimSpace(value) == "" {
 		value = defaultGameThemes
