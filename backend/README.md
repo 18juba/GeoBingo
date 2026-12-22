@@ -212,7 +212,7 @@ O backend é um monólito modular: uma base de código Go e um PostgreSQL, com A
 - `internal/modules/ranking`: consulta dos resultados diários publicados.
 - `internal/app`: montagem dos módulos e injeção das interfaces entre eles.
 - `internal/engine`, `internal/models` e `internal/game`: mecânica compartilhada, contratos de dados, identificadores e calendário.
-- `internal/database`, `internal/cache` e `internal/observability`: conexões e infraestrutura compartilhada.
+- `internal/database` e `internal/cache`: conexões e infraestrutura compartilhada.
 - `internal/handler` e `internal/server`: adaptação HTTP e rotas.
 - `cmd/worker`, `cmd/admin` e `cmd/migrate`: geração agendada, administração e migrations.
 

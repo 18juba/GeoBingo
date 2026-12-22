@@ -10,7 +10,7 @@ O `docker-compose.yml` já possui padrões seguros para desenvolvimento local. S
 Copy-Item .env.docker.example .env
 ```
 
-> Em produção, altere obrigatoriamente `POSTGRES_PASSWORD`, `DATABASE_URL` e `GRAFANA_ADMIN_PASSWORD`.
+> Em produção, altere obrigatoriamente `POSTGRES_PASSWORD` e `REDIS_PASS` (e defina `NUXT_APP_ORIGIN`). Senhas com caracteres especiais são escapadas automaticamente via `DB_HOST`/`DB_PORT`/`DB_USER`/`DB_PASSWORD`/`DB_NAME`.
 
 ## 2. Iniciar a aplicação completa
 
@@ -29,16 +29,16 @@ Serviços disponíveis após a inicialização:
 | PostgreSQL | `localhost:5432` | Banco de dados principal |
 | Redis | `localhost:6379` | Cache de tabuleiros públicos |
 
-## 3. Observabilidade (opcional)
+## 3. Deploy em produção
 
-Para subir Prometheus, Loki, Alloy e Grafana junto com a aplicação:
-
-```powershell
-docker compose -f docker-compose.yml -f observability/docker-compose.yml up -d
+```sh
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 ```
 
-- Grafana: http://localhost:3001 (configurável via `GRAFANA_PORT`, sem conflito com o frontend na porta `3000`)
-- Prometheus: http://localhost:9090
+- Coloque um proxy reverso com HTTPS na frente de `127.0.0.1:3000` (veja [deploy/Caddyfile](deploy/Caddyfile), já configurado com HSTS, `Cache-Control` para `/sw.js` e assets imutáveis, e sobrescrita de `X-Forwarded-For` / `X-Real-IP`).
+- Agende backup diário do PostgreSQL com [deploy/backup-db.sh](deploy/backup-db.sh) (ex.: cron `0 4 * * *`).
+- O endpoint `/api/game/status` retorna HTTP `200` com `{"available":true}` quando saudável e HTTP `503` com `{"available":false}` se a API Go estiver indisponível.
+- Mantenha **1 réplica** do `worker` e do `frontend` enquanto os rate limits forem em memória e os reportes de problema ficarem no volume local `frontend_reports`.
 
 ## 4. Testes isolados com Docker
 

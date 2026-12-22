@@ -6,7 +6,7 @@ Para subir a stack local, portas e variáveis de ambiente padrão (`.env.docker.
 
 ## Stack e fluxo
 
-- **Backend (`backend/`):** Go `1.26.5`, PostgreSQL (`pgx/v5`), Redis (`go-redis/v9`), `golang-migrate`, `cron/v3`, Prometheus.
+- **Backend (`backend/`):** Go `1.26.5`, PostgreSQL (`pgx/v5`), Redis (`go-redis/v9`), `golang-migrate`, `cron/v3`.
 - **Binários:** API principal (`backend/main.go`), `cmd/admin` (`geobingo-admin`), `cmd/migrate` e `cmd/worker`.
 - **Frontend (`frontend/`):** Nuxt `4.6`, Vue `3.5`, Tailwind CSS `4`, Nuxt UI `4`, GSAP `3`, TypeScript `5.9`, Bun (testes e scripts).
 - **Ícones:** exclusivamente `@iconify-json/pixelarticons` (Lucide foi removido).
@@ -47,7 +47,7 @@ O navegador nunca fala diretamente com a API Go. O **BFF (Backend for Frontend)*
 - **Fronteiras obrigatórias (`TestModuleBoundaries` em `backend/internal/architecture_test.go`):**
   - Um módulo **não** importa outro módulo diretamente; defina interfaces pequenas no consumidor e conecte em `internal/app/modules.go`.
   - `internal/engine`, `internal/models` e `internal/game` não podem depender de aplicação ou infraestrutura.
-  - `internal/database`, `internal/cache` e `internal/observability` não podem importar módulos de negócio.
+  - `internal/database` e `internal/cache` não podem importar módulos de negócio.
 - Migrations sempre em par `.up.sql` + `.down.sql` com numeração sequencial.
 - Seeds e importações em lote devem ser idempotentes, transacionais e usar `pg_advisory_xact_lock`.
 
