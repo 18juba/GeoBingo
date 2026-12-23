@@ -72,8 +72,7 @@ O objetivo é uma interface **pixel art escura, limpa, sutil e direta ao ponto**
 
 - **Menos texto, mais clareza:** evite parágrafos explicativos, subtítulos redundantes e banners que repetem o óbvio. Prefira rótulos curtos e indicadores objetivos (ex.: `3/9`, `Fácil`, `Média`, `Difícil`).
 - **Tipografia:**
-  - `Jersey 15` (`--font-display` / `--font-sans`) para títulos, botões, cartela e UI pixel.
-  - `--font-body` (`system-ui`) para textos corridos, campos de busca, alertas sutis e metadados pequenos.
+  - `Jersey 15` (`--font-display` / `--font-sans` / `--font-body` / `--font-mono`) em todo o jogo, sempre com `font-weight: 400` (`font-normal`) e sem `system-ui` ou negrito sintetizado.
 - **Tokens (`frontend/app/assets/css/main.css`):** reutilize `@theme static` em vez de cores arbitrárias:
   - Superfícies: `--color-bg-deep`, `--color-surface`, `--color-surface-elevated`, `--color-surface-card`, `--color-surface-hover`, `--color-surface-hover-strong`, `--color-surface-input`, `--color-surface-tile`, `--color-surface-tile-active`.
   - Bordas e texto: `--color-border-subtle`, `--color-border-panel`, `--color-border-strong`, `--color-border-input`, `--color-ink`, `--color-ink-soft`, `--color-ink-muted`, `--color-ink-subtle`, `--color-placeholder`, `--color-ink-primary`, `--color-overlay-hover`.
