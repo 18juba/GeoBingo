@@ -30,6 +30,7 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: 'preload', href: '/fonts/Jersey15-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' },
+        { rel: 'icon', href: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 24x24 32x32 48x48' },
         { rel: 'manifest', href: '/manifest.webmanifest' },
         { rel: 'apple-touch-icon', href: '/images/pwa-192.png' },
       ],
