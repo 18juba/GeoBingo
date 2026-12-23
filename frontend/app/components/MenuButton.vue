@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { NuxtLink } from '#components'
-const audio = useGameAudio()
 defineProps<{ to?: string; playIcon?: boolean; shortcut?: string }>()
 </script>
 
@@ -10,7 +9,6 @@ defineProps<{ to?: string; playIcon?: boolean; shortcut?: string }>()
       :is="to ? NuxtLink : 'button'"
       :to="to"
       :type="to ? undefined : 'button'"
-      @click="to && audio.play('accept')"
       :aria-keyshortcuts="shortcut || undefined"
       class="relative flex min-h-[64px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-md bg-transparent px-6 py-2 font-sans text-[29px] leading-none tracking-[4px] text-[#c5c4c9] no-underline
         hover:text-[#f1f0f3] focus-visible:text-[#f1f0f3] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]

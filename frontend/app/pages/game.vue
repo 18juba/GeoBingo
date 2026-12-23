@@ -584,7 +584,6 @@ function choose(answer: BoardAnswer) {
     return
   }
   if (taken(answer)) return
-  audio.play('select')
   const wasEmpty = !cells.value[current.value]
   cells.value[current.value] = answer
   search.value = false
