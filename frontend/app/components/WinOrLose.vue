@@ -11,16 +11,14 @@ const props = defineProps<{
   secundario: string
   rankingTo?: string
   curiosidade?: string
-  shareText?: string
+  canShare?: boolean
   passportNote?: string
 }>()
 const aberto = defineModel<boolean>('open', { required: true })
-const emit = defineEmits<{ primario: []; secundario: [] }>()
+const emit = defineEmits<{ primario: []; secundario: []; share: [] }>()
 const content = ref<HTMLElement>()
 const actionsEl = ref<HTMLElement>()
 const primaryBtn = ref<{ focus: () => void }>()
-const copied = ref(false)
-let copyTimer: ReturnType<typeof setTimeout> | undefined
 let animation: gsap.core.Tween | undefined
 function animate() {
   primaryBtn.value?.focus()
@@ -30,25 +28,8 @@ function animate() {
     opacity: 1, y: 0, scale: 1, duration: 0.36, stagger: 0.065, ease: 'back.out(1.3)', clearProps: 'all',
   })
 }
-async function share() {
-  if (!props.shareText) return
-  try {
-    await navigator.clipboard.writeText(props.shareText)
-    copied.value = true
-    clearTimeout(copyTimer)
-    copyTimer = setTimeout(() => { copied.value = false }, 2400)
-  } catch {
-    if (navigator.share) {
-      void navigator.share({ text: props.shareText }).catch(() => {})
-    }
-  }
-}
-watch(aberto, open => {
-  if (!open) copied.value = false
-})
 onBeforeUnmount(() => {
   animation?.kill()
-  clearTimeout(copyTimer)
 })
 </script>
 <template>
@@ -72,9 +53,9 @@ onBeforeUnmount(() => {
             {{ primario }}
             <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
           </GameAction>
-          <GameAction v-if="shareText" variant="secondary" type="button" @click="share">
-            <UIcon :name="copied ? 'i-pixelarticons-check' : 'i-pixelarticons-share'" class="mr-1.5 size-4" aria-hidden="true" />
-            {{ t(copied ? 'Resultado copiado!' : 'Compartilhar') }}
+          <GameAction v-if="canShare" variant="secondary" type="button" @click="emit('share')">
+            <UIcon name="i-pixelarticons-share" class="mr-1.5 size-4" aria-hidden="true" />
+            {{ t('Compartilhar') }}
           </GameAction>
           <GameAction v-if="rankingTo" variant="secondary" :to="rankingTo">{{ t('Ver ranking') }}</GameAction>
         </div>

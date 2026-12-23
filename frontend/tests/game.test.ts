@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import catalog from '../app/utils/board-countries.json'
 import { allCategoryHintKeys, buildShareText, categoryHintKey, computeDailyStreak, pickNextFactId, rarestCellPick, reasoningHint, resolveChallengeDuel } from '../app/utils/game-rules'
+import { buildRichShareHtml, buildShareChannels, displayShareHost, formatLocaleShortDate, shareFilename } from '../app/utils/share'
 import { isLocalBoardImage, optionImageCandidates, translateCategoryLabel } from '../app/utils/game-display'
 import { countryAliases, countryName, normalizeCountry } from '../app/utils/countries'
 import { assistants, isAssistantName } from '../app/utils/assistants'
@@ -74,16 +75,90 @@ describe('public game data', () => {
     const share = buildShareText({
       title: 'GeoBingo',
       subtitle: '2026-12-15',
-      cells: [true, true, false, true, true, true, true, true, true],
       timeText: '01:24',
-      scoreText: '8/9',
+      scoreText: '9/9',
+      message: 'Venci o GeoBingo de hoje (2026-12-15) em 01:24! Consegue completar também?',
       rarityAvg: 18,
       rarityLabel: 'Raridade média',
       url: 'https://geobingo.example',
     })
-    expect(share).toContain('🟩🟩🟥')
-    expect(share).toContain('8/9 · ⏱ 01:24 · ★ Raridade média: 18%')
+    expect(share).toContain('Venci o GeoBingo de hoje (2026-12-15) em 01:24! Consegue completar também?')
+    expect(share).toContain('Raridade média: 18%')
+    expect(share).not.toMatch(/🟩|🟥/)
     expect(share).not.toMatch(/Brasil|Brasília|Kabul/i)
+
+    const withStreak = buildShareText({
+      title: 'GeoBingo',
+      subtitle: '2026-12-15',
+      timeText: '00:58',
+      scoreText: '9/9',
+      message: 'Venci o GeoBingo de hoje (2026-12-15) em 00:58! Consegue completar também?',
+      streakText: '3 dias seguidos',
+      url: 'https://geobingo.example',
+    })
+    expect(withStreak).toContain('3 dias seguidos')
+    expect(withStreak).not.toMatch(/🟩|🟥/)
+  })
+  test('social share channels build valid spoiler-free links and filenames', () => {
+    const url = 'https://geobingo.example/game?d=ABCD1234'
+    const text = buildShareText({
+      title: 'GeoBingo',
+      subtitle: 'Desafio #ABCD1234',
+      timeText: '01:12',
+      scoreText: '9/9',
+      message: 'Venci o Desafio #ABCD1234 no GeoBingo em 01:12! Consegue bater meu tempo?',
+      url,
+    })
+    const channels = buildShareChannels({ text, url, title: 'GeoBingo', emailLabel: 'E-mail' })
+    expect(channels.map(c => c.id)).toEqual(['whatsapp', 'linkedin', 'facebook', 'x', 'telegram', 'bluesky', 'email'])
+
+    const whatsapp = channels.find(c => c.id === 'whatsapp')!
+    expect(whatsapp.href).toStartWith('https://api.whatsapp.com/send?text=')
+    expect(decodeURIComponent(whatsapp.href.split('text=')[1]!)).toBe(text)
+
+    const linkedin = channels.find(c => c.id === 'linkedin')!
+    expect(linkedin.href).toBe(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`)
+    expect(linkedin.copiesTextFirst).toBe(true)
+
+    const facebook = channels.find(c => c.id === 'facebook')!
+    expect(facebook.href).toBe(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`)
+    expect(facebook.copiesTextFirst).toBe(true)
+
+    const x = channels.find(c => c.id === 'x')!
+    const xUrl = new URL(x.href)
+    expect(xUrl.searchParams.get('url')).toBe(url)
+    expect(xUrl.searchParams.get('text')).not.toContain(url)
+
+    const telegram = channels.find(c => c.id === 'telegram')!
+    const tgUrl = new URL(telegram.href)
+    expect(tgUrl.searchParams.get('url')).toBe(url)
+    expect(tgUrl.searchParams.get('text')).not.toContain(url)
+
+    const bluesky = channels.find(c => c.id === 'bluesky')!
+    expect(new URL(bluesky.href).searchParams.get('text')).toBe(text)
+
+    const email = channels.find(c => c.id === 'email')!
+    expect(email.href).toStartWith('mailto:?subject=GeoBingo&body=')
+    expect(email.isEmail).toBe(true)
+
+    const noUrlChannels = buildShareChannels({ text: 'GeoBingo 9/9', title: 'GeoBingo', emailLabel: 'Email' })
+    expect(noUrlChannels.map(c => c.id)).toEqual(['whatsapp', 'x', 'telegram', 'bluesky', 'email'])
+
+    expect(displayShareHost('https://geobingo.example/')).toBe('geobingo.example')
+    expect(displayShareHost(url)).toBe('geobingo.example/game')
+    expect(shareFilename('GeoBingo · Brasileirão', 'Desafio #AB12')).toBe('geobingo-brasileirao-desafio-ab12.png')
+    expect(shareFilename('GeoBingo', '2026-12-23')).toBe('geobingo-2026-12-23.png')
+    expect(formatLocaleShortDate('2026-12-23', 'pt-BR')).toBe('23/12/2026')
+    expect(formatLocaleShortDate('2026-12-23', 'en-US')).toBe('12/23/2026')
+    expect(formatLocaleShortDate('2026-12-23', 'es-ES')).toBe('23/12/2026')
+    expect(formatLocaleShortDate('Treino', 'pt-BR')).toBe('Treino')
+
+    const html = buildRichShareHtml('Venci & jogue!\n<script>\n\nhttps://geobingo.example', 'data:image/png;base64,AAA=', 'GeoBingo "Card"')
+    expect(html).toContain('<p>Venci &amp; jogue!</p>')
+    expect(html).toContain('<p>&lt;script&gt;</p>')
+    expect(html).toContain('<a href="https://geobingo.example">https://geobingo.example</a>')
+    expect(html).toContain('<img src="data:image/png;base64,AAA=" alt="GeoBingo &quot;Card&quot;" width="600" height="315" />')
+    expect(html).not.toContain('<script>')
   })
   test('fact rotation cycles without immediate repeats', () => {
     const first = pickNextFactId([10, 20, 30], [])

@@ -2,6 +2,8 @@
 import { assistants, type AssistantName } from '~/utils/assistants'
 import { gsap } from 'gsap'
 import { buildShareText, categoryHintKey, computeDailyStreak, localTodayISO, rarestCellPick, reasoningHint } from '~/utils/game-rules'
+import { formatLocaleShortDate } from '~/utils/share'
+import type { ShareCardData } from '~/utils/share'
 import { countryAliases } from '~/utils/countries'
 import { translateCategoryLabel } from '~/utils/game-display'
 import { hasOpenOverlay, isEditableElement, shouldIgnoreGlobalEscape } from '~/utils/keyboard'
@@ -115,8 +117,7 @@ const victoryCuriosity = ref('')
 const sessionReview = shallowRef<SessionReview | null>(null)
 const showExamples = ref<Record<number, boolean>>({})
 const newlyUnlockedCount = ref(0)
-const copiedShare = ref(false)
-let copyShareTimer: ReturnType<typeof setTimeout> | undefined
+const shareOpen = ref(false)
 const entityFacts = useEntityFacts()
 
 const isPracticeSession = computed(() => session.value?.modality === 'practice')
@@ -221,31 +222,85 @@ const rarestPickLabel = computed(() => {
   return t('Escolha mais rara: {country} · {pct}%', { country: label, pct: rarest.percentage })
 })
 
-const shareText = computed(() => {
-  if ((phase.value !== 'win' && phase.value !== 'loss') || !results.value) return ''
+const shareCardData = computed<ShareCardData | null>(() => {
+  if (phase.value !== 'win' || !won.value || !results.value) return null
   const modality = session.value?.modality
   const activeCode = session.value?.challengeCode || requestedChallenge
+  const boardDate = board.value?.date || requestedDate || ''
+  const formattedBoardDate = boardDate ? formatLocaleShortDate(boardDate, locale.value) : ''
   const subtitle = modality === 'challenge' && activeCode
     ? `${t('Desafio')} #${activeCode}`
     : modality === 'practice'
       ? t('Treino')
-      : (board.value?.date || requestedDate || '')
+      : formattedBoardDate
   const origin = import.meta.client ? window.location.origin : ''
   const url = origin
     ? (modality === 'challenge' && activeCode
         ? `${origin}/game?d=${encodeURIComponent(activeCode)}`
         : origin)
     : ''
-  return buildShareText({
-    title: football.value ? `GeoBingo · ${t(themeLabels[theme.value])}` : 'GeoBingo',
+  const title = football.value ? `GeoBingo · ${t(themeLabels[theme.value])}` : 'GeoBingo'
+  const streakCount = modality === 'daily' && currentStreak.value > 0
+    ? currentStreak.value
+    : 0
+  const streakLabel = streakCount > 0
+    ? t(streakCount === 1 ? '1 dia seguido' : '{count} dias seguidos', { count: streakCount })
+    : ''
+  const isTodayBoard = !boardDate || boardDate === localTodayISO()
+  const message = modality === 'challenge' && activeCode
+    ? t('Venci o Desafio #{code} no GeoBingo em {time}! Consegue bater meu tempo?', { code: activeCode, time: time.value })
+    : modality === 'practice'
+      ? t('Venci uma cartela de treino no GeoBingo em {time}! Consegue completar também?', { time: time.value })
+      : formattedBoardDate
+        ? t(
+            isTodayBoard
+              ? 'Venci o GeoBingo de hoje ({date}) em {time}! Consegue completar também?'
+              : 'Venci o GeoBingo ({date}) em {time}! Consegue completar também?',
+            { date: formattedBoardDate, time: time.value },
+          )
+        : t('Venci o GeoBingo em {time}! Consegue completar também?', { time: time.value })
+  const text = buildShareText({
+    title,
     subtitle,
-    cells: results.value,
     timeText: time.value,
     scoreText: `${correctCount.value}/9`,
+    message,
     rarityAvg: modality === 'daily' ? averageRarity.value : null,
     rarityLabel: t('Raridade média'),
+    streakText: streakLabel || undefined,
     url,
   })
+  const answers = cells.value.map(answer => answer
+    ? {
+        code: answer.code,
+        name: answerName(answer),
+        flag: answer.flag,
+        imageUrl: answer.imageUrl,
+      }
+    : null)
+  const subtitleIcon = modality !== 'challenge' && modality !== 'practice' && formattedBoardDate
+    ? ('calendar' as const)
+    : undefined
+  return {
+    title,
+    subtitle,
+    subtitleIcon,
+    headline: t('Bingo!'),
+    playerName: name.value.trim() || undefined,
+    answers,
+    answersToggleLabel: t(football.value ? 'Mostrar clubes' : 'Mostrar países'),
+    timeText: time.value,
+    scoreText: `${correctCount.value}/9`,
+    streakCount: streakCount || undefined,
+    streakLabel: streakLabel || undefined,
+    character: character.value,
+    url,
+    text,
+  }
+})
+
+watch(shareCardData, value => {
+  if (!value) shareOpen.value = false
 })
 
 const passportVictoryNote = computed(() => {
@@ -402,7 +457,7 @@ const displayDate = computed(() => {
   const raw = board.value?.date || requestedDate
   return raw ? formatDay(raw, true) : ''
 })
-const hasActiveDialog = computed(() => intro.value || pickingAssistant.value || search.value || exitOpen.value || resultOpen.value)
+const hasActiveDialog = computed(() => intro.value || pickingAssistant.value || search.value || exitOpen.value || resultOpen.value || shareOpen.value)
 
 const draft = useBoardDraft(theme)
 watch(cells, answers => {
@@ -623,18 +678,9 @@ async function loadSessionReview(targetSession: GameSession) {
   }
 }
 
-async function copyShareResult() {
-  if (!shareText.value) return
-  try {
-    await navigator.clipboard.writeText(shareText.value)
-    copiedShare.value = true
-    clearTimeout(copyShareTimer)
-    copyShareTimer = setTimeout(() => { copiedShare.value = false }, 2400)
-  } catch {
-    if (navigator.share) {
-      void navigator.share({ text: shareText.value }).catch(() => {})
-    }
-  }
+function openShareDialog() {
+  if (!shareCardData.value) return
+  shareOpen.value = true
 }
 
 async function loadSessionFacts(targetSession: GameSession, pickVictory = false) {
@@ -1136,7 +1182,7 @@ async function retry() {
   sessionReview.value = null
   showExamples.value = {}
   newlyUnlockedCount.value = 0
-  copiedShare.value = false
+  shareOpen.value = false
   entityFacts.reset()
   resetProgressTracking()
   submitError.value = ''
@@ -1227,7 +1273,6 @@ onBeforeUnmount(() => {
   challenge.dispose()
   request?.abort()
   catalogRequest?.abort()
-  clearTimeout(copyShareTimer)
   document.removeEventListener('visibilitychange', onChallengeVisibilityChange)
   window.removeEventListener('keydown', onGlobalKeydown)
   reveal?.kill()
@@ -1369,14 +1414,13 @@ onBeforeUnmount(() => {
           :football="football"
           :ranking-status="rankingStatus"
           :max-name-length="maxNameLength"
-          :share-text="shareText"
-          :copied-share="copiedShare"
+          :can-share="Boolean(shareCardData)"
           :rarest-pick-label="rarestPickLabel"
           :current-streak="currentStreak"
           :challenge-duel="challengeDuel"
           :challenge-scoreboard="challengeScoreboard"
           @retry="retry"
-          @copy-share="copyShareResult"
+          @share="openShareDialog"
           @publish-ranking="publishRanking()"
           @submit-ranking-name="submitRankingName"
         />
@@ -1446,10 +1490,12 @@ onBeforeUnmount(() => {
       :secundario="t('Voltar ao menu')"
       :ranking-to="won && session?.modality === 'daily' ? '/ranking' : undefined"
       :curiosidade="victoryCuriosity"
-      :share-text="shareText"
+      :can-share="Boolean(shareCardData)"
       :passport-note="passportVictoryNote"
       @primario="retry"
       @secundario="navigateTo('/')"
+      @share="openShareDialog"
     />
+    <ShareResultDialog v-model:open="shareOpen" :card="shareCardData" />
   </main>
 </template>

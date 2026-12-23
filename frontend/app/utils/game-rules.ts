@@ -314,24 +314,27 @@ export function computeDailyStreak(games: readonly { date: string; won: boolean 
 export interface ShareCardOptions {
   title: string
   subtitle?: string
-  cells: readonly boolean[]
   timeText: string
   scoreText: string
+  message?: string
   rarityAvg?: number | null
   rarityLabel?: string
+  streakText?: string
   url?: string
 }
 
 export function buildShareText(options: ShareCardOptions): string {
-  const grid = [0, 3, 6]
-    .map(offset => options.cells.slice(offset, offset + 3).map(ok => (ok ? '🟩' : '🟥')).join(''))
-    .join('\n')
   const header = options.subtitle ? `${options.title} · ${options.subtitle}` : options.title
-  const metrics = [options.scoreText, `⏱ ${options.timeText}`]
-  if (typeof options.rarityAvg === 'number' && options.rarityAvg > 0 && options.rarityLabel) {
-    metrics.push(`★ ${options.rarityLabel}: ${options.rarityAvg}%`)
+  const headline = options.message?.trim() || `${header} (${options.scoreText} · ${options.timeText})`
+  const extras: string[] = []
+  if (options.streakText) {
+    extras.push(options.streakText)
   }
-  const lines = [header, metrics.join(' · '), '', grid]
+  if (typeof options.rarityAvg === 'number' && options.rarityAvg > 0 && options.rarityLabel) {
+    extras.push(`${options.rarityLabel}: ${options.rarityAvg}%`)
+  }
+  const lines = [headline]
+  if (extras.length > 0) lines.push(extras.join(' · '))
   if (options.url) lines.push('', options.url)
   return lines.join('\n')
 }

@@ -14,8 +14,7 @@ const props = defineProps<{
   football: boolean
   rankingStatus: 'idle' | 'needs-name' | 'publishing' | 'published' | 'error'
   maxNameLength: number
-  shareText: string
-  copiedShare: boolean
+  canShare?: boolean
   rarestPickLabel?: string
   currentStreak?: number
   challengeDuel: ChallengeDuelOutcome
@@ -26,7 +25,7 @@ const rankingNameInput = defineModel<string>('rankingNameInput', { default: '' }
 
 const emit = defineEmits<{
   retry: []
-  copyShare: []
+  share: []
   publishRanking: []
   submitRankingName: []
 }>()
@@ -178,9 +177,9 @@ defineExpose({ focusPlayAgain })
 
     <div ref="actionsEl" class="post-game-actions flex flex-wrap gap-2.5" @keydown="moveFocusByArrow($event, actionsEl, { orientation: 'horizontal' })">
       <GameAction ref="playAgainRef" variant="board-primary" class="action play-again" @click="emit('retry')">{{ t(modality === 'challenge' ? 'Novo desafio' : 'Jogar novamente') }}</GameAction>
-      <GameAction v-if="props.shareText" class="action" type="button" @click="emit('copyShare')">
-        <UIcon :name="copiedShare ? 'i-pixelarticons-check' : 'i-pixelarticons-share'" class="mr-1.5 size-4" aria-hidden="true" />
-        {{ t(copiedShare ? 'Resultado copiado!' : 'Compartilhar') }}
+      <GameAction v-if="won && canShare" class="action" type="button" @click="emit('share')">
+        <UIcon name="i-pixelarticons-share" class="mr-1.5 size-4" aria-hidden="true" />
+        {{ t('Compartilhar') }}
       </GameAction>
       <GameAction v-if="rankingStatus === 'error'" class="action" @click="emit('publishRanking')">{{ t('Publicar no ranking') }}</GameAction>
       <GameAction v-if="won && modality === 'daily'" class="action" to="/ranking">{{ t('Ver ranking') }}</GameAction>
