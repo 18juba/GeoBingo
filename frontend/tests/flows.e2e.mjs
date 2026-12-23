@@ -233,7 +233,10 @@ test('assistant selection, reactions, sound effects and resume', async () => {
       const page = await browser.newPage({ viewport: { width: effects ? 1184 : 360, height: 808 }, reducedMotion: 'reduce' })
       page.setDefaultTimeout(10000)
       await page.addInitScript(level => {
-        localStorage.setItem('geobingo-settings', JSON.stringify({ effects: level }))
+        // This also runs on reload, when the player's assistant is already saved.
+        if (!localStorage.getItem('geobingo-settings')) {
+          localStorage.setItem('geobingo-settings', JSON.stringify({ effects: level }))
+        }
         window.playedClips = []
         // Audio elements are detached, so listen on each new clip directly.
         const NativeAudio = window.Audio
@@ -266,6 +269,21 @@ test('assistant selection, reactions, sound effects and resume', async () => {
       await page.locator('label[for="pick-Edson"]').click()
       if (name === 'Guilherme') await page.keyboard.press('ArrowRight')
       assert.equal(await page.getByRole('radio', { name, exact: true }).isChecked(), true)
+      const selected = pickerDialog.locator(`[data-character="${name}"][data-pose="celebrate"]`)
+      const still = await selected.evaluate(el => getComputedStyle(el).backgroundPosition)
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      const positions = await selected.evaluate(el => {
+        const [animation] = el.getAnimations()
+        animation.pause()
+        return [0, 0.5, 1].map(progress => {
+          animation.currentTime = animation.effect.getTiming().duration * progress
+          return getComputedStyle(el).backgroundPosition
+        })
+      })
+      assert.equal(new Set(positions).size, 3)
+      assert.equal(positions.at(-1), still)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      assert.equal(await selected.evaluate(el => el.getAnimations().length), 0)
       if (effects) await page.waitForFunction(() => window.playedClips.includes('/audio/ui/ui_tab_switch.ogg'))
       await page.getByRole('button', { name: 'Jogar com ' + name }).click()
       const sprite = page.locator('aside .assistant-sprite[data-character="' + name + '"]')

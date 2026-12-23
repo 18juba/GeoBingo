@@ -93,11 +93,11 @@ function handleEscape(event: KeyboardEvent) {
             <UIcon v-if="selected === name" name="i-pixelarticons-check" class="size-3.5" />
           </span>
 
-          <span class="grid h-[120px] shrink-0 place-items-end justify-center max-[480px]:h-[76px] max-[480px]:w-[82px]" aria-hidden="true">
+          <span class="grid h-[120px] shrink-0 place-items-end justify-center max-[480px]:h-[84px]" aria-hidden="true">
             <AssistantSprite
               :character="name"
               :pose="selected === name ? 'celebrate' : 'idle'"
-              :class="name === 'Edson' ? 'size-[94px] max-[480px]:size-[66px]' : 'size-[116px] max-[480px]:size-[80px]'"
+              class="size-[112px] max-[480px]:size-[84px]"
             />
           </span>
 
