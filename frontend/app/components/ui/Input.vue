@@ -45,7 +45,7 @@ const sizeStyles = {
 }
 
 const textStyles = computed(() => {
-  if (props.font === 'body') return 'font-[var(--font-body)] text-[16px] leading-[1.4]'
+  if (props.font === 'body') return 'font-body text-[16px] leading-[1.4]'
   if (props.size === 'lg') return 'text-[28px] leading-[1.1]'
   if (props.size === 'md') return 'text-[24px] leading-[1.1]'
   return 'text-[22px] leading-[1.1]'

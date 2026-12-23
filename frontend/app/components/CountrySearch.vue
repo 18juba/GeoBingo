@@ -171,7 +171,7 @@ function confirm() {
 </script>
 
 <template>
-  <GameDialog v-model:open="open" :title="title" :description="description" size="md" flow mobile-top :on-close-focus="onCloseFocus" @after:enter="focusInput">
+  <GameDialog v-model:open="open" :title="title" :description="description" :show-close="false" size="md" flow mobile-top :on-close-focus="onCloseFocus" @after:enter="focusInput">
     <section class="dialog-scroll flex min-h-0 flex-col gap-3 px-5 pt-4 pb-4 max-[600px]:px-4 max-[600px]:py-3.5 short-dialog:py-3">
       <div v-if="rowClue || columnClue" class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] px-3 py-1.5 text-[18px] leading-[1.2] text-[var(--color-accent-soft)] max-[480px]:text-[16px]">
         <span v-if="rowClue">{{ rowClue }}</span>
@@ -258,7 +258,7 @@ function confirm() {
             </span>
           </li>
           <li v-if="results.length > windowStart + visibleResults.length" role="presentation" :style="{ height: (results.length - windowStart - visibleResults.length) * rowHeight + 'px' }" />
-          <li v-if="!results.length" class="px-1 py-3 font-[var(--font-body)] text-[15px] text-[var(--color-ink-muted)]" role="presentation">
+          <li v-if="!results.length" class="px-1 py-3 font-body text-[15px] text-[var(--color-ink-muted)]" role="presentation">
             {{ t(football ? 'Nenhum clube encontrado.' : 'Nenhum país encontrado.') }}
           </li>
         </ul>
@@ -270,7 +270,7 @@ function confirm() {
           {{ t('Limpar casa') }}
         </GameAction>
       </div>
-      <p aria-hidden="true" class="flex items-center justify-end gap-2 border-t border-[var(--color-border-subtle)] pt-2 font-[var(--font-body)] text-[12px] text-[var(--color-ink-subtle)] max-[600px]:hidden">
+      <p aria-hidden="true" class="flex items-center justify-end gap-2 border-t border-[var(--color-border-subtle)] pt-2 font-body text-[12px] text-[var(--color-ink-subtle)] max-[600px]:hidden">
         <span class="inline-flex items-center gap-1"><UiKbd>↑↓</UiKbd> {{ t('navegar') }}</span>
         <span>·</span>
         <span class="inline-flex items-center gap-1"><UiKbd>↵</UiKbd> {{ t('escolher') }}</span>

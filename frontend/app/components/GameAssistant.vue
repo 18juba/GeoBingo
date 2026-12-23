@@ -47,7 +47,7 @@ const containerClass = computed(() => {
       <div class="min-w-0 flex-1" aria-live="polite">
         <span
           v-if="label"
-          class="mb-0.5 block font-[var(--font-body)] text-[12px] tracking-[0.06em] uppercase"
+          class="mb-0.5 block font-body text-[12px] tracking-[0.06em] uppercase"
           :class="tone === 'fact' ? 'text-[var(--color-success-ink)]' : tone === 'error' ? 'text-[var(--color-danger-ink)]' : 'text-[var(--color-accent)]'"
         >
           {{ label }}

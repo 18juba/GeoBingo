@@ -200,7 +200,7 @@ onBeforeUnmount(() => {
         </template>
         <template v-else>
           <PixelGlobe alt="" width="120" height="120" class="size-[120px] opacity-80" />
-          <p class="font-[var(--font-body)] text-[16px]">
+          <p class="font-body text-[16px]">
             {{ t(loading ? 'Carregando cartelas…' : boards.length === 0 && !error ? 'Nenhuma cartela encontrada.' : 'Escolha uma cartela para jogar.') }}
           </p>
         </template>

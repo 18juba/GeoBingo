@@ -38,9 +38,6 @@ const groups = computed(() => [
     :description="t('Use o teclado para navegar e jogar mais rápido.')"
     flow
   >
-    <div class="modal-navigation">
-      <ModalDismiss :label="t('Fechar')" close @dismiss="open = false" />
-    </div>
     <section class="dialog-scroll grid min-h-0 gap-5 overflow-auto px-7 pt-5 pb-6 max-[480px]:px-4">
       <h2 class="text-[clamp(30px,4vw,42px)] leading-[1.05] font-normal">{{ t('Atalhos de teclado') }}</h2>
       <div v-for="group in groups" :key="group.title" class="grid gap-2">
@@ -51,7 +48,7 @@ const groups = computed(() => [
             :key="item.keys"
             class="flex items-center justify-between gap-4 rounded-md border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)] px-3 py-2"
           >
-            <dt class="font-[var(--font-body)] text-[14px] text-[var(--color-ink-soft)]">{{ item.desc }}</dt>
+            <dt class="font-body text-[14px] text-[var(--color-ink-soft)]">{{ item.desc }}</dt>
             <dd class="shrink-0">
               <UiKbd size="sm" tone="accent" always-visible>{{ item.keys }}</UiKbd>
             </dd>

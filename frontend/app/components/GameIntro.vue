@@ -39,7 +39,7 @@ function handleEscape(event: KeyboardEvent) {
 }
 </script>
 <template>
-  <GameDialog v-model:open="open" :dismissible="cancellable" :on-escape="handleEscape" size="sm"
+  <GameDialog v-model:open="open" :dismissible="cancellable" :show-close="false" :on-escape="handleEscape" size="sm"
     :title="t('Como você se chama?')"
     :description="t(session ? 'Este nome identifica a sua partida.' : 'Este nome aparece no ranking do dia.')"
     flow @after:enter="focusName" @after:leave="afterLeave">

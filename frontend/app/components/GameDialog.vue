@@ -6,6 +6,8 @@ const props = withDefaults(defineProps<{
   flow?: boolean
   dismissible?: boolean
   dismissOnOutside?: boolean
+  showClose?: boolean
+  closeLabel?: string
   size?: 'sm' | 'md' | 'lg'
   mobileTop?: boolean
   onCloseFocus?: (event: Event) => void
@@ -14,9 +16,12 @@ const props = withDefaults(defineProps<{
   flow: false,
   dismissible: true,
   dismissOnOutside: undefined,
+  showClose: true,
+  closeLabel: '',
   size: 'md',
   mobileTop: false,
 })
+const { t } = useI18n()
 const { restoreFocus } = useDialogFocus(open)
 const outsideAllowed = computed(() => props.dismissOnOutside ?? props.dismissible)
 function handleCloseAutoFocus(event: Event) {
@@ -58,6 +63,11 @@ const sizeClasses = {
       ].filter(Boolean).join(' '),
       overlay: 'bg-[var(--color-overlay)] backdrop-filter-none',
     }">
-    <template #content><slot /></template>
+    <template #content>
+      <div v-if="showClose" class="modal-navigation">
+        <ModalDismiss :label="closeLabel || t('Fechar')" close @dismiss="open = false" />
+      </div>
+      <slot />
+    </template>
   </UModal>
 </template>

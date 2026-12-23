@@ -190,7 +190,7 @@ onBeforeUnmount(() => {
         <template v-if="!loading && !error">
           <UiPanel v-if="!ranking.length" variant="default" padding="lg" class="flex min-h-[260px] flex-col items-center justify-center gap-4 !border text-center">
             <PixelGlobe alt="" width="110" height="110" class="size-[110px] opacity-80" />
-            <p class="font-[var(--font-body)] text-[16px] text-[var(--color-ink-muted)]">
+            <p class="font-body text-[16px] text-[var(--color-ink-muted)]">
               {{ t(isViewingPastDate ? 'Nenhum resultado publicado nesta data.' : 'Nenhum resultado publicado hoje.') }}
             </p>
             <GameAction variant="board-primary" :to="playLink">
@@ -222,7 +222,7 @@ onBeforeUnmount(() => {
                   :class="entryFor(position) && isOwnEntry(entryFor(position)!.player) && 'text-[var(--color-accent-soft)]'"
                 >
                   {{ entryFor(position)?.player || '—' }}
-                  <span v-if="entryFor(position) && isOwnEntry(entryFor(position)!.player)" class="ml-1 font-[var(--font-body)] text-[12px] text-[var(--color-accent)]">({{ t('Você') }})</span>
+                  <span v-if="entryFor(position) && isOwnEntry(entryFor(position)!.player)" class="ml-1 font-body text-[12px] text-[var(--color-accent)]">({{ t('Você') }})</span>
                 </strong>
                 <span class="text-[22px] text-[var(--color-ink-muted)] tabular-nums max-[480px]:text-[18px]">
                   {{ entryFor(position) ? durationLabel(Math.floor(entryFor(position)!.seconds)) : t('Sem resultado') }}
@@ -259,7 +259,7 @@ onBeforeUnmount(() => {
                 <span class="min-w-6 text-[var(--color-ink-subtle)] tabular-nums">{{ game.position }}</span>
                 <strong class="min-w-0 font-normal [overflow-wrap:anywhere]">
                   {{ game.player }}
-                  <span v-if="isOwnEntry(game.player)" class="ml-1.5 font-[var(--font-body)] text-[12px] text-[var(--color-accent)]">({{ t('Você') }})</span>
+                  <span v-if="isOwnEntry(game.player)" class="ml-1.5 font-body text-[12px] text-[var(--color-accent)]">({{ t('Você') }})</span>
                 </strong>
                 <span class="ml-auto whitespace-nowrap text-[var(--color-accent)] tabular-nums">{{ durationLabel(Math.floor(game.seconds)) }}</span>
               </li>

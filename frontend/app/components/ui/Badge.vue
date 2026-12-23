@@ -16,8 +16,8 @@ const tones = {
 }
 
 const sizes = {
-  xs: 'rounded px-1.5 py-0.5 font-[var(--font-body)] text-[11px] leading-none',
-  sm: 'rounded px-2 py-0.5 font-[var(--font-body)] text-[12px] leading-none',
+  xs: 'rounded px-1.5 py-0.5 font-body text-[11px] leading-none',
+  sm: 'rounded px-2 py-0.5 font-body text-[12px] leading-none',
   md: 'rounded-lg border-2 px-3.5 py-1.5 text-[22px] leading-none',
 }
 </script>

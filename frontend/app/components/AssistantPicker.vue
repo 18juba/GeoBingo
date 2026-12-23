@@ -3,10 +3,9 @@ import { assistants, type AssistantName } from '~/utils/assistants'
 import { countryName } from '~/utils/countries'
 
 const open = defineModel<boolean>('open', { required: true })
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   initial: AssistantName
-  cancellable?: boolean
-}>(), { cancellable: true })
+}>()
 const emit = defineEmits<{ confirm: [name: AssistantName]; back: [] }>()
 
 const selected = ref<AssistantName>(props.initial)
@@ -44,21 +43,19 @@ function handleEscape(event: KeyboardEvent) {
     v-model:open="open"
     size="md"
     :dismiss-on-outside="false"
+    :show-close="false"
     :on-escape="handleEscape"
     :title="t('Escolha seu assistente')"
     :description="t(assistants[selected].description)"
     flow
     @after:enter="focusSelected"
   >
-    <div class="modal-navigation">
-      <ModalDismiss :label="t(cancellable ? 'Voltar' : 'Voltar ao menu')" close @dismiss="emit('back')" />
-    </div>
     <form
       id="assistant-picker-form"
-      class="dialog-scroll grid min-h-0 gap-4 overflow-auto px-7 pt-5 pb-5 max-[600px]:px-4 max-[600px]:py-4"
+      class="dialog-scroll grid min-h-0 gap-4 overflow-auto px-7 pt-6 pb-5 max-[600px]:px-4 max-[600px]:py-5"
       @submit.prevent="confirm"
     >
-      <h2 id="picker-heading" class="text-[clamp(30px,4vw,38px)] leading-[1.05] font-normal text-white">
+      <h2 id="picker-heading" class="text-[clamp(34px,4.2vw,44px)] leading-[1.05] font-normal text-white">
         {{ t('Escolha seu assistente') }}
       </h2>
 
@@ -103,11 +100,11 @@ function handleEscape(event: KeyboardEvent) {
 
           <span class="flex w-full min-w-0 flex-1 flex-col items-center gap-1.5 max-[480px]:items-start max-[480px]:pr-6">
             <span class="grid gap-0.5 text-center max-[480px]:text-left">
-              <span class="text-[26px] leading-[1.05] max-[480px]:text-[24px]">
+              <span class="text-[30px] leading-[1.05] font-normal max-[480px]:text-[26px]">
                 <span :id="'pick-name-' + name">{{ name }}</span>,
               </span>
               <span
-                class="text-[20px] leading-[1.1] max-[480px]:text-[19px]"
+                class="text-[23px] leading-[1.15] font-normal max-[480px]:text-[21px]"
                 :class="selected === name ? 'text-[var(--color-accent-soft)]/90' : 'text-[var(--color-ink-muted)]'"
               >
                 {{ t(bird.presentation) }}
@@ -128,7 +125,7 @@ function handleEscape(event: KeyboardEvent) {
         </label>
       </div>
 
-      <p aria-live="polite" class="min-h-[2.9em] font-[var(--font-body)] text-[16px] leading-[1.45] text-[var(--color-ink-soft)]">
+      <p aria-live="polite" class="min-h-[2.6em] font-body text-[20px] leading-[1.25] font-normal text-[var(--color-ink-soft)] max-[480px]:text-[18px]">
         {{ t(assistants[selected].description) }}
       </p>
     </form>

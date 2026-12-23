@@ -213,7 +213,7 @@ watch(locale, () => {
       <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 class="text-[clamp(40px,5.6vw,62px)] leading-[1.05] font-normal">{{ t('Passaporte') }}</h1>
-          <p class="mt-1 font-[var(--font-body)] text-[15px] text-[var(--color-ink-muted)]">
+          <p class="mt-1 font-body text-[15px] text-[var(--color-ink-muted)]">
             {{ t('Acerte países nas partidas para carimbar sua bandeira e desbloquear curiosidades.') }}
           </p>
         </div>
@@ -302,12 +302,12 @@ watch(locale, () => {
               @error="markImageFailed(country)"
             >
             <span class="line-clamp-2 text-[19px] leading-[1.1] text-white">{{ country.displayName }}</span>
-            <small v-if="country.entry && country.entry.count > 1" class="font-[var(--font-body)] text-[11px] text-[var(--color-accent)] tabular-nums">×{{ country.entry.count }}</small>
+            <small v-if="country.entry && country.entry.count > 1" class="font-body text-[11px] text-[var(--color-accent)] tabular-nums">×{{ country.entry.count }}</small>
           </template>
           <template v-else>
             <UIcon name="i-pixelarticons-lock" class="size-6 text-[var(--color-ink-subtle)]" aria-hidden="true" />
             <span class="text-[19px] leading-none text-[var(--color-ink-subtle)]">???</span>
-            <small class="font-[var(--font-body)] text-[11px] text-[var(--color-ink-subtle)]">{{ t(country.continent) }}</small>
+            <small class="font-body text-[11px] text-[var(--color-ink-subtle)]">{{ t(country.continent) }}</small>
           </template>
         </button>
       </div>
@@ -320,9 +320,6 @@ watch(locale, () => {
         size="md"
         flow
       >
-        <div class="modal-navigation">
-          <ModalDismiss :label="t('Fechar')" close @dismiss="dialogOpen = false" />
-        </div>
         <section v-if="activeCountry" class="dialog-scroll grid min-h-0 gap-4 overflow-auto px-7 pt-5 pb-6 max-[480px]:px-4">
           <header class="flex items-center gap-4">
             <img
@@ -336,10 +333,10 @@ watch(locale, () => {
             >
             <div class="min-w-0">
               <h2 class="text-[clamp(30px,4vw,42px)] leading-[1.05] font-normal">{{ countryName(activeCountry.code, activeCountry.name) }}</h2>
-              <p class="mt-0.5 font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">
+              <p class="mt-0.5 font-body text-[14px] text-[var(--color-ink-muted)]">
                 {{ t(activeCountry.continent) }}<span v-if="activeCountry.capital"> · {{ activeCountry.capital }}</span>
               </p>
-              <p v-if="passport.entryFor(activeCountry.id)" class="mt-0.5 font-[var(--font-body)] text-[12px] text-[var(--color-accent)]">
+              <p v-if="passport.entryFor(activeCountry.id)" class="mt-0.5 font-body text-[12px] text-[var(--color-accent)]">
                 {{ t('Carimbado no passaporte em {date}', { date: formatDay(passport.entryFor(activeCountry.id)!.firstAt, true) }) }}
               </p>
             </div>

@@ -427,7 +427,7 @@ function cellAriaLabel(cell: CalendarCell) {
           />
         </div>
 
-        <div v-if="!availableDates.length" class="py-6 text-center font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">
+        <div v-if="!availableDates.length" class="py-6 text-center font-body text-[14px] text-[var(--color-ink-muted)]">
           {{ t('Nenhuma data disponível') }}
         </div>
 
@@ -437,7 +437,7 @@ function cellAriaLabel(cell: CalendarCell) {
               v-for="dayName in weekdays"
               :key="dayName"
               role="columnheader"
-              class="text-center font-[var(--font-body)] text-[11px] font-medium uppercase tracking-wide text-[var(--color-ink-subtle)]"
+              class="text-center font-body text-[11px] font-normal uppercase tracking-wide text-[var(--color-ink-subtle)]"
             >
               {{ dayName }}
             </span>
@@ -478,7 +478,7 @@ function cellAriaLabel(cell: CalendarCell) {
         </div>
 
         <div v-if="latestDate" class="flex items-center justify-between gap-2 border-t border-[var(--color-border-subtle)] pt-2">
-          <span class="inline-flex items-center gap-1.5 font-[var(--font-body)] text-[12px] text-[var(--color-ink-subtle)]">
+          <span class="inline-flex items-center gap-1.5 font-body text-[12px] text-[var(--color-ink-subtle)]">
             <span class="size-2 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
             {{ t('Disponível') }}
           </span>

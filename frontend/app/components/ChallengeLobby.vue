@@ -130,7 +130,7 @@ function submitJoin() {
     aria-live="polite"
   >
     <template v-if="isFull">
-      <p class="font-[var(--font-body)] text-[16px] text-[var(--color-ink-muted)]">
+      <p class="font-body text-[16px] text-[var(--color-ink-muted)]">
         {{ t('Este desafio já tem dois jogadores.') }}
       </p>
       <div class="flex flex-wrap gap-2.5">

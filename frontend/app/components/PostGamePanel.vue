@@ -63,7 +63,7 @@ defineExpose({ focusPlayAgain })
           v-if="rarestPickLabel"
           tone="accent"
           size="sm"
-          class="gap-1 !font-[var(--font-body)] !text-[13px]"
+          class="gap-1 !font-body !text-[13px]"
         >
           <UIcon name="i-pixelarticons-sparkle" class="size-3.5 shrink-0" aria-hidden="true" />
           {{ rarestPickLabel }}
@@ -126,7 +126,7 @@ defineExpose({ focusPlayAgain })
         </p>
         <p
           v-else
-          class="flex items-center gap-1.5 font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]"
+          class="flex items-center gap-1.5 font-body text-[14px] text-[var(--color-ink-muted)]"
         >
           <UIcon name="i-pixelarticons-clock" class="size-4 shrink-0 text-[var(--color-accent)] motion-safe:animate-pulse" aria-hidden="true" />
           <span>
@@ -158,7 +158,7 @@ defineExpose({ focusPlayAgain })
               aria-hidden="true"
             />
             <span class="truncate">{{ participant.playerName }}</span>
-            <span v-if="participant.isSelf" class="font-[var(--font-body)] text-[12px] text-[var(--color-accent)]">({{ t('Você') }})</span>
+            <span v-if="participant.isSelf" class="font-body text-[12px] text-[var(--color-accent)]">({{ t('Você') }})</span>
           </span>
           <span
             v-if="participant.finished"
@@ -167,7 +167,7 @@ defineExpose({ focusPlayAgain })
           >
             {{ participant.correctCount ?? 0 }}/9 · {{ durationLabel(Math.floor((participant.durationMs ?? 0) / 1000)) }}
           </span>
-          <span v-else class="font-[var(--font-body)] text-[13px] text-[var(--color-ink-muted)] tabular-nums">
+          <span v-else class="font-body text-[13px] text-[var(--color-ink-muted)] tabular-nums">
             {{ typeof participant.filledCount === 'number'
               ? `${participant.filledCount}/9 · ${t('Jogando…')}`
               : t('Jogando…') }}

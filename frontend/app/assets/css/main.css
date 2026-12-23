@@ -22,7 +22,8 @@
 @theme static {
   --font-sans: 'Jersey 15', sans-serif;
   --font-display: 'Jersey 15', sans-serif;
-  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Jersey 15', sans-serif;
+  --font-mono: 'Jersey 15', sans-serif;
 
   --color-bg-deep: #080912;
   --color-surface: #16172a;
@@ -68,6 +69,15 @@
 :root {
   color-scheme: dark;
   font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis-weight: none;
+}
+
+@layer base {
+  b,
+  strong {
+    font-weight: 400;
+  }
 }
 
 * { box-sizing: border-box; }

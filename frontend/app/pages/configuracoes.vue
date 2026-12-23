@@ -256,7 +256,7 @@ async function submitImport() {
                   @input="onEffectsInput"
                   @change="audio.play('volume')"
                 >
-                <span class="w-10 text-right font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">{{ settings.effects }}%</span>
+                <span class="w-10 text-right font-body text-[14px] text-[var(--color-ink-muted)]">{{ settings.effects }}%</span>
               </div>
               <UiSwitch
                 id="effects-toggle"
@@ -272,7 +272,7 @@ async function submitImport() {
             <div class="flex min-h-[56px] items-center justify-between gap-6 max-[900px]:flex-wrap max-[900px]:gap-3.5">
               <div>
                 <h2 class="text-[28px] leading-[1.1] font-normal max-[480px]:text-[25px]">{{ t('Backup dos Dados') }}</h2>
-                <p class="mt-1 font-[var(--font-body)] text-[14px] leading-snug text-[var(--color-ink-muted)]">{{ t('Exportar ou Importar dados de partidas e passaporte') }}</p>
+                <p class="mt-1 font-body text-[14px] leading-snug text-[var(--color-ink-muted)]">{{ t('Exportar ou Importar dados de partidas e passaporte') }}</p>
                 <UiNotice v-if="backupStatus" :tone="backupStatus.tone" class="mt-2">{{ backupStatus.message }}</UiNotice>
               </div>
               <div ref="backupActionsEl" class="flex shrink-0 flex-wrap gap-2" @keydown="moveFocusByArrow($event, backupActionsEl, { orientation: 'horizontal' })">

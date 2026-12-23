@@ -57,7 +57,7 @@ function onTextareaKeydown(event: KeyboardEvent) {
     <div class="grid gap-1.5">
       <div class="flex items-baseline justify-between gap-2">
         <label :for="id + '-title'" class="text-[var(--color-accent-soft)]">{{ t('Título do problema') }}</label>
-        <span class="font-[var(--font-body)] text-[12px] text-[var(--color-ink-subtle)] tabular-nums">{{ title.length }}/100</span>
+        <span class="font-body text-[12px] text-[var(--color-ink-subtle)] tabular-nums">{{ title.length }}/100</span>
       </div>
       <UiInput
         :id="id + '-title'"
@@ -76,7 +76,7 @@ function onTextareaKeydown(event: KeyboardEvent) {
     <div class="grid gap-1.5">
       <div class="flex items-baseline justify-between gap-2">
         <label :for="id + '-details'" class="text-[var(--color-accent-soft)]">{{ t('Descreva o problema') }}</label>
-        <span class="font-[var(--font-body)] text-[12px] text-[var(--color-ink-subtle)] tabular-nums">{{ details.length }}/1500</span>
+        <span class="font-body text-[12px] text-[var(--color-ink-subtle)] tabular-nums">{{ details.length }}/1500</span>
       </div>
       <UiTextarea
         :id="id + '-details'"

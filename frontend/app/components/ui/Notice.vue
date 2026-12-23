@@ -20,7 +20,7 @@ const resolvedRole = computed(() => props.role ?? (props.tone === 'danger' ? 'al
 <template>
   <p
     :role="resolvedRole"
-    class="font-[var(--font-body)] text-[15px] leading-[1.4]"
+    class="font-body text-[15px] leading-[1.4]"
     :class="tones[tone]"
   >
     <slot />

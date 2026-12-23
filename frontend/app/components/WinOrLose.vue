@@ -52,7 +52,7 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
-  <GameDialog v-model:open="aberto" :title="titulo" :description="texto" :dismiss-on-outside="false" flow @after:enter="animate">
+  <GameDialog v-model:open="aberto" :title="titulo" :description="texto" :dismiss-on-outside="false" :show-close="false" flow @after:enter="animate">
     <div class="modal-navigation">
       <ModalDismiss :label="secundario" @dismiss="emit('secundario')" />
       <ModalDismiss :label="t('Revisar cartela')" close @dismiss="aberto = false" />
@@ -61,7 +61,7 @@ onBeforeUnmount(() => {
       <div class="grid min-w-0 gap-4">
         <h2 data-result class="text-[clamp(52px,8vw,78px)] leading-[0.95] font-normal">{{ titulo }}</h2>
         <p data-result class="text-[24px] leading-[1.2] text-[var(--color-ink-soft)] [overflow-wrap:anywhere] max-[480px]:text-[22px]">{{ texto }}</p>
-        <p v-if="passportNote" data-result class="font-[var(--font-body)] text-[14px] text-[var(--color-accent-soft)]">
+        <p v-if="passportNote" data-result class="font-body text-[14px] text-[var(--color-accent-soft)]">
           {{ passportNote }}
         </p>
         <UiCallout v-if="curiosidade" data-result tone="success" :label="t('Você sabia?')">
@@ -78,7 +78,7 @@ onBeforeUnmount(() => {
           </GameAction>
           <GameAction v-if="rankingTo" variant="secondary" :to="rankingTo">{{ t('Ver ranking') }}</GameAction>
         </div>
-        <p aria-hidden="true" class="flex items-center gap-2 font-[var(--font-body)] text-[12px] text-[var(--color-ink-subtle)] max-[600px]:hidden max-[480px]:justify-center">
+        <p aria-hidden="true" class="flex items-center gap-2 font-body text-[12px] text-[var(--color-ink-subtle)] max-[600px]:hidden max-[480px]:justify-center">
           <span class="inline-flex items-center gap-1"><UiKbd>← →</UiKbd> {{ t('alternar') }}</span>
           <span>·</span>
           <span class="inline-flex items-center gap-1"><UiKbd>Esc</UiKbd> {{ t('fechar') }}</span>

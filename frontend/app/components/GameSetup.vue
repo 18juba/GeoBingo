@@ -274,10 +274,7 @@ async function enter(resume = false) {
 </script>
 
 <template>
-  <GameDialog v-model:open="open" :title="title" :description="description" size="lg" flow @after:enter="focusCurrentChoice">
-    <div class="modal-navigation">
-      <ModalDismiss :label="t('Voltar ao menu')" close @dismiss="open = false" />
-    </div>
+  <GameDialog v-model:open="open" :title="title" :description="description" :close-label="t('Voltar ao menu')" size="lg" flow @after:enter="focusCurrentChoice">
     <section ref="contentEl" class="dialog-scroll grid min-h-0 gap-5 overflow-auto px-9 pt-6 pb-7 max-[600px]:px-5 max-[600px]:py-5 short-dialog:gap-3.5 short-dialog:py-4">
       <div class="grid gap-1">
         <h2 ref="heading" tabindex="-1" class="text-[clamp(34px,4.2vw,50px)] leading-[1.05] font-normal focus:outline-none short-dialog:text-[clamp(30px,5.6svh,44px)]">{{ title }}</h2>
@@ -291,7 +288,7 @@ async function enter(resume = false) {
             @click="theme = option"
             @keydown="moveThemeRadio">
             <span class="text-[27px] leading-[1.1] short-dialog:text-[24px]">{{ t(themeLabels[option]) }}</span>
-            <span class="font-[var(--font-body)] text-[14px] text-[var(--color-ink-muted)]">{{ t(descriptions[option]) }}</span>
+            <span class="font-body text-[14px] text-[var(--color-ink-muted)]">{{ t(descriptions[option]) }}</span>
           </button>
         </div>
         <div ref="themeActionsEl" class="flex flex-wrap items-center gap-3 pt-1" @keydown="onActionsKeydown($event, themeActionsEl)">

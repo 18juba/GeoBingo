@@ -1280,7 +1280,7 @@ onBeforeUnmount(() => {
           v-if="session?.modality === 'challenge' && phase === 'play' && opponentProgress && !opponentProgress.finished"
           tone="neutral"
           size="sm"
-          class="gap-1 !font-[var(--font-body)] !text-[13px] tabular-nums"
+          class="gap-1 !font-body !text-[13px] tabular-nums"
         >
           {{ opponentProgress.name }}: {{ opponentProgress.filledCount }}/9
         </UiBadge>
@@ -1420,7 +1420,6 @@ onBeforeUnmount(() => {
     <AssistantPicker
       v-model:open="pickingAssistant"
       :initial="character"
-      :cancellable="!isChallengeRoute && !pendingForceNew"
       @confirm="confirmAssistant"
       @back="leavePicker"
     />

@@ -34,7 +34,7 @@ const labelTones = {
   >
     <span
       v-if="label"
-      class="mb-0.5 block font-[var(--font-body)] text-[11px] tracking-[0.06em] uppercase"
+      class="mb-0.5 block font-body text-[11px] tracking-[0.06em] uppercase"
       :class="labelTones[tone]"
     >
       {{ label }}
