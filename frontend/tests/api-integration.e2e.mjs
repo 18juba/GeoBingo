@@ -11,6 +11,8 @@ const fixture = async (path, body) => {
 }
 const post = (body, headers = {}) => ({ method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const sessionUrl = base + '/api/game/session'
+const setCookies = response => response.headers.getSetCookie()
+const cookieHeader = response => setCookies(response).map(value => value.split(';')[0]).join('; ')
 
 test('sessions isolate credentials and project only game data; archives only load dates', async () => {
   await fixture('reset', {})
@@ -20,13 +22,15 @@ test('sessions isolate credentials and project only game data; archives only loa
   const response = await fetch(sessionUrl, post({ modality: 'daily' }, { cookie: 'browser-private=1', authorization: 'Bearer browser-private' }))
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('cache-control'), 'no-store')
-  assert.match(response.headers.get('set-cookie'), /HttpOnly; SameSite=Strict/)
-  assert.doesNotMatch(response.headers.get('set-cookie'), /fixture-upstream-only/)
+  const issued = setCookies(response)
+  assert.deepEqual(issued.map(value => value.split('=')[0]).sort(), ['geobingo-player', 'geobingo-session-geography-daily'])
+  assert.ok(issued.every(value => /HttpOnly; SameSite=Strict/.test(value)))
   const session = await response.json()
+  assert.equal(session.official, true)
   assert.deepEqual(Object.keys(session.board).sort(), ['columns', 'date', 'rows'])
   assert.deepEqual(Object.keys(session.board.rows[0]).sort(), ['group', 'label', 'slug'])
   assert.doesNotMatch(JSON.stringify(session), /fixture-only|rule_type|rule_value|created_at|candidates/)
-  assert.notEqual(session.match, response.headers.get('set-cookie').match(/=([a-f0-9]{64});/)[1])
+  assert.ok(issued.every(value => !value.includes(session.match)))
   const dates = await (await fetch(base + '/api/game/boards/dates')).json()
   assert.ok(dates.dates.includes('2000-01-01'))
   assert.ok(!dates.dates.includes('2999-01-01'))
@@ -48,7 +52,7 @@ test('sessions isolate credentials and project only game data; archives only loa
   assert.match(homeRes.headers.get('content-security-policy') || '', /frame-ancestors 'none'/)
   assert.doesNotMatch(await homeRes.text(), /gameApiBase|reportsDirectory|DATABASE_URL|appOrigin/)
   // /game renders dynamically with query params (no prerendered hydration mismatch).
-  const gameHtml = await (await fetch(base + '/game?theme=football_brasileirao&session=resume')).text()
+  const gameHtml = await (await fetch(base + '/game?theme=football_brasileirao&session=daily')).text()
   assert.match(gameHtml, /Brasileirão/)
 
   // Passport public facts endpoint proxies strictly validated curated facts.
@@ -108,6 +112,7 @@ test('sessions isolate credentials and project only game data; archives only loa
   const backupPayload = {
     passport: { BRA: { firstAt: '2026-12-10', count: 2 } },
     history: [{ id: 'g1', date: '2026-12-10', player: 'Host', seconds: 35, won: true, countries: ['br', 'ar', 'uy', 'cl', 'pe', 'co', 'ec', 'bo', 'py'] }],
+    streak: { current: 3, best: 5, last: '2026-12-10', correct: 8 },
   }
   assert.equal((await fetch(base + '/api/game/backups', post(backupPayload, { origin: 'https://untrusted.invalid' }))).status, 403)
   assert.equal((await fetch(base + '/api/game/backups', post(backupPayload, { 'content-type': 'text/plain' }))).status, 415)
@@ -124,6 +129,7 @@ test('sessions isolate credentials and project only game data; archives only loa
   assert.equal(backupRead.code, backupCreated.code)
   assert.deepEqual(backupRead.passport, backupPayload.passport)
   assert.deepEqual(backupRead.history, backupPayload.history)
+  assert.deepEqual(backupRead.streak, backupPayload.streak)
   assert.equal((await fetch(base + '/api/game/backups/bad-code!')).status, 400)
   assert.equal((await fetch(base + '/api/game/backups/ZZZZ9999')).status, 404)
 })
@@ -131,7 +137,7 @@ test('sessions isolate credentials and project only game data; archives only loa
 test('only full submissions bound to the current session return verdicts', async () => {
   await fixture('reset', {})
   const response = await fetch(sessionUrl, post({ modality: 'daily' }))
-  const cookie = response.headers.get('set-cookie').split(';')[0]
+  const cookie = cookieHeader(response)
   const { match } = await response.json()
   const url = sessionUrl + '/submit?match=' + match
   const matrix = [['BRA', 'AFG', 'URY'], ['AGO', 'PRT', 'STP'], ['ALB', 'DZA', 'AND']]
@@ -171,17 +177,20 @@ test('only full submissions bound to the current session return verdicts', async
   assert.equal(reviewPayload.rarity.length, 9)
   assert.equal(reviewPayload.rarity[0].percentage, 25)
   assert.equal(reviewPayload.rarity[1], null)
+  assert.equal(reviewPayload.betterThan, 72)
   // Publishing a lost session returns 409 Conflict.
   assert.equal((await fetch(sessionUrl + '/result?match=' + match, post({ playerName: 'QA' }, { cookie }))).status, 409)
 
   // Start a new session, win atomically, and publish to leaderboard.
   const winResponse = await fetch(sessionUrl, post({ modality: 'daily' }))
-  const winCookie = winResponse.headers.get('set-cookie').split(';')[0]
+  const winCookie = cookieHeader(winResponse)
   const { match: winMatch } = await winResponse.json()
   const winMatrix = [['BRA', 'ARG', 'URY'], ['AGO', 'PRT', 'STP'], ['ALB', 'DZA', 'AND']]
   const winSubmit = await fetch(sessionUrl + '/submit?match=' + winMatch, post({ matrix: winMatrix }, { cookie: winCookie }))
   assert.equal(winSubmit.status, 200)
   assert.equal((await winSubmit.json()).won, true)
+  await fixture('config', { refusedName: 'Nome Proibido' })
+  assert.equal((await fetch(sessionUrl + '/result?match=' + winMatch, post({ playerName: 'Nome Proibido' }, { cookie: winCookie }))).status, 422)
   const published = await fetch(sessionUrl + '/result?match=' + winMatch, post({ playerName: '  QA   Winner  ' }, { cookie: winCookie }))
   assert.equal(published.status, 200)
   assert.deepEqual(await published.json(), { published: true, playerName: 'QA Winner', durationMs: 2500 })
@@ -201,7 +210,7 @@ test('only full submissions bound to the current session return verdicts', async
 
   // Upstream failure returns sanitized 503 without leaking secrets.
   const failResponse = await fetch(sessionUrl, post({ modality: 'daily' }))
-  const failCookie = failResponse.headers.get('set-cookie').split(';')[0]
+  const failCookie = cookieHeader(failResponse)
   const { match: failMatch } = await failResponse.json()
   await fixture('config', { failGuess: true })
   const failed = await fetch(sessionUrl + '/submit?match=' + failMatch, post({ matrix }, { cookie: failCookie }))
@@ -209,27 +218,79 @@ test('only full submissions bound to the current session return verdicts', async
   assert.doesNotMatch(await failed.text(), /fixture-only|postgres|127\.0\.0\.1|8080|stack|statusMessage/)
 })
 
-test('archive switches themes without revealing clues before starting a game', async () => {
+test('only the first daily attempt counts and each kind of match keeps its own session', async () => {
+  await fixture('reset', {})
+  const matrix = [['BRA', 'AFG', 'URY'], ['AGO', 'PRT', 'STP'], ['ALB', 'DZA', 'AND']]
+  const jar = new Map()
+  const call = async (url, options = {}) => {
+    const cookie = [...jar].map(([name, value]) => `${name}=${value}`).join('; ')
+    const response = await fetch(url, { ...options, headers: { ...options.headers, cookie } })
+    for (const [pair] of setCookies(response).map(value => value.split(';'))) jar.set(pair.slice(0, pair.indexOf('=')), pair.slice(pair.indexOf('=') + 1))
+    return response
+  }
+  const start = async body => (await call(sessionUrl, post(body))).json()
+  const first = await start({ modality: 'daily' })
+  assert.equal(first.official, true)
+
+  // Starting again resumes the same unfinished board, and a practice does not replace it.
+  assert.equal((await start({ modality: 'daily' })).match, first.match)
+  const practice = await start({ modality: 'practice', difficulty: 'easy' })
+  assert.equal(practice.official, false)
+  assert.equal((await (await call(sessionUrl + '?slot=daily')).json()).match, first.match)
+  assert.equal((await (await call(sessionUrl + '?slot=practice')).json()).match, practice.match)
+  assert.equal((await call(sessionUrl + '?slot=challenge')).status, 404)
+  assert.equal((await call(sessionUrl + '?slot=other')).status, 400)
+
+  // The league gets the result of the first attempt without any request from the browser.
+  const league = await (await call(base + '/api/game/leagues?theme=geography', post({ name: 'QA League', playerName: 'QA', durationKind: '7d' }))).json()
+  assert.equal(league.standings[0].points, 0)
+  assert.equal((await call(sessionUrl + '/submit?match=' + first.match, post({ matrix }))).status, 200)
+  const replay = await start({ modality: 'daily' })
+  assert.equal(replay.official, false)
+  assert.notEqual(replay.match, first.match)
+  const winMatrix = [['BRA', 'ARG', 'URY'], ['AGO', 'PRT', 'STP'], ['ALB', 'DZA', 'AND']]
+  assert.equal((await (await call(sessionUrl + '/submit?match=' + replay.match, post({ matrix: winMatrix }))).json()).won, true)
+  assert.equal((await call(sessionUrl + '/result?match=' + replay.match, post({ playerName: 'QA' }))).status, 409)
+  const standings = (await (await call(base + '/api/game/leagues/' + league.code)).json()).standings
+  assert.equal(standings[0].points, 8)
+  assert.equal(standings[0].wins, 0)
+  assert.deepEqual(standings[0].results.map(result => result.correct), [8])
+  assert.doesNotMatch(JSON.stringify(standings), new RegExp(jar.get('geobingo-player')))
+})
+
+test('reminders exist only with a server key and never expose the player', async () => {
+  await fixture('reset', {})
+  const reminders = base + '/api/game/reminders'
+  assert.equal((await fetch(reminders + '/key')).status, 404)
+  await fixture('config', { reminderKey: 'B'.repeat(87) })
+  assert.deepEqual(await (await fetch(reminders + '/key')).json(), { publicKey: 'B'.repeat(87) })
+  const subscription = { endpoint: 'https://fcm.googleapis.com/fcm/send/fixture', hourUtc: 22 }
+  assert.equal((await fetch(reminders, post(subscription, { origin: 'https://untrusted.invalid' }))).status, 403)
+  assert.equal((await fetch(reminders, post({ ...subscription, hourUtc: 24 }))).status, 400)
+  const saved = await fetch(reminders, post(subscription))
+  assert.equal(saved.status, 200)
+  assert.deepEqual(await saved.json(), { ok: true })
+  assert.match(cookieHeader(saved), /^geobingo-player=[a-f0-9]{64}$/)
+  assert.equal((await fetch(reminders + '/cancel', { method: 'POST', headers: { cookie: cookieHeader(saved) } })).status, 200)
+})
+
+test('archive opens a past board without revealing clues before starting a game', async () => {
   const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
   await fixture('reset', {})
   const browser = await chromium.launch({ channel: process.env.TEST_BROWSER_CHANNEL, headless: true })
   try {
     const page = await browser.newPage({ viewport: { width: 360, height: 900 }, reducedMotion: 'reduce' })
     await page.goto(base + '/rodadas')
-    await page.getByRole('button', { name: 'Brasileirão', exact: true }).click()
     await page.locator('.archive-list button').last().click()
-    await page.getByRole('heading', { name: 'Brasileirão', exact: true }).waitFor()
     const play = page.getByRole('link', { name: 'Jogar cartela 01/01/2000' })
     assert.match(await play.getAttribute('href'), /date=2000-01-01/)
-    assert.match(await play.getAttribute('href'), /theme=football_brasileirao/)
+    assert.match(await play.getAttribute('href'), /theme=geography/)
     assert.equal(await page.locator('.archive-board').count(), 0)
-    assert.ok((await fixture('calls')).every(call => call.path.endsWith('/dates')))
+    assert.ok((await fixture('calls')).every(call => !call.path.includes('/sessions')))
     await play.click()
-    await page.getByLabel('Nome ou apelido').fill('Archive QA')
-    await page.getByRole('button', { name: 'Começar partida' }).click()
     await page.getByRole('button', { name: 'Jogar com Guilherme' }).click()
-    await page.locator('.board strong').filter({ hasText: 'Venceu Flamengo' }).waitFor()
+    await page.locator('.board strong').filter({ hasText: 'Europa' }).waitFor()
     await page.locator('.board .cell').first().click()
-    await page.getByRole('combobox', { name: 'Buscar clube' }).waitFor()
+    await page.getByRole('combobox', { name: 'Buscar país' }).waitFor()
   } finally { await browser.close() }
 })

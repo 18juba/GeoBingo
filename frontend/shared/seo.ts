@@ -145,7 +145,7 @@ export function getSitemapRoutes(baseUrl = SITE_URL): SitemapRoute[] {
   const coverImage: SitemapImage = {
     loc: ogImageUrl(baseUrl),
     title: 'GeoBingo · Daily 3×3 Geography Grid Game',
-    caption: 'Pixel-art daily geography puzzle with 250 countries, flags, 1v1 duels and country passport.',
+    caption: 'Pixel-art daily geography puzzle with 258 countries, flags, 1v1 duels and country passport.',
   }
   const globeImage: SitemapImage = {
     loc: `${normalizeBaseUrl(baseUrl)}/images/globo.png`,
@@ -215,39 +215,39 @@ const GAME_SCHEMA_COPY: Record<SeoLocale, {
   featureList: readonly string[]
 }> = {
   'pt-BR': {
-    description: 'GeoBingo é um jogo diário gratuito de geografia em grade 3×3 no navegador. Cruze pistas de 56 categorias entre 250 países e territórios, jogue no modo diário, treino ou duelo 1v1, colecione bandeiras em pixel art no Passaporte e desbloqueie 2.250 curiosidades.',
+    description: 'GeoBingo é um jogo diário gratuito de geografia em grade 3×3 no navegador. Cruze pistas de 66 categorias entre 258 países e territórios, jogue no modo diário, treino ou duelo 1v1, colecione bandeiras em pixel art no Passaporte e desbloqueie 2.322 curiosidades.',
     keywords: 'GeoBingo, jogo de geografia, jogo diário de geografia, bingo de países, grade 3x3 geografia, quiz de países, jogo de bandeiras, passaporte de países, duelo de geografia 1v1, pixel art, Wordle de geografia',
     featureList: [
       'Desafio diário em grade 3×3 com validação atômica, cronômetro, sequência diária e raridade de escolhas',
       'Modo treino ilimitado com níveis de dificuldade (Qualquer, Fácil, Média, Difícil) e validação casa a casa',
       'Duelo 1v1 entre amigos com código ou link compartilhável na mesma cartela',
-      'Passaporte colecionável com 250 países e territórios em bandeiras pixel art e 2.250 curiosidades curadas',
+      'Passaporte colecionável com 258 países e territórios em bandeiras pixel art e 2.322 curiosidades curadas',
       'Arquivo de cartelas passadas e ranking diário por data',
       'Dois assistentes (Edson e Guilherme) com dicas conceituais sem spoilers',
       'Gratuito, sem cadastro, instalável como PWA e disponível em Português, Inglês e Espanhol',
     ],
   },
   'en-US': {
-    description: 'GeoBingo is a free daily 3×3 geography grid puzzle game played directly in the browser. Cross-match clues across 56 categories and 250 countries and territories, play Daily Challenge, Practice, or 1v1 Friend Duels, collect pixel-art flags in your Passport, and unlock 2,250 curated trivia facts.',
+    description: 'GeoBingo is a free daily 3×3 geography grid puzzle game played directly in the browser. Cross-match clues across 66 categories and 258 countries and territories, play Daily Challenge, Practice, or 1v1 Friend Duels, collect pixel-art flags in your Passport, and unlock 2,322 curated trivia facts.',
     keywords: 'GeoBingo, daily geography game, 3x3 country grid game, geography trivia puzzle, world flags game, country passport, 1v1 geography duel, pixel art geography game, browser puzzle game, free geography quiz',
     featureList: [
       'Daily 3×3 geography board with atomic server validation, timer, daily streaks, and pick rarity stats',
       'Unlimited Practice mode with selectable difficulty (Any, Easy, Medium, Hard) and instant cell validation',
       '1v1 Friend Duel mode via shareable room code or link on the exact same 3×3 board',
-      'Collectible Country Passport with 250 countries and territories, pixel-art flags, and 2,250 curated facts',
+      'Collectible Country Passport with 258 countries and territories, pixel-art flags, and 2,322 curated facts',
       'Past daily boards archive and filterable daily leaderboard',
       'Two bird assistants (Edson and Guilherme) offering spoiler-free conceptual hints',
       'Free to play with no account required, PWA installable, in English, Portuguese, and Spanish',
     ],
   },
   'es-ES': {
-    description: 'GeoBingo es un juego diario gratuito de geografía en cuadrícula 3×3 en el navegador. Combina pistas de 56 categorías entre 250 países y territorios, juega Desafío diario, Práctica o Duelos 1v1 con amigos, colecciona banderas en pixel art en el Pasaporte y desbloquea 2.250 curiosidades.',
+    description: 'GeoBingo es un juego diario gratuito de geografía en cuadrícula 3×3 en el navegador. Combina pistas de 66 categorías entre 258 países y territorios, juega Desafío diario, Práctica o Duelos 1v1 con amigos, colecciona banderas en pixel art en el Pasaporte y desbloquea 2.322 curiosidades.',
     keywords: 'GeoBingo, juego de geografía, juego diario de geografía, bingo de países, cuadrícula 3x3 países, quiz de geografía, banderas en pixel art, pasaporte de países, duelo de geografía 1v1',
     featureList: [
       'Desafío diario en cuadrícula 3×3 con validación atómica, cronómetro, racha diaria y rareza de elecciones',
       'Modo práctica ilimitado con niveles de dificultad (Cualquiera, Fácil, Media, Difícil) y validación casilla a casilla',
       'Duelo 1v1 con amigos mediante código o enlace compartido en el mismo cartón',
-      'Pasaporte coleccionable con 250 países y territorios en banderas pixel art y 2.250 curiosidades curadas',
+      'Pasaporte coleccionable con 258 países y territorios en banderas pixel art y 2.322 curiosidades curadas',
       'Archivo de cartones anteriores y clasificación diaria por fecha',
       'Dos asistentes (Edson y Guilherme) con pistas conceptuales sin spoilers',
       'Gratis, sin registro, instalable como PWA y disponible en Español, Portugués e Inglés',
@@ -426,15 +426,15 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
     locale: 'pt-BR',
     path: '/como-jogar',
     metaTitle: 'Como Jogar GeoBingo · Jogo Diário de Geografia 3×3 e FAQ',
-    metaDescription: 'Aprenda como jogar GeoBingo: preencha a grade 3×3 com 250 países, enfrente o desafio diário, modo treino ou duelo 1v1, colecione bandeiras no Passaporte e leia as perguntas frequentes.',
+    metaDescription: 'Aprenda como jogar GeoBingo: preencha a grade 3×3 com 258 países, enfrente o desafio diário, modo treino ou duelo 1v1, colecione bandeiras no Passaporte e leia as perguntas frequentes.',
     ogImageAlt: 'GeoBingo — Jogo diário de geografia em grade 3×3 com bandeiras em pixel art',
     breadcrumbHome: 'Início',
     breadcrumbCurrent: 'Como jogar',
     backToMenu: 'Voltar ao menu',
     eyebrow: 'Guia oficial · geobingo.earth',
     h1: 'Como jogar GeoBingo',
-    lead: 'GeoBingo é um jogo diário gratuito de geografia em grade 3×3 jogado direto no navegador, sem cadastro. Em cada partida, você cruza pistas de linhas e colunas para escolher 9 países únicos entre 250 países e territórios do mundo.',
-    stats: ['250 países e territórios', '56 categorias de geografia', '2.250 curiosidades curadas', 'Grátis · Sem cadastro'],
+    lead: 'GeoBingo é um jogo diário gratuito de geografia em grade 3×3 jogado direto no navegador, sem cadastro. Em cada partida, você cruza pistas de linhas e colunas para escolher 9 países únicos entre 258 países e territórios do mundo.',
+    stats: ['258 países e territórios', '66 categorias de geografia', '2.322 curiosidades curadas', 'Grátis · Sem cadastro'],
     ctaPlay: 'Jogar cartela de hoje',
     ctaPractice: 'Modo treino',
     ctaArchive: 'Cartelas passadas',
@@ -461,7 +461,7 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
       {
         title: 'Desafio diário',
         badge: '1 cartela por dia',
-        text: 'A mesma grade 3×3 para todos os jogadores do dia, com validação atômica no servidor, cronômetro, sequência de vitórias, raridade média das escolhas e ranking diário.',
+        text: 'A mesma grade 3×3 para todos os jogadores do dia, com validação atômica no servidor, cronômetro, sequência de dias, raridade média das escolhas e ranking diário.',
       },
       {
         title: 'Modo treino',
@@ -475,12 +475,12 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
       },
       {
         title: 'Passaporte e arquivo',
-        badge: '250 bandeiras',
-        text: 'Revisite cartelas passadas por data e carimbe as 250 bandeiras em pixel art no seu Passaporte conforme acerta novos países, desbloqueando curiosidades curadas por continente.',
+        badge: '258 bandeiras',
+        text: 'Revisite cartelas passadas por data e carimbe as 258 bandeiras em pixel art no seu Passaporte conforme acerta novos países, desbloqueando curiosidades curadas por continente.',
       },
     ],
     categoriesTitle: 'Categorias de geografia',
-    categoriesLead: 'As cartelas combinam 56 categorias verificadas para criar cruzamentos desafiadores e educativos.',
+    categoriesLead: 'As cartelas combinam 66 categorias verificadas para criar cruzamentos desafiadores e educativos.',
     categoryGroups: [
       {
         title: 'Continentes e sub-regiões',
@@ -496,7 +496,11 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
       },
       {
         title: 'Geografia física e política',
-        items: ['Possui litoral / Sem litoral', 'Hemisférios Norte, Sul, Oriental e Ocidental', 'População (acima ou abaixo de 10M)', 'Área (acima ou abaixo de 500 mil km²)', '5+ ou 8+ fronteiras terrestres', '3+ ou 5+ fusos horários', 'Monarquia, República ou Estado federal', 'Mão inglesa ou direita', 'País independente / Território'],
+        items: ['Possui litoral / Sem litoral', 'Hemisférios Norte, Sul, Oriental e Ocidental', 'População (acima ou abaixo de 10M)', 'Área (acima ou abaixo de 500 mil km²)', '5+ ou 8+ fronteiras terrestres', 'Vizinho do Brasil, da China, da França…', 'Sem fronteira terrestre', '3+ ou 5+ fusos horários', 'Monarquia, República ou Estado federal', 'Mão inglesa ou direita', 'País independente / Território'],
+      },
+      {
+        title: 'Bandeiras',
+        items: ['Estrela', 'Cruz', 'Verde', 'Animal'],
       },
     ],
     assistantsTitle: 'Assistentes e acessibilidade',
@@ -536,11 +540,11 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
       },
       {
         question: 'Como o GeoBingo se compara a GeoGuessr, Wordle ou GeoGrid?',
-        answer: 'Assim como Wordle e GeoGrid, o GeoBingo oferece um desafio diário rápido em grade lógica 3×3, mas se destaca pelo visual em pixel art com bandeiras exclusivas, assistentes com dicas conceituais sem spoilers, duelos 1v1 por link, modo treino com dificuldades, Passaporte colecionável de 250 países com 2.250 curiosidades curadas e interface completa em português, inglês e espanhol.',
+        answer: 'Assim como Wordle e GeoGrid, o GeoBingo oferece um desafio diário rápido em grade lógica 3×3, mas se destaca pelo visual em pixel art com bandeiras exclusivas, assistentes com dicas conceituais sem spoilers, duelos 1v1 por link, modo treino com dificuldades, Passaporte colecionável de 258 países com 2.322 curiosidades curadas e interface completa em português, inglês e espanhol.',
       },
       {
         question: 'Como funciona o Passaporte de Países?',
-        answer: 'Sempre que você acerta um país em uma partida (Desafio Diário, Treino, Cartelas Passadas ou Duelo), a bandeira dele em pixel art é carimbada no seu Passaporte, liberando curiosidades curadas sobre aquele país entre os 250 disponíveis.',
+        answer: 'Sempre que você acerta um país em uma partida (Desafio Diário, Treino, Cartelas Passadas ou Duelo), a bandeira dele em pixel art é carimbada no seu Passaporte, liberando curiosidades curadas sobre aquele país entre os 258 disponíveis.',
       },
       {
         question: 'Posso jogar cartelas de dias anteriores?',
@@ -556,15 +560,15 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
     locale: 'en-US',
     path: '/en',
     metaTitle: 'GeoBingo · Free Daily 3×3 Geography Grid Game, Rules & FAQ',
-    metaDescription: 'Play GeoBingo free in your browser: solve a daily 3×3 geography grid across 250 countries and territories, practice by difficulty, challenge friends 1v1, and collect pixel-art flags in your Passport.',
+    metaDescription: 'Play GeoBingo free in your browser: solve a daily 3×3 geography grid across 258 countries and territories, practice by difficulty, challenge friends 1v1, and collect pixel-art flags in your Passport.',
     ogImageAlt: 'GeoBingo — Daily 3×3 geography grid puzzle game with pixel-art country flags',
     breadcrumbHome: 'Home',
     breadcrumbCurrent: 'How to play',
     backToMenu: 'Back to menu',
     eyebrow: 'Official guide · geobingo.earth',
     h1: 'GeoBingo: Daily 3×3 Geography Grid Game',
-    lead: 'GeoBingo is a free browser-based daily geography puzzle game with no login required. Match row and column clues across a 3×3 grid using 9 unique countries or territories out of 250 worldwide.',
-    stats: ['250 countries & territories', '56 geography categories', '2,250 curated fun facts', 'Free · No account'],
+    lead: 'GeoBingo is a free browser-based daily geography puzzle game with no login required. Match row and column clues across a 3×3 grid using 9 unique countries or territories out of 258 worldwide.',
+    stats: ['258 countries & territories', '66 geography categories', '2,322 curated fun facts', 'Free · No account'],
     ctaPlay: "Play today's board",
     ctaPractice: 'Practice mode',
     ctaArchive: 'Past boards',
@@ -591,7 +595,7 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
       {
         title: 'Daily challenge',
         badge: '1 board per day',
-        text: 'Everyone plays the same daily 3×3 geography board with atomic server-side validation, timer, daily win streak tracking, average pick rarity, and a daily leaderboard.',
+        text: 'Everyone plays the same daily 3×3 geography board with atomic server-side validation, timer, daily streak tracking, average pick rarity, and a daily leaderboard.',
       },
       {
         title: 'Practice mode',
@@ -605,12 +609,12 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
       },
       {
         title: 'Passport & archive',
-        badge: '250 flags',
-        text: 'Play past daily boards by date and stamp all 250 pixel-art country flags in your Country Passport as you discover them, unlocking curated geography facts across 7 continents.',
+        badge: '258 flags',
+        text: 'Play past daily boards by date and stamp all 258 pixel-art country flags in your Country Passport as you discover them, unlocking curated geography facts across 7 continents.',
       },
     ],
     categoriesTitle: 'Geography categories covered',
-    categoriesLead: 'Boards draw from 56 verified geographic, linguistic, economic, and civic categories.',
+    categoriesLead: 'Boards draw from 66 verified geographic, linguistic, economic, and civic categories.',
     categoryGroups: [
       {
         title: 'Continents & subregions',
@@ -626,7 +630,11 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
       },
       {
         title: 'Physical & civic traits',
-        items: ['Coastline / Landlocked', 'Northern, Southern, Eastern & Western Hemispheres', 'Population (over or under 10M)', 'Area (over or under 500k km²)', '5+ or 8+ land borders', '3+ or 5+ time zones', 'Monarchy, Republic, or Federal state', 'Left or right-hand driving', 'Independent / Non-independent'],
+        items: ['Coastline / Landlocked', 'Northern, Southern, Eastern & Western Hemispheres', 'Population (over or under 10M)', 'Area (over or under 500k km²)', '5+ or 8+ land borders', 'Borders Brazil, China, France…', 'No land border', '3+ or 5+ time zones', 'Monarchy, Republic, or Federal state', 'Left or right-hand driving', 'Independent / Non-independent'],
+      },
+      {
+        title: 'Flags',
+        items: ['Star', 'Cross', 'Green', 'Animal'],
       },
     ],
     assistantsTitle: 'Pixel-art assistants & accessibility',
@@ -666,11 +674,11 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
       },
       {
         question: 'How does GeoBingo compare to GeoGuessr, Wordle, or GeoGrid?',
-        answer: 'Like Wordle and GeoGrid, GeoBingo is a quick daily logic puzzle, focused on crossing geographic clues on a 3×3 country grid. It stands out with its custom pixel-art flag aesthetic, spoiler-free bird assistants, real-time 1v1 friend duels, selectable practice difficulties, a 250-country collectible Passport with 2,250 curated trivia facts, and native support for English, Portuguese, and Spanish.',
+        answer: 'Like Wordle and GeoGrid, GeoBingo is a quick daily logic puzzle, focused on crossing geographic clues on a 3×3 country grid. It stands out with its custom pixel-art flag aesthetic, spoiler-free bird assistants, real-time 1v1 friend duels, selectable practice difficulties, a 258-country collectible Passport with 2,322 curated trivia facts, and native support for English, Portuguese, and Spanish.',
       },
       {
         question: 'How does the Country Passport work?',
-        answer: 'Every time you correctly place a country in any mode, its pixelated flag is stamped into your Country Passport and unlocks curated geography facts for that nation out of 250 total entries.',
+        answer: 'Every time you correctly place a country in any mode, its pixelated flag is stamped into your Country Passport and unlocks curated geography facts for that nation out of 258 total entries.',
       },
       {
         question: 'Can I play past daily GeoBingo boards?',
@@ -686,15 +694,15 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
     locale: 'es-ES',
     path: '/es',
     metaTitle: 'GeoBingo · Juego Diario de Geografía 3×3 Gratis, Reglas y FAQ',
-    metaDescription: 'Juega GeoBingo gratis en el navegador: completa la cuadrícula diaria 3×3 con 250 países, practica por dificultad, reta a un amigo 1v1 y colecciona banderas en pixel art en tu Pasaporte.',
+    metaDescription: 'Juega GeoBingo gratis en el navegador: completa la cuadrícula diaria 3×3 con 258 países, practica por dificultad, reta a un amigo 1v1 y colecciona banderas en pixel art en tu Pasaporte.',
     ogImageAlt: 'GeoBingo — Juego diario de geografía en cuadrícula 3×3 con banderas en pixel art',
     breadcrumbHome: 'Inicio',
     breadcrumbCurrent: 'Cómo jugar',
     backToMenu: 'Volver al menú',
     eyebrow: 'Guía oficial · geobingo.earth',
     h1: 'GeoBingo: Juego Diario de Geografía 3×3',
-    lead: 'GeoBingo es un juego diario gratuito de geografía en cuadrícula 3×3 para jugar directo en el navegador, sin registro. Cruza pistas de filas y columnas para elegir 9 países únicos entre 250 países y territorios del mundo.',
-    stats: ['250 países y territorios', '56 categorías de geografía', '2.250 curiosidades curadas', 'Gratis · Sin registro'],
+    lead: 'GeoBingo es un juego diario gratuito de geografía en cuadrícula 3×3 para jugar directo en el navegador, sin registro. Cruza pistas de filas y columnas para elegir 9 países únicos entre 258 países y territorios del mundo.',
+    stats: ['258 países y territorios', '66 categorías de geografía', '2.322 curiosidades curadas', 'Gratis · Sin registro'],
     ctaPlay: 'Jugar cartón de hoy',
     ctaPractice: 'Modo práctica',
     ctaArchive: 'Cartones anteriores',
@@ -735,12 +743,12 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
       },
       {
         title: 'Pasaporte y archivo',
-        badge: '250 banderas',
-        text: 'Juega cartones anteriores por fecha y sella las 250 banderas en pixel art de tu Pasaporte conforme aciertas nuevos países, desbloqueando curiosidades curadas por continente.',
+        badge: '258 banderas',
+        text: 'Juega cartones anteriores por fecha y sella las 258 banderas en pixel art de tu Pasaporte conforme aciertas nuevos países, desbloqueando curiosidades curadas por continente.',
       },
     ],
     categoriesTitle: 'Categorías de geografía',
-    categoriesLead: 'Los cartones combinan 56 categorías verificadas de geografía física, política, idiomas y bloques internacionales.',
+    categoriesLead: 'Los cartones combinan 66 categorías verificadas de geografía física, política, idiomas y bloques internacionales.',
     categoryGroups: [
       {
         title: 'Continentes y subregiones',
@@ -756,7 +764,11 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
       },
       {
         title: 'Geografía física y cívica',
-        items: ['Con litoral / Sin litoral', 'Hemisferios Norte, Sur, Oriental y Occidental', 'Población (más o menos de 10M)', 'Superficie (más o menos de 500 mil km²)', '5+ o 8+ fronteras terrestres', '3+ o 5+ husos horarios', 'Monarquía, República o Estado federal', 'Conducción por la izquierda o derecha', 'País independiente / Territorio'],
+        items: ['Con litoral / Sin litoral', 'Hemisferios Norte, Sur, Oriental y Occidental', 'Población (más o menos de 10M)', 'Superficie (más o menos de 500 mil km²)', '5+ o 8+ fronteras terrestres', 'Vecino de Brasil, China, Francia…', 'Sin frontera terrestre', '3+ o 5+ husos horarios', 'Monarquía, República o Estado federal', 'Conducción por la izquierda o derecha', 'País independiente / Territorio'],
+      },
+      {
+        title: 'Banderas',
+        items: ['Estrella', 'Cruz', 'Verde', 'Animal'],
       },
     ],
     assistantsTitle: 'Asistentes y accesibilidad',
@@ -796,11 +808,11 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
       },
       {
         question: '¿En qué se diferencia GeoBingo de GeoGuessr, Wordle o GeoGrid?',
-        answer: 'Al igual que Wordle y GeoGrid, GeoBingo ofrece un reto diario rápido en cuadrícula lógica 3×3, pero destaca por su estética pixel art con banderas propias, asistentes con pistas conceptuales sin spoilers, duelos 1v1 por enlace, práctica por dificultad, un Pasaporte coleccionable de 250 países con 2.250 curiosidades y soporte completo en español, portugués e inglés.',
+        answer: 'Al igual que Wordle y GeoGrid, GeoBingo ofrece un reto diario rápido en cuadrícula lógica 3×3, pero destaca por su estética pixel art con banderas propias, asistentes con pistas conceptuales sin spoilers, duelos 1v1 por enlace, práctica por dificultad, un Pasaporte coleccionable de 258 países con 2.322 curiosidades y soporte completo en español, portugués e inglés.',
       },
       {
         question: '¿Cómo funciona el Pasaporte de países?',
-        answer: 'Cada vez que aciertas un país en cualquier modo de juego, su bandera en pixel art queda sellada en tu Pasaporte y desbloquea curiosidades curadas sobre ese país entre los 250 disponibles.',
+        answer: 'Cada vez que aciertas un país en cualquier modo de juego, su bandera en pixel art queda sellada en tu Pasaporte y desbloquea curiosidades curadas sobre ese país entre los 258 disponibles.',
       },
       {
         question: '¿Puedo jugar cartones de días anteriores?',

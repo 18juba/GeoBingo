@@ -26,6 +26,9 @@ const PALETTE = {
   successBg: '#29443d',
   successBorder: '#a0cb87',
   successInk: '#c5f1b4',
+  dangerBg: '#512832',
+  dangerBorder: '#f29999',
+  dangerInk: '#ffc7c7',
   warningBg: '#3a311c',
   warningBorder: '#e0b84c',
   warningInk: '#f6de8a',
@@ -168,15 +171,24 @@ function drawChip(
   return width
 }
 
-function drawPixelCheck(ctx: CanvasRenderingContext2D, cx: number, cy: number, scale: number, color: string) {
-  const rows = [
-    '......#',
-    '.....##',
-    '....##.',
-    '#..##..',
-    '####...',
-    '.##....',
-  ]
+const PIXEL_CHECK = [
+  '......#',
+  '.....##',
+  '....##.',
+  '#..##..',
+  '####...',
+  '.##....',
+]
+const PIXEL_CROSS = [
+  '##...##',
+  '.##.##.',
+  '..###..',
+  '..###..',
+  '.##.##.',
+  '##...##',
+]
+
+function drawPixelMark(ctx: CanvasRenderingContext2D, rows: readonly string[], cx: number, cy: number, scale: number, color: string) {
   const startX = cx - (7 * scale) / 2
   const startY = cy - (6 * scale) / 2
   ctx.fillStyle = color
@@ -244,6 +256,7 @@ export async function renderShareCardBlob(
   if (!ctx) return null
 
   const answers = showAnswers ? (card.answers || []) : []
+  const isWin = card.results.every(Boolean)
   const [logoImg, spriteImg, starfieldImg, globeImg, ...answerImgs] = await Promise.all([
     loadImage('/images/group-6.svg'),
     loadImage(card.character === 'Edson' ? edsonSheet : guilhermeSheet),
@@ -351,9 +364,9 @@ export async function renderShareCardBlob(
     cursorY += 16
   }
 
-  // Headline (Bingo!)
+  // Headline: "Bingo!" or the score
   ctx.font = '400 108px "Jersey 15", sans-serif'
-  ctx.fillStyle = PALETTE.successInk
+  ctx.fillStyle = isWin ? PALETTE.successInk : PALETTE.ink
   ctx.textBaseline = 'top'
   ctx.fillText(truncateText(ctx, card.headline, leftMaxW), leftX, cursorY)
   cursorY += 116
@@ -425,7 +438,7 @@ export async function renderShareCardBlob(
     ctx.drawImage(
       spriteImg,
       7 * frameW,
-      3 * frameH,
+      (isWin ? 3 : 4) * frameH,
       frameW,
       frameH,
       leftX + leftMaxW - drawSize - 6,
@@ -436,7 +449,7 @@ export async function renderShareCardBlob(
     ctx.restore()
   }
 
-  // Right column: framed 3x3 victory grid
+  // Right column: framed 3x3 result grid
   const gridFrameSize = 444
   const gridFrameX = panelX + panelW - gridFrameSize - 44
   const gridFrameY = Math.round(panelY + (panelH - gridFrameSize) / 2)
@@ -462,10 +475,10 @@ export async function renderShareCardBlob(
     const answerMedia = answerImgs[i]
 
     drawRoundedRect(ctx, tx, ty, tileSize, tileSize, 12)
-    ctx.fillStyle = PALETTE.successBg
+    ctx.fillStyle = card.results[i] ? PALETTE.successBg : PALETTE.dangerBg
     ctx.fill()
     ctx.lineWidth = 4
-    ctx.strokeStyle = PALETTE.successBorder
+    ctx.strokeStyle = card.results[i] ? PALETTE.successBorder : PALETTE.dangerBorder
     ctx.stroke()
 
     const cx = tx + tileSize / 2
@@ -505,8 +518,10 @@ export async function renderShareCardBlob(
         })
         ctx.textAlign = 'left'
       }
+    } else if (card.results[i]) {
+      drawPixelMark(ctx, PIXEL_CHECK, cx, cy, 8, PALETTE.successInk)
     } else {
-      drawPixelCheck(ctx, cx, cy, 8, PALETTE.successInk)
+      drawPixelMark(ctx, PIXEL_CROSS, cx, cy, 8, PALETTE.dangerInk)
     }
   }
 

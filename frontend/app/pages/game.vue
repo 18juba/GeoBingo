@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { assistants, type AssistantName } from '~/utils/assistants'
 import { gsap } from 'gsap'
-import { buildShareText, categoryCriteriaKey, categoryHintKey, computeDailyStreak, difficultyBadgeTone, difficultyLabelKey, localTodayISO, rarestCellPick, reasoningHint } from '~/utils/game-rules'
+import { buildShareText, categoryCriteriaKey, categoryHintKey, difficultyBadgeTone, difficultyLabelKey, rarestCellPick, reasoningHint } from '~/utils/game-rules'
 import { formatLocaleShortDate } from '~/utils/share'
 import type { ShareCardData } from '~/utils/share'
 import { countryAliases, wikipediaUrl } from '~/utils/countries'
@@ -10,8 +10,8 @@ import { hasOpenOverlay, isEditableElement, shouldIgnoreGlobalEscape } from '~/u
 import type GameBoardComponent from '~/components/GameBoard.vue'
 import type PostGamePanelComponent from '~/components/PostGamePanel.vue'
 import type { BoardAnswer } from '~/components/GameBoard.vue'
-import { isChallengeCode } from '#shared/game-contract'
-import type { ChallengeBoard, GameBoard, GameResult, GameSession, SessionReview } from '#shared/game-contract'
+import { isChallengeCode, isSessionSlot, sessionSlot } from '#shared/game-contract'
+import type { ChallengeBoard, GameBoard, GameResult, GameSession, SessionReview, SessionSlot } from '#shared/game-contract'
 import { isGameDifficulty, isGameTheme, themeLabels } from '#shared/game-themes'
 import type { GameTheme } from '#shared/game-themes'
 
@@ -30,19 +30,21 @@ definePageMeta({
 })
 
 const { t, locale, countryName, formatDay } = useI18n()
-const { read: readStoredName, write: writeStoredName, rememberPublished, maxLength: maxNameLength } = usePlayerName()
+const { read: readStoredName, write: writeStoredName, rememberPublished, publishedFor, maxLength: maxNameLength } = usePlayerName()
 const shortcutsOpen = useState('shortcuts-open', () => false)
 const api = useGameApi()
 const audio = useGameAudio()
 const passport = usePassport()
 const { recordDifficultyWin } = useAchievements()
 const { track } = useFunnelMetrics()
-const { countdown: dailyCountdown } = useDailyBoardStatus()
+const { dailyDate, countdown: dailyCountdown, currentStreak } = useDailyBoardStatus()
+const { record: recordDailyStreak } = useDailyStreak()
 const route = useRoute()
 const theme = ref<GameTheme>(isGameTheme(route.query.theme) ? route.query.theme : 'geography')
 const football = computed(() => theme.value !== 'geography')
 const chooseAnswer = computed(() => football.value ? 'Escolher clube' : 'Escolher país')
-const shouldResume = route.query.session === 'resume'
+const resumeSlot: SessionSlot | undefined = isSessionSlot(route.query.session) ? route.query.session : undefined
+const shouldResume = Boolean(resumeSlot)
 const difficulty = isGameDifficulty(route.query.difficulty) ? route.query.difficulty : 'any'
 const requestedDate = typeof route.query.date === 'string' ? route.query.date : undefined
 const rawChallengeQuery = route.query.d ?? route.query.c ?? route.query.challenge
@@ -60,11 +62,13 @@ const submitError = ref('')
 const sessionConflict = ref(false)
 const submitting = ref(false)
 const rankingStatus = ref<'idle' | 'needs-name' | 'publishing' | 'published' | 'error'>('idle')
+const rankingNameRefused = ref(false)
 const phase = ref<'play' | 'reveal' | 'win' | 'loss'>('play')
 const resultOpen = ref(false)
 const won = ref(false)
 const results = ref<boolean[] | null>(null)
-const intro = ref(!shouldResume && !isChallengeRoute)
+const revealedCells = ref(0)
+const isFinished = computed(() => phase.value === 'win' || phase.value === 'loss')
 const { settings, load: loadSettings } = useGameSettings()
 const character = computed<AssistantName>(() => settings.value.assistant ?? 'Guilherme')
 const pickingAssistant = ref(false)
@@ -115,7 +119,7 @@ usePageSeo({
     ? (challengeHostName.value
         ? t('{name} te desafiou na mesma cartela 3×3 do GeoBingo! Quem acertar mais países no menor tempo vence.', { name: challengeHostName.value })
         : t('Aceite o desafio 1v1 no GeoBingo! Mesma cartela 3×3 de geografia — quem acertar mais países no menor tempo vence.'))
-    : t('Jogue a cartela 3×3 de geografia no GeoBingo. Combine pistas de linha e coluna entre 250 países, sem repetir respostas.'),
+    : t('Jogue a cartela 3×3 de geografia no GeoBingo. Combine pistas de linha e coluna entre 258 países, sem repetir respostas.'),
   path: '/game',
   noindex: hasEphemeralQuery,
 })
@@ -167,6 +171,7 @@ const helpOpen = ref(false)
 const entityFacts = useEntityFacts()
 
 const isPracticeSession = computed(() => session.value?.modality === 'practice')
+const isOfficialDaily = computed(() => Boolean(session.value?.official))
 const challenge = useChallengeRoom({
   requestedChallenge,
   shouldResume,
@@ -215,6 +220,7 @@ const {
   copyChallengeLink,
 } = challenge
 const boardResults = computed<(boolean | null)[] | null>(() => {
+  if (results.value && phase.value === 'reveal') return results.value.map((ok, index) => index < revealedCells.value ? ok : null)
   if (results.value) return results.value
   if (isPracticeSession.value && session.value && phase.value === 'play') {
     const flat = session.value.matrix.flat()
@@ -222,6 +228,8 @@ const boardResults = computed<(boolean | null)[] | null>(() => {
   }
   return null
 })
+// Past the first attempt of the day, the same board is only practice.
+const isReplay = computed(() => session.value?.modality === 'daily' && !session.value.official && session.value.board.date === dailyDate.value)
 const boardReviewable = computed(() => phase.value === 'win' || phase.value === 'loss' || (isPracticeSession.value && !football.value))
 
 const boardDifficultyText = computed(() => {
@@ -231,7 +239,7 @@ const boardDifficultyText = computed(() => {
 const currentRow = computed(() => Math.floor(current.value / 3))
 const currentCol = computed(() => current.value % 3)
 const correctCount = computed(() => results.value?.filter(Boolean).length || 0)
-const canSubmit = computed(() => Boolean(board.value) && !isPracticeSession.value && count.value === 9 && phase.value === 'play' && !intro.value && !submitting.value)
+const canSubmit = computed(() => Boolean(board.value) && !isPracticeSession.value && count.value === 9 && phase.value === 'play' && !submitting.value)
 
 function playHintMessage(): string {
   const step = ((hintAttempt.value % 3) + 3) % 3
@@ -266,7 +274,7 @@ const averageRarity = computed<number | null>(() => {
 })
 
 const rarestPickLabel = computed(() => {
-  if (session.value?.modality !== 'daily') return ''
+  if (!isOfficialDaily.value) return ''
   const rarest = rarestCellPick(sessionReview.value?.rarity)
   if (!rarest) return ''
   const match = countries.value.find(item => item.id === rarest.entityId)
@@ -275,14 +283,14 @@ const rarestPickLabel = computed(() => {
 })
 
 const shareCardData = computed<ShareCardData | null>(() => {
-  if (phase.value !== 'win' || !won.value || !results.value) return null
+  if (!isFinished.value || !results.value) return null
   const modality = session.value?.modality
   const activeCode = session.value?.challengeCode || requestedChallenge
   const boardDate = board.value?.date || requestedDate || ''
   const formattedBoardDate = boardDate ? formatLocaleShortDate(boardDate, locale.value) : ''
   const subtitle = modality === 'challenge' && activeCode
     ? `${t('Desafio')} #${activeCode}`
-    : modality === 'practice'
+    : modality === 'practice' || isReplay.value
       ? t('Treino')
       : formattedBoardDate
   const origin = import.meta.client ? window.location.origin : ''
@@ -292,31 +300,17 @@ const shareCardData = computed<ShareCardData | null>(() => {
         : origin)
     : ''
   const title = football.value ? `GeoBingo · ${t(themeLabels[theme.value])}` : 'GeoBingo'
-  const streakCount = modality === 'daily' && currentStreak.value > 0
-    ? currentStreak.value
-    : 0
+  const streakCount = isOfficialDaily.value ? currentStreak.value : 0
   const streakLabel = streakCount > 0
     ? t(streakCount === 1 ? '1 dia seguido' : '{count} dias seguidos', { count: streakCount })
     : ''
-  const isTodayBoard = !boardDate || boardDate === localTodayISO()
-  const message = modality === 'challenge' && activeCode
-    ? t('Venci o Desafio #{code} no GeoBingo em {time}! Consegue bater meu tempo?', { code: activeCode, time: time.value })
-    : modality === 'practice'
-      ? t('Venci uma cartela de treino no GeoBingo em {time}! Consegue completar também?', { time: time.value })
-      : formattedBoardDate
-        ? t(
-            isTodayBoard
-              ? 'Venci o GeoBingo de hoje ({date}) em {time}! Consegue completar também?'
-              : 'Venci o GeoBingo ({date}) em {time}! Consegue completar também?',
-            { date: formattedBoardDate, time: time.value },
-          )
-        : t('Venci o GeoBingo em {time}! Consegue completar também?', { time: time.value })
+  const scoreText = `${correctCount.value}/9`
   const text = buildShareText({
     title,
     subtitle,
     timeText: time.value,
-    scoreText: `${correctCount.value}/9`,
-    message,
+    scoreText,
+    cells: results.value,
     rarityAvg: modality === 'daily' ? averageRarity.value : null,
     rarityLabel: t('Raridade média'),
     streakText: streakLabel || undefined,
@@ -330,7 +324,7 @@ const shareCardData = computed<ShareCardData | null>(() => {
         imageUrl: answer.imageUrl,
       }
     : null)
-  const subtitleIcon = modality !== 'challenge' && modality !== 'practice' && formattedBoardDate
+  const subtitleIcon = subtitle === formattedBoardDate && subtitle
     ? ('calendar' as const)
     : undefined
   const selfName = name.value.trim() || challengeDuel.value.self?.playerName || ''
@@ -344,12 +338,13 @@ const shareCardData = computed<ShareCardData | null>(() => {
     title,
     subtitle,
     subtitleIcon,
-    headline: t('Bingo!'),
+    headline: won.value ? t('Bingo!') : scoreText,
+    results: results.value,
     playerName: displayPlayerName,
     answers,
     answersToggleLabel: t(football.value ? 'Mostrar clubes' : 'Mostrar países'),
     timeText: time.value,
-    scoreText: `${correctCount.value}/9`,
+    scoreText,
     streakCount: streakCount || undefined,
     streakLabel: streakLabel || undefined,
     character: character.value,
@@ -542,37 +537,31 @@ const displayDate = computed(() => {
   const raw = board.value?.date || requestedDate
   return raw ? formatDay(raw, true) : ''
 })
-const hasActiveDialog = computed(() => intro.value || pickingAssistant.value || search.value || exitOpen.value || resultOpen.value || shareOpen.value || quickSettingsOpen.value || helpOpen.value)
+const hasActiveDialog = computed(() => pickingAssistant.value || search.value || exitOpen.value || resultOpen.value || shareOpen.value || quickSettingsOpen.value || helpOpen.value)
 
-const draft = useBoardDraft(theme)
+const draft = useBoardDraft()
 watch(cells, answers => {
   if (!session.value || phase.value !== 'play') return
-  draft.write(session.value.match, name.value, answers.map(answer => answer?.id ?? ''))
+  draft.write(theme.value, sessionSlot(session.value), session.value.match, answers.map(answer => answer?.id ?? ''))
 }, { deep: true })
 
 const { elapsed, time, start: startTimer, stop: stopTimer, reset: resetTimer } = useGameClock(
-  () => !intro.value && Boolean(board.value) && phase.value === 'play',
+  () => Boolean(board.value) && phase.value === 'play',
 )
-const { games: historyGames, save, storageError: historyStorageError } = useGameHistory()
-const currentStreak = computed(() => computeDailyStreak(historyGames.value, localTodayISO()).current)
+const { save, storageError: historyStorageError } = useGameHistory()
 
 const boardRef = ref<InstanceType<typeof GameBoardComponent> | null>(null)
 const postGameRef = ref<InstanceType<typeof PostGamePanelComponent> | null>(null)
-let reveal: gsap.core.Tween | undefined
+let reveal: gsap.core.Timeline | undefined
+const REVEAL_STEP_SECONDS = 0.28
 const reduced = () => settings.value.reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function startClock() {
   startTimer(session.value?.durationMs ?? 0)
 }
 
-function begin(player: string) {
-  name.value = player
-  intro.value = false
-  void loadBoard()
-}
-
 function needsExitConfirm() {
-  return phase.value === 'play' && Boolean(board.value) && !intro.value && count.value > 0
+  return phase.value === 'play' && Boolean(board.value) && count.value > 0
 }
 
 function requestExit() {
@@ -613,9 +602,9 @@ onBeforeRouteUpdate(to => {
 })
 
 async function focusBoardCell(index = current.value) {
-  if (!alive || !board.value || intro.value || phase.value !== 'play' || search.value || exitOpen.value || resultOpen.value) return
+  if (!alive || !board.value || phase.value !== 'play' || search.value || exitOpen.value || resultOpen.value) return
   await nextTick()
-  if (!alive || intro.value || phase.value !== 'play' || search.value || exitOpen.value || resultOpen.value) return
+  if (!alive || phase.value !== 'play' || search.value || exitOpen.value || resultOpen.value) return
   if (document.querySelector('[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]')) return
   boardRef.value?.focusCell(index)
 }
@@ -623,7 +612,7 @@ async function focusBoardCell(index = current.value) {
 async function focusPostGameAction() {
   await nextTick()
   if (!alive || resultOpen.value) return
-  postGameRef.value?.focusPlayAgain()
+  postGameRef.value?.focusPrimary()
 }
 
 watch(resultOpen, value => {
@@ -658,7 +647,7 @@ async function showCellFact(entityId: string, rotate = false) {
 }
 
 function openCell(index: number, preset = '') {
-  if (intro.value || submitting.value || !board.value || phase.value === 'reveal') return
+  if (submitting.value || !board.value || phase.value === 'reveal') return
   current.value = index
   if (phase.value === 'win' || phase.value === 'loss') {
     const sameCell = reviewCell.value === index
@@ -826,7 +815,7 @@ async function submitPracticeGuess(answer: BoardAnswer) {
         audio.play('win')
         recordDifficultyWin(board.value?.difficulty)
         track('session_won', { theme: theme.value, modality: 'practice' })
-        draft.clear()
+        draft.clear(theme.value, 'practice')
         results.value = res.session.cellResults ?? Array(9).fill(true)
         won.value = true
         phase.value = 'win'
@@ -1019,15 +1008,11 @@ function confirmAssistant(choice: AssistantName) {
 
 function leavePicker() {
   pickingAssistant.value = false
-  if (isChallengeRoute || pendingForceNew.value) {
-    void navigateTo('/')
-    return
-  }
-  intro.value = true
+  void navigateTo('/')
 }
 
 async function loadBoard(forceNew = false) {
-  if (board.value || intro.value) return
+  if (board.value) return
   loadSettings()
   if ((!shouldResume || forceNew) && !settings.value.assistant) {
     pendingForceNew.value = forceNew
@@ -1043,8 +1028,8 @@ async function loadBoard(forceNew = false) {
   try {
     await preloadCatalog()
     if (controller.signal.aborted) return
-    const data = shouldResume && !forceNew
-      ? await api.session(theme.value, controller.signal)
+    const data = resumeSlot && !forceNew
+      ? await api.session(theme.value, resumeSlot, controller.signal)
       : await api.startSession(
           theme.value,
           isChallengeRoute
@@ -1071,13 +1056,13 @@ async function loadBoard(forceNew = false) {
       track('session_started', { theme: theme.value, modality: data.modality })
     }
     const byId = new Map(countries.value.map(answer => [answer.id, answer]))
-    const savedDraft = draft.read(data.match)
-    if (savedDraft?.player && !name.value) name.value = savedDraft.player
+    const slot = sessionSlot(data)
+    const savedAnswers = draft.read(theme.value, slot, data.match)
     const recorded = data.matrix.flat()
     const used = new Set(recorded.filter(Boolean))
     cells.value = recorded.map((id, index) => {
       if (id) return byId.get(id) ?? null
-      const pending = savedDraft?.answers[index]
+      const pending = savedAnswers[index]
       if (typeof pending !== 'string' || used.has(pending)) return null
       const answer = byId.get(pending)
       if (answer) used.add(pending)
@@ -1087,8 +1072,13 @@ async function loadBoard(forceNew = false) {
       phase.value = data.won ? 'win' : 'loss'
       won.value = data.won
       results.value = data.cellResults ?? Array(9).fill(data.won)
+      if (data.official && !football.value) recordDailyStreak(data.board.date, results.value.filter(Boolean).length)
       stopTimer(data.durationMs)
       resultOpen.value = data.won
+      if (data.official && data.won) {
+        if (publishedFor(data.board.date)) rankingStatus.value = 'published'
+        else void publishRanking()
+      }
       void loadSessionFacts(data, data.won)
       void loadSessionReview(data)
       if (data.modality === 'challenge') {
@@ -1101,19 +1091,19 @@ async function loadBoard(forceNew = false) {
       void entityFacts.loadFacts(theme.value, data.match)
     }
     if (data.modality === 'challenge' && data.challengeCode) {
-      if (route.query.session !== 'resume' || route.query.d !== data.challengeCode || route.query.challenge !== undefined || route.query.theme !== undefined || route.query.modality !== undefined) {
+      if (route.query.session !== slot || route.query.d !== data.challengeCode || route.query.challenge !== undefined || route.query.theme !== undefined || route.query.modality !== undefined) {
         await navigateTo({
           path: '/game',
-          query: { d: data.challengeCode, session: 'resume' },
+          query: { d: data.challengeCode, session: slot },
         }, { replace: true })
       }
-    } else if (route.query.session !== 'resume' || route.query.modality !== data.modality) {
+    } else if (route.query.session !== slot || route.query.modality !== data.modality) {
       await navigateTo({
         path: '/game',
         query: {
           ...route.query,
           modality: data.modality,
-          session: 'resume',
+          session: slot,
         },
       }, { replace: true })
     }
@@ -1144,22 +1134,26 @@ async function loadBoard(forceNew = false) {
 }
 
 async function publishRanking(customName?: string) {
-  if (!session.value || !won.value || session.value.modality !== 'daily' || rankingStatus.value === 'publishing' || rankingStatus.value === 'published') return
+  if (!session.value || !won.value || !session.value.official || rankingStatus.value === 'publishing' || rankingStatus.value === 'published') return
   const candidate = (customName ?? name.value).trim()
   if (!candidate) {
     rankingNameInput.value = readStoredName()
     rankingStatus.value = 'needs-name'
     return
   }
-  name.value = candidate.slice(0, maxNameLength)
-  writeStoredName(name.value)
+  rankingNameRefused.value = false
   rankingStatus.value = 'publishing'
   try {
-    await api.publishResult(theme.value, session.value.match, name.value)
-    if (board.value?.date) rememberPublished(board.value.date, name.value)
+    const { playerName } = await api.publishResult(theme.value, session.value.match, candidate.slice(0, maxNameLength))
+    name.value = playerName
+    writeStoredName(playerName)
+    if (board.value?.date) rememberPublished(board.value.date, playerName)
     if (alive) rankingStatus.value = 'published'
-  } catch {
-    if (alive) rankingStatus.value = 'error'
+  } catch (error) {
+    if (!alive) return
+    rankingNameRefused.value = (error as { statusCode?: number }).statusCode === 422
+    rankingStatus.value = rankingNameRefused.value ? 'needs-name' : 'error'
+    if (rankingNameRefused.value) void focusPostGameAction()
   }
 }
 
@@ -1195,7 +1189,7 @@ async function submit() {
     return
   }
   if (!alive) return
-  draft.clear()
+  draft.clear(theme.value, sessionSlot(validation.session))
   session.value = validation.session
   results.value = validation.cells
   won.value = validation.won
@@ -1204,6 +1198,7 @@ async function submit() {
   track('session_submitted', { theme: theme.value, modality: validation.session.modality })
   track(won.value ? 'session_won' : 'session_lost', { theme: theme.value, modality: validation.session.modality })
   if (won.value) recordDifficultyWin(board.value.difficulty)
+  if (validation.session.official && !football.value) recordDailyStreak(board.value.date, correctCount.value)
   if (!football.value) {
     const correctIds = cells.value
       .filter((answer, index): answer is BoardAnswer => Boolean(answer) && validation.cells[index] === true)
@@ -1221,10 +1216,8 @@ async function submit() {
       })
     }
   }
-  if (won.value && session.value.modality === 'daily') {
-    void publishRanking()
-  }
-  if (won.value) audio.play('win')
+  void publishRanking()
+  revealedCells.value = 0
   phase.value = 'reveal'
   void loadSessionFacts(validation.session, won.value)
   void loadSessionReview(validation.session)
@@ -1233,19 +1226,26 @@ async function submit() {
   }
   const finish = () => {
     phase.value = won.value ? 'win' : 'loss'
-    if (won.value) resultOpen.value = true
-    else void focusPostGameAction()
+    if (won.value) {
+      audio.play('win')
+      resultOpen.value = true
+    } else {
+      void focusPostGameAction()
+    }
   }
   const gridEl = boardRef.value?.grid
   if (reduced() || !gridEl) {
     finish()
     return
   }
-  reveal = gsap.fromTo(
-    gridEl.querySelectorAll('button'),
-    { scale: 0.94 },
-    { scale: 1, duration: 0.32, stagger: 0.055, ease: 'back.out(1.5)', clearProps: 'transform', onComplete: finish },
-  )
+  reveal = gsap.timeline({ delay: 0.2, onComplete: finish })
+  gridEl.querySelectorAll('button').forEach((cell, index) => {
+    reveal!.call(() => {
+      revealedCells.value = index + 1
+      audio.play(validation.cells[index] ? 'correct' : 'wrong', 0.6)
+    }, undefined, index * REVEAL_STEP_SECONDS)
+    reveal!.fromTo(cell, { scale: 0.86 }, { scale: 1, duration: 0.3, ease: 'back.out(1.8)', clearProps: 'transform', immediateRender: false }, index * REVEAL_STEP_SECONDS)
+  })
 }
 
 async function retry() {
@@ -1296,6 +1296,7 @@ async function retry() {
   submitError.value = ''
   sessionConflict.value = false
   rankingStatus.value = 'idle'
+  rankingNameRefused.value = false
   phase.value = 'play'
   board.value = null
   session.value = undefined
@@ -1346,6 +1347,7 @@ function onGlobalKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
+  name.value = readStoredName()
   if (isChallengeRoute) {
     void initChallengeRoute()
   } else {
@@ -1386,7 +1388,7 @@ onBeforeUnmount(() => {
         </div>
         <img src="/images/group-6.svg" alt="" width="563" height="124" class="w-[clamp(140px,17vw,230px)] max-[600px]:hidden short-game:w-[clamp(135px,15vw,200px)]">
         <h1 class="min-w-0 text-[clamp(1.45rem,2.4vw,2.2rem)] leading-none font-normal max-[600px]:truncate max-[600px]:text-[19px]">
-          {{ t(session?.modality === 'practice' ? 'Treino' : (session?.modality === 'challenge' || isChallengeRoute) ? 'Desafio' : requestedDate ? 'Cartela' : 'Cartela do dia') }}
+          {{ t(session?.modality === 'practice' || isReplay ? 'Treino' : (session?.modality === 'challenge' || isChallengeRoute) ? 'Desafio' : requestedDate ? 'Cartela' : 'Cartela do dia') }}
           <small v-if="session?.challengeCode || requestedChallenge" class="text-[.68em] tracking-[0.04em] text-[var(--color-accent)]"> · #{{ session?.challengeCode || requestedChallenge }}</small>
           <small v-else-if="requestedDate && displayDate" class="text-[.7em] text-[var(--color-ink-muted)]"> · {{ displayDate }}</small>
         </h1>
@@ -1430,10 +1432,10 @@ onBeforeUnmount(() => {
           {{ opponentProgress.name }}: {{ opponentProgress.filledCount }}/9
         </UiBadge>
         <div class="ml-auto flex min-w-0 shrink items-center gap-x-2 text-[clamp(18px,1.5vw,22px)] text-[var(--color-accent)] tabular-nums max-[600px]:gap-x-1.5 max-[600px]:text-[16px]">
-          <span class="max-[480px]:max-w-[72px] max-[480px]:truncate [overflow-wrap:anywhere]">{{ name || t('Jogador') }}</span>
-          <span v-if="football" class="text-[var(--color-ink-muted)] max-[600px]:hidden">· {{ t(themeLabels[theme]) }}</span>
+          <span v-if="name" class="max-[480px]:max-w-[72px] max-[480px]:truncate [overflow-wrap:anywhere]">{{ name }}</span>
+          <span v-if="football" class="text-[var(--color-ink-muted)] max-[600px]:hidden">{{ name ? '· ' : '' }}{{ t(themeLabels[theme]) }}</span>
           <template v-if="!showChallengeLobby">
-            <span class="text-[var(--color-ink-subtle)]" aria-hidden="true">·</span>
+            <span v-if="name || football" class="text-[var(--color-ink-subtle)]" aria-hidden="true">·</span>
             <span class="shrink-0 text-white">{{ time }}</span>
           </template>
         </div>
@@ -1531,10 +1533,13 @@ onBeforeUnmount(() => {
           :correct-count="correctCount"
           :won="won"
           :modality="session?.modality"
+          :official="isOfficialDaily"
           :football="football"
           :ranking-status="rankingStatus"
+          :ranking-name-refused="rankingNameRefused"
           :max-name-length="maxNameLength"
           :can-share="Boolean(shareCardData)"
+          :better-than="sessionReview?.betterThan"
           :rarest-pick-label="rarestPickLabel"
           :current-streak="currentStreak"
           :rematch-code="rematchCode"
@@ -1554,7 +1559,7 @@ onBeforeUnmount(() => {
         <UiNotice v-if="historyStorageError" class="mt-2 !text-[14px]">{{ t('Não foi possível salvar esta partida no histórico do navegador.') }}</UiNotice>
       </div>
       </div>
-      <footer class="game-actions mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-4 max-[600px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[480px]:sticky max-[480px]:bottom-0 max-[480px]:z-10 max-[480px]:-mx-2 max-[480px]:flex-col max-[480px]:items-stretch max-[480px]:gap-1.5 max-[480px]:rounded-none max-[480px]:bg-[rgb(22_23_42/0.96)] max-[480px]:px-2 max-[480px]:pt-3 max-[480px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[480px]:backdrop-blur-sm short-game:pt-2.5">
+      <footer :class="isFinished && 'max-[480px]:!static'" class="game-actions mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-4 max-[600px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[480px]:sticky max-[480px]:bottom-0 max-[480px]:z-10 max-[480px]:-mx-2 max-[480px]:flex-col max-[480px]:items-stretch max-[480px]:gap-1.5 max-[480px]:rounded-none max-[480px]:bg-[rgb(22_23_42/0.96)] max-[480px]:px-2 max-[480px]:pt-3 max-[480px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[480px]:backdrop-blur-sm short-game:pt-2.5">
         <div class="flex items-center gap-1 max-[480px]:order-2 max-[480px]:justify-center">
           <ReportProblem subtle class="text-[18px] max-[480px]:min-h-9 max-[480px]:shrink-0 max-[480px]:px-2 max-[480px]:text-[15px] max-[480px]:tracking-normal" />
           <GameAction
@@ -1570,7 +1575,7 @@ onBeforeUnmount(() => {
           </GameAction>
         </div>
         <GameAction
-          v-if="board && !isPracticeSession"
+          v-if="board && !isPracticeSession && !isFinished"
           class="action submit-board max-w-full gap-2 text-center [overflow-wrap:anywhere] max-[480px]:order-1 max-[480px]:min-h-11 max-[480px]:w-full"
           :variant="canSubmit ? 'board-primary' : 'board'"
           :class="{ ready: canSubmit }"
@@ -1585,7 +1590,6 @@ onBeforeUnmount(() => {
         </GameAction>
       </footer>
     </UiPanel>
-    <GameIntro v-model:open="intro" :cancellable="false" :football="football" :session="isPracticeRoute || isChallengeRoute" @start="begin" />
     <AssistantPicker
       v-model:open="pickingAssistant"
       :initial="character"
@@ -1609,17 +1613,19 @@ onBeforeUnmount(() => {
     <WinOrLose
       v-model:open="resultOpen"
       :titulo="t('Bingo!')"
-      :texto="t('{name}, você completou a cartela em {time}.', { name: name || t('Jogador'), time })"
+      :texto="name ? t('{name}, você completou a cartela em {time}.', { name, time }) : t('Você completou a cartela em {time}.', { time })"
       :character="character"
       :primario="t(session?.modality === 'challenge' ? 'Novo desafio' : 'Jogar novamente')"
       :secundario="t('Voltar ao menu')"
-      :ranking-to="won && session?.modality === 'daily' ? '/ranking' : undefined"
+      :ranking-to="rankingStatus === 'published' ? '/ranking' : undefined"
+      :can-publish="rankingStatus === 'needs-name'"
       :curiosidade="victoryCuriosity"
       :can-share="Boolean(shareCardData)"
       :passport-note="passportVictoryNote"
       @primario="retry"
       @secundario="navigateTo('/')"
       @share="openShareDialog"
+      @publish="resultOpen = false"
     />
     <ShareResultDialog v-model:open="shareOpen" :card="shareCardData" />
     <QuickSettingsDialog v-model:open="quickSettingsOpen" />

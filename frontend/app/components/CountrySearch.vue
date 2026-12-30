@@ -39,13 +39,25 @@ function markImageFailed(country: GameOption) {
 
 const indexed = computed(() => props.countries.map(country => ({
   country,
+  nameKey: normalizeCountry(country.name),
   keys: [country.name, ...country.aliases].map(normalizeCountry),
 })))
 const used = computed(() => new Set(props.usedCodes))
 const results = computed(() => {
   const key = normalizeCountry(query.value)
   if (!key) return props.countries
-  return indexed.value.filter(item => item.keys.some(name => name.includes(key))).map(item => item.country)
+  const matched = indexed.value.filter(item => item.keys.some(name => name.includes(key)))
+  const rank = (item: typeof matched[number]) => {
+    if (item.nameKey === key) return 0
+    if (item.nameKey.startsWith(key)) return 1
+    if (item.nameKey.includes(key)) return 2
+    if (item.keys.some(name => name === key)) return 3
+    if (item.keys.some(name => name.startsWith(key))) return 4
+    return 5
+  }
+  return matched
+    .sort((a, b) => rank(a) - rank(b))
+    .map(item => item.country)
 })
 const availableResults = computed(() => results.value.filter(p => !used.value.has(p.code)))
 const selected = computed(() => results.value.find(p => p.code === chosen.value && !used.value.has(p.code)))
@@ -251,7 +263,7 @@ function confirm() {
               @error="markImageFailed(country)"
             >
             <UiBadge v-else-if="!football" tone="neutral" size="sm" class="w-9 shrink-0 justify-center !bg-[#343a53] !font-sans !text-[17px] !text-[#bbdce3] max-[600px]:w-8 max-[600px]:!text-[15px]">
-              {{ country.code.toUpperCase() }}
+              {{ (country.code.length <= 3 ? country.code : (country.id || country.code.slice(0, 3))).toUpperCase() }}
             </UiBadge>
             <span class="min-w-0 truncate text-[23px] leading-[1.1] max-[600px]:text-[21px]" :title="country.name">
               {{ country.name }}

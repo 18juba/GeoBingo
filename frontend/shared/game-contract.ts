@@ -5,9 +5,16 @@ export type GameModality = 'daily' | 'practice' | 'challenge'
 export type ChallengeStatus = 'waiting' | 'started'
 export interface BoardCategory { slug: string; label: string; group: string }
 export interface GameBoard { date: string; difficulty?: GameDifficulty; rows: BoardCategory[]; columns: BoardCategory[] }
-export interface DailyBoardStatus { date: string; difficulty?: GameDifficulty }
+export interface DailyBoardStatus { date: string; difficulty?: GameDifficulty; nextInMs: number }
 export interface GameResult { won: boolean; cells: boolean[] }
-export interface GameSession { match: string; board: GameBoard; modality: GameModality; challengeCode?: string; matrix: string[][]; attempts: number; durationMs: number; won: boolean; finished: boolean; cellResults?: boolean[] }
+export interface GameSession { match: string; board: GameBoard; modality: GameModality; official: boolean; challengeCode?: string; matrix: string[][]; attempts: number; durationMs: number; won: boolean; finished: boolean; cellResults?: boolean[] }
+// One unfinished match of each kind can wait at the same time. Only the official
+// attempt uses the daily slot: archived boards and replays count as practice.
+export const SESSION_SLOTS = ['daily', 'practice', 'challenge'] as const
+export type SessionSlot = typeof SESSION_SLOTS[number]
+export const isSessionSlot = (value: unknown): value is SessionSlot => typeof value === 'string' && (SESSION_SLOTS as readonly string[]).includes(value)
+export const sessionSlot = (session: Pick<GameSession, 'modality' | 'official'>): SessionSlot =>
+  session.modality === 'challenge' ? 'challenge' : session.official ? 'daily' : 'practice'
 export interface ChallengeParticipant { id: number; playerName: string; isHost: boolean; isSelf: boolean; joinedAt: string; filledCount?: number; finished: boolean; won?: boolean; correctCount?: number; durationMs?: number }
 export interface ChallengeBoard { code: string; theme: GameTheme; difficulty: GameDifficulty; status: ChallengeStatus; startedAt?: string; rematchCode?: string; board?: GameBoard; participants: ChallengeParticipant[]; joined: boolean; expiresAt: string }
 export interface GroupAchievement { slug: string; label: string; unlocked: number; total: number; completed: boolean }
@@ -15,18 +22,19 @@ export interface AchievementsResponse { theme: GameTheme; groups: GroupAchieveme
 export type LeagueDurationKind = '7d' | '30d' | 'custom'
 export const isLeagueDurationKind = (value: unknown): value is LeagueDurationKind =>
   value === '7d' || value === '30d' || value === 'custom'
-export interface LeagueMemberResult { playDate: string; difficulty: GameDifficulty; durationMs: number }
-export interface LeagueStanding { id: number; playerName: string; isSelf: boolean; wins: number; bestDurationMs?: number; avgDurationMs?: number; lastPlayDate?: string; results: LeagueMemberResult[] }
+export interface LeagueMemberResult { playDate: string; difficulty: GameDifficulty; correct: number; durationMs: number }
+export interface LeagueStanding { id: number; playerName: string; isSelf: boolean; points: number; wins: number; avgDurationMs?: number; results: LeagueMemberResult[] }
 export interface League { code: string; name: string; theme: GameTheme; durationKind: LeagueDurationKind; windowStart: string; windowEnd: string; joined: boolean; standings: LeagueStanding[]; createdAt: string }
-export const FUNNEL_EVENTS = ['session_started', 'session_submitted', 'session_won', 'session_lost', 'share_clicked', 'challenge_created', 'league_created', 'pwa_installed'] as const
+export const FUNNEL_EVENTS = ['session_started', 'session_submitted', 'session_won', 'session_lost', 'share_clicked', 'challenge_created', 'league_created', 'pwa_installed', 'reminder_enabled'] as const
 export type FunnelEvent = typeof FUNNEL_EVENTS[number]
 export const isFunnelEvent = (value: unknown): value is FunnelEvent => typeof value === 'string' && (FUNNEL_EVENTS as readonly string[]).includes(value)
 export const isLeagueCode = (value: unknown): value is string => typeof value === 'string' && /^[A-Z0-9]{6,16}$/.test(value)
 export interface CellRarity { entityId: string; pickCount: number; totalPicks: number; percentage: number }
-export interface SessionReview { theme: GameTheme; modality: GameModality; examples: string[][]; rarity?: (CellRarity | null)[] }
+export interface SessionReview { theme: GameTheme; modality: GameModality; examples: string[][]; betterThan?: number; rarity?: (CellRarity | null)[] }
 export interface BackupPassportEntry { firstAt: string; count: number }
 export interface BackupGame { id: string; date: string; player: string; seconds: number; won: boolean; countries: string[] }
-export interface BackupPayload { passport: Record<string, BackupPassportEntry>; history: BackupGame[] }
+export interface DailyStreak { current: number; best: number; last: string; correct: number }
+export interface BackupPayload { passport: Record<string, BackupPassportEntry>; history: BackupGame[]; streak?: DailyStreak }
 export interface BackupCreated { code: string; expiresAt: string }
 export interface BackupRecord extends BackupPayload { code: string; expiresAt: string }
 export const MAX_BACKUP_BYTES = 64 * 1024
@@ -73,12 +81,12 @@ export function publicBoard(value: unknown, theme: GameTheme = 'geography', prac
   const difficulty = isGameDifficulty(value.difficulty) ? value.difficulty : undefined
   return { date, ...(difficulty ? { difficulty } : {}), rows: categories(value.rows), columns: categories(value.columns) }
 }
-export function publicDailyStatus(value: unknown, theme: GameTheme = 'geography'): DailyBoardStatus {
+export function publicDailyStatus(value: unknown, nextInMs: number, theme: GameTheme = 'geography'): DailyBoardStatus {
   if (!record(value) || value.theme !== theme) throw new Error('Invalid daily status')
   const date = typeof value.play_date === 'string' ? value.play_date.slice(0, 10) : ''
   if (!isGameDate(date)) throw new Error('Invalid daily status date')
   const difficulty = isGameDifficulty(value.difficulty) ? value.difficulty : undefined
-  return { date, ...(difficulty ? { difficulty } : {}) }
+  return { date, ...(difficulty ? { difficulty } : {}), nextInMs }
 }
 export function submissionMatrix(body: unknown, ids: ReadonlySet<string>): string[][] {
   if (!record(body) || Object.keys(body).length !== 1 || !Array.isArray(body.matrix) || body.matrix.length !== 3) throw new Error('Invalid matrix')
@@ -227,6 +235,9 @@ export function normalizeLeagueName(value: unknown): string | null {
   return normalized
 }
 
+const isCorrectCount = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 9
+
 export function publicLeague(value: unknown): League {
   if (!record(value)
     || !isLeagueCode(value.code)
@@ -245,20 +256,14 @@ export function publicLeague(value: unknown): League {
       || typeof entry.id !== 'number' || !Number.isSafeInteger(entry.id) || entry.id <= 0
       || typeof entry.player_name !== 'string' || !normalizePlayerName(entry.player_name)
       || typeof entry.is_self !== 'boolean'
+      || typeof entry.points !== 'number' || !Number.isSafeInteger(entry.points) || entry.points < 0
       || typeof entry.wins !== 'number' || !Number.isSafeInteger(entry.wins) || entry.wins < 0) {
-      throw new Error('Invalid league standing')
-    }
-    const bestDurationMs = entry.best_duration_ms === undefined ? undefined : entry.best_duration_ms
-    if (bestDurationMs !== undefined && (typeof bestDurationMs !== 'number' || !Number.isSafeInteger(bestDurationMs) || bestDurationMs < 0)) {
       throw new Error('Invalid league standing')
     }
     const avgDurationMs = entry.avg_duration_ms === undefined ? undefined : entry.avg_duration_ms
     if (avgDurationMs !== undefined && (typeof avgDurationMs !== 'number' || !Number.isSafeInteger(avgDurationMs) || avgDurationMs < 0)) {
       throw new Error('Invalid league standing')
     }
-    const lastPlayDate = typeof entry.last_play_date === 'string' && isGameDate(entry.last_play_date)
-      ? entry.last_play_date
-      : undefined
     const rawResults = entry.results === undefined ? [] : entry.results
     if (!Array.isArray(rawResults) || rawResults.length > 400) {
       throw new Error('Invalid league standing results')
@@ -267,19 +272,19 @@ export function publicLeague(value: unknown): League {
       if (!record(item)
         || !isGameDate(item.play_date)
         || !isGameDifficulty(item.difficulty)
+        || !isCorrectCount(item.correct)
         || typeof item.duration_ms !== 'number' || !Number.isSafeInteger(item.duration_ms) || item.duration_ms < 0) {
         throw new Error('Invalid league member result')
       }
-      return { playDate: item.play_date, difficulty: item.difficulty, durationMs: item.duration_ms }
+      return { playDate: item.play_date, difficulty: item.difficulty, correct: item.correct, durationMs: item.duration_ms }
     })
     return {
       id: entry.id,
       playerName: entry.player_name.trim(),
       isSelf: entry.is_self,
+      points: entry.points,
       wins: entry.wins,
-      ...(bestDurationMs !== undefined ? { bestDurationMs } : {}),
       ...(avgDurationMs !== undefined ? { avgDurationMs } : {}),
-      ...(lastPlayDate ? { lastPlayDate } : {}),
       results,
     }
   })
@@ -330,27 +335,44 @@ export function publicReview(value: unknown, theme: GameTheme): SessionReview {
       }
     })
   }
+  const betterThan = value.better_than
+  if (betterThan !== undefined && (typeof betterThan !== 'number' || !Number.isSafeInteger(betterThan) || betterThan < 0 || betterThan > 100)) {
+    throw new Error('Invalid review comparison')
+  }
   return {
     theme,
     modality: value.modality,
     examples,
+    ...(betterThan !== undefined ? { betterThan } : {}),
     ...(rarity ? { rarity } : {}),
   }
 }
 
 const BACKUP_ISO3_RE = /^[A-Z]{3}$/
-const BACKUP_ISO2_RE = /^[a-z]{2}$/
+const BACKUP_COUNTRY_CODE_RE = /^(?:[a-z]{2}(?:-[a-z]{3})?|[a-z]{4,24}(?:-[a-z]{2,24})*)$/
+const isValidBackupCountryCode = (code: unknown): code is string =>
+  typeof code === 'string' && code.length <= 32 && BACKUP_COUNTRY_CODE_RE.test(code)
 
 function isSafeBackupText(value: string): boolean {
   return !DISALLOWED_NAME_CHARS.test(value)
 }
 
+export function isDailyStreak(value: unknown): value is DailyStreak {
+  return record(value)
+    && typeof value.current === 'number' && Number.isSafeInteger(value.current) && value.current >= 1
+    && typeof value.best === 'number' && Number.isSafeInteger(value.best) && value.best >= value.current && value.best <= 99_999
+    && isGameDate(value.last) && isCorrectCount(value.correct)
+}
+
 export function normalizeBackupPayload(value: unknown): BackupPayload {
-  if (!record(value) || Object.keys(value).some(key => key !== 'passport' && key !== 'history')) {
+  if (!record(value) || Object.keys(value).some(key => key !== 'passport' && key !== 'history' && key !== 'streak')) {
     throw new Error('Invalid backup payload')
   }
   if (!record(value.passport) || !Array.isArray(value.history)) {
     throw new Error('Invalid backup payload')
+  }
+  if (value.streak !== undefined && !isDailyStreak(value.streak)) {
+    throw new Error('Invalid backup streak')
   }
   const passportEntries = Object.entries(value.passport)
   if (passportEntries.length > MAX_BACKUP_PASSPORT_ENTRIES || value.history.length > MAX_BACKUP_HISTORY_ENTRIES) {
@@ -378,7 +400,7 @@ export function normalizeBackupPayload(value: unknown): BackupPayload {
       || typeof item.seconds !== 'number' || !Number.isSafeInteger(item.seconds) || item.seconds < 0 || item.seconds > 1_000_000_000
       || typeof item.won !== 'boolean'
       || !Array.isArray(item.countries) || item.countries.length !== 9
-      || !item.countries.every(code => typeof code === 'string' && BACKUP_ISO2_RE.test(code))) {
+      || !item.countries.every(isValidBackupCountryCode)) {
       throw new Error('Invalid backup game entry')
     }
     return {
@@ -390,12 +412,15 @@ export function normalizeBackupPayload(value: unknown): BackupPayload {
       countries: [...item.countries],
     }
   })
-  return { passport, history }
+  return { passport, history, ...(value.streak ? { streak: cleanStreak(value.streak) } : {}) }
 }
+
+const cleanStreak = ({ current, best, last, correct }: DailyStreak): DailyStreak => ({ current, best, last, correct })
 
 export function buildBackupPayload(
   passport: Readonly<Record<string, BackupPassportEntry>>,
   history: readonly BackupGame[],
+  streak?: DailyStreak | null,
 ): BackupPayload {
   const cleanPassport: Record<string, BackupPassportEntry> = {}
   for (const [rawKey, entry] of Object.entries(passport)) {
@@ -414,7 +439,7 @@ export function buildBackupPayload(
       || Array.from(item.player).length > 40 || !isSafeBackupText(item.player)
       || !Number.isSafeInteger(item.seconds) || item.seconds < 0 || item.seconds > 1_000_000_000
       || item.countries.length !== 9
-      || !item.countries.every(code => BACKUP_ISO2_RE.test(code))
+      || !item.countries.every(isValidBackupCountryCode)
     ) {
       continue
     }
@@ -427,7 +452,7 @@ export function buildBackupPayload(
       countries: [...item.countries],
     })
   }
-  return { passport: cleanPassport, history: cleanHistory }
+  return { passport: cleanPassport, history: cleanHistory, ...(isDailyStreak(streak) ? { streak: cleanStreak(streak) } : {}) }
 }
 
 export function publicBackupCreated(value: unknown): BackupCreated {
@@ -444,7 +469,7 @@ export function publicBackupRecord(value: unknown): BackupRecord {
   if (!record(value) || !isBackupCode(value.code) || typeof value.expires_at !== 'string' || !value.expires_at.trim()) {
     throw new Error('Invalid backup response')
   }
-  const payload = normalizeBackupPayload({ passport: value.passport, history: value.history })
+  const payload = normalizeBackupPayload({ passport: value.passport, history: value.history, ...(value.streak ? { streak: value.streak } : {}) })
   return {
     code: value.code,
     ...payload,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { GUIDE_PATHS, SITE_URL, buildHomeJsonLd } from '#shared/seo'
-import { computeDailyStreak, localTodayISO } from '~/utils/game-rules'
+import { difficultyLabelKey } from '~/utils/game-rules'
 import { focusableItems, moveFocusByArrow, shouldIgnoreGlobalKey } from '~/utils/keyboard'
 
 const { t, locale } = useI18n()
@@ -9,19 +9,25 @@ const baseUrl = String(runtimeConfig.public?.siteUrl || SITE_URL)
 const guidePath = computed(() => GUIDE_PATHS[locale.value])
 usePageSeo({
   title: () => `GeoBingo · ${t('Jogo Diário de Geografia e Países 3×3')}`,
-  description: () => t('Jogue GeoBingo grátis no navegador: complete a grade 3×3 cruzando pistas de 250 países, bandeiras em pixel art, treino, duelo 1v1, passaporte e ranking diário.'),
+  description: () => t('Jogue GeoBingo grátis no navegador: complete a grade 3×3 cruzando pistas de 258 países, bandeiras em pixel art, treino, duelo 1v1, passaporte e ranking diário.'),
   path: '/',
   ogImageAlt: () => t('GeoBingo — Jogo diário de geografia em grade 3×3 com bandeiras em pixel art'),
   jsonLd: () => buildHomeJsonLd(locale.value, baseUrl),
 })
-const { games } = useGameHistory()
+const { dailyDifficulty, countdown, currentStreak, todayScore } = useDailyBoardStatus()
 const introOpen = ref(false)
 const creditsOpen = ref(false)
 const shortcutsOpen = useState('shortcuts-open', () => false)
 const navEl = ref<HTMLElement>()
 const utilityEl = ref<HTMLElement>()
 const footerEl = ref<HTMLElement>()
-const currentStreak = computed(() => computeDailyStreak(games.value, localTodayISO()).current)
+const playStatus = computed(() => {
+  if (todayScore.value !== null) {
+    return countdown.value ? `${todayScore.value}/9 · ${t('Próxima em {time}', { time: countdown.value })}` : `${todayScore.value}/9`
+  }
+  const difficulty = difficultyLabelKey(dailyDifficulty.value)
+  return difficulty ? `${t('Cartela do dia')} · ${t(difficulty)}` : ''
+})
 
 const rowItemSelector = 'button:not(:disabled):not([tabindex="-1"]), a[href]'
 
@@ -146,7 +152,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onMenuShortcut))
             short-desktop:mt-[clamp(18px,5svh,42px)] short-desktop:gap-[clamp(6px,1.2svh,10px)]"
           @keydown="onNavKeydown"
         >
-          <MenuButton play-icon shortcut="1" @click="introOpen = true">{{ t('Jogar') }}</MenuButton>
+          <MenuButton primary play-icon shortcut="1" :status="playStatus" @click="introOpen = true">{{ t('Jogar') }}</MenuButton>
           <MenuButton to="/rodadas" shortcut="2">{{ t('Cartelas') }}</MenuButton>
           <MenuButton to="/ranking" shortcut="3">{{ t('Ranking') }}</MenuButton>
           <MenuButton to="/passaporte" shortcut="4">{{ t('Passaporte') }}</MenuButton>

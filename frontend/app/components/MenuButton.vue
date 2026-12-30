@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { NuxtLink } from '#components'
-defineProps<{ to?: string; playIcon?: boolean; shortcut?: string }>()
+defineProps<{ to?: string; playIcon?: boolean; shortcut?: string; primary?: boolean; status?: string }>()
+const id = useId()
 </script>
 
 <template>
@@ -10,8 +11,10 @@ defineProps<{ to?: string; playIcon?: boolean; shortcut?: string }>()
       :to="to"
       :type="to ? undefined : 'button'"
       :aria-keyshortcuts="shortcut || undefined"
-      class="relative flex min-h-[64px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-md bg-transparent px-6 py-2 font-sans text-[29px] leading-none tracking-[4px] text-[#c5c4c9] no-underline
-        hover:text-[#f1f0f3] focus-visible:text-[#f1f0f3] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]
+      :aria-labelledby="id + '-label'"
+      :aria-describedby="status ? id + '-status' : undefined"
+      class="relative flex min-h-[64px] w-full cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-md px-6 py-2 font-sans text-[29px] leading-none tracking-[4px] no-underline
+        focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]
         before:absolute before:inset-0 before:origin-right before:scale-x-0 before:rounded-md
         before:bg-[linear-gradient(90deg,transparent_0%,transparent_45%,rgba(255,255,255,.05)_70%,rgba(255,255,255,.12)_100%)]
         before:content-['']
@@ -19,8 +22,12 @@ defineProps<{ to?: string; playIcon?: boolean; shortcut?: string }>()
         motion-safe:transition-colors motion-safe:duration-200
         motion-safe:before:transition-transform motion-safe:before:duration-500 motion-safe:before:ease-out
         max-[480px]:min-h-[54px] max-[480px]:text-[24px]"
+      :class="primary
+        ? 'min-h-[84px] bg-[var(--color-primary)] text-[var(--color-ink-primary)] hover:bg-[var(--color-primary-hover)] max-[480px]:min-h-[72px]'
+        : 'bg-transparent text-[#c5c4c9] hover:text-[#f1f0f3] focus-visible:text-[#f1f0f3]'"
     >
-      <span class="relative z-10"><slot /></span>
+      <span :id="id + '-label'" class="relative z-10"><slot /></span>
+      <span v-if="primary" :id="id + '-status'" class="relative z-10 min-h-[1em] text-[18px] tracking-[1px] tabular-nums max-[480px]:text-[16px]">{{ status }}</span>
     </component>
 
     <UiKbd

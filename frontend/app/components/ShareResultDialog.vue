@@ -34,6 +34,7 @@ let copiedLinkTimer: ReturnType<typeof setTimeout> | undefined
 let copiedImageTimer: ReturnType<typeof setTimeout> | undefined
 let cachedBlob: { key: string; blob: Blob } | null = null
 
+const isWin = computed(() => props.card?.results.every(Boolean))
 const hasAnswers = computed(() => Boolean(props.card?.answers?.some(Boolean)))
 const hasFlagIdentity = computed(() => Boolean(props.card?.answers?.some(answer => Boolean(answer?.flag))))
 const shareFlagStyle = computed<FlagStyle>(() => usePixelatedFlags.value ? 'pixelated' : 'real')
@@ -58,6 +59,7 @@ const cacheKey = computed(() => {
     props.card.subtitle,
     props.card.subtitleIcon,
     props.card.headline,
+    props.card.results,
     props.card.playerName,
     showAnswers.value,
     shareFlagStyle.value,
@@ -344,7 +346,7 @@ async function nativeShare() {
               <p v-if="card.title !== 'GeoBingo'" class="truncate text-[14px] leading-none text-[var(--color-accent-soft)] max-[480px]:text-[12px]">
                 {{ card.title }}
               </p>
-              <p class="truncate text-[clamp(28px,6vw,44px)] leading-[0.95] font-normal text-[var(--color-success-ink)]">
+              <p class="truncate text-[clamp(28px,6vw,44px)] leading-[0.95] font-normal" :class="isWin ? 'text-[var(--color-success-ink)]' : 'text-white'">
                 {{ card.headline }}
               </p>
               <p v-if="card.playerName" class="truncate text-[17px] leading-none text-[var(--color-ink-soft)] max-[480px]:text-[14px]">
@@ -373,7 +375,7 @@ async function nativeShare() {
               <AssistantSprite
                 v-if="card.character"
                 :character="card.character"
-                pose="celebrate"
+                :pose="isWin ? 'celebrate' : 'encourage'"
                 class="size-11 max-[480px]:size-8"
               />
             </div>
@@ -386,7 +388,10 @@ async function nativeShare() {
             <div
               v-for="idx in 9"
               :key="idx"
-              class="grid aspect-square min-w-0 place-items-center overflow-hidden rounded border-2 border-[var(--color-success-border)] bg-[var(--color-success-bg)] px-0.5 text-[var(--color-success-ink)]"
+              class="grid aspect-square min-w-0 place-items-center overflow-hidden rounded border-2 px-0.5"
+              :class="card.results[idx - 1]
+                ? 'border-[var(--color-success-border)] bg-[var(--color-success-bg)] text-[var(--color-success-ink)]'
+                : 'border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] text-[var(--color-danger-ink)]'"
             >
               <div
                 v-if="showAnswers && card.answers?.[idx - 1]"
@@ -406,7 +411,7 @@ async function nativeShare() {
               </div>
               <UIcon
                 v-else
-                name="i-pixelarticons-check"
+                :name="card.results[idx - 1] ? 'i-pixelarticons-check' : 'i-pixelarticons-close'"
                 class="size-5 max-[480px]:size-3.5"
                 aria-hidden="true"
               />

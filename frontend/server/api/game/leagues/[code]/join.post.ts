@@ -1,5 +1,5 @@
 import { gameAPI, gameHandler, jsonGameBody } from '../../../../utils/game-api'
-import { leagueMemberHeaders, saveLeagueMember } from '../../../../utils/game-session'
+import { playerHeaders } from '../../../../utils/game-session'
 import { enforceRateLimit } from '../../../../utils/rate-limit'
 import { isLeagueCode, normalizePlayerName, publicLeague, record } from '../../../../../shared/game-contract'
 
@@ -20,9 +20,8 @@ export default gameHandler(async event => {
     event,
     `/leagues/${code}/join`,
     { player_name: playerName },
-    leagueMemberHeaders(event),
+    playerHeaders(event),
   )
-  saveLeagueMember(event, data)
   try {
     return publicLeague(data)
   } catch {

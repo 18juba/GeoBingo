@@ -11,10 +11,7 @@ export default gameHandler(async event => {
   } catch {
     throw createError({ statusCode: 400 })
   }
-  const data = await gameAPI(event, '/backups', {
-    passport: payload.passport,
-    history: payload.history,
-  })
+  const data = await gameAPI(event, '/backups', { ...payload })
   try {
     return publicBackupCreated(data)
   } catch {

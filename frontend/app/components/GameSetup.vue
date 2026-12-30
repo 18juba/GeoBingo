@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { isChallengeCode } from '#shared/game-contract'
-import type { GameModality } from '#shared/game-contract'
+import { isChallengeCode, sessionSlot } from '#shared/game-contract'
+import type { GameModality, GameSession } from '#shared/game-contract'
 import { difficulties, themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameDifficulty, GameTheme } from '#shared/game-themes'
 import { difficultyBadgeTone, difficultyLabelKey } from '~/utils/game-rules'
@@ -35,17 +35,21 @@ const contentEl = ref<HTMLElement>()
 const themeActionsEl = ref<HTMLElement>()
 const modeActionsEl = ref<HTMLElement>()
 const message = ref('')
-const resumeModality = ref<GameModality | null>(null)
-const resumeChallengeCode = ref('')
+const activeSession = shallowRef<GameSession | null>(null)
 const api = useGameApi()
 const { track } = useFunnelMetrics()
-const { dailyDate, dailyDifficulty, todayCompleted, countdown } = useDailyBoardStatus()
-const formattedTodayDate = computed(() =>
-  dailyDate.value ? formatLocaleShortDate(dailyDate.value, locale.value) : '',
-)
+const { dailyDate, dailyDifficulty, todayScore, countdown } = useDailyBoardStatus()
+const formattedTodayDate = computed(() => formatLocaleShortDate(dailyDate.value, locale.value))
 const dailyDifficultyText = computed(() => {
   const key = difficultyLabelKey(dailyDifficulty.value)
   return key ? t(key) : ''
+})
+const showsResult = computed(() => modality.value === 'daily' && theme.value === 'geography' && todayScore.value !== null)
+const primaryLabel = computed(() => {
+  if (modality.value === 'practice') return 'Começar treino'
+  if (modality.value === 'challenge') return challengeInput.value.trim() ? 'Entrar no desafio' : 'Criar desafio'
+  if (showsResult.value) return 'Ver resultado'
+  return activeSession.value ? 'Retomar partida' : 'Começar partida'
 })
 let sessionProbe: AbortController | undefined
 
@@ -53,14 +57,12 @@ async function checkActiveSession() {
   sessionProbe?.abort()
   const controller = new AbortController()
   sessionProbe = controller
-  resumeModality.value = null
-  resumeChallengeCode.value = ''
+  activeSession.value = null
   try {
-    const existing = await api.session(theme.value, controller.signal)
-    if (!controller.signal.aborted && !existing.finished) {
-      resumeModality.value = existing.modality
-      resumeChallengeCode.value = existing.challengeCode || ''
-    }
+    const existing = await api.session(theme.value, modality.value, controller.signal)
+    // Yesterday's unfinished board must not take the place of today's.
+    const outdated = existing.official && existing.board.date !== dailyDate.value
+    if (!controller.signal.aborted && !existing.finished && !outdated) activeSession.value = existing
   } catch {
     // 404 or offline simply hides the resume button.
   }
@@ -77,7 +79,7 @@ watch(open, value => {
   }
 })
 
-watch(theme, () => {
+watch([theme, modality], () => {
   if (open.value && step.value === 'mode') void checkActiveSession()
 })
 
@@ -230,8 +232,7 @@ async function enter(resume = false) {
   pending.value = true
   message.value = ''
   try {
-    const targetModality = resume ? (resumeModality.value ?? modality.value) : modality.value
-    if (targetModality === 'challenge' && !resume) {
+    if (modality.value === 'challenge' && !resume) {
       const typed = challengeInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
       let code = typed
       if (code) {
@@ -260,20 +261,19 @@ async function enter(resume = false) {
       return
     }
     open.value = false
-    if (targetModality === 'challenge' && resume && resumeChallengeCode.value) {
-      await navigateTo({
-        path: '/game',
-        query: { d: resumeChallengeCode.value, session: 'resume' },
-      })
+    const existing = resume || modality.value === 'daily' ? activeSession.value : null
+    if (existing?.challengeCode) {
+      await navigateTo({ path: '/game', query: { d: existing.challengeCode, session: 'challenge' } })
       return
     }
     await navigateTo({
       path: '/game',
       query: {
         theme: theme.value,
-        session: resume ? 'resume' : 'new',
-        modality: targetModality,
-        ...(targetModality === 'practice' && !resume ? { difficulty: difficulty.value } : {}),
+        modality: existing?.modality ?? modality.value,
+        ...(existing ? { session: sessionSlot(existing) } : showsResult.value ? { session: 'daily' } : {}),
+        ...(existing && !existing.official && existing.board.date ? { date: existing.board.date } : {}),
+        ...(modality.value === 'practice' && !existing ? { difficulty: difficulty.value } : {}),
       },
     })
   } catch {
@@ -339,10 +339,10 @@ async function enter(resume = false) {
         </div>
 
         <div
-          v-if="modality === 'daily' && (formattedTodayDate || dailyDifficultyText || countdown || todayCompleted)"
+          v-if="modality === 'daily'"
           class="flex flex-wrap items-center gap-x-3 gap-y-2 text-[22px] leading-none text-[var(--color-ink-soft)] tabular-nums"
         >
-          <span v-if="formattedTodayDate" class="inline-flex items-center gap-1.5">
+          <span class="inline-flex items-center gap-1.5">
             <UIcon name="i-pixelarticons-calendar" class="size-5 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
             <span>{{ formattedTodayDate }}</span>
           </span>
@@ -364,12 +364,12 @@ async function enter(resume = false) {
             <span>{{ countdown }}</span>
           </span>
           <span
-            v-if="todayCompleted"
+            v-if="showsResult"
             class="inline-flex items-center gap-1 text-[var(--color-success-ink)]"
             :title="t('Cartela de hoje concluída')"
           >
             <UIcon name="i-pixelarticons-check" class="size-5 shrink-0" aria-hidden="true" />
-            <span>{{ t('Concluída') }}</span>
+            <span>{{ todayScore }}/9</span>
           </span>
         </div>
 
@@ -412,10 +412,10 @@ async function enter(resume = false) {
 
         <div ref="modeActionsEl" class="flex flex-wrap items-center gap-3 pt-1 max-[600px]:gap-2" @keydown="onActionsKeydown($event, modeActionsEl)">
           <GameAction variant="dialog-primary" type="submit" class="gap-2 whitespace-nowrap" :disabled="pending">
-            {{ t(modality === 'practice' ? 'Começar treino' : modality === 'challenge' ? (challengeInput.trim() ? 'Entrar no desafio' : 'Criar desafio') : 'Começar partida') }}
+            {{ t(primaryLabel) }}
             <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
           </GameAction>
-          <GameAction v-if="resumeModality" variant="secondary" type="button" class="whitespace-nowrap" :disabled="pending" @click="enter(true)">
+          <GameAction v-if="activeSession && modality !== 'daily'" variant="secondary" type="button" class="whitespace-nowrap" :disabled="pending" @click="enter(true)">
             {{ t('Retomar partida') }}
           </GameAction>
           <GameAction v-if="hasMultipleThemes" variant="dialog" type="button" class="whitespace-nowrap" @click="setStep('theme')">{{ t('Voltar') }}</GameAction>

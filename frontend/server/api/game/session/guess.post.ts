@@ -1,5 +1,5 @@
 import { gameAPI, gameHandler, jsonGameBody, requestTheme } from '../../../utils/game-api'
-import { answerCatalog, currentSession, matchForToken, projectSession } from '../../../utils/game-session'
+import { answerCatalog, projectSession, sessionTokenForMatch } from '../../../utils/game-session'
 import { enforceRateLimit } from '../../../utils/rate-limit'
 import { record } from '../../../../shared/game-contract'
 import type { GuessResponse } from '../../../../shared/game-contract'
@@ -10,7 +10,6 @@ export default gameHandler(async event => {
   const theme = requestTheme(event)
   enforceRateLimit(event, 'session-guess', 60, 60_000)
   const body = await jsonGameBody(event)
-  const match = getQuery(event).match
   if (!record(body) || Object.keys(body).length !== 3
     || !Number.isInteger(body.row) || (body.row as number) < 0 || (body.row as number) > 2
     || !Number.isInteger(body.column) || (body.column as number) < 0 || (body.column as number) > 2
@@ -18,10 +17,8 @@ export default gameHandler(async event => {
     throw createError({ statusCode: 400 })
   }
 
-  const { token, session } = await currentSession(event, theme)
-  if (typeof match !== 'string' || match !== matchForToken(token)) {
-    throw createError({ statusCode: 409 })
-  }
+  const token = sessionTokenForMatch(event, theme, getQuery(event).match)
+  const session = projectSession(await gameAPI(event, `/sessions/${token}`), theme)
   // Daily boards remain strictly atomic via /submit so ranking stays cheat-resistant.
   if (session.modality !== 'practice') {
     throw createError({ statusCode: 403 })

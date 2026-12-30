@@ -214,10 +214,9 @@ export function useChallengeRoom(options: UseChallengeRoomOptions) {
     challengeActionPending.value = true
     challengeActionError.value = ''
     try {
-      writeStoredName(name)
-      options.playerName.value = name
       const updated = await api.joinChallenge(options.requestedChallenge, name)
       if (!options.isAlive()) return
+      writeStoredName(name)
       challengeRoom.value = updated
       syncFromChallenge(updated)
       if (updated.status === 'started') {
@@ -231,8 +230,8 @@ export function useChallengeRoom(options: UseChallengeRoomOptions) {
         const status = (error as { statusCode?: number }).statusCode
         challengeActionError.value = status === 409
           ? 'Este desafio já tem dois jogadores.'
-          : status === 400
-            ? 'Informe um nome válido.'
+          : status === 400 || status === 422
+            ? 'Escolha outro nome.'
             : 'Não foi possível entrar no desafio agora.'
       }
     } finally {

@@ -12,14 +12,14 @@ const { t, locale, countryName, formatDay } = useI18n()
 const runtimeConfig = useRuntimeConfig()
 const baseUrl = String(runtimeConfig.public?.siteUrl || SITE_URL)
 usePageSeo({
-  title: () => `${t('Passaporte de Países (250 Bandeiras)')} · GeoBingo`,
-  description: () => t('Colecione as 250 bandeiras em pixel art no Passaporte do GeoBingo. Acerte países nas partidas para carimbar continentes e desbloquear 2.250 curiosidades.'),
+  title: () => `${t('Passaporte de Países (258 Bandeiras)')} · GeoBingo`,
+  description: () => t('Colecione as 258 bandeiras em pixel art no Passaporte do GeoBingo. Acerte países nas partidas para carimbar continentes e desbloquear 2.322 curiosidades.'),
   path: '/passaporte',
   jsonLd: () => buildPageJsonLd({
     pageType: 'CollectionPage',
     path: '/passaporte',
-    name: `${t('Passaporte de Países (250 Bandeiras)')} · GeoBingo`,
-    description: t('Colecione as 250 bandeiras em pixel art no Passaporte do GeoBingo. Acerte países nas partidas para carimbar continentes e desbloquear 2.250 curiosidades.'),
+    name: `${t('Passaporte de Países (258 Bandeiras)')} · GeoBingo`,
+    description: t('Colecione as 258 bandeiras em pixel art no Passaporte do GeoBingo. Acerte países nas partidas para carimbar continentes e desbloquear 2.322 curiosidades.'),
     locale: locale.value,
     breadcrumbs: [
       { name: 'GeoBingo', path: '/' },

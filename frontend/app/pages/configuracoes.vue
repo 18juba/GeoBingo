@@ -13,6 +13,8 @@ const { storageError, load: loadSettings } = useGameSettings()
 const api = useGameApi()
 const passport = usePassport()
 const history = useGameHistory()
+const dailyStreak = useDailyStreak()
+const { available: reminderAvailable, enabled: reminderEnabled, pending: reminderPending, failure: reminderFailure, toggle: toggleReminder } = useDailyReminder()
 const backupActionsEl = ref<HTMLElement>()
 const exportCodeInput = ref<{ select: () => void }>()
 const importCodeInput = ref<{ focus: () => void }>()
@@ -54,7 +56,8 @@ async function exportBackup() {
   if (!import.meta.client || backupPending.value) return
   passport.load()
   history.load()
-  const payload = buildBackupPayload(passport.entries.value, history.games.value)
+  dailyStreak.load()
+  const payload = buildBackupPayload(passport.entries.value, history.games.value, dailyStreak.streak.value)
   importOpen.value = false
   importInvalid.value = false
   if (Object.keys(payload.passport).length === 0 && payload.history.length === 0) {
@@ -116,6 +119,7 @@ async function submitImport() {
     const record = await api.getBackup(code)
     const addedCountries = passport.mergeEntries(record.passport)
     const addedGames = history.mergeGames(record.history)
+    if (record.streak) dailyStreak.merge(record.streak)
     importCode.value = ''
     importOpen.value = false
     backupStatus.value = {
@@ -155,6 +159,22 @@ async function submitImport() {
           <h2 id="access-title" class="mb-2 text-[28px] leading-[1.1] font-normal text-[var(--color-accent)] max-[480px]:text-[25px]">{{ t('Acessibilidade e idioma') }}</h2>
 
           <GameSettingsFields />
+
+          <div v-if="reminderAvailable" class="flex min-h-[76px] flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-[var(--color-border-subtle)] py-4">
+            <div>
+              <label for="daily-reminder" class="text-[28px] max-[480px]:text-[25px]">{{ t('Lembrete diário') }}</label>
+              <p class="font-body text-[14px] leading-snug text-[var(--color-ink-muted)]">{{ t('Um aviso às 19h se você ainda não jogou.') }}</p>
+            </div>
+            <UiSwitch
+              id="daily-reminder"
+              :model-value="reminderEnabled"
+              :disabled="reminderPending"
+              :label-on="t('Ativado')"
+              :label-off="t('Desativado')"
+              @update:model-value="toggleReminder"
+            />
+            <UiNotice v-if="reminderFailure" tone="danger" class="basis-full">{{ t(reminderFailure) }}</UiNotice>
+          </div>
 
           <div class="grid gap-3 py-4">
             <div class="flex min-h-[56px] items-center justify-between gap-6 max-[900px]:flex-wrap max-[900px]:gap-3.5">

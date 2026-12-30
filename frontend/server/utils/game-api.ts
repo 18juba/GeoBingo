@@ -34,6 +34,12 @@ export function gameDay(event: H3Event, offsetDays = 0) {
   const part = (name: string) => parts.find(p => p.type === name)!.value
   return `${part('year')}-${part('month')}-${part('day')}`
 }
+/** Milliseconds until the board changes, at midnight in the game time zone. */
+export function msUntilNextDay(timeZone: string, now = new Date()): number {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone, hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(now)
+  const part = (name: string) => Number(parts.find(p => p.type === name)?.value)
+  return 86_400_000 - ((part('hour') * 60 + part('minute')) * 60 + part('second')) * 1000 - now.getUTCMilliseconds()
+}
 export function isTrustedProxy(event: H3Event): boolean {
   const value = useRuntimeConfig(event).trustProxy
   return value === true || String(value).toLowerCase() === 'true'
@@ -110,7 +116,7 @@ export function gameHandler(handler: (event: H3Event) => Promise<unknown>) {
         409: 'Game state changed',
         413: 'Submission too large',
         415: 'JSON required',
-        422: 'Board difficulty unavailable',
+        422: 'Game request refused',
         429: 'Too many requests',
         502: 'Invalid game response',
         503: 'Game service unavailable',
@@ -177,7 +183,8 @@ export async function gameBody(event: H3Event, limit = 4096): Promise<unknown> {
 }
 const THEME_API_ROUTE = /^\/themes\/(geography|football_brasileirao|football_conmebol)\/(entities|achievements|sessions|leagues|challenges(?:\/[A-Z0-9]{6,16}(?:\/(?:join|start|rematch|progress))?)?|daily\/(today|(?:today|\d{4}-\d{2}-\d{2})\/leaderboard|dates))$/
 const CHALLENGE_API_ROUTE = /^\/challenges\/[A-Z0-9]{6,16}(?:\/(?:join|start|rematch|progress))?$/
-const LEAGUE_API_ROUTE = /^\/leagues\/[A-Z0-9]{6,16}(?:\/(?:join|record))?$/
+const LEAGUE_API_ROUTE = /^\/leagues\/[A-Z0-9]{6,16}(?:\/join)?$/
+const REMINDER_API_ROUTE = /^\/reminders(?:\/(?:key|cancel))?$/
 const BACKUP_API_ROUTE = /^\/backups(?:\/[A-Z0-9]{6,16})?$/
 const SESSION_API_ROUTE = /^\/sessions\/[a-f0-9]{64}(?:\/(?:guesses|submit|result|review))?$/
 const SESSION_FACTS_API_ROUTE = /^\/sessions\/[a-f0-9]{64}\/(?:facts|preview-facts)\?locale=(?:pt-BR|en-US|es-ES)(?:&entity_id=(?:[A-Z]{3}|[a-z0-9]+(?:-[a-z0-9]+)*))?$/
@@ -189,6 +196,7 @@ export function isAllowedGameAPIPath(path: string): boolean {
     || THEME_API_ROUTE.test(path)
     || CHALLENGE_API_ROUTE.test(path)
     || LEAGUE_API_ROUTE.test(path)
+    || REMINDER_API_ROUTE.test(path)
     || BACKUP_API_ROUTE.test(path)
     || SESSION_API_ROUTE.test(path)
     || SESSION_FACTS_API_ROUTE.test(path)

@@ -14,6 +14,7 @@ export interface ShareCardData {
   subtitle?: string
   subtitleIcon?: 'calendar'
   headline: string
+  results: readonly boolean[]
   playerName?: string
   answers?: readonly (ShareCardAnswer | null)[]
   answersToggleLabel?: string

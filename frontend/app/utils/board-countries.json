@@ -1,5 +1,13 @@
 [
   {
+    "id": "XAB",
+    "code": "abkhazia",
+    "name": "Abecásia",
+    "flag": true,
+    "capital": "Sukhumi",
+    "continent": "Ásia"
+  },
+  {
     "id": "AFG",
     "code": "af",
     "name": "Afeganistão",
@@ -526,6 +534,14 @@
     "flag": true,
     "capital": "San Salvador",
     "continent": "América do Norte"
+  },
+  {
+    "id": "ENG",
+    "code": "gb-eng",
+    "name": "Inglaterra",
+    "flag": true,
+    "capital": "London",
+    "continent": "Europa"
   },
   {
     "id": "GNQ",
@@ -1312,6 +1328,22 @@
     "continent": "Europa"
   },
   {
+    "id": "XNC",
+    "code": "northern-cyprus",
+    "name": "Chipre do Norte",
+    "flag": true,
+    "capital": "North Nicosia",
+    "continent": "Europa"
+  },
+  {
+    "id": "NIR",
+    "code": "gb-nir",
+    "name": "Irlanda do Norte",
+    "flag": true,
+    "capital": "Belfast",
+    "continent": "Europa"
+  },
+  {
     "id": "MNP",
     "code": "mp",
     "name": "Marianas Setentrionais",
@@ -1552,6 +1584,14 @@
     "continent": "Ásia"
   },
   {
+    "id": "SCO",
+    "code": "gb-sct",
+    "name": "Escócia",
+    "flag": true,
+    "capital": "Edinburgh",
+    "continent": "Europa"
+  },
+  {
     "id": "SEN",
     "code": "sn",
     "name": "Senegal",
@@ -1632,6 +1672,14 @@
     "continent": "África"
   },
   {
+    "id": "XSL",
+    "code": "somaliland",
+    "name": "Somalilândia",
+    "flag": true,
+    "capital": "Hargeisa",
+    "continent": "África"
+  },
+  {
     "id": "ZAF",
     "code": "za",
     "name": "África do Sul",
@@ -1653,6 +1701,14 @@
     "name": "Coreia do Sul",
     "flag": true,
     "capital": "Seoul",
+    "continent": "Ásia"
+  },
+  {
+    "id": "XSO",
+    "code": "south-ossetia",
+    "name": "Ossétia do Sul",
+    "flag": true,
+    "capital": "Tskhinvali",
     "continent": "Ásia"
   },
   {
@@ -1950,6 +2006,14 @@
     "flag": true,
     "capital": "Hanoi",
     "continent": "Ásia"
+  },
+  {
+    "id": "WAL",
+    "code": "gb-wls",
+    "name": "País de Gales",
+    "flag": true,
+    "capital": "Cardiff",
+    "continent": "Europa"
   },
   {
     "id": "WLF",

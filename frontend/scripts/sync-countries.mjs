@@ -13,9 +13,21 @@ const safeHttpsUrl = (value, allowedHosts) => {
     return ''
   }
 }
+const flagSlugRe = /^https:\/\/flags\.restcountries\.com\/v5\/(?:w[0-9]+\/|svg\/)([a-z]{2}(?:-[a-z]{3})?|[a-z]{4,24}(?:-[a-z]{2,24})*)\.(?:png|svg)$/
+const validCountryCodeRe = /^(?:[a-z]{2}(?:-[a-z]{3})?|[a-z]{4,24}(?:-[a-z]{2,24})*)$/
+const resolveCountryCode = (item) => {
+  const iso2 = item.codes?.iso2?.toLowerCase()
+  if (iso2 && /^[a-z]{2}$/.test(iso2)) return iso2
+  for (const url of [item.flag?.png, item.flag?.svg]) {
+    if (typeof url !== 'string') continue
+    const match = flagSlugRe.exec(url.trim())
+    if (match?.[1] && match[1].length <= 32) return match[1]
+  }
+  return ''
+}
 for (const item of source) {
-  const code = item.codes?.iso2?.toLowerCase()
-  if (!/^[A-Z]{3}$/.test(item.id) || !/^[a-z]{2}$/.test(code || '')) continue
+  const code = resolveCountryCode(item)
+  if (!/^[A-Z]{3}$/.test(item.id) || !validCountryCodeRe.test(code)) continue
   let flag = true
   try { await access(new URL(`../public/images/board/${code}.png`, import.meta.url)) } catch { flag = false }
   // Only public display metadata and the API identifier belong in the client catalog.

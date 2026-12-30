@@ -25,7 +25,7 @@ const modes = [
   { icon: 'i-pixelarticons-calendar', title: 'Desafio diário', note: '1 cartela por dia, com ranking' },
   { icon: 'i-pixelarticons-zap', title: 'Treino', note: 'Ilimitado, correção na hora' },
   { icon: 'i-pixelarticons-users', title: 'Desafiar amigo', note: 'Duelo 1v1 na mesma cartela' },
-  { icon: 'i-pixelarticons-book-open', title: 'Passaporte', note: '250 países e curiosidades' },
+  { icon: 'i-pixelarticons-book-open', title: 'Passaporte', note: '258 países e curiosidades' },
 ] as const
 </script>
 

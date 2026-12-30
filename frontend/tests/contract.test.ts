@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
-import { buildBackupPayload, isBackupCode, isChallengeCode, isFunnelEvent, isGameDate, isLeagueCode, normalizeBackupPayload, normalizeLeagueName, normalizePlayerName, publicAchievements, publicBackupCreated, publicBackupRecord, publicBoard, publicChallenge, publicDailyStatus, publicFacts, publicLeague, publicResult, publicReview, submissionMatrix } from '../shared/game-contract'
+import { buildBackupPayload, isBackupCode, isChallengeCode, isFunnelEvent, isGameDate, isLeagueCode, isSessionSlot, normalizeBackupPayload, normalizeLeagueName, normalizePlayerName, publicAchievements, publicBackupCreated, publicBackupRecord, publicBoard, publicChallenge, publicDailyStatus, publicFacts, publicLeague, publicResult, publicReview, sessionSlot, submissionMatrix } from '../shared/game-contract'
 import { safeEntityImage } from '../server/utils/game-session'
-import { isAllowedGameAPIPath, resolveClientIP } from '../server/utils/game-api'
+import { isAllowedGameAPIPath, msUntilNextDay, resolveClientIP } from '../server/utils/game-api'
 const category = { slug: 'europe', label: 'Europa', group_key: 'continent', rule_type: 'secret', rule_value: 'hidden', candidates: ['AAA'] }
 test('board projection never exposes internal rules or solutions', () => {
   const result = publicBoard({ theme:'geography',play_date:'2000-01-01T00:00:00Z',rows:Array(3).fill(category),columns:Array(3).fill(category),connection:'secret' })
@@ -38,6 +38,9 @@ test('player names normalize whitespace and reject control or invisible abuse', 
 test('entity image URLs allow only local images and documented HTTPS flag CDNs', () => {
   expect(safeEntityImage('/images/clubs/palmeiras.png')).toBe('/images/clubs/palmeiras.png')
   expect(safeEntityImage('https://flags.restcountries.com/v5/w160/br.png')).toBe('https://flags.restcountries.com/v5/w160/br.png')
+  expect(safeEntityImage('https://flags.restcountries.com/v5/w160/gb-eng.png')).toBe('https://flags.restcountries.com/v5/w160/gb-eng.png')
+  expect(safeEntityImage('https://flags.restcountries.com/v5/w160/northern-cyprus.png')).toBe('https://flags.restcountries.com/v5/w160/northern-cyprus.png')
+  expect(safeEntityImage('https://flags.restcountries.com/v5/w160/abkhazia.png')).toBe('https://flags.restcountries.com/v5/w160/abkhazia.png')
   expect(safeEntityImage('https://flagcdn.com/np.svg')).toBe('https://flagcdn.com/np.svg')
   expect(safeEntityImage('https://flagcdn.com/w160/ar.png')).toBe('https://flagcdn.com/w160/ar.png')
   for (const bad of [
@@ -124,7 +127,9 @@ test('challenge and review projections enforce schemas and strip private fields'
       { entity_id: 'BRA', pick_count: 2, total_picks: 10, percentage: 20 },
       null, null, null, null, null, null, null, null,
     ],
+    better_than: 72,
   }, 'geography')
+  expect(review.betterThan).toBe(72)
   expect(review.examples[0]).toEqual(['BRA', 'ARG'])
   expect(review.rarity?.[0]).toEqual({ entityId: 'BRA', pickCount: 2, totalPicks: 10, percentage: 20 })
   expect(() => publicReview({ theme: 'geography', modality: 'daily', examples: [['BRA']] }, 'geography')).toThrow()
@@ -160,8 +165,10 @@ test('BFF upstream path allowlist permits passport facts, review, and challenges
     '/challenges/ABCD2345/progress',
     '/leagues/LEAG2345',
     '/leagues/LEAG2345/join',
-    '/leagues/LEAG2345/record',
     '/metrics/events',
+    '/reminders',
+    '/reminders/key',
+    '/reminders/cancel',
     '/backups',
     '/backups/ABCD2345',
     `/sessions/${token}/review`,
@@ -175,6 +182,8 @@ test('BFF upstream path allowlist permits passport facts, review, and challenges
     '/themes/geography/facts?locale=pt-BR&ids=',
     '/themes/geography/challenges/bad-code',
     '/themes/geography/challenges/../../health/live',
+    '/leagues/LEAG2345/record',
+    '/reminders/other',
     '/backups/bad-code',
     '/backups/../../health/live',
     `/sessions/${token}/admin`,
@@ -185,13 +194,21 @@ test('BFF upstream path allowlist permits passport facts, review, and challenges
 test('backup contract validates payloads and projects server responses strictly', () => {
   expect(isBackupCode('ABCD2345')).toBe(true)
   expect(isBackupCode('bad-code')).toBe(false)
-  const game = { id: 'g1', date: '2026-12-10', player: 'Lucas', seconds: 42, won: true, countries: ['br', 'ar', 'uy', 'cl', 'pe', 'co', 'ec', 'bo', 'py'] }
+  const game = { id: 'g1', date: '2026-12-10', player: 'Lucas', seconds: 42, won: true, countries: ['br', 'gb-eng', 'northern-cyprus', 'cl', 'pe', 'co', 'ec', 'bo', 'py'] }
   const built = buildBackupPayload(
     { bra: { firstAt: '2026-12-10T15:30:00Z', count: 3 }, invalid: { firstAt: '2026-12-10', count: 1 } },
     [game, { ...game, id: 'bad', countries: ['BR'] }],
   )
   expect(built).toEqual({ passport: { BRA: { firstAt: '2026-12-10', count: 3 } }, history: [game] })
   expect(normalizeBackupPayload(built)).toEqual(built)
+  const streak = { current: 3, best: 5, last: '2026-12-10', correct: 8 }
+  const withStreak = buildBackupPayload({}, [], streak)
+  expect(withStreak).toEqual({ passport: {}, history: [], streak })
+  expect(normalizeBackupPayload(withStreak)).toEqual(withStreak)
+  expect(publicBackupRecord({ code: 'ABCD2345', ...withStreak, expires_at: '2026-12-20T00:00:00Z' }).streak).toEqual(streak)
+  for (const bad of [{ ...streak, current: 6 }, { ...streak, last: '2026-02-30' }, { ...streak, correct: 10 }]) {
+    expect(() => normalizeBackupPayload({ passport: {}, history: [], streak: bad })).toThrow()
+  }
   expect(() => normalizeBackupPayload({ passport: { bra: { firstAt: '2026-12-10', count: 1 } }, history: [] })).toThrow()
   expect(() => normalizeBackupPayload({ passport: {}, history: [], extra: true })).toThrow()
   expect(() => normalizeBackupPayload({ passport: {}, history: [{ ...game, seconds: -1 }] })).toThrow()
@@ -214,9 +231,10 @@ test('resolveClientIP resists X-Forwarded-For spoofing and ignores proxy headers
   expect(resolveClientIP({ realIP: 'invalid', forwardedFor: '203.0.113.7, not-an-ip' }, '172.18.0.5', true)).toBe('203.0.113.7')
 })
 test('daily status, rematch, achievements, leagues and funnel metrics contracts stay strict', () => {
-  expect(publicDailyStatus({ theme: 'geography', play_date: '2026-12-30T00:00:00Z', difficulty: 'medium', rows: ['secret'] })).toEqual({
+  expect(publicDailyStatus({ theme: 'geography', play_date: '2026-12-30T00:00:00Z', difficulty: 'medium', rows: ['secret'] }, 5000, 'geography')).toEqual({
     date: '2026-12-30',
     difficulty: 'medium',
+    nextInMs: 5000,
   })
   expect(publicBoard({ theme: 'geography', play_date: '2026-12-30T00:00:00Z', difficulty: 'hard', rows: Array(3).fill(category), columns: Array(3).fill(category) }).difficulty).toBe('hard')
 
@@ -256,20 +274,33 @@ test('daily status, rematch, achievements, leagues and funnel metrics contracts 
       id: 1,
       player_name: 'Lucas',
       is_self: true,
-      wins: 2,
-      best_duration_ms: 45000,
+      points: 17,
+      wins: 1,
       avg_duration_ms: 52000,
-      last_play_date: '2026-12-30',
-      results: [{ play_date: '2026-12-30', difficulty: 'medium', duration_ms: 45000 }],
+      results: [{ play_date: '2026-12-30', difficulty: 'medium', correct: 8, duration_ms: 45000 }],
     }],
     created_at: '2026-12-24T10:00:00Z',
   })
   expect(league.durationKind).toBe('7d')
-  expect(league.standings[0]?.bestDurationMs).toBe(45000)
-  expect(league.standings[0]?.results).toEqual([{ playDate: '2026-12-30', difficulty: 'medium', durationMs: 45000 }])
+  expect(league.standings[0]?.points).toBe(17)
+  expect(league.standings[0]?.results).toEqual([{ playDate: '2026-12-30', difficulty: 'medium', correct: 8, durationMs: 45000 }])
   expect(JSON.stringify(league)).not.toMatch(/secret-token|member_token/)
 
   expect(isFunnelEvent('session_started')).toBe(true)
   expect(isFunnelEvent('pwa_installed')).toBe(true)
+  expect(isFunnelEvent('reminder_enabled')).toBe(true)
   expect(isFunnelEvent('evil_event')).toBe(false)
+})
+test('each session belongs to one slot, so a practice never replaces the daily board', () => {
+  expect(sessionSlot({ modality: 'daily', official: true })).toBe('daily')
+  expect(sessionSlot({ modality: 'daily', official: false })).toBe('practice')
+  expect(sessionSlot({ modality: 'practice', official: false })).toBe('practice')
+  expect(sessionSlot({ modality: 'challenge', official: false })).toBe('challenge')
+  expect(isSessionSlot('daily')).toBe(true)
+  expect(isSessionSlot('resume')).toBe(false)
+})
+test('the next board countdown follows the game time zone', () => {
+  const now = new Date('2026-12-31T02:59:50Z')
+  expect(msUntilNextDay('America/Sao_Paulo', now)).toBe(10_000)
+  expect(msUntilNextDay('UTC', now)).toBe(21 * 3_600_000 + 10_000)
 })

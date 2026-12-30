@@ -118,7 +118,7 @@ describe('Structured data (JSON-LD) for SEO and AEO', () => {
       pageType: 'CollectionPage',
       path: '/passaporte',
       name: 'Passaporte · GeoBingo',
-      description: '250 bandeiras.',
+      description: '258 bandeiras.',
       locale: 'pt-BR',
       breadcrumbs: [
         { name: 'GeoBingo', path: '/' },
@@ -155,8 +155,8 @@ describe('Crawler & AEO static assets', () => {
 
     expect(llmsFull).toStartWith('# GeoBingo')
     expect(llmsFull).toContain('https://geobingo.earth/')
-    expect(llmsFull).toContain('250 countries and territories')
-    expect(llmsFull).toContain('2,250 curated')
+    expect(llmsFull).toContain('258 countries and territories')
+    expect(llmsFull).toContain('2,322 curated')
     expect(llmsFull).toContain('Edson')
     expect(llmsFull).toContain('Guilherme')
     expect(llmsFull).not.toContain('geobingo.example')

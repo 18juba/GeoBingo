@@ -16,6 +16,7 @@ export const isGameDifficulty = (value: unknown): value is GameDifficulty =>
   difficulties.some(difficulty => difficulty === value)
 
 export interface GameOption {
+  id?: string
   name: string
   code: string
   flag: boolean

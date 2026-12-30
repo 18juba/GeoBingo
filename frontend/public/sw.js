@@ -25,6 +25,30 @@ self.addEventListener('activate', event => {
   )
 })
 
+const REMINDER_TEXTS = {
+  pt: 'A cartela de hoje está esperando por você.',
+  en: 'Today’s board is waiting for you.',
+  es: 'El cartón de hoy te está esperando.',
+}
+
+self.addEventListener('push', event => {
+  const language = self.navigator.language.slice(0, 2)
+  event.waitUntil(self.registration.showNotification('GeoBingo', {
+    body: REMINDER_TEXTS[language] || REMINDER_TEXTS.en,
+    icon: '/images/pwa-192.png',
+    tag: 'daily-board',
+  }))
+})
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close()
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window' }).then(windows =>
+      windows.length > 0 ? windows[0].focus() : self.clients.openWindow('/'),
+    ),
+  )
+})
+
 self.addEventListener('fetch', event => {
   const request = event.request
   if (request.method !== 'GET') return

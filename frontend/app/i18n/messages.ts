@@ -60,7 +60,6 @@ export const messages: Record<string, [string, string]> = {
   "Retomar partida": ["Resume game", "Retomar partida"],
   "Não foi possível retomar a partida.": ["Could not resume the game.", "No se pudo retomar la partida."],
   "Começar nova partida": ["Start a new game", "Empezar una partida nueva"],
-  "Este nome identifica a sua partida.": ["This name identifies your game.", "Este nombre identifica tu partida."],
   "Escolha um clube que tenha vencido os dois adversários indicados.": ["Choose a club that has beaten both listed opponents.", "Elige un club que haya vencido a los dos rivales indicados."],
   "Use cada clube uma vez. Complete as nove casas no menor tempo.": ["Use each club once. Fill all nine cells as quickly as possible.", "Usa cada club una sola vez. Completa las nueve casillas lo más rápido posible."],
   "Escolher clube": ["Choose a club", "Elegir club"],
@@ -132,9 +131,7 @@ export const messages: Record<string, [string, string]> = {
   'Voltar ao menu': ['Back to menu', 'Volver al menú'],
   'Voltar': ['Back', 'Volver'],
   'Como jogar': ['How to play', 'Cómo jugar'],
-  'Como você se chama?': ['What is your name?', '¿Cómo te llamas?'],
   'Combine as pistas para preencher a cartela.': ['Combine the clues to fill the board.', 'Combina las pistas para completar el cartón.'],
-  'Este nome aparece no ranking do dia.': ['This name appears on the daily leaderboard.', 'Este nombre aparece en la clasificación del día.'],
   'Escolha uma casa da cartela. Procure um país que combine com as pistas da linha e da coluna.': ['Choose a cell. Find a country that fits both the row and column clues.', 'Elige una casilla. Busca un país que cumpla las pistas de la fila y la columna.'],
   'Use cada país uma vez. Complete as nove casas no menor tempo. O pavão pode ajudar com dicas!': ['Use each country once. Fill all nine cells as fast as you can. The peacock can offer hints!', 'Usa cada país una vez. Completa las nueve casillas lo más rápido posible. ¡El pavo real puede darte pistas!'],
   'As respostas só serão avaliadas após enviar a cartela. Você pode alterá-las antes do envio.': ['Answers are checked only after submitting the board. You can edit them before submitting.', 'Las respuestas solo se evalúan al enviar el cartón. Puedes cambiarlas antes de enviarlo.'],
@@ -776,7 +773,6 @@ export const messages: Record<string, [string, string]> = {
     'Could not load the room. Try again.',
     'No se pudo cargar la sala. Inténtalo de nuevo.',
   ],
-  'Informe um nome válido.': ['Enter a valid name.', 'Introduce un nombre válido.'],
   'Não foi possível entrar no desafio agora.': [
     'Could not join the challenge right now.',
     'No se pudo entrar en el desafío ahora.',
@@ -886,26 +882,6 @@ export const messages: Record<string, [string, string]> = {
   'Texto e imagem copiados!': ['Text and image copied!', '¡Texto e imagen copiados!'],
   'Mostrar países': ['Show countries', 'Mostrar países'],
   'Mostrar clubes': ['Show clubs', 'Mostrar clubes'],
-  'Venci o Desafio #{code} no GeoBingo em {time}! Consegue bater meu tempo?': [
-    'I won GeoBingo Challenge #{code} in {time}! Can you beat my time?',
-    '¡Gané el Desafío #{code} en GeoBingo en {time}! ¿Puedes superar mi tiempo?',
-  ],
-  'Venci uma cartela de treino no GeoBingo em {time}! Consegue completar também?': [
-    'I beat a GeoBingo practice board in {time}! Can you complete it too?',
-    '¡Gané un cartón de práctica en GeoBingo en {time}! ¿Puedes completarlo también?',
-  ],
-  'Venci o GeoBingo de hoje ({date}) em {time}! Consegue completar também?': [
-    "I won today's GeoBingo ({date}) in {time}! Can you complete it too?",
-    '¡Gané el GeoBingo de hoy ({date}) en {time}! ¿Puedes completarlo también?',
-  ],
-  'Venci o GeoBingo ({date}) em {time}! Consegue completar também?': [
-    'I won GeoBingo ({date}) in {time}! Can you complete it too?',
-    '¡Gané el GeoBingo ({date}) en {time}! ¿Puedes completarlo también?',
-  ],
-  'Venci o GeoBingo em {time}! Consegue completar também?': [
-    'I won GeoBingo in {time}! Can you complete it too?',
-    '¡Gané en GeoBingo en {time}! ¿Puedes completarlo también?',
-  ],
   'Copiado!': ['Copied!', '¡Copiado!'],
   'Não foi possível gerar a imagem.': ['Could not generate the image.', 'No se pudo generar la imagen.'],
   'Não foi possível copiar agora.': ['Could not copy right now.', 'No se pudo copiar ahora.'],
@@ -914,9 +890,9 @@ export const messages: Record<string, [string, string]> = {
   'Compartilhar por {network}': ['Share via {network}', 'Compartir por {network}'],
   'E-mail': ['Email', 'Correo'],
   'Jogo Diário de Geografia e Países 3×3': ['Daily 3×3 Geography & Country Grid Game', 'Juego Diario de Geografía y Países 3×3'],
-  'Jogue GeoBingo grátis no navegador: complete a grade 3×3 cruzando pistas de 250 países, bandeiras em pixel art, treino, duelo 1v1, passaporte e ranking diário.': [
-    'Play GeoBingo free in your browser: solve a daily 3×3 country grid with 250 nations, pixel-art flags, practice mode, 1v1 friend duels, passport and leaderboard.',
-    'Juega GeoBingo gratis en el navegador: completa la cuadrícula 3×3 con 250 países, banderas en pixel art, modo práctica, duelos 1v1, pasaporte y ranking diario.',
+  'Jogue GeoBingo grátis no navegador: complete a grade 3×3 cruzando pistas de 258 países, bandeiras em pixel art, treino, duelo 1v1, passaporte e ranking diário.': [
+    'Play GeoBingo free in your browser: solve a daily 3×3 country grid with 258 nations, pixel-art flags, practice mode, 1v1 friend duels, passport and leaderboard.',
+    'Juega GeoBingo gratis en el navegador: completa la cuadrícula 3×3 con 258 países, banderas en pixel art, modo práctica, duelos 1v1, pasaporte y ranking diario.',
   ],
   'GeoBingo — Jogo diário de geografia em grade 3×3 com bandeiras em pixel art': [
     'GeoBingo — Daily 3×3 geography grid game with pixel-art country flags',
@@ -928,9 +904,9 @@ export const messages: Record<string, [string, string]> = {
     'Accept the 1v1 challenge on GeoBingo! Same 3×3 geography board — most correct countries in the fastest time wins.',
     '¡Acepta el desafío 1v1 en GeoBingo! El mismo cartón 3×3 de geografía: gana quien acierte más países en el menor tiempo.',
   ],
-  'Jogue a cartela 3×3 de geografia no GeoBingo. Combine pistas de linha e coluna entre 250 países, sem repetir respostas.': [
-    'Play the 3×3 geography board on GeoBingo. Match row and column clues across 250 countries without repeating answers.',
-    'Juega el cartón 3×3 de geografía en GeoBingo. Combina pistas de fila y columna entre 250 países sin repetir respuestas.',
+  'Jogue a cartela 3×3 de geografia no GeoBingo. Combine pistas de linha e coluna entre 258 países, sem repetir respostas.': [
+    'Play the 3×3 geography board on GeoBingo. Match row and column clues across 258 countries without repeating answers.',
+    'Juega el cartón 3×3 de geografía en GeoBingo. Combina pistas de fila y columna entre 258 países sin repetir respuestas.',
   ],
   'Confira os tempos mais rápidos do desafio diário de geografia no GeoBingo e compare resultados de hoje e de cartelas anteriores.': [
     "Check the fastest completion times on GeoBingo's daily geography challenge and compare today's and past leaderboards.",
@@ -940,10 +916,10 @@ export const messages: Record<string, [string, string]> = {
     'Play the archive of past GeoBingo boards. Pick any available date and test your world geography knowledge on a 3×3 grid.',
     'Juega el archivo de cartones anteriores de GeoBingo. Elige cualquier fecha disponible y pon a prueba tu geografía en la cuadrícula 3×3.',
   ],
-  'Passaporte de Países (250 Bandeiras)': ['Country Passport (250 Flags)', 'Pasaporte de Países (250 Banderas)'],
-  'Colecione as 250 bandeiras em pixel art no Passaporte do GeoBingo. Acerte países nas partidas para carimbar continentes e desbloquear 2.250 curiosidades.': [
-    'Collect all 250 pixel-art country flags in the GeoBingo Passport. Place countries correctly in matches to stamp continents and unlock 2,250 curated facts.',
-    'Colecciona las 250 banderas en pixel art en el Pasaporte de GeoBingo. Acierta países en tus partidas para sellar continentes y desbloquear 2.250 curiosidades.',
+  'Passaporte de Países (258 Bandeiras)': ['Country Passport (258 Flags)', 'Pasaporte de Países (258 Banderas)'],
+  'Colecione as 258 bandeiras em pixel art no Passaporte do GeoBingo. Acerte países nas partidas para carimbar continentes e desbloquear 2.322 curiosidades.': [
+    'Collect all 258 pixel-art country flags in the GeoBingo Passport. Place countries correctly in matches to stamp continents and unlock 2,322 curated facts.',
+    'Colecciona las 258 banderas en pixel art en el Pasaporte de GeoBingo. Acierta países en tus partidas para sellar continentes y desbloquear 2.322 curiosidades.',
   ],
   'Envie um relato de erro ou sugestão para a equipe do GeoBingo.': [
     'Send a bug report or feedback to the GeoBingo team.',
@@ -982,14 +958,13 @@ export const messages: Record<string, [string, string]> = {
   '1 cartela por dia, com ranking': ['1 board per day, with leaderboard', '1 cartón al día, con clasificación'],
   'Ilimitado, correção na hora': ['Unlimited, instant feedback', 'Ilimitado, corrección al instante'],
   'Duelo 1v1 na mesma cartela': ['1v1 duel on the same board', 'Duelo 1v1 en el mismo cartón'],
-  '250 países e curiosidades': ['250 countries and trivia', '250 países y curiosidades'],
+  '258 países e curiosidades': ['258 countries and trivia', '258 países y curiosidades'],
   'Recursos': ['Resources', 'Recursos'],
   'Bandeiras': ['Flags', 'Banderas'],
   'Dados dos países': ['Country data', 'Datos de los países'],
   'Abrir {name}': ['Open {name}', 'Abrir {name}'],
   'Animações reduzidas': ['Reduced motion', 'Animaciones reducidas'],
   'Cartela de hoje concluída': ["Today's board completed", 'Cartón de hoy completado'],
-  'Concluída': ['Done', 'Completado'],
   'Hoje: {difficulty}': ['Today: {difficulty}', 'Hoy: {difficulty}'],
   'Próxima em {time}': ['Next in {time}', 'Próximo en {time}'],
   'Próxima cartela em {time}': ['Next board in {time}', 'Próximo cartón en {time}'],
@@ -1031,10 +1006,6 @@ export const messages: Record<string, [string, string]> = {
     'Create private friend leagues on GeoBingo, share the invite link, and compete on the leaderboard during the chosen period.',
     'Crea ligas privadas con amigos en GeoBingo, comparte el enlace y compite en la clasificación durante el periodo elegido.',
   ],
-  'Dispute com amigos nas cartelas diárias durante o período da liga.': [
-    'Compete with friends on daily boards during the league period.',
-    'Compite con amigos en los cartones diarios durante el periodo de la liga.',
-  ],
   '7 dias': ['7 days', '7 días'],
   '30 dias': ['30 days', '30 días'],
   'Personalizado': ['Custom', 'Personalizado'],
@@ -1044,18 +1015,9 @@ export const messages: Record<string, [string, string]> = {
   'Aguardando início': ['Starting soon', 'Por comenzar'],
   'Encerrada': ['Ended', 'Finalizada'],
   'Classificação': ['Standings', 'Clasificación'],
-  'Nenhuma vitória registrada ainda.': ['No wins recorded yet.', 'Aún no hay victorias registradas.'],
   'Datas inválidas. Escolha hoje ou uma data futura.': [
     'Invalid dates. Pick today or a future date.',
     'Fechas no válidas. Elige hoy o una fecha futura.',
-  ],
-  'Só é possível registrar vitórias durante o período ativo da liga.': [
-    'Wins can only be recorded while the league is active.',
-    'Solo se pueden registrar victorias durante el periodo activo de la liga.',
-  ],
-  'Conclua e vença uma cartela diária dentro do período da liga para registrar.': [
-    'Complete and win a daily board within the league period to record it.',
-    'Completa y gana un cartón diario dentro del periodo de la liga para registrarlo.',
   ],
   'Ver selos': ['View badges', 'Ver sellos'],
   'Ver países': ['View countries', 'Ver países'],
@@ -1088,13 +1050,11 @@ export const messages: Record<string, [string, string]> = {
     'Join my league "{name}" on GeoBingo! #{code}',
     '¡Únete a mi liga "{name}" en GeoBingo! #{code}',
   ],
-  'Registrar vitória diária': ['Record daily win', 'Registrar victoria diaria'],
   'Entrar na liga': ['Join league', 'Unirse a la liga'],
   'Classificação semanal': ['Weekly standings', 'Clasificación semanal'],
   'Nenhum participante ainda.': ['No members yet.', 'Aún no hay participantes.'],
   '1 vitória': ['1 win', '1 victoria'],
   '{count} vitórias': ['{count} wins', '{count} victorias'],
-  'Melhor: {time}': ['Best: {time}', 'Mejor: {time}'],
   'Média: {time}': ['Avg: {time}', 'Media: {time}'],
   'Criar liga': ['Create league', 'Crear liga'],
   'Nome da liga': ['League name', 'Nombre de la liga'],
@@ -1107,12 +1067,6 @@ export const messages: Record<string, [string, string]> = {
   'Não foi possível carregar a liga agora.': ['Could not load the league right now.', 'No se pudo cargar la liga ahora.'],
   'Não foi possível criar a liga agora.': ['Could not create the league right now.', 'No se pudo crear la liga ahora.'],
   'Não foi possível entrar na liga agora.': ['Could not join the league right now.', 'No se pudo entrar en la liga ahora.'],
-  'Conclua e vença uma cartela diária primeiro para registrar na liga.': [
-    'Complete and win a daily board first to record it in the league.',
-    'Completa y gana un cartón diario primero para registrarlo en la liga.',
-  ],
-  'Não foi possível registrar o resultado agora.': ['Could not record result right now.', 'No se pudo registrar el resultado ahora.'],
-  'Resultado diário sincronizado na liga!': ['Daily result synced to league!', '¡Resultado diario sincronizado en la liga!'],
   'Meta sugerida': ['Suggested goal', 'Meta sugerida'],
   'Falta 1 país para completar {continent}': ['1 country left to complete {continent}', 'Falta 1 país para completar {continent}'],
   'Faltam {count} países para completar {continent}': ['{count} countries left to complete {continent}', 'Faltan {count} países para completar {continent}'],
@@ -1131,6 +1085,114 @@ export const messages: Record<string, [string, string]> = {
   'Inclui territórios ultramarinos.': ['Includes overseas territories.', 'Incluye territorios de ultramar.'],
   'Estimativa REST Countries.': ['REST Countries estimate.', 'Estimación de REST Countries.'],
   'Área total REST Countries.': ['REST Countries total area.', 'Área total de REST Countries.'],
+  'Melhor que {pct}% hoje': ['Better than {pct}% today', 'Mejor que el {pct}% hoy'],
+  'Você completou a cartela em {time}.': ['You completed the board in {time}.', 'Completaste el cartón en {time}.'],
+  'Escolha outro nome.': ['Choose another name.', 'Elige otro nombre.'],
+  'Jogue a cartela do dia: cada acerto na primeira tentativa vale 1 ponto.': [
+    'Play the daily board: each correct answer on your first attempt is worth 1 point.',
+    'Juega el cartón del día: cada acierto en el primer intento vale 1 punto.',
+  ],
+  'Nenhuma partida no período.': ['No games in this period.', 'Ninguna partida en el período.'],
+  'Lembrete diário': ['Daily reminder', 'Recordatorio diario'],
+  'Um aviso às 19h se você ainda não jogou.': ['A notification at 7 pm if you haven’t played yet.', 'Un aviso a las 19 h si aún no has jugado.'],
+  'Permita as notificações no navegador para receber o lembrete.': [
+    'Allow notifications in your browser to get the reminder.',
+    'Permite las notificaciones en el navegador para recibir el recordatorio.',
+  ],
+  'Não foi possível alterar o lembrete agora.': ['Could not change the reminder right now.', 'No se pudo cambiar el recordatorio ahora.'],
+  'Estrela na bandeira': ['Star on the flag', 'Estrella en la bandera'],
+  'Cruz na bandeira': ['Cross on the flag', 'Cruz en la bandera'],
+  'Verde na bandeira': ['Green on the flag', 'Verde en la bandera'],
+  'Animal na bandeira': ['Animal on the flag', 'Animal en la bandera'],
+  'Vizinho do Brasil': ['Borders Brazil', 'Vecino de Brasil'],
+  'Vizinho da China': ['Borders China', 'Vecino de China'],
+  'Vizinho da França': ['Borders France', 'Vecino de Francia'],
+  'Vizinho da Alemanha': ['Borders Germany', 'Vecino de Alemania'],
+  'Vizinho da Rússia': ['Borders Russia', 'Vecino de Rusia'],
+  'Sem fronteira terrestre': ['No land border', 'Sin frontera terrestre'],
+  'Territórios ultramarinos contam à parte.': ['Overseas territories count separately.', 'Los territorios de ultramar cuentan aparte.'],
+  'Vale a bandeira oficial, com brasão quando houver.': ['Uses the official flag, with its coat of arms if any.', 'Vale la bandera oficial, con escudo si lo tiene.'],
+  'Vale qualquer cruz, inclusive em brasões e coroas.': ['Any cross counts, even on coats of arms and crowns.', 'Vale cualquier cruz, incluso en escudos y coronas.'],
+  'Estrelas aparecem muito em bandeiras da África, da Ásia, das Américas e da Oceania.': [
+    'Stars are common on flags from Africa, Asia, the Americas and Oceania.',
+    'Las estrellas son comunes en banderas de África, Asia, América y Oceanía.',
+  ],
+  'Vale uma estrela sozinha, várias em fila ou uma constelação inteira.': [
+    'A single star, a row of stars or a whole constellation all count.',
+    'Vale una sola estrella, varias en fila o una constelación entera.',
+  ],
+  'Pense nos países nórdicos e nas ilhas que levam a bandeira britânica no canto.': [
+    'Think of the Nordic countries and the islands with the British flag in the corner.',
+    'Piensa en los países nórdicos y en las islas con la bandera británica en la esquina.',
+  ],
+  'Repare nos brasões: muitas coroas e escudos trazem uma cruz pequena.': [
+    'Look at coats of arms: many crowns and shields carry a small cross.',
+    'Fíjate en los escudos: muchas coronas y blasones llevan una cruz pequeña.',
+  ],
+  'Verde é muito comum em bandeiras da África e de países de tradição islâmica.': [
+    'Green is very common on flags from Africa and from countries with an Islamic tradition.',
+    'El verde es muy común en banderas de África y de países de tradición islámica.',
+  ],
+  'Qualquer detalhe verde serve, inclusive no brasão.': [
+    'Any green detail counts, even in the coat of arms.',
+    'Vale cualquier detalle verde, incluso en el escudo.',
+  ],
+  'Pense em águias, leões, aves e outros bichos, quase sempre dentro do brasão.': [
+    'Think of eagles, lions, birds and other animals, almost always inside the coat of arms.',
+    'Piensa en águilas, leones, aves y otros animales, casi siempre dentro del escudo.',
+  ],
+  'Procure bem: em várias bandeiras o animal é um detalhe pequeno.': [
+    'Look closely: on several flags the animal is a small detail.',
+    'Mira bien: en varias banderas el animal es un detalle pequeño.',
+  ],
+  'Só dois países sul-americanos não fazem fronteira com ele.': [
+    'Only two South American countries do not border it.',
+    'Solo dos países sudamericanos no limitan con él.',
+  ],
+  'Percorra o mapa do Cone Sul até as Guianas.': [
+    'Follow the map from the Southern Cone up to the Guianas.',
+    'Recorre el mapa desde el Cono Sur hasta las Guayanas.',
+  ],
+  'Os vizinhos vão do Himalaia às estepes da Ásia Central.': [
+    'Its neighbors range from the Himalayas to the Central Asian steppes.',
+    'Sus vecinos van del Himalaya a las estepas de Asia Central.',
+  ],
+  'Pense também no Sudeste Asiático continental e no extremo leste.': [
+    'Think of mainland Southeast Asia and the far east too.',
+    'Piensa también en el Sudeste Asiático continental y en el extremo este.',
+  ],
+  'Pense nos Pireneus, nos Alpes e no rio Reno.': [
+    'Think of the Pyrenees, the Alps and the Rhine.',
+    'Piensa en los Pirineos, los Alpes y el río Rin.',
+  ],
+  'Há microestados entre os vizinhos.': [
+    'There are microstates among its neighbors.',
+    'Hay microestados entre sus vecinos.',
+  ],
+  'Fica no centro da Europa, com vizinhos em todas as direções.': [
+    'It sits in the middle of Europe, with neighbors in every direction.',
+    'Está en el centro de Europa, con vecinos en todas las direcciones.',
+  ],
+  'Pense nos Alpes, no mar do Norte e no Báltico.': [
+    'Think of the Alps, the North Sea and the Baltic.',
+    'Piensa en los Alpes, el mar del Norte y el Báltico.',
+  ],
+  'Os vizinhos vão do Ártico europeu ao Pacífico.': [
+    'Its neighbors stretch from the European Arctic to the Pacific.',
+    'Sus vecinos van del Ártico europeo al Pacífico.',
+  ],
+  'Pense também no Cáucaso e no enclave às margens do Báltico.': [
+    'Think of the Caucasus and the exclave on the Baltic too.',
+    'Piensa también en el Cáucaso y en el enclave a orillas del Báltico.',
+  ],
+  'Quase sempre são ilhas, mas algumas ilhas são divididas entre países.': [
+    'They are almost always islands, but some islands are split between countries.',
+    'Casi siempre son islas, pero algunas islas están divididas entre países.',
+  ],
+  'O Caribe e o Pacífico têm dezenas de exemplos.': [
+    'The Caribbean and the Pacific have dozens of examples.',
+    'El Caribe y el Pacífico tienen decenas de ejemplos.',
+  ],
 }
 
 export function translate(locale: Locale, key: string, values: Record<string, string | number> = {}) {

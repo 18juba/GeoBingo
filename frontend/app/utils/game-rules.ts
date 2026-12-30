@@ -233,6 +233,46 @@ const CATEGORY_HINTS: Record<string, readonly string[]> = {
     'Reúne principalmente territórios não independentes e alguns estados com status internacional especial.',
     'Inclui territórios ultramarinos, dependências insulares e observadores permanentes.',
   ],
+  'flag-star': [
+    'Estrelas aparecem muito em bandeiras da África, da Ásia, das Américas e da Oceania.',
+    'Vale uma estrela sozinha, várias em fila ou uma constelação inteira.',
+  ],
+  'flag-cross': [
+    'Pense nos países nórdicos e nas ilhas que levam a bandeira britânica no canto.',
+    'Repare nos brasões: muitas coroas e escudos trazem uma cruz pequena.',
+  ],
+  'flag-green': [
+    'Verde é muito comum em bandeiras da África e de países de tradição islâmica.',
+    'Qualquer detalhe verde serve, inclusive no brasão.',
+  ],
+  'flag-animal': [
+    'Pense em águias, leões, aves e outros bichos, quase sempre dentro do brasão.',
+    'Procure bem: em várias bandeiras o animal é um detalhe pequeno.',
+  ],
+  'neighbor-brazil': [
+    'Só dois países sul-americanos não fazem fronteira com ele.',
+    'Percorra o mapa do Cone Sul até as Guianas.',
+  ],
+  'neighbor-china': [
+    'Os vizinhos vão do Himalaia às estepes da Ásia Central.',
+    'Pense também no Sudeste Asiático continental e no extremo leste.',
+  ],
+  'neighbor-france': [
+    'Pense nos Pireneus, nos Alpes e no rio Reno.',
+    'Há microestados entre os vizinhos.',
+  ],
+  'neighbor-germany': [
+    'Fica no centro da Europa, com vizinhos em todas as direções.',
+    'Pense nos Alpes, no mar do Norte e no Báltico.',
+  ],
+  'neighbor-russia': [
+    'Os vizinhos vão do Ártico europeu ao Pacífico.',
+    'Pense também no Cáucaso e no enclave às margens do Báltico.',
+  ],
+  'no-land-border': [
+    'Quase sempre são ilhas, mas algumas ilhas são divididas entre países.',
+    'O Caribe e o Pacífico têm dezenas de exemplos.',
+  ],
 }
 
 export function categoryHintKey(slug: string, attempt = 0): string | null {
@@ -274,41 +314,32 @@ function isoDayDiff(later: string, earlier: string): number {
   return Math.round((a - b) / 86_400_000)
 }
 
-export interface StreakStats {
+export interface DailyStreakRecord {
   current: number
   best: number
-  totalGames: number
-  totalWins: number
-  winRate: number
+  last: string
+  correct: number
 }
 
-export function computeDailyStreak(games: readonly { date: string; won: boolean }[], today?: string): StreakStats {
-  const totalGames = games.length
-  const totalWins = games.filter(g => g.won).length
-  const winRate = totalGames > 0 ? Math.round((totalWins / totalGames) * 100) : 0
+/** Counts a finished daily board, won or lost. Repeated or older dates change nothing. */
+export function recordDailyStreak(streak: DailyStreakRecord | null, date: string, correct: number): DailyStreakRecord {
+  if (streak && date <= streak.last) return streak
+  const current = streak && isoDayDiff(date, streak.last) === 1 ? streak.current + 1 : 1
+  return { current, best: Math.max(current, streak?.best ?? 0), last: date, correct }
+}
 
-  const wonDates = [...new Set(games.filter(g => g.won && /^\d{4}-\d{2}-\d{2}$/.test(g.date)).map(g => g.date))].sort()
-  if (wonDates.length === 0) {
-    return { current: 0, best: 0, totalGames, totalWins, winRate }
-  }
+/** The streak survives until the end of the day after the last board. */
+export function activeDailyStreak(streak: DailyStreakRecord | null, today: string): number {
+  if (!streak) return 0
+  const gap = isoDayDiff(today, streak.last)
+  return gap === 0 || gap === 1 ? streak.current : 0
+}
 
-  let best = 1
-  let run = 1
-  for (let i = 1; i < wonDates.length; i++) {
-    if (isoDayDiff(wonDates[i]!, wonDates[i - 1]!) === 1) {
-      run++
-      if (run > best) best = run
-    } else {
-      run = 1
-    }
-  }
-
-  const lastWon = wonDates[wonDates.length - 1]!
-  const reference = today && /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : lastWon
-  const gap = isoDayDiff(reference, lastWon)
-  const current = gap <= 1 && gap >= 0 ? run : 0
-
-  return { current, best, totalGames, totalWins, winRate }
+export function mergeDailyStreak(local: DailyStreakRecord | null, incoming: DailyStreakRecord): DailyStreakRecord {
+  if (!local) return incoming
+  const best = Math.max(local.best, incoming.best)
+  const newest = incoming.last > local.last || (incoming.last === local.last && incoming.current > local.current) ? incoming : local
+  return { ...newest, best }
 }
 
 export interface ShareCardOptions {
@@ -316,7 +347,7 @@ export interface ShareCardOptions {
   subtitle?: string
   timeText: string
   scoreText: string
-  message?: string
+  cells: readonly boolean[]
   rarityAvg?: number | null
   rarityLabel?: string
   streakText?: string
@@ -324,17 +355,15 @@ export interface ShareCardOptions {
 }
 
 export function buildShareText(options: ShareCardOptions): string {
-  const header = options.subtitle ? `${options.title} · ${options.subtitle}` : options.title
-  const headline = options.message?.trim() || `${header} (${options.scoreText} · ${options.timeText})`
-  const extras: string[] = []
-  if (options.streakText) {
-    extras.push(options.streakText)
-  }
+  const score = [options.scoreText, options.timeText]
+  if (options.streakText) score.push(options.streakText)
   if (typeof options.rarityAvg === 'number' && options.rarityAvg > 0 && options.rarityLabel) {
-    extras.push(`${options.rarityLabel}: ${options.rarityAvg}%`)
+    score.push(`${options.rarityLabel}: ${options.rarityAvg}%`)
   }
-  const lines = [headline]
-  if (extras.length > 0) lines.push(extras.join(' · '))
+  const lines = [options.subtitle ? `${options.title} · ${options.subtitle}` : options.title, score.join(' · ')]
+  for (let start = 0; start < options.cells.length; start += 3) {
+    lines.push(options.cells.slice(start, start + 3).map(ok => ok ? '🟩' : '🟥').join(''))
+  }
   if (options.url) lines.push('', options.url)
   return lines.join('\n')
 }
@@ -427,14 +456,6 @@ export function localTodayISO(now = new Date()): string {
   return `${get('year')}-${get('month')}-${get('day')}`
 }
 
-/**
- * Returns milliseconds remaining until the next local midnight (00:00:00).
- */
-export function nextMidnightMs(now = new Date()): number {
-  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0)
-  return Math.max(0, next.getTime() - now.getTime())
-}
-
 export function formatCountdown(ms: number): string {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000))
   const hours = Math.floor(totalSeconds / 3600)
@@ -515,6 +536,16 @@ const CATEGORY_CRITERIA: Record<string, string> = {
   asia: 'Inclui transcontinentais (REST Countries).',
   'borders-5-plus': 'Fronteiras terrestres diretas.',
   'borders-8-plus': 'Fronteiras terrestres diretas.',
+  'no-land-border': 'Fronteiras terrestres diretas.',
+  'neighbor-brazil': 'Fronteiras terrestres diretas.',
+  'neighbor-china': 'Fronteiras terrestres diretas.',
+  'neighbor-france': 'Territórios ultramarinos contam à parte.',
+  'neighbor-germany': 'Fronteiras terrestres diretas.',
+  'neighbor-russia': 'Fronteiras terrestres diretas.',
+  'flag-star': 'Vale a bandeira oficial, com brasão quando houver.',
+  'flag-cross': 'Vale qualquer cruz, inclusive em brasões e coroas.',
+  'flag-green': 'Vale a bandeira oficial, com brasão quando houver.',
+  'flag-animal': 'Vale a bandeira oficial, com brasão quando houver.',
   'timezones-3-plus': 'Inclui territórios ultramarinos.',
   'timezones-5-plus': 'Inclui territórios ultramarinos.',
   'population-10m': 'Estimativa REST Countries.',

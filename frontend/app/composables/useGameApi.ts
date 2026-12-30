@@ -1,4 +1,4 @@
-import type { AchievementsResponse, BackupCreated, BackupPayload, BackupRecord, ChallengeBoard, DailyBoardStatus, FactLocale, FunnelEvent, GameModality, GameResult, GameSession, GuessResponse, Leaderboard, League, LeagueDurationKind, PublishedResult, SessionFacts, SessionReview } from '#shared/game-contract'
+import type { AchievementsResponse, BackupCreated, BackupPayload, BackupRecord, ChallengeBoard, DailyBoardStatus, FactLocale, FunnelEvent, GameModality, GameResult, GameSession, GuessResponse, Leaderboard, League, LeagueDurationKind, PublishedResult, SessionFacts, SessionReview, SessionSlot } from '#shared/game-contract'
 import type { GameTheme, GameDifficulty } from '#shared/game-themes'
 
 export function useGameApi() {
@@ -11,7 +11,7 @@ export function useGameApi() {
   const entities = (theme: GameTheme, signal?: AbortSignal) => $fetch<{ entities: { id: string; name: string; aliases: string[]; imageUrl?: string }[] }>('/api/game/entities', { query: { theme }, signal, retry: 0, timeout: 10000 })
   const leaderboard = (theme: GameTheme, signal?: AbortSignal, date?: string) =>
     $fetch<Leaderboard>('/api/game/leaderboard', { query: { theme, ...(date ? { date } : {}) }, signal, retry: 0, timeout: 10000 })
-  const session = (theme: GameTheme, signal?: AbortSignal) => $fetch<GameSession>('/api/game/session', { query: { theme }, signal, retry: 0, timeout: 10000 })
+  const session = (theme: GameTheme, slot: SessionSlot, signal?: AbortSignal) => $fetch<GameSession>('/api/game/session', { query: { theme, slot }, signal, retry: 0, timeout: 10000 })
   const startSession = (theme: GameTheme, options: { modality: GameModality; date?: string; difficulty?: GameDifficulty; challenge_code?: string }, signal?: AbortSignal) =>
     $fetch<GameSession>('/api/game/session', { method: 'POST', query: { theme }, body: options, signal, retry: 0, timeout: 10000 })
   const guess = (theme: GameTheme, match: string, payload: { row: number; column: number; answer_id: string }, signal?: AbortSignal) =>
@@ -80,14 +80,12 @@ export function useGameApi() {
       retry: 0,
       timeout: 10000,
     })
-  const recordLeagueResult = (code: string, theme: GameTheme = 'geography', signal?: AbortSignal) =>
-    $fetch<League>(`/api/game/leagues/${encodeURIComponent(code)}/record`, {
-      method: 'POST',
-      query: { theme },
-      signal,
-      retry: 0,
-      timeout: 10000,
-    })
+  const reminderKey = () =>
+    $fetch<{ publicKey: string }>('/api/game/reminders/key', { retry: 0, timeout: 10000 })
+  const saveReminder = (endpoint: string, hourUtc: number) =>
+    $fetch<{ ok: true }>('/api/game/reminders', { method: 'POST', body: { endpoint, hourUtc }, retry: 0, timeout: 10000 })
+  const cancelReminder = () =>
+    $fetch<{ ok: true }>('/api/game/reminders/cancel', { method: 'POST', retry: 0, timeout: 10000 })
   const trackMetric = (event: FunnelEvent, meta?: { theme?: GameTheme; modality?: GameModality }) =>
     $fetch<{ ok: true }>('/api/game/metrics', {
       method: 'POST',
@@ -111,5 +109,5 @@ export function useGameApi() {
     $fetch<BackupCreated>('/api/game/backups', { method: 'POST', body: payload, signal, retry: 0, timeout: 10000 })
   const getBackup = (code: string, signal?: AbortSignal) =>
     $fetch<BackupRecord>(`/api/game/backups/${encodeURIComponent(code)}`, { signal, retry: 0, timeout: 10000 })
-  return { dates, dailyStatus, achievements, entities, leaderboard, session, startSession, guess, facts, previewFacts, catalogFacts, review, createChallenge, challenge, joinChallenge, startChallenge, rematchChallenge, updateChallengeProgress, createLeague, league, joinLeague, recordLeagueResult, trackMetric, submitSession, publishResult, createBackup, getBackup }
+  return { dates, dailyStatus, achievements, entities, leaderboard, session, startSession, guess, facts, previewFacts, catalogFacts, review, createChallenge, challenge, joinChallenge, startChallenge, rematchChallenge, updateChallengeProgress, createLeague, league, joinLeague, reminderKey, saveReminder, cancelReminder, trackMetric, submitSession, publishResult, createBackup, getBackup }
 }

@@ -23,7 +23,7 @@ export function useGameHistory() {
         && Number.isSafeInteger(v.seconds) && v.seconds >= 0
         && typeof v.won === 'boolean'
         && Array.isArray(v.countries) && v.countries.length === 9
-        && v.countries.every((c: unknown) => typeof c === 'string' && /^[a-z]{2}$/.test(c))).slice(-100)
+        && v.countries.every((c: unknown) => typeof c === 'string' && c.length <= 32 && /^(?:[a-z]{2}(?:-[a-z]{3})?|[a-z]{4,24}(?:-[a-z]{2,24})*)$/.test(c))).slice(-100)
     } catch { storageError.value = true }
   }
   function save(game: SavedGame) {

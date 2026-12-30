@@ -38,15 +38,13 @@ const route = useRoute()
 const { read: readStoredName, write: writeStoredName, maxLength: maxNameLength } = usePlayerName()
 const { track } = useFunnelMetrics()
 
-const todayISO = computed(() => localTodayISO())
+const { dailyDate: todayISO } = useDailyBoardStatus()
 const recentLeagues = ref<RecentLeague[]>([])
 const activeLeague = shallowRef<League | null>(null)
 const expandedMemberId = ref<number | null>(null)
 const loading = ref(false)
 const pending = ref(false)
 const error = ref('')
-const recordMessage = ref('')
-const recordError = ref('')
 const copiedLink = ref(false)
 
 const leagueNameInput = ref('')
@@ -129,8 +127,6 @@ async function openLeague(rawCode: string, updateUrl = true) {
   }
   loading.value = true
   error.value = ''
-  recordMessage.value = ''
-  recordError.value = ''
   expandedMemberId.value = null
   try {
     const data = await api.league(code)
@@ -161,7 +157,6 @@ async function createLeague() {
   pending.value = true
   error.value = ''
   try {
-    writeStoredName(cleanPlayerName)
     const created = await api.createLeague('geography', {
       name: cleanLeagueName,
       playerName: cleanPlayerName,
@@ -170,6 +165,7 @@ async function createLeague() {
         ? { startDate: customStartDate.value, endDate: customEndDate.value }
         : {}),
     })
+    writeStoredName(cleanPlayerName)
     track('league_created', { theme: 'geography' })
     activeLeague.value = created
     expandedMemberId.value = null
@@ -180,7 +176,9 @@ async function createLeague() {
     const status = (err as { statusCode?: number }).statusCode
     error.value = status === 400
       ? t('Datas inválidas. Escolha hoje ou uma data futura.')
-      : t('Não foi possível criar a liga agora.')
+      : status === 422
+        ? t('Escolha outro nome.')
+        : t('Não foi possível criar a liga agora.')
   } finally {
     pending.value = false
   }
@@ -193,36 +191,14 @@ async function joinActiveLeague() {
   pending.value = true
   error.value = ''
   try {
-    writeStoredName(cleanPlayerName)
     const updated = await api.joinLeague(code, cleanPlayerName)
+    writeStoredName(cleanPlayerName)
     activeLeague.value = updated
     saveRecent(updated)
-  } catch {
-    error.value = t('Não foi possível entrar na liga agora.')
-  } finally {
-    pending.value = false
-  }
-}
-
-async function syncTodayResult() {
-  const code = activeLeague.value?.code
-  if (!code || pending.value) return
-  if (leagueWindowState.value !== 'active') {
-    recordError.value = t('Só é possível registrar vitórias durante o período ativo da liga.')
-    return
-  }
-  pending.value = true
-  recordMessage.value = ''
-  recordError.value = ''
-  try {
-    const updated = await api.recordLeagueResult(code, activeLeague.value?.theme || 'geography')
-    activeLeague.value = updated
-    recordMessage.value = t('Resultado diário sincronizado na liga!')
   } catch (err) {
-    const status = (err as { statusCode?: number }).statusCode
-    recordError.value = status === 409
-      ? t('Conclua e vença uma cartela diária dentro do período da liga para registrar.')
-      : t('Não foi possível registrar o resultado agora.')
+    error.value = (err as { statusCode?: number }).statusCode === 422
+      ? t('Escolha outro nome.')
+      : t('Não foi possível entrar na liga agora.')
   } finally {
     pending.value = false
   }
@@ -261,8 +237,6 @@ function closeLeague() {
   activeLeague.value = null
   expandedMemberId.value = null
   error.value = ''
-  recordMessage.value = ''
-  recordError.value = ''
   void navigateTo('/ligas', { replace: true })
 }
 
@@ -298,7 +272,7 @@ onBeforeUnmount(() => {
         <div>
           <h1 class="text-[clamp(40px,5.6vw,62px)] leading-[1.05] font-normal">{{ t('Ligas') }}</h1>
           <p class="mt-1 font-body text-[15px] text-[var(--color-ink-muted)]">
-            {{ t('Dispute com amigos nas cartelas diárias durante o período da liga.') }}
+            {{ t('Jogue a cartela do dia: cada acerto na primeira tentativa vale 1 ponto.') }}
           </p>
         </div>
         <GameAction v-if="activeLeague" variant="secondary" size="sm" @click="closeLeague">
@@ -328,22 +302,8 @@ onBeforeUnmount(() => {
                 <UIcon :name="copiedLink ? 'i-pixelarticons-check' : 'i-pixelarticons-link'" class="size-4 shrink-0" aria-hidden="true" />
                 {{ t(copiedLink ? 'Link copiado!' : 'Copiar convite') }}
               </GameAction>
-              <GameAction
-                v-if="activeLeague.joined"
-                variant="board-primary"
-                size="sm"
-                class="gap-1.5"
-                :disabled="pending || leagueWindowState !== 'active'"
-                @click="syncTodayResult"
-              >
-                <UIcon name="i-pixelarticons-check" class="size-4 shrink-0" aria-hidden="true" />
-                {{ t('Registrar vitória diária') }}
-              </GameAction>
             </div>
           </div>
-
-          <UiNotice v-if="recordMessage" tone="success">{{ recordMessage }}</UiNotice>
-          <UiNotice v-else-if="recordError" tone="danger">{{ recordError }}</UiNotice>
 
           <form v-if="!activeLeague.joined" class="flex flex-wrap items-end gap-2.5 border-b border-[var(--color-border-subtle)] pb-4" @submit.prevent="joinActiveLeague">
             <label class="grid min-w-[200px] flex-1 gap-1">
@@ -374,11 +334,11 @@ onBeforeUnmount(() => {
                     {{ member.playerName }}
                     <span v-if="member.isSelf" class="ml-1 font-body text-[12px] text-[var(--color-accent)]">({{ t('Você') }})</span>
                   </span>
-                  <span class="font-body text-[14px] text-[var(--color-ink-soft)] tabular-nums">
-                    {{ t(member.wins === 1 ? '1 vitória' : '{count} vitórias', { count: member.wins }) }}
+                  <span class="tabular-nums">
+                    {{ t(member.points === 1 ? '1 ponto' : '{count} pontos', { count: member.points }) }}
                   </span>
-                  <span v-if="typeof member.bestDurationMs === 'number'" class="font-body text-[13px] text-[var(--color-ink-muted)] tabular-nums">
-                    {{ t('Melhor: {time}', { time: durationLabel(Math.floor(member.bestDurationMs / 1000)) }) }}
+                  <span class="font-body text-[13px] text-[var(--color-ink-muted)] tabular-nums max-[480px]:hidden">
+                    {{ t(member.wins === 1 ? '1 vitória' : '{count} vitórias', { count: member.wins }) }}
                   </span>
                   <span v-if="typeof member.avgDurationMs === 'number'" class="font-body text-[13px] text-[var(--color-ink-subtle)] tabular-nums max-[600px]:hidden">
                     {{ t('Média: {time}', { time: durationLabel(Math.floor(member.avgDurationMs / 1000)) }) }}
@@ -392,7 +352,7 @@ onBeforeUnmount(() => {
 
                 <div v-if="expandedMemberId === member.id" class="border-t border-[var(--color-border-subtle)]/40 pb-3 pl-10 pt-2">
                   <p v-if="!member.results.length" class="font-body text-[13px] text-[var(--color-ink-subtle)]">
-                    {{ t('Nenhuma vitória registrada ainda.') }}
+                    {{ t('Nenhuma partida no período.') }}
                   </p>
                   <ul v-else class="grid gap-1.5 font-body text-[14px]">
                     <li
@@ -404,6 +364,7 @@ onBeforeUnmount(() => {
                         <UIcon name="i-pixelarticons-calendar" class="size-3.5 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
                         <span>{{ formatLocaleShortDate(entry.playDate, locale) }}</span>
                       </span>
+                      <span :class="entry.correct === 9 && 'text-[var(--color-success-ink)]'">{{ entry.correct }}/9</span>
                       <UiBadge :tone="difficultyBadgeTone(entry.difficulty)" size="xs" class="!font-body">
                         {{ difficultyText(entry.difficulty) }}
                       </UiBadge>

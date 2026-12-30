@@ -1,4 +1,8 @@
 {
+  "XAB": {
+    "callingCode": "+7",
+    "wiki": "https://en.wikipedia.org/wiki/Abkhazia"
+  },
   "AFG": {
     "callingCode": "+93",
     "tld": ".af",
@@ -394,6 +398,12 @@
     "tld": ".sv",
     "wiki": "https://en.wikipedia.org/wiki/El_Salvador",
     "maps": "https://goo.gl/maps/cZnCEi5sEMQtKKcB7"
+  },
+  "ENG": {
+    "callingCode": "+44",
+    "tld": ".uk",
+    "wiki": "https://en.wikipedia.org/wiki/England",
+    "maps": "https://www.google.com/maps/place/England"
   },
   "GNQ": {
     "callingCode": "+240",
@@ -982,6 +992,16 @@
     "wiki": "https://en.wikipedia.org/wiki/North_Macedonia",
     "maps": "https://goo.gl/maps/55Q8MEnF6ACdu3q79"
   },
+  "XNC": {
+    "callingCode": "+90",
+    "wiki": "https://en.wikipedia.org/wiki/Northern_Cyprus"
+  },
+  "NIR": {
+    "callingCode": "+44",
+    "tld": ".uk",
+    "wiki": "https://en.wikipedia.org/wiki/Northern_Ireland",
+    "maps": "https://www.google.com/maps/place/Northern+Ireland"
+  },
   "MNP": {
     "callingCode": "+1",
     "tld": ".mp",
@@ -1162,6 +1182,12 @@
     "wiki": "https://en.wikipedia.org/wiki/Saudi_Arabia",
     "maps": "https://goo.gl/maps/5PSjvdJ1AyaLFRrG9"
   },
+  "SCO": {
+    "callingCode": "+44",
+    "tld": ".uk",
+    "wiki": "https://en.wikipedia.org/wiki/Scotland",
+    "maps": "https://www.google.com/maps/place/Scotland"
+  },
   "SEN": {
     "callingCode": "+221",
     "tld": ".sn",
@@ -1222,6 +1248,10 @@
     "wiki": "https://en.wikipedia.org/wiki/Somalia",
     "maps": "https://goo.gl/maps/8of8q7D1a8p7R6Fc9"
   },
+  "XSL": {
+    "callingCode": "+252",
+    "wiki": "https://en.wikipedia.org/wiki/Somaliland"
+  },
   "ZAF": {
     "callingCode": "+27",
     "tld": ".za",
@@ -1239,6 +1269,10 @@
     "tld": ".kr",
     "wiki": "https://en.wikipedia.org/wiki/South_Korea",
     "maps": "https://goo.gl/maps/7ecjaJXefjAQhxjGA"
+  },
+  "XSO": {
+    "callingCode": "+7",
+    "wiki": "https://en.wikipedia.org/wiki/South_Ossetia"
   },
   "SSD": {
     "callingCode": "+211",
@@ -1461,6 +1495,12 @@
     "tld": ".vn",
     "wiki": "https://en.wikipedia.org/wiki/Vietnam",
     "maps": "https://goo.gl/maps/PCpVt9WzdJ9A9nEZ9"
+  },
+  "WAL": {
+    "callingCode": "+44",
+    "tld": ".uk",
+    "wiki": "https://en.wikipedia.org/wiki/Wales",
+    "maps": "https://www.google.com/maps/place/Wales"
   },
   "WLF": {
     "callingCode": "+681",

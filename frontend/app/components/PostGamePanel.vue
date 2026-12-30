@@ -11,10 +11,13 @@ const props = defineProps<{
   correctCount: number
   won: boolean
   modality?: GameModality
+  official: boolean
   football: boolean
   rankingStatus: 'idle' | 'needs-name' | 'publishing' | 'published' | 'error'
+  rankingNameRefused?: boolean
   maxNameLength: number
   canShare?: boolean
+  betterThan?: number
   rarestPickLabel?: string
   currentStreak?: number
   rematchCode?: string
@@ -52,12 +55,16 @@ watch(
   { immediate: true },
 )
 
-function focusPlayAgain() {
+function focusPrimary() {
+  if (props.rankingStatus === 'needs-name') {
+    rankingNameRef.value?.focus()
+    return
+  }
   const el = playAgainRef.value?.$el
   if (el instanceof HTMLElement) el.focus({ preventScroll: true })
 }
 
-defineExpose({ focusPlayAgain })
+defineExpose({ focusPrimary })
 </script>
 
 <template>
@@ -65,6 +72,9 @@ defineExpose({ focusPlayAgain })
     <div class="flex flex-wrap items-center justify-between gap-2">
       <p v-if="results" role="status" class="text-[clamp(20px,1.8vw,25px)]">{{ t('{count} de 9 respostas corretas.', { count: correctCount }) }}</p>
       <div class="flex flex-wrap items-center gap-2">
+        <UiBadge v-if="betterThan" tone="success" size="sm" class="!font-body !text-[13px] tabular-nums">
+          {{ t('Melhor que {pct}% hoje', { pct: betterThan }) }}
+        </UiBadge>
         <UiBadge
           v-if="rarestPickLabel"
           tone="accent"
@@ -75,7 +85,7 @@ defineExpose({ focusPlayAgain })
           {{ rarestPickLabel }}
         </UiBadge>
         <UiBadge
-          v-if="currentStreak && currentStreak > 0 && modality === 'daily'"
+          v-if="currentStreak && official"
           tone="warning"
           size="sm"
           class="gap-1 tabular-nums"
@@ -87,6 +97,7 @@ defineExpose({ focusPlayAgain })
     </div>
 
     <form v-if="rankingStatus === 'needs-name'" class="flex flex-wrap items-center gap-2" @submit.prevent="emit('submitRankingName')">
+      <UiNotice v-if="rankingNameRefused" tone="danger" class="basis-full">{{ t('Escolha outro nome.') }}</UiNotice>
       <label for="ranking-player-name" class="sr-only">{{ t('Nome ou apelido') }}</label>
       <UiInput
         id="ranking-player-name"
@@ -95,6 +106,7 @@ defineExpose({ focusPlayAgain })
         variant="accent"
         size="sm"
         :maxlength="maxNameLength"
+        :invalid="rankingNameRefused"
         required
         :placeholder="t('Seu nome ou apelido')"
         wrapper-class="min-w-[180px] flex-1"
@@ -196,12 +208,12 @@ defineExpose({ focusPlayAgain })
       </GameAction>
       <GameAction v-else ref="playAgainRef" variant="board-primary" class="action play-again" @click="emit('retry')">{{ t('Jogar novamente') }}</GameAction>
       <GameAction v-if="modality === 'challenge'" class="action" type="button" @click="emit('retry')">{{ t('Novo desafio') }}</GameAction>
-      <GameAction v-if="won && canShare" class="action" type="button" @click="emit('share')">
+      <GameAction v-if="canShare" class="action" type="button" @click="emit('share')">
         <UIcon name="i-pixelarticons-share" class="mr-1.5 size-4" aria-hidden="true" />
         {{ t('Compartilhar') }}
       </GameAction>
       <GameAction v-if="rankingStatus === 'error'" class="action" @click="emit('publishRanking')">{{ t('Publicar no ranking') }}</GameAction>
-      <GameAction v-if="won && modality === 'daily'" class="action" to="/ranking">{{ t('Ver ranking') }}</GameAction>
+      <GameAction v-if="official" class="action" to="/ranking">{{ t('Ver ranking') }}</GameAction>
       <GameAction class="action" to="/">{{ t('Voltar ao menu') }}</GameAction>
     </div>
     <div

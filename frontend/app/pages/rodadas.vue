@@ -3,7 +3,7 @@ import { themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameDifficulty, GameTheme } from '#shared/game-themes'
 import { SITE_URL, buildPageJsonLd } from '#shared/seo'
 import { normalizeCountry } from '~/utils/countries'
-import { difficultyBadgeTone, difficultyLabelKey, localTodayISO } from '~/utils/game-rules'
+import { difficultyBadgeTone, difficultyLabelKey } from '~/utils/game-rules'
 import { shouldIgnoreGlobalKey } from '~/utils/keyboard'
 import { formatLocaleShortDate } from '~/utils/share'
 
@@ -28,7 +28,7 @@ usePageSeo({
   }),
 })
 const api = useGameApi()
-const { dailyDifficulty } = useDailyBoardStatus()
+const { dailyDate, dailyDifficulty } = useDailyBoardStatus()
 const theme = ref<GameTheme>('geography')
 const query = ref('')
 const dates = ref<string[]>([])
@@ -59,11 +59,11 @@ const boards = computed(() => {
   })
 })
 const visibleDate = computed(() => boards.value.includes(selectedDate.value) ? selectedDate.value : boards.value[0])
-const isTodaySelected = computed(() => Boolean(visibleDate.value && visibleDate.value === localTodayISO()))
+const isTodaySelected = computed(() => Boolean(visibleDate.value && visibleDate.value === dailyDate.value))
 function difficultyForDate(date: string): GameDifficulty | null {
   const fromList = difficulties.value[date]
   if (fromList === 'easy' || fromList === 'medium' || fromList === 'hard') return fromList
-  if (date === localTodayISO() && theme.value === 'geography') return dailyDifficulty.value
+  if (date === dailyDate.value && theme.value === 'geography') return dailyDifficulty.value
   return null
 }
 function difficultyName(date: string): string {
@@ -110,7 +110,7 @@ function pickDate(date: string) {
 }
 
 function playDate(date: string) {
-  void navigateTo({ path: '/game', query: { date, theme: theme.value, session: 'new' } })
+  void navigateTo({ path: '/game', query: { date, theme: theme.value } })
 }
 
 function onListKeydown(event: KeyboardEvent, index: number) {
@@ -248,7 +248,7 @@ onBeforeUnmount(() => {
             ref="playButtonRef"
             variant="dialog-primary"
             class="gap-2"
-            :to="{ path: '/game', query: { date: visibleDate, theme, session: 'new' } }"
+            :to="{ path: '/game', query: { date: visibleDate, theme } }"
             @keydown="onPlayKeydown"
           >
             {{ playButtonLabel }}

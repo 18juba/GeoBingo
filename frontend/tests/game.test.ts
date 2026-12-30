@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import catalog from '../app/utils/board-countries.json'
-import { allCategoryCriteriaKeys, allCategoryHintKeys, buildShareText, categoryCriteriaKey, categoryHintKey, computeDailyStreak, computePassportProgress, difficultyBadgeTone, difficultyLabelKey, formatCountdown, nextMidnightMs, pickNextFactId, rarestCellPick, reasoningHint, resolveChallengeDuel } from '../app/utils/game-rules'
+import { activeDailyStreak, allCategoryCriteriaKeys, allCategoryHintKeys, buildShareText, categoryCriteriaKey, categoryHintKey, computePassportProgress, difficultyBadgeTone, difficultyLabelKey, formatCountdown, mergeDailyStreak, pickNextFactId, rarestCellPick, reasoningHint, recordDailyStreak, resolveChallengeDuel } from '../app/utils/game-rules'
 import { buildRichShareHtml, buildShareChannels, displayShareHost, formatLocaleShortDate, shareFilename } from '../app/utils/share'
 import { isLocalBoardImage, optionImageCandidates, translateCategoryLabel } from '../app/utils/game-display'
 import { countryAliases, countryName, normalizeCountry, wikipediaUrl } from '../app/utils/countries'
@@ -9,7 +9,16 @@ import { locales, messages, translate } from '../app/i18n/messages'
 
 describe('public game data', () => {
   test('catalog contains API identifiers, no local answer predicates', () => {
+    expect(catalog.length).toBe(258)
     expect(catalog.find(p => p.code === 'br')?.id).toBe('BRA')
+    expect(catalog.find(p => p.code === 'gb-eng')?.id).toBe('ENG')
+    expect(catalog.find(p => p.code === 'gb-sct')?.id).toBe('SCO')
+    expect(catalog.find(p => p.code === 'gb-wls')?.id).toBe('WAL')
+    expect(catalog.find(p => p.code === 'gb-nir')?.id).toBe('NIR')
+    expect(catalog.find(p => p.code === 'abkhazia')?.id).toBe('XAB')
+    expect(catalog.find(p => p.code === 'northern-cyprus')?.id).toBe('XNC')
+    expect(catalog.find(p => p.code === 'somaliland')?.id).toBe('XSL')
+    expect(catalog.find(p => p.code === 'south-ossetia')?.id).toBe('XSO')
     expect(new Set(catalog.map(p => p.id)).size).toBe(catalog.length)
     for (const country of catalog) {
       expect(country.id).toMatch(/^[A-Z]{3}$/)
@@ -52,7 +61,8 @@ describe('public game data', () => {
       'east-hemisphere','west-hemisphere','population-10m','population-under-10m',
       'area-500k','area-under-500k','borders-5-plus','borders-8-plus',
       'timezones-3-plus','timezones-5-plus','independent','non-independent',
-      'un-member','not-un-member',
+      'un-member','not-un-member','flag-star','flag-cross','flag-green','flag-animal',
+      'neighbor-brazil','neighbor-china','neighbor-france','neighbor-germany','neighbor-russia','no-land-border',
     ]
     for (const slug of slugs) {
       const first = categoryHintKey(slug, 0)
@@ -69,41 +79,43 @@ describe('public game data', () => {
     expect(categoryHintKey('defeated-flamengo-rj')).toBeNull()
   })
   test('daily streak and spoiler-free share text work reliably', () => {
-    const stats = computeDailyStreak([
-      { date: '2026-12-10', won: true },
-      { date: '2026-12-11', won: true },
-      { date: '2026-12-12', won: false },
-      { date: '2026-12-14', won: true },
-      { date: '2026-12-15', won: true },
-    ], '2026-12-15')
-    expect(stats).toEqual({ current: 2, best: 2, totalGames: 5, totalWins: 4, winRate: 80 })
+    // A loss keeps the streak, a missed day restarts it and older or repeated days change nothing.
+    let streak = recordDailyStreak(null, '2026-12-10', 9)
+    streak = recordDailyStreak(streak, '2026-12-11', 7)
+    streak = recordDailyStreak(streak, '2026-12-12', 9)
+    expect(streak).toEqual({ current: 3, best: 3, last: '2026-12-12', correct: 9 })
+    expect(recordDailyStreak(streak, '2026-12-12', 2)).toBe(streak)
+    expect(recordDailyStreak(streak, '2026-12-01', 9)).toBe(streak)
+    expect(activeDailyStreak(streak, '2026-12-13')).toBe(3)
+    expect(activeDailyStreak(streak, '2026-12-14')).toBe(0)
+    streak = recordDailyStreak(streak, '2026-12-14', 8)
+    expect(streak).toEqual({ current: 1, best: 3, last: '2026-12-14', correct: 8 })
+    expect(mergeDailyStreak(streak, { current: 5, best: 6, last: '2026-12-13', correct: 9 })).toEqual({ ...streak, best: 6 })
+    expect(mergeDailyStreak(null, streak)).toBe(streak)
 
-    const share = buildShareText({
+    const lost = buildShareText({
       title: 'GeoBingo',
-      subtitle: '2026-12-15',
-      timeText: '01:24',
-      scoreText: '9/9',
-      message: 'Venci o GeoBingo de hoje (2026-12-15) em 01:24! Consegue completar também?',
-      rarityAvg: 18,
-      rarityLabel: 'Raridade média',
+      subtitle: '15/12/2026',
+      timeText: '02:34',
+      scoreText: '8/9',
+      cells: [true, true, false, true, true, true, true, true, true],
       url: 'https://geobingo.example',
     })
-    expect(share).toContain('Venci o GeoBingo de hoje (2026-12-15) em 01:24! Consegue completar também?')
-    expect(share).toContain('Raridade média: 18%')
-    expect(share).not.toMatch(/🟩|🟥/)
-    expect(share).not.toMatch(/Brasil|Brasília|Kabul/i)
+    expect(lost).toBe('GeoBingo · 15/12/2026\n8/9 · 02:34\n🟩🟩🟥\n🟩🟩🟩\n🟩🟩🟩\n\nhttps://geobingo.example')
 
-    const withStreak = buildShareText({
+    const won = buildShareText({
       title: 'GeoBingo',
-      subtitle: '2026-12-15',
-      timeText: '00:58',
+      subtitle: '15/12/2026',
+      timeText: '01:24',
       scoreText: '9/9',
-      message: 'Venci o GeoBingo de hoje (2026-12-15) em 00:58! Consegue completar também?',
+      cells: Array(9).fill(true),
+      rarityAvg: 18,
+      rarityLabel: 'Raridade média',
       streakText: '3 dias seguidos',
       url: 'https://geobingo.example',
     })
-    expect(withStreak).toContain('3 dias seguidos')
-    expect(withStreak).not.toMatch(/🟩|🟥/)
+    expect(won).toContain('9/9 · 01:24 · 3 dias seguidos · Raridade média: 18%')
+    expect(won).not.toContain('🟥')
   })
   test('social share channels build valid spoiler-free links and filenames', () => {
     const url = 'https://geobingo.example/game?d=ABCD1234'
@@ -112,7 +124,7 @@ describe('public game data', () => {
       subtitle: 'Desafio #ABCD1234',
       timeText: '01:12',
       scoreText: '9/9',
-      message: 'Venci o Desafio #ABCD1234 no GeoBingo em 01:12! Consegue bater meu tempo?',
+      cells: Array(9).fill(true),
       url,
     })
     const channels = buildShareChannels({ text, url, title: 'GeoBingo', emailLabel: 'E-mail' })
@@ -249,8 +261,6 @@ describe('public game data', () => {
     expect(difficultyLabelKey('any')).toBeNull()
 
     expect(formatCountdown(3_661_000)).toBe('01:01:01')
-    const midnight = nextMidnightMs(new Date(2026, 11, 30, 23, 59, 50, 0))
-    expect(midnight).toBe(10_000)
   })
 })
 describe('languages and country identity', () => {
@@ -281,6 +291,15 @@ describe('languages and country identity', () => {
     expect(countryAliases(mm).map(normalizeCountry)).toContain('birmania')
     const gb = catalog.find(p => p.code === 'gb')!
     expect(countryAliases(gb).map(normalizeCountry)).toContain('inglaterra')
+    const wales = catalog.find(p => p.code === 'gb-wls')!
+    expect(countryName(wales.code, 'pt-BR')).toBe('País de Gales')
+    expect(countryName(wales.code, 'en-US')).toBe('Wales')
+    expect(countryName(wales.code, 'es-ES')).toBe('Gales')
+    expect(countryAliases(wales).map(normalizeCountry)).toContain('cymru')
+    const abkhazia = catalog.find(p => p.code === 'abkhazia')!
+    expect(countryName(abkhazia.code, 'pt-BR')).toBe('Abecásia')
+    expect(countryName(abkhazia.code, 'en-US')).toBe('Abkhazia')
+    expect(countryName(abkhazia.code, 'es-ES')).toBe('Abjasia')
     for (const locale of locales) for (const country of catalog) expect(countryName(country.code, locale)).toBeTruthy()
     expect(wikipediaUrl('Brasil', 'pt-BR', 'https://en.wikipedia.org/wiki/Brazil')).toBe('https://pt.wikipedia.org/wiki/Special:Search?search=Brasil')
     expect(wikipediaUrl('Brasil', 'es-ES', 'https://en.wikipedia.org/wiki/Brazil')).toBe('https://es.wikipedia.org/wiki/Special:Search?search=Brasil')

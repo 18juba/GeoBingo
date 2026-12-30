@@ -20,6 +20,7 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
   const browser = await chromium.launch({ headless: true, channel: process.env.TEST_BROWSER_CHANNEL })
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })
   const page = await context.newPage()
+  page.setDefaultTimeout(15000)
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {
@@ -35,24 +36,13 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
       assert.ok(setupButtons.length > 0 && setupButtons.every(y => Math.abs(y - setupButtons[0]) <= 2), 'GameSetup buttons should stay on one row on desktop')
     }
     await page.getByRole('button', { name: 'Começar partida', exact: true }).click()
-    const nameInput = page.getByLabel('Nome ou apelido')
-    const startAction = page.getByRole('button', { name: 'Começar partida' })
-    await nameInput.waitFor()
-    await nameInput.fill('QA GeoBingo')
-    const [nameLabel, startButton] = await Promise.all([
-      page.locator('label[for="player-name"]').boundingBox(),
-      startAction.boundingBox(),
-    ])
-    assert.ok(nameLabel && startButton)
-    assert.ok(startButton.y >= 0 && startButton.y + startButton.height <= height, 'Start button should remain visible')
-    await startAction.click()
     await page.getByRole('radio', { name: 'Edson', exact: true }).press('Space')
     await page.getByRole('button', { name: 'Jogar com Edson' }).click()
     await page.locator('aside [data-character="Edson"]').waitFor()
-    await page.waitForURL(url => url.pathname === '/game' && url.searchParams.get('session') === 'resume')
+    await page.waitForURL(url => url.pathname === '/game' && url.searchParams.get('session') === 'daily')
     await page.locator('.board .cell').first().waitFor()
     if (height === 600) {
-      const bounds = await page.getByRole('button', { name: 'Enviar cartela', exact: true }).boundingBox()
+      const bounds = await page.getByRole('button', { name: 'Enviar cartela' }).boundingBox()
       assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= height)
     }
     const beforeSubmit = await (await fetch(upstream + '/__test/calls')).json()
@@ -86,7 +76,7 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     assert.equal(new URL(page.url()).pathname, '/game')
     assert.match(await page.locator('.cell').first().innerText(), /Brasil/)
 
-    // Switch language via the main menu selector and resume keeping answers, player and timer.
+    // Switch language via the main menu selector and resume keeping answers and timer.
     await page.locator('.back').click()
     const exitToSwitch = page.getByRole('dialog')
     await exitToSwitch.getByRole('button', { name: 'Sair para o menu' }).click()
@@ -95,7 +85,6 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     await page.getByRole('button', { name: 'Resume game', exact: true }).click()
     await page.getByRole('heading', { name: 'Daily board' }).waitFor()
     assert.match(await page.locator('.cell').first().innerText(), /Brazil/)
-    assert.match(await page.locator('header').innerText(), /QA GeoBingo/)
     await page.locator('.back').click()
     const exit = page.getByRole('dialog')
     const rects = await exit.locator('.exit-actions button').evaluateAll(buttons => buttons.map(button => {
@@ -126,12 +115,11 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     assert.match(await page.locator('.cell').first().innerText(),/Brasil/)
     await fetch(upstream + '/__test/config', {method:'POST',body:JSON.stringify({})})
     await page.getByRole('button', { name: 'Enviar cartón', exact: true }).click()
-    await page.locator('.board.readonly').waitFor()
+    await page.getByRole('button', { name: 'Jugar otra vez', exact: true }).waitFor()
     assert.equal(await page.getByRole('dialog').count(), 0)
     assert.equal(await page.locator('.cell.correct').count(), 8)
     assert.equal(await page.locator('.cell.wrong').count(), 1)
     assert.equal(await page.locator('.cell small').count(), 9)
-    await page.getByRole('button', { name: 'Jugar otra vez', exact: true }).waitFor()
     assert.match(await page.locator('.cell.wrong').getAttribute('aria-label'), /Incorrecto/)
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('geobingo-history')).at(-1).countries[0]), 'br')
     if (screenshotDir) await page.screenshot({ path: `${screenshotDir}/results-${width}.png`, fullPage: true })
@@ -143,8 +131,8 @@ for (const [width, height] of [[1280, 900], [360, 900], [1366, 600]]) test(`game
     await page.getByRole('heading', { name: 'Configuración', exact: true }).waitFor()
     const settings = await page.evaluate(() => JSON.parse(localStorage.getItem('geobingo-settings')))
     assert.equal(settings.interfaceLanguage, 'es-ES')
-    await page.getByRole('switch').click()
-    await page.getByRole('link', { name: 'Volver al menú', exact: true }).click()
+    await page.getByRole('switch', { name: 'Efectos de sonido' }).click()
+    await page.getByRole('link', { name: 'Volver al menú' }).click()
     await page.getByRole('button', { name: 'Reportar un problema', exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Cerrar reporte' }).click()
     if (width >= 1280) {
@@ -175,12 +163,13 @@ test('keyboard navigation, type-to-search, shortcuts modal and skip link', { tim
   const browser = await chromium.launch({ headless: true, channel: process.env.TEST_BROWSER_CHANNEL })
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })
   const page = await context.newPage()
+  page.setDefaultTimeout(15000)
   try {
     await fetch(upstream + '/__test/reset', { method: 'POST' })
     await page.goto(baseURL)
     await page.waitForFunction(() => document.getElementById('__nuxt')?.__vue_app__?.config.globalProperties.$nuxt?.isHydrating === false, null, { timeout: 60000 })
     await page.keyboard.press('?')
-    await page.getByRole('heading', { name: 'Atalhos de teclado' }).waitFor()
+    await page.getByRole('dialog', { name: 'Atalhos de teclado' }).waitFor()
     await page.keyboard.press('Escape')
     await page.getByRole('dialog').waitFor({ state: 'hidden' })
     assert.equal(await page.getByRole('button', { name: 'Atalhos de teclado' }).isVisible(), true)
@@ -190,20 +179,19 @@ test('keyboard navigation, type-to-search, shortcuts modal and skip link', { tim
     assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Cartelas')
     await page.keyboard.press('ArrowUp')
     await page.keyboard.press('Enter')
-    await page.getByRole('heading', { name: 'Nova partida' }).waitFor()
+    await page.getByRole('dialog', { name: 'Nova partida' }).waitFor()
+    await page.waitForFunction(() => document.activeElement?.getAttribute('role') === 'radio')
     // Pressing Enter on the active mode radio should advance immediately.
     await page.keyboard.press('Enter')
-    await page.getByLabel('Nome ou apelido').fill('KB Player')
-    await page.keyboard.press('Enter')
     await page.getByRole('button', { name: 'Jogar com Guilherme' }).press('Enter')
-    await page.waitForURL(url => url.pathname === '/game' && url.searchParams.get('session') === 'resume')
+    await page.waitForURL(url => url.pathname === '/game' && url.searchParams.get('session') === 'daily')
     await page.locator('.board .cell').first().waitFor()
     await page.locator('.board .cell').first().focus()
     await page.keyboard.press('b')
     await page.getByRole('combobox').waitFor()
     assert.equal(await page.getByRole('combobox').inputValue(), 'b')
     await page.keyboard.press('Escape')
-    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    await page.waitForFunction(() => !document.querySelector('[role="dialog"]'))
     await page.keyboard.press('h')
     await page.locator('aside .assistant-sprite[data-pose="hint"]').waitFor()
     // Pressing Escape on an empty board exits straight back to the menu.
@@ -212,7 +200,7 @@ test('keyboard navigation, type-to-search, shortcuts modal and skip link', { tim
     // Pressing Escape on sub-pages returns to the main menu.
     await page.goto(baseURL + '/passaporte')
     await page.getByRole('group', { name: 'Filtrar por continente' }).waitFor()
-    const passportSearch = page.getByRole('searchbox', { name: 'Buscar país' })
+    const passportSearch = page.getByRole('searchbox', { name: 'Buscar território' })
     await passportSearch.fill('bra')
     await page.keyboard.press('Escape')
     assert.equal(await passportSearch.inputValue(), '')
@@ -249,17 +237,14 @@ test('assistant selection, reactions, sound effects and resume', async () => {
       }, effects)
       await fetch(upstream + '/__test/reset', { method: 'POST' })
       await page.goto(baseURL + '/game?modality=' + modality)
-      await page.getByLabel('Nome ou apelido').fill('Sprite QA')
-      await page.getByRole('button', { name: 'Começar partida' }).click()
       const pickerDialog = page.getByRole('dialog')
       await pickerDialog.getByRole('radiogroup', { name: 'Escolha seu assistente' }).waitFor()
       assert.equal(await pickerDialog.locator('img[src="/images/board/in.png"]').count(), 1)
       assert.equal(await pickerDialog.locator('img[src="/images/board/br.png"]').count(), 1)
       if (modality === 'practice') {
         await page.keyboard.press('Escape')
-        await page.getByLabel('Nome ou apelido').waitFor()
-        assert.equal(await page.getByLabel('Nome ou apelido').inputValue(), 'Sprite QA')
-        await page.getByRole('button', { name: 'Começar partida' }).click()
+        await page.waitForURL(url => url.pathname === '/')
+        await page.goto(baseURL + '/game?modality=' + modality)
         await pickerDialog.getByRole('radiogroup', { name: 'Escolha seu assistente' }).waitFor()
       }
       if (screenshotDir) {
@@ -323,13 +308,56 @@ test('assistant selection, reactions, sound effects and resume', async () => {
         if (screenshotDir) {
           await page.screenshot({ path: `${screenshotDir}/settings-assistant.png` })
         }
-        await page.goto(baseURL + '/game?session=new&modality=practice')
-        await page.getByLabel('Nome ou apelido').fill('Sprite QA')
-        await page.getByRole('button', { name: 'Começar partida' }).click()
+        await page.goto(baseURL + '/game?modality=practice')
         await page.locator('aside .assistant-sprite[data-character="Edson"]').waitFor()
         assert.equal(await page.getByRole('radiogroup', { name: 'Escolha seu assistente' }).count(), 0)
       }
       await page.close()
     }
+  } finally { await browser.close() }
+})
+
+test('daily result: reveal cell by cell, name only to publish, menu keeps the score and a replay is practice', { timeout: 120000 }, async () => {
+  const browser = await chromium.launch({ headless: true, channel: process.env.TEST_BROWSER_CHANNEL })
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  page.setDefaultTimeout(15000)
+  try {
+    await fetch(upstream + '/__test/reset', { method: 'POST' })
+    await fetch(upstream + '/__test/config', { method: 'POST', body: JSON.stringify({ refusedName: 'Nome Proibido' }) })
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('geobingo-settings')) localStorage.setItem('geobingo-settings', JSON.stringify({ effects: 0, assistant: 'Edson' }))
+    })
+    await page.goto(baseURL + '/game')
+    for (const [index, code] of ['br', 'ar', 'uy', 'ao', 'pt', 'st', 'al', 'dz', 'ad'].entries()) {
+      await choose(page, index, catalog.find(item => item.code === code))
+    }
+    await page.getByRole('button', { name: 'Enviar cartela' }).click()
+    await page.locator('.cell.correct').first().waitFor()
+    assert.ok(await page.locator('.cell.correct').count() < 9, 'Cells should be revealed one at a time')
+    const won = page.getByRole('dialog')
+    await won.locator('[data-result]').filter({ hasText: 'Você completou a cartela em' }).waitFor()
+    assert.equal(await page.locator('.cell.correct').count(), 9)
+
+    // The name is asked only now, and a refused one can be corrected.
+    await won.getByRole('button', { name: 'Publicar no ranking' }).click()
+    const nameInput = page.getByLabel('Nome ou apelido')
+    await nameInput.fill('Nome Proibido')
+    await nameInput.press('Enter')
+    await page.getByText('Escolha outro nome.').waitFor()
+    await nameInput.fill('QA GeoBingo')
+    await nameInput.press('Enter')
+    await page.getByText('Resultado publicado no ranking.').waitFor()
+    await page.getByText('Melhor que 72% hoje').waitFor()
+
+    await page.goto(baseURL)
+    const play = page.getByRole('button', { name: 'Jogar', exact: true })
+    await play.filter({ hasText: /9\/9 · Próxima em \d{2}:\d{2}:\d{2}/ }).waitFor()
+    await play.click()
+    await page.getByRole('button', { name: 'Ver resultado', exact: true }).click()
+    await page.waitForURL(url => url.searchParams.get('session') === 'daily')
+    await page.locator('.cell.correct').nth(8).waitFor()
+    await page.getByRole('dialog').getByRole('button', { name: 'Jogar novamente' }).click()
+    await page.waitForURL(url => url.searchParams.get('session') === 'practice')
+    await page.getByRole('heading', { name: 'Treino' }).waitFor()
   } finally { await browser.close() }
 })

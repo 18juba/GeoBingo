@@ -11,12 +11,13 @@ const props = defineProps<{
   primario: string
   secundario: string
   rankingTo?: string
+  canPublish?: boolean
   curiosidade?: string
   canShare?: boolean
   passportNote?: string
 }>()
 const aberto = defineModel<boolean>('open', { required: true })
-const emit = defineEmits<{ primario: []; secundario: []; share: [] }>()
+const emit = defineEmits<{ primario: []; secundario: []; share: []; publish: [] }>()
 const content = ref<HTMLElement>()
 const actionsEl = ref<HTMLElement>()
 const primaryBtn = ref<{ focus: () => void }>()
@@ -59,6 +60,7 @@ onBeforeUnmount(() => {
             {{ t('Compartilhar') }}
           </GameAction>
           <GameAction v-if="rankingTo" variant="secondary" :to="rankingTo">{{ t('Ver ranking') }}</GameAction>
+          <GameAction v-else-if="canPublish" variant="secondary" type="button" @click="emit('publish')">{{ t('Publicar no ranking') }}</GameAction>
         </div>
         <p aria-hidden="true" class="flex items-center gap-2 font-body text-[12px] text-[var(--color-ink-subtle)] max-[600px]:hidden max-[480px]:justify-center">
           <span class="inline-flex items-center gap-1"><UiKbd>← →</UiKbd> {{ t('alternar') }}</span>

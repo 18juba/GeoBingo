@@ -1,37 +1,26 @@
-import type { MaybeRefOrGetter } from 'vue'
+import type { SessionSlot } from '#shared/game-contract'
 import type { GameTheme } from '#shared/game-themes'
 
-export interface BoardDraft {
-  player: string
-  answers: unknown[]
-}
+/** Keeps the answers of each unfinished match, one per theme and kind of match. */
+export function useBoardDraft() {
+  const key = (theme: GameTheme, slot: SessionSlot) => `geobingo-draft-${theme}-${slot}`
 
-export function useBoardDraft(theme: MaybeRefOrGetter<GameTheme>) {
-  const key = () => `geobingo-draft-${toValue(theme)}`
-
-  function read(match: string): BoardDraft | undefined {
+  function read(theme: GameTheme, slot: SessionSlot, match: string): unknown[] {
     try {
-      const value = JSON.parse(sessionStorage.getItem(key()) || 'null')
-      if (value?.match === match && Array.isArray(value.answers) && value.answers.length === 9) {
-        return {
-          player: typeof value.player === 'string' ? value.player.slice(0, 40) : '',
-          answers: value.answers as unknown[],
-        }
-      }
+      const value = JSON.parse(localStorage.getItem(key(theme, slot)) || 'null')
+      if (value?.match === match && Array.isArray(value.answers) && value.answers.length === 9) return value.answers
     } catch { /* Storage is optional. */ }
-    return undefined
+    return []
   }
 
-  function write(match: string, player: string, answerIds: string[]) {
-    try {
-      sessionStorage.setItem(key(), JSON.stringify({ match, player, answers: answerIds }))
-    } catch { /* The current tab can keep playing. */ }
+  function write(theme: GameTheme, slot: SessionSlot, match: string, answers: string[]) {
+    try { localStorage.setItem(key(theme, slot), JSON.stringify({ match, answers })) }
+    catch { /* The current tab can keep playing. */ }
   }
 
-  function clear() {
-    try {
-      sessionStorage.removeItem(key())
-    } catch { /* The submitted result is already confirmed. */ }
+  function clear(theme: GameTheme, slot: SessionSlot) {
+    try { localStorage.removeItem(key(theme, slot)) }
+    catch { /* The submitted result is already confirmed. */ }
   }
 
   return { read, write, clear }

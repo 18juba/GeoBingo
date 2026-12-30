@@ -1,7 +1,31 @@
 import { locales, type Locale } from '../i18n/messages'
 
 const names = new Map(locales.map(locale => [locale, new Intl.DisplayNames([locale], { type: 'region' })]))
+// Places without an ISO region code, and names that browsers do not agree on.
+const customNames: Record<string, Record<Locale, string>> = {
+  abkhazia: { 'pt-BR': 'Abecásia', 'en-US': 'Abkhazia', 'es-ES': 'Abjasia' },
+  bq: { 'pt-BR': 'Países Baixos Caribenhos', 'en-US': 'Caribbean Netherlands', 'es-ES': 'Caribe neerlandés' },
+  cd: { 'pt-BR': 'Congo - Kinshasa', 'en-US': 'Congo - Kinshasa', 'es-ES': 'República Democrática del Congo' },
+  cg: { 'pt-BR': 'República do Congo', 'en-US': 'Congo - Brazzaville', 'es-ES': 'Congo' },
+  cv: { 'pt-BR': 'Cabo Verde', 'en-US': 'Cape Verde', 'es-ES': 'Cabo Verde' },
+  eh: { 'pt-BR': 'Saara Ocidental', 'en-US': 'Western Sahara', 'es-ES': 'Sáhara Occidental' },
+  hk: { 'pt-BR': 'Hong Kong, RAE da China', 'en-US': 'Hong Kong SAR China', 'es-ES': 'RAE de Hong Kong (China)' },
+  kr: { 'pt-BR': 'Coreia do Sul', 'en-US': 'South Korea', 'es-ES': 'Corea del Sur' },
+  mk: { 'pt-BR': 'Macedônia do Norte', 'en-US': 'North Macedonia', 'es-ES': 'Macedonia del Norte' },
+  mm: { 'pt-BR': 'Mianmar (Birmânia)', 'en-US': 'Myanmar (Burma)', 'es-ES': 'Myanmar (Birmania)' },
+  mo: { 'pt-BR': 'Macau, RAE da China', 'en-US': 'Macao SAR China', 'es-ES': 'RAE de Macao (China)' },
+  ps: { 'pt-BR': 'Territórios palestinos', 'en-US': 'Palestinian Territories', 'es-ES': 'Territorios Palestinos' },
+  sh: { 'pt-BR': 'Santa Helena', 'en-US': 'St. Helena', 'es-ES': 'Santa Elena' },
+  'gb-eng': { 'pt-BR': 'Inglaterra', 'en-US': 'England', 'es-ES': 'Inglaterra' },
+  'gb-nir': { 'pt-BR': 'Irlanda do Norte', 'en-US': 'Northern Ireland', 'es-ES': 'Irlanda del Norte' },
+  'gb-sct': { 'pt-BR': 'Escócia', 'en-US': 'Scotland', 'es-ES': 'Escocia' },
+  'gb-wls': { 'pt-BR': 'País de Gales', 'en-US': 'Wales', 'es-ES': 'Gales' },
+  'northern-cyprus': { 'pt-BR': 'Chipre do Norte', 'en-US': 'Northern Cyprus', 'es-ES': 'Chipre del Norte' },
+  somaliland: { 'pt-BR': 'Somalilândia', 'en-US': 'Somaliland', 'es-ES': 'Somalilandia' },
+  'south-ossetia': { 'pt-BR': 'Ossétia do Sul', 'en-US': 'South Ossetia', 'es-ES': 'Osetia del Sur' },
+}
 const aliases: Record<string, string[]> = {
+  abkhazia: ['Abecásia', 'Abjasia', 'Abkhazia', 'Apsny'],
   ae: ['UAE', 'EAU', 'Emirados', 'Emirados Árabes', 'Emirados Árabes Unidos', 'Dubai'],
   ag: ['Antígua', 'Antigua', 'Antigua and Barbuda'],
   aq: ['Antártida', 'Antártica', 'Antarctica'],
@@ -25,6 +49,10 @@ const aliases: Record<string, string[]> = {
   fm: ['Micronésia', 'Micronesia'],
   fo: ['Faroé', 'Feroe', 'Faroe Islands'],
   gb: ['UK', 'United Kingdom', 'Reino Unido', 'Inglaterra', 'England', 'Escócia', 'Scotland', 'Gales', 'Wales', 'Grã-Bretanha', 'Great Britain', 'Gran Bretaña'],
+  'gb-eng': ['Inglaterra', 'England'],
+  'gb-nir': ['Irlanda do Norte', 'Northern Ireland', 'Irlanda del Norte', 'Ulster'],
+  'gb-sct': ['Escócia', 'Escocia', 'Scotland', 'Alba'],
+  'gb-wls': ['Gales', 'País de Gales', 'Wales', 'Cymru'],
   gf: ['Guiana Francesa', 'Guayana Francesa', 'French Guiana', 'Guyane'],
   gl: ['Groenlândia', 'Groenlandia', 'Greenland'],
   gq: ['Guiné Equatorial', 'Guinea Ecuatorial', 'Equatorial Guinea'],
@@ -46,6 +74,7 @@ const aliases: Record<string, string[]> = {
   mm: ['Mianmar', 'Myanmar', 'Birmânia', 'Birmania', 'Burma'],
   mo: ['Macau', 'Macao'],
   nl: ['Holanda', 'Holland', 'Países Baixos', 'Países Bajos', 'Netherlands', 'The Netherlands'],
+  'northern-cyprus': ['Chipre do Norte', 'Chipre del Norte', 'Northern Cyprus', 'TRNC', 'KKTC'],
   nz: ['Nova Zelândia', 'Nueva Zelanda', 'New Zealand', 'Aotearoa'],
   pg: ['PNG', 'Papua', 'Papua-Nova Guiné', 'Papua New Guinea'],
   pr: ['Porto Rico', 'Puerto Rico'],
@@ -54,6 +83,8 @@ const aliases: Record<string, string[]> = {
   sa: ['Arábia Saudita', 'Arabia Saudita', 'Saudi Arabia'],
   sb: ['Ilhas Salomão', 'Solomon Islands'],
   sj: ['Svalbard', 'Jan Mayen', 'Spitsbergen'],
+  somaliland: ['Somalilândia', 'Somalilandia', 'Somaliland'],
+  'south-ossetia': ['Ossétia do Sul', 'Osetia del Sur', 'South Ossetia', 'Alania'],
   sr: ['Suriname', 'Surinam'],
   st: ['São Tomé', 'Sao Tome', 'São Tomé e Príncipe'],
   sz: ['Swaziland', 'Suazilândia', 'Suazilandia', 'Essuatíni', 'Eswatini'],
@@ -76,7 +107,11 @@ export const normalizeCountry = (value: string) =>
   value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 export function countryName(code: string, locale: Locale, fallback = code) {
-  return names.get(locale)?.of(code.toUpperCase()) || fallback
+  const lower = code.toLowerCase()
+  const custom = customNames[lower]?.[locale]
+  if (custom) return custom
+  if (!/^[a-z]{2}$/.test(lower)) return fallback
+  return names.get(locale)?.of(lower.toUpperCase()) || fallback
 }
 
 export function wikipediaUrl(localizedName: string, locale: Locale, enWikiUrl?: string): string {
