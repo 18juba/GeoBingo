@@ -207,12 +207,11 @@ onBeforeUnmount(() => {
       </template>
 
       <section
-        class="ranking-view min-h-[340px] max-[900px]:min-h-[220px]"
+        class="ranking-view flex min-h-[260px] flex-col justify-center self-center max-[900px]:min-h-[220px]"
         :aria-label="day ? t('Ranking de {day}', { day: formatDay(day) }) : t('Ranking')"
       >
         <template v-if="!loading && !error">
           <UiPanel v-if="!ranking.length" variant="default" padding="lg" class="flex min-h-[260px] flex-col items-center justify-center gap-4 !border text-center">
-            <PixelGlobe alt="" width="110" height="110" class="size-[110px] opacity-80" />
             <p class="font-body text-[16px] text-[var(--color-ink-muted)]">
               {{ isViewingPastDate && formattedActiveDate
                 ? t('Nenhum resultado publicado em {date}.', { date: formattedActiveDate })

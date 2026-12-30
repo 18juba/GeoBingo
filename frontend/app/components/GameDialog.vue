@@ -56,7 +56,7 @@ const sizeClasses = {
     :content="contentBindings"
     :ui="{
       content: [
-        'w-[calc(100vw-32px)] max-h-[calc(100dvh-32px)] sm:max-h-[calc(100dvh-32px)] border-2 border-[var(--color-border-strong)] rounded-xl bg-[linear-gradient(115deg,#1d1f33,#16172a)] text-[var(--color-ink)] shadow-[0_24px_80px_#0008] focus:outline-none',
+        'w-[calc(100vw-32px)] max-h-[calc(100dvh-32px)] sm:max-h-[calc(100dvh-32px)] border border-[var(--color-border-strong)] ring-0 rounded-xl bg-[linear-gradient(115deg,#1d1f33,#16172a)] text-[var(--color-ink)] shadow-[0_24px_80px_#0008] focus:outline-none',
         sizeClasses[size],
         mobileTop && 'max-[600px]:top-2 max-[600px]:translate-y-0 max-[600px]:w-[calc(100vw-16px)] max-[600px]:max-h-[calc(100dvh-16px)]',
         flow ? 'flex flex-col overflow-hidden [&>:not(.dialog-scroll)]:shrink-0' : 'overflow-auto',

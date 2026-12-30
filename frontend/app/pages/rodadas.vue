@@ -200,12 +200,12 @@ onBeforeUnmount(() => {
         as="section"
         variant="showcase"
         padding="lg"
-        class="archive-card min-w-0 max-[900px]:order-first"
+        class="archive-card min-w-0 self-center max-[900px]:order-first"
         :aria-label="visibleDate ? t('Cartela selecionada') : undefined"
         :class="!visibleDate && 'flex min-h-[340px] flex-col items-center justify-center gap-4 text-center text-[var(--color-ink-muted)] short-desktop:min-h-[clamp(220px,46svh,340px)]'"
       >
         <template v-if="visibleDate">
-          <header class="relative mb-6 pr-[88px]">
+          <header class="mb-6">
             <p class="text-[22px] text-[var(--color-accent)] max-[480px]:text-[18px]">
               {{ t(showTheme ? 'Cartela' : themeLabels[theme]) }}
             </p>
@@ -213,7 +213,6 @@ onBeforeUnmount(() => {
               {{ showTheme ? t(themeLabels[theme]) : formatDay(visibleDate, true) }}
             </h2>
             <p v-if="showTheme" class="mt-1 text-[22px] text-[var(--color-ink-muted)]">{{ formatDay(visibleDate, true) }}</p>
-            <PixelGlobe alt="" width="100" height="100" class="absolute top-0 right-0 size-[76px] max-[480px]:size-14" />
           </header>
           <GameAction
             ref="playButtonRef"
@@ -227,7 +226,6 @@ onBeforeUnmount(() => {
           </GameAction>
         </template>
         <template v-else>
-          <PixelGlobe alt="" width="120" height="120" class="size-[120px] opacity-80" />
           <p class="font-body text-[16px]">
             {{ t(loading ? 'Carregando cartelas…' : boards.length === 0 && !error ? 'Nenhuma cartela encontrada.' : 'Escolha uma cartela para jogar.') }}
           </p>
