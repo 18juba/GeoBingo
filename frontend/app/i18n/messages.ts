@@ -913,6 +913,46 @@ export const messages: Record<string, [string, string]> = {
   'Compartilhar no {network}': ['Share on {network}', 'Compartir en {network}'],
   'Compartilhar por {network}': ['Share via {network}', 'Compartir por {network}'],
   'E-mail': ['Email', 'Correo'],
+  'Jogo Diário de Geografia e Países 3×3': ['Daily 3×3 Geography & Country Grid Game', 'Juego Diario de Geografía y Países 3×3'],
+  'Jogue GeoBingo grátis no navegador: complete a grade 3×3 cruzando pistas de 250 países, bandeiras em pixel art, treino, duelo 1v1, passaporte e ranking diário.': [
+    'Play GeoBingo free in your browser: solve a daily 3×3 country grid with 250 nations, pixel-art flags, practice mode, 1v1 friend duels, passport and leaderboard.',
+    'Juega GeoBingo gratis en el navegador: completa la cuadrícula 3×3 con 250 países, banderas en pixel art, modo práctica, duelos 1v1, pasaporte y ranking diario.',
+  ],
+  'GeoBingo — Jogo diário de geografia em grade 3×3 com bandeiras em pixel art': [
+    'GeoBingo — Daily 3×3 geography grid game with pixel-art country flags',
+    'GeoBingo — Juego diario de geografía en cuadrícula 3×3 con banderas en pixel art',
+  ],
+  'Jogo diário de geografia em grade 3×3': ['Daily 3×3 geography grid game', 'Juego diario de geografía en cuadrícula 3×3'],
+  'Desafio 1v1 #{code}': ['1v1 Challenge #{code}', 'Desafío 1v1 #{code}'],
+  'Aceite o desafio 1v1 no GeoBingo! Mesma cartela 3×3 de geografia — quem acertar mais países no menor tempo vence.': [
+    'Accept the 1v1 challenge on GeoBingo! Same 3×3 geography board — most correct countries in the fastest time wins.',
+    '¡Acepta el desafío 1v1 en GeoBingo! El mismo cartón 3×3 de geografía: gana quien acierte más países en el menor tiempo.',
+  ],
+  'Jogue a cartela 3×3 de geografia no GeoBingo. Combine pistas de linha e coluna entre 250 países, sem repetir respostas.': [
+    'Play the 3×3 geography board on GeoBingo. Match row and column clues across 250 countries without repeating answers.',
+    'Juega el cartón 3×3 de geografía en GeoBingo. Combina pistas de fila y columna entre 250 países sin repetir respuestas.',
+  ],
+  'Confira os tempos mais rápidos do desafio diário de geografia no GeoBingo e compare resultados de hoje e de cartelas anteriores.': [
+    "Check the fastest completion times on GeoBingo's daily geography challenge and compare today's and past leaderboards.",
+    'Consulta los tiempos más rápidos del desafío diario de geografía en GeoBingo y compara los resultados de hoy y de cartones anteriores.',
+  ],
+  'Jogue o arquivo de cartelas anteriores do GeoBingo. Escolha qualquer data disponível e teste seus conhecimentos de geografia na grade 3×3.': [
+    'Play the archive of past GeoBingo boards. Pick any available date and test your world geography knowledge on a 3×3 grid.',
+    'Juega el archivo de cartones anteriores de GeoBingo. Elige cualquier fecha disponible y pon a prueba tu geografía en la cuadrícula 3×3.',
+  ],
+  'Passaporte de Países (250 Bandeiras)': ['Country Passport (250 Flags)', 'Pasaporte de Países (250 Banderas)'],
+  'Colecione as 250 bandeiras em pixel art no Passaporte do GeoBingo. Acerte países nas partidas para carimbar continentes e desbloquear 2.250 curiosidades.': [
+    'Collect all 250 pixel-art country flags in the GeoBingo Passport. Place countries correctly in matches to stamp continents and unlock 2,250 curated facts.',
+    'Colecciona las 250 banderas en pixel art en el Pasaporte de GeoBingo. Acierta países en tus partidas para sellar continentes y desbloquear 2.250 curiosidades.',
+  ],
+  'Envie um relato de erro ou sugestão para a equipe do GeoBingo.': [
+    'Send a bug report or feedback to the GeoBingo team.',
+    'Envía un reporte de error o sugerencia al equipo de GeoBingo.',
+  ],
+  'Personalize idioma, assistente em pixel art, efeitos sonoros e faça backup dos seus dados no GeoBingo.': [
+    'Customize interface language, pixel-art assistant, sound effects, and back up your GeoBingo progress.',
+    'Personaliza el idioma, el asistente en pixel art, los efectos de sonido y haz copia de seguridad de tus datos en GeoBingo.',
+  ],
 }
 
 export function translate(locale: Locale, key: string, values: Record<string, string | number> = {}) {

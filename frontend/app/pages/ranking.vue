@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import type { GameTheme } from '#shared/game-themes'
 import type { Leaderboard } from '#shared/game-contract'
+import { SITE_URL, buildPageJsonLd } from '#shared/seo'
 import { durationLabel } from '~/utils/game-display'
 import { shouldIgnoreGlobalKey } from '~/utils/keyboard'
 
-const { t, formatDay } = useI18n()
+const { t, locale, formatDay } = useI18n()
+const runtimeConfig = useRuntimeConfig()
+const baseUrl = String(runtimeConfig.public?.siteUrl || SITE_URL)
 const { publishedFor } = usePlayerName()
 const api = useGameApi()
 const theme = ref<GameTheme>('geography')
@@ -22,7 +25,23 @@ let datesRequest: AbortController | undefined
 
 const isViewingPastDate = computed(() => Boolean(selectedDate.value && todayDate.value && selectedDate.value !== todayDate.value))
 const headingText = computed(() => isViewingPastDate.value ? t('Ranking') : t('Ranking de hoje'))
-useSeoMeta({ title: () => 'GeoBingo · ' + headingText.value })
+usePageSeo({
+  title: () => `${headingText.value} — GeoBingo`,
+  description: () => t('Confira os tempos mais rápidos do desafio diário de geografia no GeoBingo e compare resultados de hoje e de cartelas anteriores.'),
+  path: '/ranking',
+  jsonLd: () => buildPageJsonLd({
+    pageType: 'WebPage',
+    path: '/ranking',
+    name: `${t('Ranking de hoje')} — GeoBingo`,
+    description: t('Confira os tempos mais rápidos do desafio diário de geografia no GeoBingo e compare resultados de hoje e de cartelas anteriores.'),
+    locale: locale.value,
+    breadcrumbs: [
+      { name: 'GeoBingo', path: '/' },
+      { name: t('Ranking de hoje'), path: '/ranking' },
+    ],
+    baseUrl,
+  }),
+})
 
 const ownName = computed(() => day.value ? publishedFor(day.value).toLowerCase() : '')
 const isOwnEntry = (player: string) => Boolean(ownName.value && player.trim().toLowerCase() === ownName.value)

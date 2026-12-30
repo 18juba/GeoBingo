@@ -4,9 +4,28 @@ import { countryAliases, normalizeCountry } from '~/utils/countries'
 import { isLocalBoardImage, optionImageCandidates } from '~/utils/game-display'
 import { moveFocusByArrow, shouldIgnoreGlobalKey } from '~/utils/keyboard'
 import type { EntityFact, FactLocale } from '#shared/game-contract'
+import { SITE_URL, buildPageJsonLd } from '#shared/seo'
 
 const { t, locale, countryName, formatDay } = useI18n()
-useSeoMeta({ title: () => 'GeoBingo · ' + t('Passaporte') })
+const runtimeConfig = useRuntimeConfig()
+const baseUrl = String(runtimeConfig.public?.siteUrl || SITE_URL)
+usePageSeo({
+  title: () => `${t('Passaporte de Países (250 Bandeiras)')} — GeoBingo`,
+  description: () => t('Colecione as 250 bandeiras em pixel art no Passaporte do GeoBingo. Acerte países nas partidas para carimbar continentes e desbloquear 2.250 curiosidades.'),
+  path: '/passaporte',
+  jsonLd: () => buildPageJsonLd({
+    pageType: 'CollectionPage',
+    path: '/passaporte',
+    name: `${t('Passaporte de Países (250 Bandeiras)')} — GeoBingo`,
+    description: t('Colecione as 250 bandeiras em pixel art no Passaporte do GeoBingo. Acerte países nas partidas para carimbar continentes e desbloquear 2.250 curiosidades.'),
+    locale: locale.value,
+    breadcrumbs: [
+      { name: 'GeoBingo', path: '/' },
+      { name: t('Passaporte'), path: '/passaporte' },
+    ],
+    baseUrl,
+  }),
+})
 
 const api = useGameApi()
 const passport = usePassport()

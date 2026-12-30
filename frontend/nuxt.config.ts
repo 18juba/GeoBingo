@@ -15,6 +15,11 @@ export default defineNuxtConfig({
     appOrigin: '',
     cookieSecure: '',
     trustProxy: false,
+    public: {
+      siteUrl: 'https://geobingo.earth',
+      googleSiteVerification: '',
+      bingSiteVerification: '',
+    },
   },
   modules: ['@nuxt/ui'],
   css: ['@/assets/css/main.css'],
@@ -24,6 +29,8 @@ export default defineNuxtConfig({
   app: {
     head: {
       meta: [
+        { name: 'application-name', content: 'GeoBingo' },
+        { name: 'apple-mobile-web-app-title', content: 'GeoBingo' },
         { name: 'theme-color', content: '#0c0f1a' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
@@ -31,18 +38,27 @@ export default defineNuxtConfig({
       link: [
         { rel: 'preload', href: '/fonts/Jersey15-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' },
         { rel: 'icon', href: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 24x24 32x32 48x48' },
+        { rel: 'icon', href: '/images/pwa-192.png', type: 'image/png', sizes: '192x192' },
         { rel: 'manifest', href: '/manifest.webmanifest' },
         { rel: 'apple-touch-icon', href: '/images/pwa-192.png' },
+        { rel: 'alternate', type: 'text/plain', href: 'https://geobingo.earth/llms.txt', title: 'GeoBingo LLMs.txt' },
       ],
     },
   },
   routeRules: {
     '/**': { headers: securityHeaders },
     '/sw.js': { headers: { 'Cache-Control': 'no-cache' } },
+    '/robots.txt': { headers: { 'Cache-Control': 'public, max-age=3600' } },
+    '/llms.txt': { headers: { 'Cache-Control': 'public, max-age=3600', 'Content-Type': 'text/plain; charset=utf-8' } },
+    '/llms-full.txt': { headers: { 'Cache-Control': 'public, max-age=3600', 'Content-Type': 'text/plain; charset=utf-8' } },
+    '/images/og-cover.png': { headers: { 'Cache-Control': 'public, max-age=86400' } },
     '/_nuxt/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
     '/images/board/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
     '/fonts/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
     '/': { prerender: true },
+    '/como-jogar': { prerender: true },
+    '/en': { prerender: true },
+    '/es': { prerender: true },
     '/reportar': { prerender: true },
     '/ranking': { prerender: true },
     '/rodadas': { prerender: true },
@@ -53,7 +69,7 @@ export default defineNuxtConfig({
     compressPublicAssets: true,
     prerender: {
       crawlLinks: false,
-      routes: ['/', '/reportar', '/ranking', '/rodadas', '/passaporte', '/configuracoes'],
+      routes: ['/', '/como-jogar', '/en', '/es', '/reportar', '/ranking', '/rodadas', '/passaporte', '/configuracoes'],
     },
   },
 })

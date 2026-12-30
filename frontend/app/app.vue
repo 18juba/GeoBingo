@@ -3,8 +3,22 @@ import { hasOpenOverlay, isEditableElement } from '~/utils/keyboard'
 
 useGameSettings(true)
 const { t, locale } = useI18n()
+const route = useRoute()
+const runtimeConfig = useRuntimeConfig()
 const shortcutsOpen = useState('shortcuts-open', () => false)
-useHead(() => ({ htmlAttrs: { lang: locale.value } }))
+useHead(() => {
+  const meta: Array<{ name: string; content: string }> = []
+  const googleCode = String(runtimeConfig.public?.googleSiteVerification || '').trim()
+  const bingCode = String(runtimeConfig.public?.bingSiteVerification || '').trim()
+  if (googleCode) meta.push({ name: 'google-site-verification', content: googleCode })
+  if (bingCode) meta.push({ name: 'msvalidate.01', content: bingCode })
+  return {
+    htmlAttrs: {
+      lang: typeof route.meta.fixedLocale === 'string' ? route.meta.fixedLocale : locale.value,
+    },
+    meta,
+  }
+})
 
 function onGlobalShortcut(event: KeyboardEvent) {
   if (event.ctrlKey || event.metaKey || event.altKey || event.key !== '?') return

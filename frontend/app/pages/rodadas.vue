@@ -1,11 +1,30 @@
 <script setup lang="ts">
 import { themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameTheme } from '#shared/game-themes'
+import { SITE_URL, buildPageJsonLd } from '#shared/seo'
 import { normalizeCountry } from '~/utils/countries'
 import { shouldIgnoreGlobalKey } from '~/utils/keyboard'
 
-const { t, formatDay } = useI18n()
-useSeoMeta({ title: () => 'GeoBingo · ' + t('Cartelas passadas') })
+const { t, locale, formatDay } = useI18n()
+const runtimeConfig = useRuntimeConfig()
+const baseUrl = String(runtimeConfig.public?.siteUrl || SITE_URL)
+usePageSeo({
+  title: () => `${t('Cartelas passadas')} — GeoBingo`,
+  description: () => t('Jogue o arquivo de cartelas anteriores do GeoBingo. Escolha qualquer data disponível e teste seus conhecimentos de geografia na grade 3×3.'),
+  path: '/rodadas',
+  jsonLd: () => buildPageJsonLd({
+    pageType: 'CollectionPage',
+    path: '/rodadas',
+    name: `${t('Cartelas passadas')} — GeoBingo`,
+    description: t('Jogue o arquivo de cartelas anteriores do GeoBingo. Escolha qualquer data disponível e teste seus conhecimentos de geografia na grade 3×3.'),
+    locale: locale.value,
+    breadcrumbs: [
+      { name: 'GeoBingo', path: '/' },
+      { name: t('Cartelas passadas'), path: '/rodadas' },
+    ],
+    baseUrl,
+  }),
+})
 const api = useGameApi()
 const theme = ref<GameTheme>('geography')
 const query = ref('')

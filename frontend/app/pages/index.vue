@@ -1,20 +1,18 @@
 <script setup lang="ts">
+import { GUIDE_PATHS, SITE_URL, buildHomeJsonLd } from '#shared/seo'
 import { computeDailyStreak, localTodayISO } from '~/utils/game-rules'
 import { focusableItems, moveFocusByArrow, shouldIgnoreGlobalKey } from '~/utils/keyboard'
 
-const { t } = useI18n()
-const seoDescription = () => t('Desafio diário de geografia e futebol em grade 3×3 com bandeiras em pixel art e curiosidades.')
-useSeoMeta({
-  title: 'GeoBingo',
-  description: seoDescription,
-  ogTitle: 'GeoBingo',
-  ogDescription: seoDescription,
-  ogType: 'website',
-  ogImage: '/images/pwa-512.png',
-  twitterCard: 'summary',
-  twitterTitle: 'GeoBingo',
-  twitterDescription: seoDescription,
-  twitterImage: '/images/pwa-512.png',
+const { t, locale } = useI18n()
+const runtimeConfig = useRuntimeConfig()
+const baseUrl = String(runtimeConfig.public?.siteUrl || SITE_URL)
+const guidePath = computed(() => GUIDE_PATHS[locale.value])
+usePageSeo({
+  title: () => `GeoBingo — ${t('Jogo Diário de Geografia e Países 3×3')}`,
+  description: () => t('Jogue GeoBingo grátis no navegador: complete a grade 3×3 cruzando pistas de 250 países, bandeiras em pixel art, treino, duelo 1v1, passaporte e ranking diário.'),
+  path: '/',
+  ogImageAlt: () => t('GeoBingo — Jogo diário de geografia em grade 3×3 com bandeiras em pixel art'),
+  jsonLd: () => buildHomeJsonLd(locale.value, baseUrl),
 })
 const { games } = useGameHistory()
 const introOpen = ref(false)
@@ -115,7 +113,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onMenuShortcut))
     tabindex="-1"
     class="relative flex min-h-svh flex-col overflow-hidden bg-[radial-gradient(ellipse_at_83%_40%,rgba(35,39,73,.48)_0%,rgba(16,18,32,.12)_38%,transparent_62%),linear-gradient(112deg,#080a12_0%,#10121e_48%,#17192c_100%)] focus:outline-none"
   >
-    <h1 class="sr-only">GeoBingo</h1>
+    <h1 class="sr-only">GeoBingo — {{ t('Jogo diário de geografia em grade 3×3') }}</h1>
     <div
       class="mx-auto flex w-[min(1180px,calc(100%_-_80px))] flex-1 items-center justify-between gap-[95px] py-6
         max-[900px]:w-[min(620px,calc(100%_-_40px))] max-[900px]:flex-col max-[900px]:justify-center max-[900px]:gap-7
@@ -130,6 +128,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onMenuShortcut))
         <img
           src="/images/group-6.svg"
           alt=""
+          width="563"
+          height="124"
           class="block h-auto w-full max-w-[470px]
             max-[900px]:max-w-[380px]
             max-[480px]:max-w-[min(300px,88vw)]"
@@ -177,6 +177,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onMenuShortcut))
 
       <PixelGlobe
         :alt="t('Globo terrestre pixelado girando')"
+        width="440"
+        height="440"
         class="h-[440px] w-[440px] translate-x-[16px] translate-y-[3px] object-contain
           max-[900px]:h-[min(280px,62vw)] max-[900px]:w-[min(280px,62vw)] max-[900px]:translate-x-0 max-[900px]:translate-y-0
           max-[480px]:h-[min(220px,54vw,28svh)] max-[480px]:w-[min(220px,54vw,28svh)]
@@ -197,6 +199,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onMenuShortcut))
         >
           <UIcon name="i-pixelarticons-keyboard" class="size-4 shrink-0" aria-hidden="true" />
           <UiKbd aria-hidden="true">?</UiKbd>
+        </GameAction>
+        <GameAction variant="subtle" size="sm" :to="guidePath">
+          {{ t('Como jogar') }}
         </GameAction>
         <GameAction variant="subtle" size="sm" @click="creditsOpen = true">
           {{ t('Créditos') }}

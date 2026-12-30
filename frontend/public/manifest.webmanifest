@@ -1,13 +1,16 @@
 {
+  "id": "/",
   "name": "GeoBingo",
   "short_name": "GeoBingo",
-  "description": "Desafio diário de geografia em grade 3x3 com bandeiras em pixel art e curiosidades do mundo.",
+  "description": "Jogo diário gratuito de geografia em grade 3×3 com 250 países, bandeiras em pixel art, modo treino, duelos 1v1, Passaporte e curiosidades.",
+  "lang": "pt-BR",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#0c0f1a",
   "theme_color": "#0c0f1a",
+  "categories": ["games", "education", "trivia"],
   "icons": [
     {
       "src": "/images/pwa-192.png",
@@ -20,6 +23,28 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Cartela de hoje",
+      "short_name": "Jogar",
+      "url": "/game"
+    },
+    {
+      "name": "Ranking de hoje",
+      "short_name": "Ranking",
+      "url": "/ranking"
+    },
+    {
+      "name": "Passaporte",
+      "short_name": "Passaporte",
+      "url": "/passaporte"
+    },
+    {
+      "name": "Cartelas passadas",
+      "short_name": "Arquivo",
+      "url": "/rodadas"
     }
   ]
 }

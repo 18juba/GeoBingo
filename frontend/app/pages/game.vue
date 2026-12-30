@@ -76,7 +76,25 @@ let alive = true
 let request: AbortController | undefined
 let catalogRequest: AbortController | undefined
 let catalogPromise: Promise<void> | undefined
-useSeoMeta({ title: () => 'GeoBingo · ' + t('Cartela') })
+const hasEphemeralQuery = computed(() => Boolean(
+  requestedChallenge
+  || shouldResume
+  || requestedDate
+  || route.query.theme
+  || route.query.modality
+  || route.query.difficulty
+  || route.query.session,
+))
+usePageSeo({
+  title: () => requestedChallenge
+    ? `${t('Desafio 1v1 #{code}', { code: requestedChallenge })} — GeoBingo`
+    : `${t('Cartela do dia')} — GeoBingo`,
+  description: () => requestedChallenge
+    ? t('Aceite o desafio 1v1 no GeoBingo! Mesma cartela 3×3 de geografia — quem acertar mais países no menor tempo vence.')
+    : t('Jogue a cartela 3×3 de geografia no GeoBingo. Combine pistas de linha e coluna entre 250 países, sem repetir respostas.'),
+  path: '/game',
+  noindex: hasEphemeralQuery,
+})
 
 type RawCountry = { id: string; code: string; name: string; flag: boolean; continent: string; capital: string; imageUrl?: string }
 const rawCountries = shallowRef<RawCountry[]>([])
@@ -1292,7 +1310,7 @@ onBeforeUnmount(() => {
           <GameAction class="back shrink-0 max-[600px]:min-h-10 max-[600px]:px-2.5 max-[600px]:py-1 max-[600px]:text-[18px]" aria-keyshortcuts="Escape" @click="requestExit">‹ {{ t('Voltar') }}</GameAction>
           <UiKbd aria-hidden="true">Esc</UiKbd>
         </div>
-        <img src="/images/group-6.svg" alt="" class="w-[clamp(140px,17vw,230px)] max-[600px]:hidden short-game:w-[clamp(135px,15vw,200px)]">
+        <img src="/images/group-6.svg" alt="" width="563" height="124" class="w-[clamp(140px,17vw,230px)] max-[600px]:hidden short-game:w-[clamp(135px,15vw,200px)]">
         <h1 class="text-[clamp(1.45rem,2.4vw,2.2rem)] leading-none font-normal max-[600px]:text-[24px]">
           {{ t(session?.modality === 'practice' ? 'Treino' : (session?.modality === 'challenge' || isChallengeRoute) ? 'Desafio' : requestedDate ? 'Cartela' : 'Cartela do dia') }}
           <small v-if="session?.challengeCode || requestedChallenge" class="text-[.68em] tracking-[0.04em] text-[var(--color-accent)]"> · #{{ session?.challengeCode || requestedChallenge }}</small>

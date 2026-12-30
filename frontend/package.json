@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "sync:countries": "node scripts/sync-countries.mjs",
-    "test": "bun test tests/game.test.ts tests/contract.test.ts",
+    "test": "bun test tests/game.test.ts tests/contract.test.ts tests/seo.test.ts",
     "test:e2e": "node --test tests/flows.e2e.mjs",
     "test:api": "node --test tests/api-integration.e2e.mjs",
     "typecheck": "nuxt typecheck",

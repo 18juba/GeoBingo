@@ -5,7 +5,12 @@ import { countryName } from '~/utils/countries'
 import { moveFocusByArrow } from '~/utils/keyboard'
 
 const { t, locale } = useI18n()
-useSeoMeta({ title: () => 'GeoBingo · ' + t('Configurações') })
+usePageSeo({
+  title: () => `${t('Configurações')} — GeoBingo`,
+  description: () => t('Personalize idioma, assistente em pixel art, efeitos sonoros e faça backup dos seus dados no GeoBingo.'),
+  path: '/configuracoes',
+  noindex: true,
+})
 const { settings, storageError, load: loadSettings } = useGameSettings()
 const api = useGameApi()
 const audio = useGameAudio()

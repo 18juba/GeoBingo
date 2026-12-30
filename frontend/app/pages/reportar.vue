@@ -1,6 +1,11 @@
 <script setup lang="ts">
 const { t } = useI18n()
-useSeoMeta({ title: () => 'GeoBingo · ' + t('Reportar problema') })
+usePageSeo({
+  title: () => `${t('Reportar problema')} — GeoBingo`,
+  description: () => t('Envie um relato de erro ou sugestão para a equipe do GeoBingo.'),
+  path: '/reportar',
+  noindex: true,
+})
 </script>
 <template>
   <WorldPage settings>
