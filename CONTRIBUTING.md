@@ -16,7 +16,7 @@ Para subir a stack local, portas e variáveis de ambiente padrão (`.env.docker.
 Navegador (Vue) ──▶ BFF (Nitro em frontend/server/api/game/) ──▶ API Go (:8080) ──▶ PostgreSQL / Redis
 ```
 
-O navegador nunca fala diretamente com a API Go. O **BFF (Backend for Frontend)** guarda o token da sessão em cookie `HttpOnly` + `SameSite=Strict`, aplica rate limit e validações de origem, e projeta somente campos públicos antes de devolver ao cliente.
+O navegador nunca fala diretamente com a API Go. O **BFF (Backend for Frontend)** guarda os tokens da sessão e do jogador anônimo em cookies `HttpOnly` + `SameSite=Strict`, aplica rate limit e validações de origem, e projeta somente campos públicos antes de devolver ao cliente.
 
 ## Mapa rápido: onde mexer
 
@@ -24,10 +24,11 @@ O navegador nunca fala diretamente com a API Go. O **BFF (Backend for Frontend)*
 | --- | --- |
 | Nova rota HTTP no backend | `backend/internal/handler/`, `internal/handler/errors.go`, `internal/server/server.go`, `internal/app/modules.go` |
 | Novo caso de uso entre módulos | Interface no consumidor em `internal/modules/<domínio>/` + wiring em `internal/app/modules.go` |
-| Nova tabela ou coluna | Par sequencial em `backend/db/migrations/` (próxima: `000017_<nome>.{up,down}.sql`) |
+| Nova tabela ou coluna | Par sequencial em `backend/db/migrations/` (próxima: `000023_<nome>.{up,down}.sql`) |
 | Nova rota ou contrato BFF | `frontend/server/api/game/...`, `frontend/server/utils/game-api.ts`, `frontend/shared/game-contract.ts`, `frontend/app/composables/useGameApi.ts`, `frontend/tests/contract.test.ts`, `frontend/tests/support/backend-fixture.mjs` |
 | Nova categoria ou dica conceitual | Migration `.up`/`.down`, `backend/internal/modules/catalog/`, `frontend/app/utils/game-rules.ts`, `frontend/app/i18n/messages.ts`, `frontend/tests/game.test.ts` |
 | Curiosidades de países (`entity_facts`) | `backend/internal/modules/catalog/facts.go`, `importer/facts_seeder.go`, `backend/data/facts/README.md`, `frontend/app/composables/useEntityFacts.ts` |
+| Correção de dados dos países | `countries_data/src/corrections.py`, `countries_data/tests/test_pipeline.py` (passos em `countries_data/README.md`) e depois `bun run sync:countries` |
 | Novo texto visível | `frontend/app/i18n/messages.ts` (`pt-BR`, `en-US`, `es-ES`) |
 | Novo modal, botão, campo ou ajuste visual | `frontend/app/assets/css/main.css`, primitivos em `frontend/app/components/ui/` e componentes base em `frontend/app/components/` |
 
@@ -43,7 +44,7 @@ O navegador nunca fala diretamente com a API Go. O **BFF (Backend for Frontend)*
 ## Arquitetura e fronteiras
 
 ### Backend (`backend/internal/`)
-- Os módulos de negócio ficam em `internal/modules/{catalog,boards,gameplay,ranking}`.
+- Os módulos de negócio ficam em `internal/modules/{catalog,boards,gameplay,ranking,reminders}`.
 - **Fronteiras obrigatórias (`TestModuleBoundaries` em `backend/internal/architecture_test.go`):**
   - Um módulo **não** importa outro módulo diretamente; defina interfaces pequenas no consumidor e conecte em `internal/app/modules.go`.
   - `internal/engine`, `internal/models` e `internal/game` não podem depender de aplicação ou infraestrutura.
@@ -59,6 +60,11 @@ O navegador nunca fala diretamente com a API Go. O **BFF (Backend for Frontend)*
 
 ### Integridade das partidas e curiosidades
 - **Desafio diário (`daily`):** validação estritamente atômica via `POST /sessions/{id}/submit`. O BFF bloqueia `/api/game/session/guess` no modo diário (`403`) para proteger o ranking.
+- **Tentativa oficial:** só a primeira cartela do dia de cada jogador vale para ranking, ligas, raridade e comparação (`official`). As seguintes são treino. O jogador é anônimo: o BFF envia o cookie `geobingo-player` como `X-Player` e o backend guarda apenas o hash.
+- **Partidas em paralelo:** cada modo (`daily`, `practice`, `challenge`) tem sua própria sessão. Começar um treino não apaga o diário em andamento.
+- **Sequência:** conta quem termina a cartela no próprio dia, ganhando ou perdendo.
+- **Raridade e comparação:** ficam ocultas até a cartela ter 20 jogadores.
+- **Nomes:** pedidos somente ao publicar. Nomes ofensivos retornam `422` (`gameplay/names.go`).
 - **Treino (`practice`):** valida casa a casa via `POST /api/game/session/guess`, trava células corretas em verde e dispara curiosidades ao acertar.
 - **Curiosidades (`entity_facts`):**
   - Fatos `derived` gerados por `go run . -seed` **nunca** sobrescrevem linhas `curated` nem o `status` revisado (`draft` | `approved` | `rejected`).
@@ -116,7 +122,7 @@ Componentes base em `frontend/app/components/`: `GameAction` (botões/links de a
 - Não coloque spoilers em dicas durante a partida (`frontend/tests/flows.e2e.mjs` verifica contra `/Kabul|Brasília|Brasil|Acertou|Tente de novo|combina com/i` e, no leitor de tela, `/Correct|Incorrect|Kabul|Brasília/`).
 - Não aplique `image-rendering: pixelated` em URLs remotas (`image_url` fallback).
 - Não duplique controles desktop/mobile no DOM; reposicione o mesmo elemento com classes responsivas.
-- Não use ícones Lucide, não apague PNGs em `frontend/public/images/board/` e não altere `backend/countries.json`.
+- Não use ícones Lucide, não apague PNGs em `frontend/public/images/board/` e não edite `backend/countries.json` à mão (dados errados se corrigem em `countries_data/`).
 - Não adicione textos tutoriais longos em telas ou modais nem deixe código morto/arquivos temporários para trás.
 - No Windows PowerShell 5.1, não use `&&` ou `||`; use `;` e cheque `$LASTEXITCODE`.
 
@@ -175,7 +181,7 @@ go run ./cmd/admin -command import-facts -theme geography -file data/facts/geogr
 - Tokens de cor, primitivos de `components/ui/` e padrões de layout preservados (sem duplicar `<input>`, `<button>`, pills ou cards crus).
 - Novas strings adicionadas nos 3 idiomas (`pt-BR`, `en-US`, `es-ES`) e contratos/fixtures atualizados se houve mudança de API/BFF.
 - Verificações do backend e/ou frontend executadas, informando claramente o que não pôde rodar (ex.: Docker/Postgres ou Playwright).
-- Nenhuma alteração em `countries.json`, PNGs locais ou regras anti-cheat do modo diário.
+- Nenhuma edição manual em `countries.json`, PNGs locais ou regras anti-cheat do modo diário.
 
 ## Conventional Commits
 

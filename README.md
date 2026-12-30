@@ -40,6 +40,14 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 - O endpoint `/api/game/status` retorna HTTP `200` com `{"available":true}` quando saudável e HTTP `503` com `{"available":false}` se a API Go estiver indisponível.
 - Mantenha **1 réplica** do `worker` e do `frontend` enquanto os rate limits forem em memória e os reportes de problema ficarem no volume local `frontend_reports`.
 
+### Lembrete diário (opcional)
+
+Gere uma chave e grave-a em `VAPID_PRIVATE_KEY` no `.env`. Sem ela, a opção não aparece nas configurações do jogo.
+
+```sh
+docker compose --profile tools run --rm admin ./geobingo-admin -command=vapid-key
+```
+
 ## 4. Testes isolados com Docker
 
 Para executar toda a suíte de testes do backend (incluindo integração com PostgreSQL, Redis e catálogos reais do Brasileirão e CONMEBOL):

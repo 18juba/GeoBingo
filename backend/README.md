@@ -58,6 +58,20 @@ frontend. O frontend pesquisa `name`/`aliases` e envia sempre `id` como
 | GET | /sessions/{id}/result | Recuperar o resultado concluído |
 | POST | /sessions/{id}/result | Publicar o nome no ranking |
 | GET | /themes/{theme}/daily/today/leaderboard | Consultar o ranking de hoje |
+| POST | /themes/{theme}/leagues | Criar uma liga |
+| GET | /leagues/{code} | Consultar a classificação da liga |
+| POST | /leagues/{code}/join | Entrar na liga |
+| GET | /reminders/key | Chave pública do lembrete; 404 quando desativado |
+| POST | /reminders | Ativar o lembrete neste navegador |
+| POST | /reminders/cancel | Desativar o lembrete |
+
+### Jogador anônimo e tentativa oficial
+
+Não há contas. O cabeçalho opcional `X-Player` leva um token de 64 caracteres hexadecimais criado pelo BFF; o banco guarda somente o SHA-256.
+
+A primeira sessão diária do jogador, na cartela de hoje, é a oficial (`official: true`). Só ela vale para ranking, ligas, raridade e comparação. Repetir a cartela cria um treino. Sem `X-Player`, a sessão nunca é oficial.
+
+As ligas somam sozinhas os resultados oficiais do período: cada acerto vale 1 ponto. Raridade e `better_than` só aparecem a partir de 20 jogadores na cartela.
 
 ### Criar uma partida
 
@@ -109,13 +123,13 @@ Identificadores inválidos ou desconhecidos não incrementam attempts. As nove c
 
 A sessão informa started_at, duration_ms e, após vencer, completed_at. O tempo é calculado no servidor desde a criação da sessão, incluindo pausas. Para exibir o cronômetro, incremente duration_ms localmente e sincronize a cada resposta ou consulta da sessão.
 
-A vitória salva o resultado automaticamente. Consulte GET /sessions/{id}/result e publique o nome com POST /sessions/{id}/result:
+O fim da partida salva o resultado automaticamente. Em vitórias oficiais, consulte GET /sessions/{id}/result e publique o nome com POST /sessions/{id}/result:
 
 ```json
 {"player_name":"Lucas"}
 ```
 
-O nome aceita de 1 a 40 caracteres. Espaços são normalizados e caracteres de controle são rejeitados. Renderize o nome como texto no frontend. Repetir a publicação com o mesmo nome é idempotente; trocar o nome depois de publicar retorna 409. Publique antes de a sessão expirar.
+O nome aceita de 1 a 40 caracteres. Nomes ofensivos retornam 422. Espaços são normalizados e caracteres de controle são rejeitados. Renderize o nome como texto no frontend. Repetir a publicação com o mesmo nome é idempotente; trocar o nome depois de publicar retorna 409. Publique antes de a sessão expirar.
 
 O leaderboard retorna theme, date, total e até 100 entries:
 
@@ -130,9 +144,9 @@ O leaderboard retorna theme, date, total e até 100 entries:
 }
 ```
 
-Cada entry tem o formato acima. A ordem é menor tempo, menos tentativas, conclusão mais antiga e ID do resultado. Só entram resultados nomeados do desafio diário de hoje, no fuso GAME_TIMEZONE. Treinos e outras datas ficam fora desse ranking.
+Cada entry tem o formato acima. A ordem é menor tempo, menos tentativas, conclusão mais antiga e ID do resultado. Só entram vitórias oficiais e nomeadas do desafio diário de hoje, no fuso GAME_TIMEZONE. Treinos e outras datas ficam fora desse ranking.
 
-Resultados permanecem após a limpeza das sessões. Sem login, a participação é por sessão: nomes podem se repetir e uma pessoa pode criar várias partidas. A consulta pública do tabuleiro permite ver as categorias antes de iniciar o cronômetro.
+Resultados permanecem após a limpeza das sessões. Sem login, nomes podem se repetir e limpar os cookies libera uma nova tentativa oficial. A consulta pública do tabuleiro permite ver as categorias antes de iniciar o cronômetro.
 
 ### Erros
 
@@ -141,7 +155,7 @@ Resultados permanecem após a limpeza das sessões. Sem login, a participação 
 | 400 | JSON inválido, campo desconhecido, tema, data, nome ou identificador inválido |
 | 404 | Tabuleiro ausente, resposta desconhecida ou sessão expirada/inexistente |
 | 409 | Resultado ainda não concluído ou nome já publicado com outro valor |
-| 422 | Não foi possível gerar um treino com o catálogo e a dificuldade solicitados |
+| 422 | Nome recusado, ou treino impossível com o catálogo e a dificuldade solicitados |
 | 503 | PostgreSQL excedeu o limite de consulta ou espera por bloqueio; tente novamente |
 | 504 | A operação excedeu o prazo da requisição |
 | 500 | Erro interno; consulte os logs |
@@ -167,6 +181,12 @@ docker compose --profile tools run --rm admin ./geobingo-admin -command=import -
 
 # Limpar sessões expiradas; preserva resultados
 docker compose --profile tools run --rm admin ./geobingo-admin -command=prune-sessions
+
+# Medir retorno: ativos, novos e quem voltou em 1, 7 e 30 dias
+docker compose --profile tools run --rm admin ./geobingo-admin -command=retention-report -days=30
+
+# Gerar a chave do lembrete diário (guarde em VAPID_PRIVATE_KEY)
+docker compose --profile tools run --rm admin ./geobingo-admin -command=vapid-key
 ```
 
 Coloque os arquivos de importação em backend/examples. A importação é aplicada numa transação e identifica categorias por tema e slug. Use is_active: false para desativar uma categoria.
@@ -185,8 +205,12 @@ docker compose run --rm backend ./geobingo-api -generate-board=2026-09-01 -theme
 | GAME_TIMEZONE | America/Sao_Paulo | Data do desafio diário e do ranking |
 | BOARD_GENERATION_SCHEDULE | 55 23 * * * | Horário diário de geração |
 | BOARD_DIFFICULTY | any | Dificuldade dos novos desafios diários |
+| VAPID_PRIVATE_KEY | vazio | Ativa o lembrete diário; trocar a chave invalida as inscrições |
+| VAPID_SUBJECT | https://geobingo.earth | Contato enviado ao serviço de push (`https://` ou `mailto:`) |
 
-A dificuldade depende da média de candidatos por célula: hard abaixo de 5, medium de 5 até menos de 15, easy a partir de 15. any aceita qualquer nível. Alterar configurações ou categorias não modifica tabuleiros já publicados.
+O worker envia os lembretes de hora em hora, no minuto 5, e pula quem já jogou. Ele precisa de acesso de saída à internet.
+
+A dificuldade depende da casa mais difícil da cartela. Em geografia, contam apenas países-membros da ONU: easy exige pelo menos 8 respostas em todas as casas, medium pelo menos 3 e hard pelo menos 1. any aceita qualquer nível. Alterar configurações ou categorias não modifica tabuleiros já publicados.
 
 ## Desenvolvimento
 
@@ -208,8 +232,9 @@ O backend é um monólito modular: uma base de código Go e um PostgreSQL, com A
 - `internal/modules/catalog`: temas, entidades, categorias e administração dos catálogos.
 - `internal/modules/catalog/importer`: seed dos países, Brasileirão e CONMEBOL.
 - `internal/modules/boards`: tabuleiros diários, snapshots, validação e cache público; `jobs` contém a geração agendada.
-- `internal/modules/gameplay`: sessões diárias/treino, respostas, tempos, conclusão e publicação dos resultados.
+- `internal/modules/gameplay`: sessões diárias/treino, respostas, tempos, conclusão, publicação dos resultados, ligas e medição de retorno.
 - `internal/modules/ranking`: consulta dos resultados diários publicados.
+- `internal/modules/reminders`: inscrições e envio do lembrete diário.
 - `internal/app`: montagem dos módulos e injeção das interfaces entre eles.
 - `internal/engine`, `internal/models` e `internal/game`: mecânica compartilhada, contratos de dados, identificadores e calendário.
 - `internal/database` e `internal/cache`: conexões e infraestrutura compartilhada.

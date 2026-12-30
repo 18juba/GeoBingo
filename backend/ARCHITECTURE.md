@@ -10,8 +10,9 @@ O GeoBingo usa um monólito modular em Go, um PostgreSQL compartilhado e Redis o
 | `catalog/importer` | Validar e importar os arquivos de origem e sincronizar categorias | Mesmos catálogos; preserva as regras existentes de importação |
 | `boards` | Gerar, congelar, publicar, consultar e validar tabuleiros | `daily_boards` e seu cache público |
 | `boards/jobs` | Recuperação e geração diária agendada | Usa os casos de uso de `boards` |
-| `gameplay` | Criar e retomar partidas, responder, concluir e publicar resultados | `game_sessions` e gravações em `game_results` |
+| `gameplay` | Criar e retomar partidas, responder, concluir e publicar resultados | `game_sessions`, `leagues`, `player_activity` e gravações em `game_results` |
 | `ranking` | Consultar a classificação dos desafios diários | Projeção de leitura dos resultados publicados em `game_results` |
+| `reminders` | Guardar inscrições e enviar o lembrete diário (Web Push) | `push_subscriptions`; lê `game_results` para pular quem já jogou |
 
 Os módulos não importam implementações de outros módulos. O consumidor declara as interfaces de que precisa; `internal/app/modules.go` conecta essas interfaces às implementações concretas:
 

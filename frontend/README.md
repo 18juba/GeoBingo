@@ -57,14 +57,17 @@ Estas configurações não são públicas nem devem usar `NUXT_PUBLIC_`. O naveg
 | Início do diário ou treino | `POST /themes/{theme}/sessions` |
 | Retomada da partida | `GET /sessions/{id}` |
 | Submissão atômica das nove respostas | `POST /sessions/{id}/submit`, chamado pelo Nuxt após validar a matriz completa |
-| Publicação no ranking diário | `POST /sessions/{id}/result`, chamado automaticamente em vitórias diárias |
+| Publicação no ranking diário | `POST /sessions/{id}/result`, chamado quando o jogador escolhe publicar uma vitória oficial |
 | Pesquisa de entidades (países/clubes) | `GET /themes/{theme}/entities` |
 | Ranking diário | `GET /themes/{theme}/daily/today/leaderboard` |
+| Lembrete diário | `GET /reminders/key`, `POST /reminders` e `POST /reminders/cancel` |
 | Verificação de conexão | `GET /health/live` |
 
-O histórico carrega apenas as datas disponíveis para o tema. As pistas são entregues após iniciar ou retomar uma partida. O Nuxt mantém o identificador da sessão em cookie `HttpOnly`, com `SameSite=Strict` e `Secure` quando servido por HTTPS. O navegador recebe uma referência derivada para detectar quando outra aba substituiu a partida daquele tema. As escolhas ainda não enviadas ficam na própria aba e são restauradas ao recarregar a mesma sessão. O envio exige nove opções distintas e válidas no catálogo. O servidor valida as nove casas atomicamente em transação única, encerra a sessão (vitória ou derrota em modo somente-leitura) e devolve os resultados e a duração calculada pelo Go.
+O histórico carrega apenas as datas disponíveis para o tema. As pistas são entregues após iniciar ou retomar uma partida. O Nuxt mantém o identificador da sessão em cookie `HttpOnly`, com `SameSite=Strict` e `Secure` quando servido por HTTPS. Há um cookie por tema e modo (`geobingo-session-{theme}-{slot}`, com `daily`, `practice` ou `challenge`), então um treino não substitui o diário em andamento. O navegador recebe uma referência derivada para detectar quando outra aba substituiu a partida daquele modo. As escolhas ainda não enviadas ficam na própria aba e são restauradas ao recarregar a mesma sessão. O envio exige nove opções distintas e válidas no catálogo. O servidor valida as nove casas atomicamente em transação única, encerra a sessão (vitória ou derrota em modo somente-leitura) e devolve os resultados e a duração calculada pelo Go.
 
-Em vitórias do desafio diário, o nome informado na tela inicial é publicado automaticamente no ranking via `POST /api/game/session/result`. O endpoint de reportes continua no Nuxt com validação estrita, rate limiting e rotação de arquivo.
+O nome só é pedido ao publicar uma vitória no ranking, via `POST /api/game/session/result`. O cookie `HttpOnly` `geobingo-player` identifica o navegador de forma anônima e segue para o Go em `X-Player`; é ele que define a tentativa oficial do dia.
+
+O lembrete diário usa Web Push (`public/sw.js`). A opção aparece em Configurações quando o backend tem `VAPID_PRIVATE_KEY`; no iOS, somente com o app instalado. O endpoint de reportes continua no Nuxt com validação estrita, rate limiting e rotação de arquivo.
 
 Os controles do Nuxt protegem o fluxo público do site. Em produção, mantenha Go, PostgreSQL e Redis na rede privada do Nuxt. O Compose de desenvolvimento publica as portas desses serviços no host por padrão.
 
