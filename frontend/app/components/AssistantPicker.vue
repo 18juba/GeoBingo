@@ -11,7 +11,6 @@ const emit = defineEmits<{ confirm: [name: AssistantName]; back: [] }>()
 const selected = ref<AssistantName>(props.initial)
 const confirming = ref(false)
 const group = ref<HTMLElement>()
-const audio = useGameAudio()
 const { t, locale } = useI18n()
 
 watch(open, value => {
@@ -78,7 +77,6 @@ function handleEscape(event: KeyboardEvent) {
             class="sr-only"
             :aria-labelledby="'pick-name-' + name"
             :aria-describedby="'pick-meta-' + name"
-            @change="audio.play('switch')"
           >
           <span
             aria-hidden="true"

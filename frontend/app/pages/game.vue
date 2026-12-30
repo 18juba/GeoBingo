@@ -827,7 +827,6 @@ function confirmCountry(code: string) {
 
 function requestHint() {
   if (phase.value !== 'play' || !board.value) return
-  audio.play('hint')
   feedback.value = ''
   practiceError.value = ''
   assistantMode.value = 'default'
@@ -840,19 +839,16 @@ function onAssistantAction() {
     const idx = reviewCell.value
     if (idx !== null && results.value?.[idx] === false) {
       showExamples.value = { ...showExamples.value, [idx]: true }
-      audio.play('hint')
       return
     }
     const answer = idx !== null ? cells.value[idx] : null
     if (answer && session.value) {
       entityFacts.rotateFact(theme.value, session.value.match, answer.id)
-      audio.play('fact')
     }
     return
   }
   if (assistantMode.value === 'fact' && factEntityId.value && session.value) {
     entityFacts.rotateFact(theme.value, session.value.match, factEntityId.value)
-    audio.play('fact')
     return
   }
   requestHint()
@@ -933,12 +929,10 @@ watch(count, value => {
 function confirmAssistant(choice: AssistantName) {
   settings.value.assistant = choice
   pickingAssistant.value = false
-  audio.play('accept')
   void loadBoard(pendingForceNew.value)
 }
 
 function leavePicker() {
-  audio.play('back')
   pickingAssistant.value = false
   if (isChallengeRoute || pendingForceNew.value) {
     void navigateTo('/')
@@ -1139,7 +1133,7 @@ async function submit() {
   if (won.value && session.value.modality === 'daily') {
     void publishRanking()
   }
-  audio.play(won.value ? 'win' : 'loss')
+  if (won.value) audio.play('win')
   phase.value = 'reveal'
   void loadSessionFacts(validation.session, won.value)
   void loadSessionReview(validation.session)

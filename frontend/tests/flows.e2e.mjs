@@ -284,7 +284,7 @@ test('assistant selection, reactions, sound effects and resume', async () => {
       assert.equal(positions.at(-1), still)
       await page.emulateMedia({ reducedMotion: 'reduce' })
       assert.equal(await selected.evaluate(el => el.getAnimations().length), 0)
-      if (effects) await page.waitForFunction(() => window.playedClips.includes('/audio/ui/ui_tab_switch.ogg'))
+      assert.deepEqual(await page.evaluate(() => window.playedClips), [])
       await page.getByRole('button', { name: 'Jogar com ' + name }).click()
       const sprite = page.locator('aside .assistant-sprite[data-character="' + name + '"]')
       await sprite.waitFor()

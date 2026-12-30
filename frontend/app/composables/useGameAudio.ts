@@ -1,21 +1,14 @@
 const sounds = {
-  switch: 'tab_switch',
-  accept: 'accept',
-  back: 'back',
-  volume: 'slider_tick',
   correct: 'achievement',
   wrong: 'invalid',
-  hint: 'tooltip',
-  fact: 'blip_up',
   win: 'quest_complete',
-  loss: 'blip_down',
 } as const
 
 type SoundCue = keyof typeof sounds
 
 const cueVolumes: Partial<Record<SoundCue, number>> = {
-  correct: 0.65,
-  wrong: 0.65,
+  correct: 0.35,
+  wrong: 0.35,
 }
 
 const clips = new Map<SoundCue, HTMLAudioElement>()
