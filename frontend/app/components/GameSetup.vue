@@ -3,6 +3,7 @@ import { isChallengeCode } from '#shared/game-contract'
 import type { GameModality } from '#shared/game-contract'
 import { difficulties, themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameDifficulty, GameTheme } from '#shared/game-themes'
+import { difficultyBadgeTone, difficultyLabelKey } from '~/utils/game-rules'
 import { moveFocusByArrow } from '~/utils/keyboard'
 
 const choiceStyle = 'flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-[#42465e] bg-[var(--color-surface-card)] px-4 py-3 text-center hover:border-[#626b96] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] aria-checked:border-[var(--color-accent)] aria-checked:bg-[var(--color-accent-bg)] aria-checked:text-[var(--color-accent-soft)] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 short-dialog:min-h-11 short-dialog:px-3 short-dialog:py-2'
@@ -36,6 +37,12 @@ const message = ref('')
 const resumeModality = ref<GameModality | null>(null)
 const resumeChallengeCode = ref('')
 const api = useGameApi()
+const { track } = useFunnelMetrics()
+const { dailyDifficulty, todayCompleted, countdown } = useDailyBoardStatus()
+const dailyDifficultyText = computed(() => {
+  const key = difficultyLabelKey(dailyDifficulty.value)
+  return key ? t(key) : ''
+})
 let sessionProbe: AbortController | undefined
 
 async function checkActiveSession() {
@@ -231,6 +238,7 @@ async function enter(resume = false) {
       } else {
         const storedName = readStoredName()
         const created = await api.createChallenge(theme.value, difficulty.value, storedName || undefined)
+        track('challenge_created', { theme: theme.value, modality: 'challenge' })
         code = created.code
         if (import.meta.client) {
           const shareUrl = `${window.location.origin}/game?d=${encodeURIComponent(code)}`
@@ -321,6 +329,33 @@ async function enter(resume = false) {
             @keydown="moveRadio($event, modalities, modality, v => modality = v, 'mode')">
             <span class="text-[25px] leading-[1.1] short-dialog:text-[22px]">{{ t('Desafiar amigo') }}</span>
           </button>
+        </div>
+
+        <div
+          v-if="modality === 'daily' && (todayCompleted || dailyDifficultyText || countdown)"
+          class="flex flex-wrap items-center gap-2 font-body text-[14px] text-[var(--color-ink-muted)]"
+        >
+          <span
+            v-if="todayCompleted"
+            class="inline-flex items-center gap-1 text-[var(--color-success-ink)]"
+          >
+            <UIcon name="i-pixelarticons-check" class="size-4 shrink-0" aria-hidden="true" />
+            {{ t('Concluída') }}
+          </span>
+          <span v-if="todayCompleted && (dailyDifficultyText || countdown)" aria-hidden="true" class="text-[var(--color-ink-subtle)]">·</span>
+          <UiBadge
+            v-if="dailyDifficultyText"
+            :tone="difficultyBadgeTone(dailyDifficulty)"
+            size="sm"
+            class="!font-body"
+          >
+            {{ t('Hoje: {difficulty}', { difficulty: dailyDifficultyText }) }}
+          </UiBadge>
+          <span v-if="dailyDifficultyText && countdown" aria-hidden="true" class="text-[var(--color-ink-subtle)]">·</span>
+          <span v-if="countdown" class="inline-flex items-center gap-1 tabular-nums">
+            <UIcon name="i-pixelarticons-clock" class="size-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+            {{ countdown }}
+          </span>
         </div>
 
         <fieldset v-if="modality === 'practice' || (modality === 'challenge' && !challengeInput.trim())" class="grid gap-2">

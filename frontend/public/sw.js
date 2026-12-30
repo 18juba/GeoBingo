@@ -1,10 +1,17 @@
-const CACHE_NAME = 'geobingo-static-v1'
+const CACHE_NAME = 'geobingo-static-v2'
 const CACHEABLE_PREFIXES = ['/images/board/', '/fonts/', '/images/pwa-']
+const CACHEABLE_PATHS = new Set(['/manifest.webmanifest', '/images/globo.png', '/images/group-6.svg'])
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
-      cache.addAll(['/manifest.webmanifest', '/fonts/Jersey15-latin.woff2', '/images/pwa-192.png']).catch(() => {}),
+      cache.addAll([
+        '/manifest.webmanifest',
+        '/fonts/Jersey15-latin.woff2',
+        '/images/pwa-192.png',
+        '/images/globo.png',
+        '/images/group-6.svg',
+      ]).catch(() => {}),
     ),
   )
   self.skipWaiting()
@@ -26,7 +33,7 @@ self.addEventListener('fetch', event => {
   // Never cache dynamic API or session endpoints.
   if (url.pathname.startsWith('/api/')) return
 
-  if (CACHEABLE_PREFIXES.some(prefix => url.pathname.startsWith(prefix))) {
+  if (CACHEABLE_PATHS.has(url.pathname) || CACHEABLE_PREFIXES.some(prefix => url.pathname.startsWith(prefix))) {
     event.respondWith(
       caches.match(request).then(cached => {
         if (cached) return cached

@@ -426,3 +426,121 @@ export function localTodayISO(now = new Date()): string {
   const get = (type: string) => parts.find(p => p.type === type)?.value || ''
   return `${get('year')}-${get('month')}-${get('day')}`
 }
+
+/**
+ * Returns milliseconds remaining until the next local midnight (00:00:00).
+ */
+export function nextMidnightMs(now = new Date()): number {
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0)
+  return Math.max(0, next.getTime() - now.getTime())
+}
+
+export function formatCountdown(ms: number): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000))
+  const hours = Math.floor(totalSeconds / 3600)
+  const mins = Math.floor((totalSeconds % 3600) / 60)
+  const secs = totalSeconds % 60
+  return [hours, mins, secs].map(v => String(v).padStart(2, '0')).join(':')
+}
+
+export interface ContinentBadge {
+  continent: string
+  unlocked: number
+  total: number
+  completed: boolean
+}
+
+export interface SuggestedPassportGoal {
+  continent: string
+  remaining: number
+  unlocked: number
+  total: number
+}
+
+export interface PassportProgress {
+  totalUnlocked: number
+  totalCountries: number
+  continents: ContinentBadge[]
+  suggestedGoal: SuggestedPassportGoal | null
+}
+
+const PASSPORT_CONTINENTS = ['África', 'América do Norte', 'América do Sul', 'Antártida', 'Ásia', 'Europa', 'Oceania'] as const
+
+export function computePassportProgress(
+  catalog: readonly { id: string; continent: string }[],
+  discoveredIds: ReadonlySet<string>,
+): PassportProgress {
+  const counts = new Map<string, { unlocked: number; total: number }>()
+  for (const name of PASSPORT_CONTINENTS) counts.set(name, { unlocked: 0, total: 0 })
+  let totalUnlocked = 0
+  for (const item of catalog) {
+    const bucket = counts.get(item.continent) ?? { unlocked: 0, total: 0 }
+    bucket.total++
+    if (discoveredIds.has(item.id)) {
+      bucket.unlocked++
+      totalUnlocked++
+    }
+    counts.set(item.continent, bucket)
+  }
+  const continents: ContinentBadge[] = []
+  for (const [continent, { unlocked, total }] of counts.entries()) {
+    if (total <= 0) continue
+    continents.push({ continent, unlocked, total, completed: unlocked >= total })
+  }
+  const unfinished = continents.filter(c => !c.completed)
+  let suggestedGoal: SuggestedPassportGoal | null = null
+  for (const cont of unfinished) {
+    const remaining = cont.total - cont.unlocked
+    if (
+      !suggestedGoal
+      || remaining < suggestedGoal.remaining
+      || (remaining === suggestedGoal.remaining && cont.unlocked > suggestedGoal.unlocked)
+    ) {
+      suggestedGoal = { continent: cont.continent, remaining, unlocked: cont.unlocked, total: cont.total }
+    }
+  }
+  return { totalUnlocked, totalCountries: catalog.length, continents, suggestedGoal }
+}
+
+const CATEGORY_CRITERIA: Record<string, string> = {
+  'north-hemisphere': 'Pelo centro geográfico.',
+  'south-hemisphere': 'Pelo centro geográfico.',
+  'east-hemisphere': 'Pelo centro geográfico.',
+  'west-hemisphere': 'Pelo centro geográfico.',
+  independent: 'Apenas estados soberanos.',
+  'non-independent': 'Territórios sem soberania plena.',
+  'un-member': 'Apenas membros plenos da ONU.',
+  'not-un-member': 'Não membros plenos da ONU.',
+  europe: 'Inclui transcontinentais (REST Countries).',
+  asia: 'Inclui transcontinentais (REST Countries).',
+  'borders-5-plus': 'Fronteiras terrestres diretas.',
+  'borders-8-plus': 'Fronteiras terrestres diretas.',
+  'timezones-3-plus': 'Inclui territórios ultramarinos.',
+  'timezones-5-plus': 'Inclui territórios ultramarinos.',
+  'population-10m': 'Estimativa REST Countries.',
+  'population-under-10m': 'Estimativa REST Countries.',
+  'area-500k': 'Área total REST Countries.',
+  'area-under-500k': 'Área total REST Countries.',
+}
+
+export function categoryCriteriaKey(slug: string): string | null {
+  return CATEGORY_CRITERIA[slug] ?? null
+}
+
+export function allCategoryCriteriaKeys(): string[] {
+  return [...new Set(Object.values(CATEGORY_CRITERIA))]
+}
+
+export function difficultyBadgeTone(difficulty?: string | null): 'success' | 'warning' | 'danger' | 'neutral' {
+  if (difficulty === 'easy') return 'success'
+  if (difficulty === 'medium') return 'warning'
+  if (difficulty === 'hard') return 'danger'
+  return 'neutral'
+}
+
+export function difficultyLabelKey(difficulty?: string | null): string | null {
+  if (difficulty === 'easy') return 'Fácil'
+  if (difficulty === 'medium') return 'Média'
+  if (difficulty === 'hard') return 'Difícil'
+  return null
+}

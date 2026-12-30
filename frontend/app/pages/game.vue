@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { assistants, type AssistantName } from '~/utils/assistants'
 import { gsap } from 'gsap'
-import { buildShareText, categoryHintKey, computeDailyStreak, localTodayISO, rarestCellPick, reasoningHint } from '~/utils/game-rules'
+import { buildShareText, categoryCriteriaKey, categoryHintKey, computeDailyStreak, difficultyBadgeTone, difficultyLabelKey, localTodayISO, rarestCellPick, reasoningHint } from '~/utils/game-rules'
 import { formatLocaleShortDate } from '~/utils/share'
 import type { ShareCardData } from '~/utils/share'
-import { countryAliases } from '~/utils/countries'
+import { countryAliases, wikipediaUrl } from '~/utils/countries'
 import { translateCategoryLabel } from '~/utils/game-display'
 import { hasOpenOverlay, isEditableElement, shouldIgnoreGlobalEscape } from '~/utils/keyboard'
 import type GameBoardComponent from '~/components/GameBoard.vue'
 import type PostGamePanelComponent from '~/components/PostGamePanel.vue'
 import type { BoardAnswer } from '~/components/GameBoard.vue'
 import { isChallengeCode } from '#shared/game-contract'
-import type { GameBoard, GameResult, GameSession, SessionReview } from '#shared/game-contract'
+import type { ChallengeBoard, GameBoard, GameResult, GameSession, SessionReview } from '#shared/game-contract'
 import { isGameDifficulty, isGameTheme, themeLabels } from '#shared/game-themes'
 import type { GameTheme } from '#shared/game-themes'
 
@@ -35,6 +35,9 @@ const shortcutsOpen = useState('shortcuts-open', () => false)
 const api = useGameApi()
 const audio = useGameAudio()
 const passport = usePassport()
+const { recordDifficultyWin } = useAchievements()
+const { track } = useFunnelMetrics()
+const { countdown: dailyCountdown } = useDailyBoardStatus()
 const route = useRoute()
 const theme = ref<GameTheme>(isGameTheme(route.query.theme) ? route.query.theme : 'geography')
 const football = computed(() => theme.value !== 'geography')
@@ -85,12 +88,33 @@ const hasEphemeralQuery = computed(() => Boolean(
   || route.query.difficulty
   || route.query.session,
 ))
+const { data: challengeSeoData } = await useAsyncData(
+  `challenge-seo-${requestedChallenge || 'none'}`,
+  async () => {
+    if (!requestedChallenge) return null
+    try {
+      return await $fetch<ChallengeBoard>(`/api/game/challenges/${encodeURIComponent(requestedChallenge)}`)
+    } catch {
+      return null
+    }
+  },
+  { server: true, lazy: false },
+)
+const challengeHostName = computed(() => {
+  const participants = challengeSeoData.value?.participants ?? []
+  const host = participants.find(p => p.isHost) ?? participants[0]
+  return host?.playerName || ''
+})
 usePageSeo({
   title: () => requestedChallenge
-    ? `${t('Desafio 1v1 #{code}', { code: requestedChallenge })} · GeoBingo`
+    ? (challengeHostName.value
+        ? `${t('Desafio de {name}', { name: challengeHostName.value })} · #${requestedChallenge} · GeoBingo`
+        : `${t('Desafio 1v1 #{code}', { code: requestedChallenge })} · GeoBingo`)
     : `${t('Cartela do dia')} · GeoBingo`,
   description: () => requestedChallenge
-    ? t('Aceite o desafio 1v1 no GeoBingo! Mesma cartela 3×3 de geografia — quem acertar mais países no menor tempo vence.')
+    ? (challengeHostName.value
+        ? t('{name} te desafiou na mesma cartela 3×3 do GeoBingo! Quem acertar mais países no menor tempo vence.', { name: challengeHostName.value })
+        : t('Aceite o desafio 1v1 no GeoBingo! Mesma cartela 3×3 de geografia — quem acertar mais países no menor tempo vence.'))
     : t('Jogue a cartela 3×3 de geografia no GeoBingo. Combine pistas de linha e coluna entre 250 países, sem repetir respostas.'),
   path: '/game',
   noindex: hasEphemeralQuery,
@@ -136,6 +160,8 @@ const sessionReview = shallowRef<SessionReview | null>(null)
 const showExamples = ref<Record<number, boolean>>({})
 const newlyUnlockedCount = ref(0)
 const shareOpen = ref(false)
+const beatTimeCopied = ref(false)
+let beatTimeTimer: ReturnType<typeof setTimeout> | undefined
 const quickSettingsOpen = ref(false)
 const helpOpen = ref(false)
 const entityFacts = useEntityFacts()
@@ -169,6 +195,8 @@ const {
   challengeActionError,
   copiedChallengeCode,
   copiedChallengeLink,
+  rematchPending,
+  rematchCode,
   challengeShareUrl,
   challengeDuel,
   challengeScoreboard,
@@ -181,6 +209,7 @@ const {
   initChallengeRoute,
   handleJoinChallenge,
   handleStartChallenge,
+  handleRematchChallenge,
   refreshChallengeScoreboard,
   copyChallengeCode,
   copyChallengeLink,
@@ -195,6 +224,10 @@ const boardResults = computed<(boolean | null)[] | null>(() => {
 })
 const boardReviewable = computed(() => phase.value === 'win' || phase.value === 'loss' || (isPracticeSession.value && !football.value))
 
+const boardDifficultyText = computed(() => {
+  const key = difficultyLabelKey(board.value?.difficulty)
+  return key ? t(key) : ''
+})
 const currentRow = computed(() => Math.floor(current.value / 3))
 const currentCol = computed(() => current.value % 3)
 const correctCount = computed(() => results.value?.filter(Boolean).length || 0)
@@ -353,6 +386,8 @@ const assistantState = computed(() => {
             label: `${t('Você sabia?')} · ${answerName(answer)}`,
             tone: 'fact' as const,
             message: fact.text,
+            examples: [] as Array<{ label: string; url: string }>,
+            note: '',
             showAction: entityFacts.hasMultiple(match, answer.id),
             actionLabel: t('Outra curiosidade'),
             canRequestAction: true,
@@ -363,18 +398,30 @@ const assistantState = computed(() => {
       if (results.value[idx] === false && answer) {
         const examples = exampleLabelsForCell(idx)
         const revealed = Boolean(showExamples.value[idx])
+        const rIdx = Math.floor(idx / 3)
+        const cIdx = idx % 3
         const baseReason = t('{country} não atende: {row} e {col}.', {
           country: answerName(answer),
-          row: rows.value[Math.floor(idx / 3)] || '',
-          col: columns.value[idx % 3] || '',
+          row: rows.value[rIdx] || '',
+          col: columns.value[cIdx] || '',
         })
+        const rowCriteria = categoryCriteriaKey(rowKeys.value[rIdx] || '')
+        const colCriteria = categoryCriteriaKey(columnKeys.value[cIdx] || '')
+        const criteriaNotes = [...new Set([rowCriteria, colCriteria].filter((k): k is string => Boolean(k)))]
+          .map(key => t(key))
+          .join(' · ')
+        const exampleLinks = revealed && !football.value && examples.length > 0
+          ? examples.map(label => ({ label, url: wikipediaUrl(label, locale.value) }))
+          : []
         return {
           showContent: true,
           label: '',
           tone: 'error' as const,
-          message: revealed && examples.length > 0
+          message: revealed && football.value && examples.length > 0
             ? `${baseReason} ${t('Exemplos válidos: {examples}.', { examples: examples.join(', ') })}`
             : baseReason,
+          examples: exampleLinks,
+          note: criteriaNotes,
           showAction: examples.length > 0 && !revealed,
           actionLabel: t('Ver respostas possíveis'),
           canRequestAction: examples.length > 0 && !revealed,
@@ -388,6 +435,8 @@ const assistantState = computed(() => {
         label: '',
         tone: 'default' as const,
         message: t(won.value ? 'Clique em uma casa verde para ver curiosidades sobre o país.' : 'Clique em uma casa para ver a curiosidade ou o motivo.'),
+        examples: [] as Array<{ label: string; url: string }>,
+        note: '',
         showAction: false,
         actionLabel: '',
         canRequestAction: false,
@@ -400,6 +449,8 @@ const assistantState = computed(() => {
         label: '',
         tone: 'default' as const,
         message: t('Clique em uma casa vermelha para ver o motivo e exemplos válidos.'),
+        examples: [] as Array<{ label: string; url: string }>,
+        note: '',
         showAction: false,
         actionLabel: '',
         canRequestAction: false,
@@ -411,6 +462,8 @@ const assistantState = computed(() => {
       label: '',
       tone: 'default' as const,
       message: '',
+      examples: [] as Array<{ label: string; url: string }>,
+      note: '',
       showAction: false,
       actionLabel: '',
       canRequestAction: false,
@@ -428,6 +481,8 @@ const assistantState = computed(() => {
         label: answer ? `${t('Você sabia?')} · ${answerName(answer)}` : t('Você sabia?'),
         tone: verifiedCorrect ? ('fact' as const) : ('default' as const),
         message: fact.text,
+        examples: [] as Array<{ label: string; url: string }>,
+        note: '',
         showAction: entityFacts.hasMultiple(match, factEntityId.value),
         actionLabel: t('Outra curiosidade'),
         canRequestAction: true,
@@ -442,6 +497,8 @@ const assistantState = computed(() => {
       label: '',
       tone: 'error' as const,
       message: practiceError.value,
+      examples: [] as Array<{ label: string; url: string }>,
+      note: '',
       showAction: phase.value === 'play',
       actionLabel: t('Dica'),
       canRequestAction: phase.value === 'play',
@@ -460,6 +517,8 @@ const assistantState = computed(() => {
     label: '',
     tone: 'default' as const,
     message: text,
+    examples: [] as Array<{ label: string; url: string }>,
+    note: '',
     showAction: true,
     actionLabel: t(hint.value ? 'Outra dica' : 'Dica'),
     canRequestAction: phase.value === 'play',
@@ -703,7 +762,27 @@ async function loadSessionReview(targetSession: GameSession) {
 
 function openShareDialog() {
   if (!shareCardData.value) return
+  track('share_clicked', { theme: theme.value, modality: session.value?.modality })
   shareOpen.value = true
+}
+
+async function beatTimeChallenge() {
+  const boardDate = board.value?.date
+  if (!boardDate || !import.meta.client) return
+  const link = `${window.location.origin}/game?date=${encodeURIComponent(boardDate)}`
+  const formattedDate = formatLocaleShortDate(boardDate, locale.value)
+  const shareText = t('Consegue bater meu tempo de {time} na cartela de {date} no GeoBingo?', { time: time.value, date: formattedDate })
+  track('share_clicked', { theme: theme.value, modality: session.value?.modality })
+  try {
+    await navigator.clipboard.writeText(`${shareText}\n${link}`)
+    beatTimeCopied.value = true
+    clearTimeout(beatTimeTimer)
+    beatTimeTimer = setTimeout(() => { beatTimeCopied.value = false }, 2400)
+  } catch {
+    if (navigator.share) {
+      void navigator.share({ text: shareText, url: link }).catch(() => {})
+    }
+  }
 }
 
 async function loadSessionFacts(targetSession: GameSession, pickVictory = false) {
@@ -745,6 +824,8 @@ async function submitPracticeGuess(answer: BoardAnswer) {
       }
       if (res.session.finished && res.session.won) {
         audio.play('win')
+        recordDifficultyWin(board.value?.difficulty)
+        track('session_won', { theme: theme.value, modality: 'practice' })
         draft.clear()
         results.value = res.session.cellResults ?? Array(9).fill(true)
         won.value = true
@@ -986,6 +1067,9 @@ async function loadBoard(forceNew = false) {
     }
     session.value = data
     board.value = data.board
+    if (!shouldResume || forceNew) {
+      track('session_started', { theme: theme.value, modality: data.modality })
+    }
     const byId = new Map(countries.value.map(answer => [answer.id, answer]))
     const savedDraft = draft.read(data.match)
     if (savedDraft?.player && !name.value) name.value = savedDraft.player
@@ -1117,6 +1201,9 @@ async function submit() {
   won.value = validation.won
   submitting.value = false
   stopTimer(validation.durationMs)
+  track('session_submitted', { theme: theme.value, modality: validation.session.modality })
+  track(won.value ? 'session_won' : 'session_lost', { theme: theme.value, modality: validation.session.modality })
+  if (won.value) recordDifficultyWin(board.value.difficulty)
   if (!football.value) {
     const correctIds = cells.value
       .filter((answer, index): answer is BoardAnswer => Boolean(answer) && validation.cells[index] === true)
@@ -1168,6 +1255,7 @@ async function retry() {
     try {
       const playerName = (name.value || readStoredName()).trim()
       const created = await api.createChallenge(theme.value, challengeRoom.value?.difficulty || 'any', playerName || undefined)
+      track('challenge_created', { theme: theme.value, modality: 'challenge' })
       if (!alive) return
       if (import.meta.client) {
         const shareUrl = `${window.location.origin}/game?d=${encodeURIComponent(created.code)}`
@@ -1268,6 +1356,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   alive = false
   challenge.dispose()
+  clearTimeout(beatTimeTimer)
   request?.abort()
   catalogRequest?.abort()
   document.removeEventListener('visibilitychange', onChallengeVisibilityChange)
@@ -1298,6 +1387,14 @@ onBeforeUnmount(() => {
           <small v-if="session?.challengeCode || requestedChallenge" class="text-[.68em] tracking-[0.04em] text-[var(--color-accent)]"> · #{{ session?.challengeCode || requestedChallenge }}</small>
           <small v-else-if="requestedDate && displayDate" class="text-[.7em] text-[var(--color-ink-muted)]"> · {{ displayDate }}</small>
         </h1>
+        <UiBadge
+          v-if="board && boardDifficultyText && !showChallengeLobby"
+          :tone="difficultyBadgeTone(board.difficulty)"
+          size="sm"
+          class="shrink-0 whitespace-nowrap !px-2.5 !py-1 !font-body !text-[15px] max-[480px]:!px-2 max-[480px]:!py-0.5 max-[480px]:!text-[12px]"
+        >
+          {{ boardDifficultyText }}
+        </UiBadge>
         <div
           v-if="(session?.challengeCode || requestedChallenge) && !showChallengeLobby && (challengeRoom?.participants.length ?? 0) < 2"
           class="flex flex-wrap gap-1.5"
@@ -1409,6 +1506,8 @@ onBeforeUnmount(() => {
           :label="assistantState.label"
           :tone="assistantState.tone"
           :message="assistantState.message"
+          :examples="assistantState.examples"
+          :note="assistantState.note"
           :show-action="assistantState.showAction"
           :action-label="assistantState.actionLabel"
           :can-request-action="assistantState.canRequestAction"
@@ -1435,9 +1534,16 @@ onBeforeUnmount(() => {
           :can-share="Boolean(shareCardData)"
           :rarest-pick-label="rarestPickLabel"
           :current-streak="currentStreak"
+          :rematch-code="rematchCode"
+          :rematch-pending="rematchPending"
+          :next-board-countdown="session?.modality === 'daily' ? dailyCountdown : ''"
+          :can-beat-time="session?.modality === 'daily' && Boolean(board?.date)"
+          :beat-time-copied="beatTimeCopied"
           :challenge-duel="challengeDuel"
           :challenge-scoreboard="challengeScoreboard"
           @retry="retry"
+          @rematch="handleRematchChallenge"
+          @beat-time="beatTimeChallenge"
           @share="openShareDialog"
           @publish-ranking="publishRanking()"
           @submit-ranking-name="submitRankingName"

@@ -28,10 +28,12 @@ export function useChallengeRoom(options: UseChallengeRoomOptions) {
   const challengeActionError = ref('')
   const copiedChallengeCode = ref(false)
   const copiedChallengeLink = ref(false)
+  const rematchPending = ref(false)
 
   let challengeRequest: AbortController | undefined
   let challengePollTimer: ReturnType<typeof setInterval> | undefined
   let challengePollInFlight = false
+  let scoreboardIdlePolls = 0
   let progressTimer: ReturnType<typeof setTimeout> | undefined
   let lastSentProgress = -1
   let copyCodeTimer: ReturnType<typeof setTimeout> | undefined
@@ -40,6 +42,8 @@ export function useChallengeRoom(options: UseChallengeRoomOptions) {
   const activeCode = computed(() =>
     options.session.value?.challengeCode || challengeRoom.value?.code || options.requestedChallenge,
   )
+
+  const rematchCode = computed(() => challengeRoom.value?.rematchCode || '')
 
   const challengeShareUrl = computed(() => {
     const code = activeCode.value
@@ -110,8 +114,13 @@ export function useChallengeRoom(options: UseChallengeRoomOptions) {
             void options.loadBoard(true)
           }
         }
-      } else if (mode === 'scoreboard' && updated.participants.length >= 2 && updated.participants.every(p => p.finished)) {
-        stopChallengePolling()
+      } else if (mode === 'scoreboard') {
+        if (updated.rematchCode) {
+          stopChallengePolling()
+        } else if (updated.participants.length >= 2 && updated.participants.every(p => p.finished)) {
+          scoreboardIdlePolls++
+          if (scoreboardIdlePolls >= 20) stopChallengePolling()
+        }
       }
     } catch {
       // Transient network error: keep polling on next interval.
@@ -123,7 +132,8 @@ export function useChallengeRoom(options: UseChallengeRoomOptions) {
   function startChallengePolling(mode: 'lobby' | 'play' | 'scoreboard') {
     stopChallengePolling()
     if (!activeCode.value) return
-    const intervalMs = mode === 'lobby' ? 1500 : mode === 'play' ? 4000 : 3000
+    if (mode === 'scoreboard') scoreboardIdlePolls = 0
+    const intervalMs = mode === 'lobby' ? 1500 : mode === 'play' ? 4000 : 3500
     challengePollTimer = setInterval(() => {
       void pollChallengeTick(mode)
     }, intervalMs)
@@ -262,13 +272,32 @@ export function useChallengeRoom(options: UseChallengeRoomOptions) {
       if (!options.isAlive()) return
       challengeRoom.value = updated
       syncFromChallenge(updated)
-      if (updated.participants.length < 2 || updated.participants.some(p => !p.finished)) {
+      if (!updated.rematchCode) {
         startChallengePolling('scoreboard')
       } else {
         stopChallengePolling()
       }
     } catch {
       // Non-blocking enhancement.
+    }
+  }
+
+  async function handleRematchChallenge() {
+    const code = activeCode.value
+    if (!code || rematchPending.value) return
+    rematchPending.value = true
+    challengeActionError.value = ''
+    try {
+      const nextRoom = await api.rematchChallenge(code)
+      if (!options.isAlive()) return
+      stopChallengePolling()
+      await navigateTo({ path: '/game', query: { d: nextRoom.code } })
+    } catch {
+      if (options.isAlive()) {
+        challengeActionError.value = 'Não foi possível iniciar a revanche agora.'
+      }
+    } finally {
+      if (options.isAlive()) rematchPending.value = false
     }
   }
 
@@ -323,6 +352,8 @@ export function useChallengeRoom(options: UseChallengeRoomOptions) {
     challengeActionError,
     copiedChallengeCode,
     copiedChallengeLink,
+    rematchPending,
+    rematchCode,
     challengeShareUrl,
     challengeDuel,
     challengeScoreboard,
@@ -336,6 +367,7 @@ export function useChallengeRoom(options: UseChallengeRoomOptions) {
     initChallengeRoute,
     handleJoinChallenge,
     handleStartChallenge,
+    handleRematchChallenge,
     refreshChallengeScoreboard,
     copyChallengeCode,
     copyChallengeLink,

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import catalog from '../app/utils/board-countries.json'
-import { allCategoryHintKeys, buildShareText, categoryHintKey, computeDailyStreak, pickNextFactId, rarestCellPick, reasoningHint, resolveChallengeDuel } from '../app/utils/game-rules'
+import { allCategoryCriteriaKeys, allCategoryHintKeys, buildShareText, categoryCriteriaKey, categoryHintKey, computeDailyStreak, computePassportProgress, difficultyBadgeTone, difficultyLabelKey, formatCountdown, nextMidnightMs, pickNextFactId, rarestCellPick, reasoningHint, resolveChallengeDuel } from '../app/utils/game-rules'
 import { buildRichShareHtml, buildShareChannels, displayShareHost, formatLocaleShortDate, shareFilename } from '../app/utils/share'
 import { isLocalBoardImage, optionImageCandidates, translateCategoryLabel } from '../app/utils/game-display'
 import { countryAliases, countryName, normalizeCountry, wikipediaUrl } from '../app/utils/countries'
@@ -216,6 +216,41 @@ describe('public game data', () => {
       { entityId: 'GUY', pickCount: 1, totalPicks: 10, percentage: 10 },
       null,
     ])).toEqual({ entityId: 'GUY', pickCount: 1, totalPicks: 10, percentage: 10 })
+  })
+  test('passport progress picks closest unfinished continent and criteria stay translated', () => {
+    const sampleCatalog = [
+      { id: 'BRA', continent: 'América do Sul' },
+      { id: 'ARG', continent: 'América do Sul' },
+      { id: 'FRA', continent: 'Europa' },
+      { id: 'DEU', continent: 'Europa' },
+      { id: 'ESP', continent: 'Europa' },
+      { id: 'ATA', continent: 'Antártida' },
+    ]
+    const progress = computePassportProgress(sampleCatalog, new Set(['ATA', 'BRA']))
+    expect(progress.totalUnlocked).toBe(2)
+    expect(progress.continents.find(c => c.continent === 'Antártida')?.completed).toBe(true)
+    expect(progress.suggestedGoal).toEqual({ continent: 'América do Sul', remaining: 1, unlocked: 1, total: 2 })
+
+    const criteriaKeys = allCategoryCriteriaKeys()
+    expect(criteriaKeys.length).toBeGreaterThanOrEqual(10)
+    for (const key of criteriaKeys) {
+      expect(messages[key]).toBeDefined()
+    }
+    expect(categoryCriteriaKey('north-hemisphere')).toBeTruthy()
+    expect(categoryCriteriaKey('un-member')).toBeTruthy()
+    expect(categoryCriteriaKey('brazil')).toBeNull()
+
+    expect(difficultyBadgeTone('easy')).toBe('success')
+    expect(difficultyBadgeTone('medium')).toBe('warning')
+    expect(difficultyBadgeTone('hard')).toBe('danger')
+    expect(difficultyLabelKey('easy')).toBe('Fácil')
+    expect(difficultyLabelKey('medium')).toBe('Média')
+    expect(difficultyLabelKey('hard')).toBe('Difícil')
+    expect(difficultyLabelKey('any')).toBeNull()
+
+    expect(formatCountdown(3_661_000)).toBe('01:01:01')
+    const midnight = nextMidnightMs(new Date(2026, 11, 30, 23, 59, 50, 0))
+    expect(midnight).toBe(10_000)
   })
 })
 describe('languages and country identity', () => {

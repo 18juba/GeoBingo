@@ -17,6 +17,11 @@ const props = defineProps<{
   canShare?: boolean
   rarestPickLabel?: string
   currentStreak?: number
+  rematchCode?: string
+  rematchPending?: boolean
+  nextBoardCountdown?: string
+  canBeatTime?: boolean
+  beatTimeCopied?: boolean
   challengeDuel: ChallengeDuelOutcome
   challengeScoreboard: ScoreboardPlayer[]
 }>()
@@ -25,6 +30,8 @@ const rankingNameInput = defineModel<string>('rankingNameInput', { default: '' }
 
 const emit = defineEmits<{
   retry: []
+  rematch: []
+  beatTime: []
   share: []
   publishRanking: []
   submitRankingName: []
@@ -175,16 +182,58 @@ defineExpose({ focusPlayAgain })
       </ol>
     </UiPanel>
 
-    <div ref="actionsEl" class="post-game-actions flex flex-wrap gap-2.5" @keydown="moveFocusByArrow($event, actionsEl, { orientation: 'horizontal' })">
-      <GameAction ref="playAgainRef" variant="board-primary" class="action play-again" @click="emit('retry')">{{ t(modality === 'challenge' ? 'Novo desafio' : 'Jogar novamente') }}</GameAction>
+    <div ref="actionsEl" class="post-game-actions flex flex-wrap gap-2" @keydown="moveFocusByArrow($event, actionsEl, { orientation: 'horizontal' })">
+      <GameAction
+        v-if="modality === 'challenge'"
+        ref="playAgainRef"
+        variant="board-primary"
+        class="action play-again gap-1.5"
+        :disabled="rematchPending"
+        @click="emit('rematch')"
+      >
+        <UIcon name="i-pixelarticons-refresh" class="size-4 shrink-0" aria-hidden="true" />
+        {{ t(rematchCode ? 'Aceitar revanche' : 'Revanche') }}
+      </GameAction>
+      <GameAction v-else ref="playAgainRef" variant="board-primary" class="action play-again" @click="emit('retry')">{{ t('Jogar novamente') }}</GameAction>
+      <GameAction v-if="modality === 'challenge'" class="action" type="button" @click="emit('retry')">{{ t('Novo desafio') }}</GameAction>
       <GameAction v-if="won && canShare" class="action" type="button" @click="emit('share')">
         <UIcon name="i-pixelarticons-share" class="mr-1.5 size-4" aria-hidden="true" />
         {{ t('Compartilhar') }}
       </GameAction>
       <GameAction v-if="rankingStatus === 'error'" class="action" @click="emit('publishRanking')">{{ t('Publicar no ranking') }}</GameAction>
       <GameAction v-if="won && modality === 'daily'" class="action" to="/ranking">{{ t('Ver ranking') }}</GameAction>
-      <GameAction v-if="!football" class="action" to="/passaporte">{{ t('Passaporte') }}</GameAction>
       <GameAction class="action" to="/">{{ t('Voltar ao menu') }}</GameAction>
     </div>
+    <div
+      v-if="(won && canBeatTime) || !football || (modality === 'daily' && nextBoardCountdown)"
+      class="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[var(--color-border-subtle)]/60 pt-2.5 font-body text-[13px] text-[var(--color-ink-muted)]"
+    >
+      <button
+        v-if="won && canBeatTime"
+        type="button"
+        class="inline-flex cursor-pointer items-center gap-1 text-[var(--color-accent-soft)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+        @click="emit('beatTime')"
+      >
+        <UIcon :name="beatTimeCopied ? 'i-pixelarticons-check' : 'i-pixelarticons-link'" class="size-3.5 shrink-0" aria-hidden="true" />
+        <span>{{ t(beatTimeCopied ? 'Link copiado!' : 'Desafiar neste tempo') }}</span>
+      </button>
+      <NuxtLink
+        v-if="!football"
+        to="/passaporte"
+        class="inline-flex items-center gap-1 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+      >
+        <UIcon name="i-pixelarticons-flag" class="size-3.5 shrink-0" aria-hidden="true" />
+        <span>{{ t('Passaporte') }}</span>
+      </NuxtLink>
+      <span
+        v-if="modality === 'daily' && nextBoardCountdown"
+        class="ml-auto inline-flex items-center gap-1 tabular-nums max-[480px]:ml-0"
+        :title="t('Próxima cartela em {time}', { time: nextBoardCountdown })"
+      >
+        <UIcon name="i-pixelarticons-clock" class="size-3.5 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+        <span>{{ nextBoardCountdown }}</span>
+      </span>
+    </div>
+    <PwaInstallPrompt />
   </UiPanel>
 </template>

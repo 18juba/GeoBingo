@@ -3,7 +3,7 @@ import { themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameTheme } from '#shared/game-themes'
 import { SITE_URL, buildPageJsonLd } from '#shared/seo'
 import { normalizeCountry } from '~/utils/countries'
-import { localTodayISO } from '~/utils/game-rules'
+import { difficultyBadgeTone, difficultyLabelKey, localTodayISO } from '~/utils/game-rules'
 import { shouldIgnoreGlobalKey } from '~/utils/keyboard'
 import { formatLocaleShortDate } from '~/utils/share'
 
@@ -28,6 +28,7 @@ usePageSeo({
   }),
 })
 const api = useGameApi()
+const { dailyDifficulty } = useDailyBoardStatus()
 const theme = ref<GameTheme>('geography')
 const query = ref('')
 const dates = ref<string[]>([])
@@ -58,6 +59,11 @@ const boards = computed(() => {
 })
 const visibleDate = computed(() => boards.value.includes(selectedDate.value) ? selectedDate.value : boards.value[0])
 const isTodaySelected = computed(() => Boolean(visibleDate.value && visibleDate.value === localTodayISO()))
+const selectedDifficultyText = computed(() => {
+  if (!isTodaySelected.value || theme.value !== 'geography') return ''
+  const key = difficultyLabelKey(dailyDifficulty.value)
+  return key ? t(key) : ''
+})
 const playButtonLabel = computed(() => {
   if (!visibleDate.value) return ''
   if (isTodaySelected.value) return t('Jogar cartela de hoje')
@@ -213,6 +219,9 @@ onBeforeUnmount(() => {
               {{ showTheme ? t(themeLabels[theme]) : formatDay(visibleDate, true) }}
             </h2>
             <p v-if="showTheme" class="mt-1 text-[22px] text-[var(--color-ink-muted)]">{{ formatDay(visibleDate, true) }}</p>
+            <UiBadge v-if="selectedDifficultyText" :tone="difficultyBadgeTone(dailyDifficulty)" size="sm" class="mt-3 !font-body">
+              {{ t('Dificuldade: {difficulty}', { difficulty: selectedDifficultyText }) }}
+            </UiBadge>
           </header>
           <GameAction
             ref="playButtonRef"

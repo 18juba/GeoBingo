@@ -100,6 +100,9 @@ function onMenuShortcut(event: KeyboardEvent) {
   } else if (event.key === '4') {
     event.preventDefault()
     void navigateTo('/passaporte')
+  } else if (event.key === '5') {
+    event.preventDefault()
+    void navigateTo('/ligas')
   }
 }
 
@@ -137,19 +140,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onMenuShortcut))
 
         <nav
           ref="navEl"
-          class="mt-[84px] flex w-[410px] max-w-full flex-col gap-[14px]
-            max-[900px]:mt-10 max-[900px]:w-[min(410px,100%)]
-            max-[480px]:mt-7 max-[480px]:gap-2.5
-            short-desktop:mt-[clamp(22px,7svh,58px)] short-desktop:gap-[clamp(8px,1.6svh,13px)]"
+          class="mt-[56px] flex w-[410px] max-w-full flex-col gap-[10px]
+            max-[900px]:mt-8 max-[900px]:w-[min(410px,100%)]
+            max-[480px]:mt-6 max-[480px]:gap-2
+            short-desktop:mt-[clamp(18px,5svh,42px)] short-desktop:gap-[clamp(6px,1.2svh,10px)]"
           @keydown="onNavKeydown"
         >
           <MenuButton play-icon shortcut="1" @click="introOpen = true">{{ t('Jogar') }}</MenuButton>
           <MenuButton to="/rodadas" shortcut="2">{{ t('Cartelas') }}</MenuButton>
           <MenuButton to="/ranking" shortcut="3">{{ t('Ranking') }}</MenuButton>
           <MenuButton to="/passaporte" shortcut="4">{{ t('Passaporte') }}</MenuButton>
+          <MenuButton to="/ligas" shortcut="5">{{ t('Ligas') }}</MenuButton>
         </nav>
 
-        <div ref="utilityEl" class="mt-6 flex w-[410px] max-w-full items-center justify-center gap-2 max-[900px]:w-[min(410px,100%)] max-[480px]:mt-4 short-desktop:mt-4" @keydown="onUtilityKeydown">
+        <div ref="utilityEl" class="mt-5 flex w-[410px] max-w-full items-center justify-center gap-2 max-[900px]:w-[min(410px,100%)] max-[480px]:mt-4 short-desktop:mt-3" @keydown="onUtilityKeydown">
           <LanguageSelector subtle />
           <span aria-hidden="true" class="h-6 w-px bg-[var(--color-border-subtle)]" />
           <UiIconButton

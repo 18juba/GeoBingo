@@ -5,6 +5,8 @@ const props = withDefaults(defineProps<{
   pose?: AssistantPose
   showContent?: boolean
   message: string
+  examples?: Array<{ label: string; url: string }>
+  note?: string
   label?: string
   tone?: 'default' | 'fact' | 'error'
   showAction?: boolean
@@ -54,6 +56,22 @@ const containerClass = computed(() => {
         </span>
         <p class="bubble text-[clamp(17px,1.4vw,21px)] leading-[1.2] text-[var(--color-ink-soft)] [overflow-wrap:anywhere] max-[480px]:text-[16px] max-[480px]:leading-[1.24]">
           {{ message }}
+        </p>
+        <p v-if="examples?.length || note" class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-body text-[12px] text-[var(--color-ink-muted)]">
+          <template v-for="(example, idx) in examples" :key="example.url">
+            <span v-if="idx > 0" aria-hidden="true" class="text-[var(--color-ink-subtle)]">·</span>
+            <a
+              :href="example.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-0.5 text-[var(--color-accent-soft)] underline decoration-[var(--color-border-panel)] underline-offset-2 hover:text-white"
+            >
+              <span>{{ example.label }}</span>
+              <UIcon name="i-pixelarticons-external-link" class="size-3 shrink-0 opacity-75" aria-hidden="true" />
+            </a>
+          </template>
+          <span v-if="examples?.length && note" aria-hidden="true" class="text-[var(--color-ink-subtle)]">—</span>
+          <span v-if="note" class="text-[var(--color-ink-subtle)]">{{ note }}</span>
         </p>
       </div>
       <GameAction

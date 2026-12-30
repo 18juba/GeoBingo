@@ -1,8 +1,12 @@
-import type { BackupCreated, BackupPayload, BackupRecord, ChallengeBoard, FactLocale, GameModality, GameResult, GameSession, GuessResponse, Leaderboard, PublishedResult, SessionFacts, SessionReview } from '#shared/game-contract'
+import type { AchievementsResponse, BackupCreated, BackupPayload, BackupRecord, ChallengeBoard, DailyBoardStatus, FactLocale, FunnelEvent, GameModality, GameResult, GameSession, GuessResponse, Leaderboard, League, LeagueDurationKind, PublishedResult, SessionFacts, SessionReview } from '#shared/game-contract'
 import type { GameTheme, GameDifficulty } from '#shared/game-themes'
 
 export function useGameApi() {
   const dates = (theme: GameTheme = 'geography', signal?: AbortSignal) => $fetch<{ dates: string[] }>('/api/game/boards/dates', { query: { theme }, signal, retry: 0, timeout: 10000 })
+  const dailyStatus = (theme: GameTheme = 'geography', signal?: AbortSignal) =>
+    $fetch<DailyBoardStatus>('/api/game/daily-status', { query: { theme }, signal, retry: 0, timeout: 10000 })
+  const achievements = (theme: GameTheme, ids: string[], signal?: AbortSignal) =>
+    $fetch<AchievementsResponse>('/api/game/achievements', { method: 'POST', query: { theme }, body: { ids }, signal, retry: 0, timeout: 10000 })
   const entities = (theme: GameTheme, signal?: AbortSignal) => $fetch<{ entities: { id: string; name: string; aliases: string[]; imageUrl?: string }[] }>('/api/game/entities', { query: { theme }, signal, retry: 0, timeout: 10000 })
   const leaderboard = (theme: GameTheme, signal?: AbortSignal, date?: string) =>
     $fetch<Leaderboard>('/api/game/leaderboard', { query: { theme, ...(date ? { date } : {}) }, signal, retry: 0, timeout: 10000 })
@@ -45,6 +49,51 @@ export function useGameApi() {
       retry: 0,
       timeout: 10000,
     })
+  const rematchChallenge = (code: string, signal?: AbortSignal) =>
+    $fetch<ChallengeBoard>(`/api/game/challenges/${encodeURIComponent(code)}/rematch`, {
+      method: 'POST',
+      signal,
+      retry: 0,
+      timeout: 10000,
+    })
+  const createLeague = (
+    theme: GameTheme,
+    payload: { name: string; playerName: string; durationKind?: LeagueDurationKind; startDate?: string; endDate?: string },
+    signal?: AbortSignal,
+  ) =>
+    $fetch<League>('/api/game/leagues', {
+      method: 'POST',
+      query: { theme },
+      body: payload,
+      signal,
+      retry: 0,
+      timeout: 10000,
+    })
+  const league = (code: string, signal?: AbortSignal) =>
+    $fetch<League>(`/api/game/leagues/${encodeURIComponent(code)}`, { signal, retry: 0, timeout: 10000 })
+  const joinLeague = (code: string, playerName: string, signal?: AbortSignal) =>
+    $fetch<League>(`/api/game/leagues/${encodeURIComponent(code)}/join`, {
+      method: 'POST',
+      body: { playerName },
+      signal,
+      retry: 0,
+      timeout: 10000,
+    })
+  const recordLeagueResult = (code: string, theme: GameTheme = 'geography', signal?: AbortSignal) =>
+    $fetch<League>(`/api/game/leagues/${encodeURIComponent(code)}/record`, {
+      method: 'POST',
+      query: { theme },
+      signal,
+      retry: 0,
+      timeout: 10000,
+    })
+  const trackMetric = (event: FunnelEvent, meta?: { theme?: GameTheme; modality?: GameModality }) =>
+    $fetch<{ ok: true }>('/api/game/metrics', {
+      method: 'POST',
+      body: { event, ...(meta?.theme ? { theme: meta.theme } : {}), ...(meta?.modality ? { modality: meta.modality } : {}) },
+      retry: 0,
+      timeout: 5000,
+    }).catch(() => undefined)
   const updateChallengeProgress = (code: string, filledCount: number, signal?: AbortSignal) =>
     $fetch<{ ok: true; filledCount: number }>(`/api/game/challenges/${encodeURIComponent(code)}/progress`, {
       method: 'POST',
@@ -61,5 +110,5 @@ export function useGameApi() {
     $fetch<BackupCreated>('/api/game/backups', { method: 'POST', body: payload, signal, retry: 0, timeout: 10000 })
   const getBackup = (code: string, signal?: AbortSignal) =>
     $fetch<BackupRecord>(`/api/game/backups/${encodeURIComponent(code)}`, { signal, retry: 0, timeout: 10000 })
-  return { dates, entities, leaderboard, session, startSession, guess, facts, previewFacts, catalogFacts, review, createChallenge, challenge, joinChallenge, startChallenge, updateChallengeProgress, submitSession, publishResult, createBackup, getBackup }
+  return { dates, dailyStatus, achievements, entities, leaderboard, session, startSession, guess, facts, previewFacts, catalogFacts, review, createChallenge, challenge, joinChallenge, startChallenge, rematchChallenge, updateChallengeProgress, createLeague, league, joinLeague, recordLeagueResult, trackMetric, submitSession, publishResult, createBackup, getBackup }
 }
