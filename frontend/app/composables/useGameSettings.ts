@@ -9,6 +9,7 @@ export function useGameSettings(initialize = false) {
     effects: 75,
     assistant: null as AssistantName | null,
     flagStyle: 'real' as FlagStyle,
+    reducedMotion: false,
   }))
   const loaded = useState('settings-loaded', () => false)
   const storageError = useState('settings-storage-error', () => false)
@@ -21,6 +22,7 @@ export function useGameSettings(initialize = false) {
       if (locales.includes(data.interfaceLanguage)) settings.value.interfaceLanguage = data.interfaceLanguage
       if (isAssistantName(data.assistant)) settings.value.assistant = data.assistant
       if (data.flagStyle === 'real' || data.flagStyle === 'pixelated') settings.value.flagStyle = data.flagStyle
+      if (typeof data.reducedMotion === 'boolean') settings.value.reducedMotion = data.reducedMotion
       for (const key of ['music', 'effects'] as const) {
         if (typeof data[key] === 'number' && Number.isFinite(data[key])) settings.value[key] = Math.max(0, Math.min(100, data[key]))
       }

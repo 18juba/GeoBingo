@@ -137,6 +137,7 @@ const showExamples = ref<Record<number, boolean>>({})
 const newlyUnlockedCount = ref(0)
 const shareOpen = ref(false)
 const quickSettingsOpen = ref(false)
+const helpOpen = ref(false)
 const entityFacts = useEntityFacts()
 
 const isPracticeSession = computed(() => session.value?.modality === 'practice')
@@ -184,7 +185,6 @@ const {
   copyChallengeCode,
   copyChallengeLink,
 } = challenge
-const practiceCorrectCount = computed(() => session.value?.matrix.flat().filter(Boolean).length || 0)
 const boardResults = computed<(boolean | null)[] | null>(() => {
   if (results.value) return results.value
   if (isPracticeSession.value && session.value && phase.value === 'play') {
@@ -300,12 +300,19 @@ const shareCardData = computed<ShareCardData | null>(() => {
   const subtitleIcon = modality !== 'challenge' && modality !== 'practice' && formattedBoardDate
     ? ('calendar' as const)
     : undefined
+  const selfName = name.value.trim() || challengeDuel.value.self?.playerName || ''
+  const opponentName = modality === 'challenge'
+    ? (challengeDuel.value.opponent?.playerName || challengeRoom.value?.participants.find(p => !p.isSelf)?.playerName || '')
+    : ''
+  const displayPlayerName = modality === 'challenge' && selfName && opponentName
+    ? `${selfName} × ${opponentName}`
+    : (selfName || undefined)
   return {
     title,
     subtitle,
     subtitleIcon,
     headline: t('Bingo!'),
-    playerName: name.value.trim() || undefined,
+    playerName: displayPlayerName,
     answers,
     answersToggleLabel: t(football.value ? 'Mostrar clubes' : 'Mostrar países'),
     timeText: time.value,
@@ -476,7 +483,7 @@ const displayDate = computed(() => {
   const raw = board.value?.date || requestedDate
   return raw ? formatDay(raw, true) : ''
 })
-const hasActiveDialog = computed(() => intro.value || pickingAssistant.value || search.value || exitOpen.value || resultOpen.value || shareOpen.value || quickSettingsOpen.value)
+const hasActiveDialog = computed(() => intro.value || pickingAssistant.value || search.value || exitOpen.value || resultOpen.value || shareOpen.value || quickSettingsOpen.value || helpOpen.value)
 
 const draft = useBoardDraft(theme)
 watch(cells, answers => {
@@ -490,13 +497,10 @@ const { elapsed, time, start: startTimer, stop: stopTimer, reset: resetTimer } =
 const { games: historyGames, save, storageError: historyStorageError } = useGameHistory()
 const currentStreak = computed(() => computeDailyStreak(historyGames.value, localTodayISO()).current)
 
-const root = ref<HTMLElement>()
-const stars = ref<HTMLElement>()
 const boardRef = ref<InstanceType<typeof GameBoardComponent> | null>(null)
 const postGameRef = ref<InstanceType<typeof PostGamePanelComponent> | null>(null)
-let motion: ReturnType<typeof gsap.matchMedia> | undefined
 let reveal: gsap.core.Tween | undefined
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const reduced = () => settings.value.reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function startClock() {
   startTimer(session.value?.durationMs ?? 0)
@@ -1259,26 +1263,6 @@ onMounted(() => {
   }
   document.addEventListener('visibilitychange', onChallengeVisibilityChange)
   window.addEventListener('keydown', onGlobalKeydown)
-  motion = gsap.matchMedia()
-  motion.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
-    const area = root.value
-    const sky = stars.value
-    if (!area || !sky) return
-    const x = gsap.quickTo(sky, 'x', { duration: 0.45 })
-    const y = gsap.quickTo(sky, 'y', { duration: 0.45 })
-    const move = (e: PointerEvent) => {
-      if (document.hidden) return
-      x((0.5 - e.clientX / window.innerWidth) * 16)
-      y((0.5 - e.clientY / window.innerHeight) * 12)
-    }
-    const reset = () => { x(0); y(0) }
-    area.addEventListener('pointermove', move)
-    area.addEventListener('pointerleave', reset)
-    return () => {
-      area.removeEventListener('pointermove', move)
-      area.removeEventListener('pointerleave', reset)
-    }
-  })
 })
 
 onBeforeUnmount(() => {
@@ -1289,24 +1273,27 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onChallengeVisibilityChange)
   window.removeEventListener('keydown', onGlobalKeydown)
   reveal?.kill()
-  motion?.revert()
 })
 </script>
 
 <template>
-  <main id="main-content" ref="root" tabindex="-1" class="game relative isolate grid min-h-svh grid-cols-[minmax(0,1fr)] content-center px-[clamp(12px,3.5vw,56px)] py-[clamp(60px,6vh,80px)] text-[clamp(1.08rem,1.75vw,1.65rem)] leading-[1.15] text-[#f7f7fb] focus:outline-none max-[600px]:pt-[max(24px,env(safe-area-inset-top))] max-[600px]:pr-[max(12px,env(safe-area-inset-right))] max-[600px]:pb-[max(24px,env(safe-area-inset-bottom))] max-[600px]:pl-[max(12px,env(safe-area-inset-left))] short-game:pt-[54px] short-game:pb-3 short-game:text-[clamp(18px,1.6vw,23px)]">
-    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#03040a] max-[600px]:bg-[radial-gradient(#40445d_1px,transparent_1px),radial-gradient(#25293f_1px,transparent_1px),linear-gradient(112deg,#080a12,#10121e_48%,#17192c)] max-[600px]:[background-size:143px_131px,193px_173px,100%_100%]" aria-hidden="true">
-      <div ref="stars" class="pointer-events-none fixed -inset-3 bg-[url(/images/game-starfield.webp)] bg-cover bg-center max-[600px]:hidden" />
-      <div class="pointer-events-none fixed bottom-0 left-[-4%] aspect-[752/444] w-[48%] bg-[url(/images/globo-tile.webp)] bg-contain bg-left-bottom bg-no-repeat [image-rendering:pixelated] max-[600px]:hidden" />
+  <main id="main-content" tabindex="-1" class="game relative isolate grid min-h-svh grid-cols-[minmax(0,1fr)] content-center px-[clamp(12px,3.5vw,56px)] py-[clamp(60px,6vh,80px)] text-[clamp(1.08rem,1.75vw,1.65rem)] leading-[1.15] text-[#f7f7fb] focus:outline-none max-[600px]:p-0 short-game:pt-[54px] short-game:pb-3 short-game:text-[clamp(18px,1.6vw,23px)]">
+    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[linear-gradient(135deg,#04050c_0%,#090c18_48%,#101326_100%)] max-[600px]:bg-[radial-gradient(#40445d_1px,transparent_1px),radial-gradient(#25293f_1px,transparent_1px),linear-gradient(112deg,#080a12,#10121e_48%,#17192c)] max-[600px]:[background-size:143px_131px,193px_173px,100%_100%]" aria-hidden="true">
+      <div class="pointer-events-none fixed inset-0 bg-[url(/images/game-starfield.webp)] bg-cover bg-center opacity-65 max-[600px]:hidden" />
+      <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_84%_16%,rgba(130,198,210,0.06)_0%,transparent_42%),radial-gradient(ellipse_at_12%_94%,rgba(120,171,89,0.06)_0%,rgba(130,198,210,0.04)_26%,transparent_54%)] max-[600px]:hidden" />
+      <div class="pointer-events-none fixed bottom-[-30%] left-[-12%] h-[min(78vw,86svh,820px)] w-[min(78vw,86svh,820px)] opacity-[0.18] max-[600px]:hidden">
+        <PixelGlobe still alt="" width="820" height="820" class="size-full object-contain" />
+      </div>
+      <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_50%_48%,transparent_46%,rgb(3_4_10/0.55)_100%)] max-[600px]:hidden" />
     </div>
-    <UiPanel as="section" padding="none" class="panel mx-auto flex min-h-[clamp(768px,calc(100svh-124px),784px)] w-full max-w-[min(1180px,100%)] min-w-0 flex-col p-[clamp(20px,3vw,42px)] max-[600px]:min-h-[650px] max-[600px]:px-3 max-[600px]:pt-4 max-[600px]:pb-0 short-game:min-h-[clamp(508px,calc(100svh-84px),640px)] short-game:p-[clamp(16px,2.4svh,26px)]" :aria-label="t('Cartela do GeoBingo')">
-      <header class="flex flex-wrap items-center gap-[clamp(12px,2vw,28px)] border-b-2 border-[var(--color-border-subtle)] pb-4 min-[601px]:min-h-[52px] max-[600px]:gap-x-2.5 max-[600px]:gap-y-2.5 max-[600px]:pb-3 short-game:gap-2.5 short-game:pb-2.5">
+    <UiPanel as="section" padding="none" class="panel mx-auto flex min-h-[clamp(768px,calc(100svh-124px),784px)] w-full max-w-[min(1180px,100%)] min-w-0 flex-col p-[clamp(20px,3vw,42px)] max-[600px]:min-h-svh max-[600px]:rounded-none max-[600px]:border-0 max-[600px]:px-2 max-[600px]:pt-[max(14px,env(safe-area-inset-top))] max-[600px]:pb-0 short-game:min-h-[clamp(508px,calc(100svh-84px),640px)] short-game:p-[clamp(16px,2.4svh,26px)]" :aria-label="t('Cartela do GeoBingo')">
+      <header class="flex flex-wrap items-center gap-[clamp(12px,2vw,28px)] border-b-2 border-[var(--color-border-subtle)] pb-4 min-[601px]:min-h-[52px] max-[600px]:gap-x-1.5 max-[600px]:gap-y-2 max-[600px]:pb-3 short-game:gap-2.5 short-game:pb-2.5">
         <div class="inline-flex shrink-0 items-center gap-1.5 min-[601px]:absolute min-[601px]:top-[max(12px,env(safe-area-inset-top))] min-[601px]:left-[max(16px,env(safe-area-inset-left))]">
-          <GameAction class="back shrink-0 max-[600px]:min-h-10 max-[600px]:px-2.5 max-[600px]:py-1 max-[600px]:text-[18px]" aria-keyshortcuts="Escape" @click="requestExit">‹ {{ t('Voltar') }}</GameAction>
+          <GameAction class="back shrink-0 max-[600px]:min-h-9 max-[600px]:px-2 max-[600px]:py-1 max-[600px]:text-[16px]" aria-keyshortcuts="Escape" @click="requestExit">‹ {{ t('Voltar') }}</GameAction>
           <UiKbd aria-hidden="true">Esc</UiKbd>
         </div>
         <img src="/images/group-6.svg" alt="" width="563" height="124" class="w-[clamp(140px,17vw,230px)] max-[600px]:hidden short-game:w-[clamp(135px,15vw,200px)]">
-        <h1 class="text-[clamp(1.45rem,2.4vw,2.2rem)] leading-none font-normal max-[600px]:text-[24px]">
+        <h1 class="min-w-0 text-[clamp(1.45rem,2.4vw,2.2rem)] leading-none font-normal max-[600px]:truncate max-[600px]:text-[19px]">
           {{ t(session?.modality === 'practice' ? 'Treino' : (session?.modality === 'challenge' || isChallengeRoute) ? 'Desafio' : requestedDate ? 'Cartela' : 'Cartela do dia') }}
           <small v-if="session?.challengeCode || requestedChallenge" class="text-[.68em] tracking-[0.04em] text-[var(--color-accent)]"> · #{{ session?.challengeCode || requestedChallenge }}</small>
           <small v-else-if="requestedDate && displayDate" class="text-[.7em] text-[var(--color-ink-muted)]"> · {{ displayDate }}</small>
@@ -1342,25 +1329,34 @@ onBeforeUnmount(() => {
         >
           {{ opponentProgress.name }}: {{ opponentProgress.filledCount }}/9
         </UiBadge>
-        <div class="ml-auto flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(18px,1.5vw,22px)] text-[var(--color-accent)] tabular-nums max-[600px]:order-3 max-[600px]:ml-0 max-[600px]:w-full max-[600px]:text-[18px]">
-          <span class="max-[480px]:max-w-[140px] max-[480px]:truncate [overflow-wrap:anywhere]">{{ name || t('Jogador') }}</span>
-          <span v-if="football" class="text-[var(--color-ink-muted)]">· {{ t(themeLabels[theme]) }}</span>
+        <div class="ml-auto flex min-w-0 shrink items-center gap-x-2 text-[clamp(18px,1.5vw,22px)] text-[var(--color-accent)] tabular-nums max-[600px]:gap-x-1.5 max-[600px]:text-[16px]">
+          <span class="max-[480px]:max-w-[72px] max-[480px]:truncate [overflow-wrap:anywhere]">{{ name || t('Jogador') }}</span>
+          <span v-if="football" class="text-[var(--color-ink-muted)] max-[600px]:hidden">· {{ t(themeLabels[theme]) }}</span>
           <template v-if="!showChallengeLobby">
             <span class="text-[var(--color-ink-subtle)]" aria-hidden="true">·</span>
-            <span class="text-white">{{ time }}</span>
+            <span class="shrink-0 text-white">{{ time }}</span>
           </template>
-          <UiBadge v-if="board && phase === 'play'" tone="accent" size="sm" class="!border-transparent !bg-[var(--color-surface-elevated)] !font-sans !text-[0.88em] max-[600px]:ml-auto" :aria-label="t(isPracticeSession ? '{count} de 9 corretas' : '{count} de 9 casas preenchidas', { count: isPracticeSession ? practiceCorrectCount : count })">{{ isPracticeSession ? practiceCorrectCount : count }}/9</UiBadge>
         </div>
-        <UiIconButton
-          icon="i-pixelarticons-settings-cog"
-          :label="t('Configurações rápidas')"
-          variant="ghost"
-          size="md"
-          class="max-[600px]:order-2 max-[600px]:ml-auto max-[600px]:size-10"
-          @click="quickSettingsOpen = true"
-        />
+        <div class="flex shrink-0 items-center gap-0.5">
+          <UiIconButton
+            icon="i-pixelarticons-circle-question"
+            :label="t('Como jogar')"
+            variant="ghost"
+            size="md"
+            class="max-[600px]:size-9"
+            @click="helpOpen = true"
+          />
+          <UiIconButton
+            icon="i-pixelarticons-settings-cog"
+            :label="t('Configurações rápidas')"
+            variant="ghost"
+            size="md"
+            class="max-[600px]:size-9"
+            @click="quickSettingsOpen = true"
+          />
+        </div>
       </header>
-      <div class="flex min-w-0 flex-1 flex-col pb-5 max-[480px]:pb-3.5 short-game:pb-2.5">
+      <div class="flex min-w-0 flex-1 flex-col pb-5 max-[600px]:justify-center max-[600px]:py-3 short-game:pb-2.5">
       <p v-if="loading" role="status" class="board-notice my-auto grid justify-items-center gap-4 py-8 text-center leading-[1.4]">{{ t(isChallengeRoute && !challengeRoom ? 'Carregando sala…' : 'Carregando cartela…') }}</p>
       <div v-else-if="loadError" class="board-notice my-auto grid justify-items-center gap-4 py-8 text-center leading-[1.4]">
         <p role="alert">{{ t(loadError) }}</p>
@@ -1381,7 +1377,7 @@ onBeforeUnmount(() => {
         @join="handleJoinChallenge"
         @start="handleStartChallenge"
       />
-      <div v-else-if="board" class="mt-6 min-w-0 max-[480px]:mt-4 short-game:mt-3">
+      <div v-else-if="board" class="mt-6 min-w-0 max-[600px]:mt-0 short-game:mt-3">
         <GameBoard
           ref="boardRef"
           :rows="rows"
@@ -1449,7 +1445,7 @@ onBeforeUnmount(() => {
         <UiNotice v-if="historyStorageError" class="mt-2 !text-[14px]">{{ t('Não foi possível salvar esta partida no histórico do navegador.') }}</UiNotice>
       </div>
       </div>
-      <footer class="game-actions mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-4 max-[600px]:pb-3 max-[480px]:sticky max-[480px]:bottom-0 max-[480px]:z-10 max-[480px]:-mx-3 max-[480px]:flex-col max-[480px]:items-stretch max-[480px]:gap-1.5 max-[480px]:rounded-b-[10px] max-[480px]:bg-[rgb(22_23_42/0.96)] max-[480px]:px-3 max-[480px]:pt-3 max-[480px]:pb-3 max-[480px]:backdrop-blur-sm short-game:pt-2.5">
+      <footer class="game-actions mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-4 max-[600px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[480px]:sticky max-[480px]:bottom-0 max-[480px]:z-10 max-[480px]:-mx-2 max-[480px]:flex-col max-[480px]:items-stretch max-[480px]:gap-1.5 max-[480px]:rounded-none max-[480px]:bg-[rgb(22_23_42/0.96)] max-[480px]:px-2 max-[480px]:pt-3 max-[480px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[480px]:backdrop-blur-sm short-game:pt-2.5">
         <div class="flex items-center gap-1 max-[480px]:order-2 max-[480px]:justify-center">
           <ReportProblem subtle class="text-[18px] max-[480px]:min-h-9 max-[480px]:shrink-0 max-[480px]:px-2 max-[480px]:text-[15px] max-[480px]:tracking-normal" />
           <GameAction
@@ -1464,11 +1460,8 @@ onBeforeUnmount(() => {
             <UiKbd aria-hidden="true">?</UiKbd>
           </GameAction>
         </div>
-        <p v-if="board && isPracticeSession && phase === 'play'" role="status" class="text-[18px] text-[var(--color-accent-soft)] tabular-nums max-[480px]:order-1 max-[480px]:text-center">
-          {{ t('{count} de 9 corretas', { count: practiceCorrectCount }) }}
-        </p>
         <GameAction
-          v-else-if="board"
+          v-if="board && !isPracticeSession"
           class="action submit-board max-w-full gap-2 text-center [overflow-wrap:anywhere] max-[480px]:order-1 max-[480px]:min-h-11 max-[480px]:w-full"
           :variant="canSubmit ? 'board-primary' : 'board'"
           :class="{ ready: canSubmit }"
@@ -1521,5 +1514,6 @@ onBeforeUnmount(() => {
     />
     <ShareResultDialog v-model:open="shareOpen" :card="shareCardData" />
     <QuickSettingsDialog v-model:open="quickSettingsOpen" />
+    <HowToPlayDialog v-model:open="helpOpen" />
   </main>
 </template>

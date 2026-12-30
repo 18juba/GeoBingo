@@ -2,6 +2,7 @@
 import { hasOpenOverlay, isEditableElement } from '~/utils/keyboard'
 
 useGameSettings(true)
+const { settings } = useGameSettings()
 const { t, locale } = useI18n()
 const route = useRoute()
 const runtimeConfig = useRuntimeConfig()
@@ -15,6 +16,7 @@ useHead(() => {
   return {
     htmlAttrs: {
       lang: typeof route.meta.fixedLocale === 'string' ? route.meta.fixedLocale : locale.value,
+      'data-reduced-motion': settings.value.reducedMotion ? 'true' : undefined,
     },
     meta,
   }

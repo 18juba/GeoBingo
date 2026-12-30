@@ -147,9 +147,8 @@ async function submitImport() {
   <WorldPage settings>
     <section class="mx-auto max-w-[900px]">
       <WorldBackLink chevron />
-      <header class="mb-6 flex items-center justify-between gap-5 max-[480px]:gap-2">
+      <header class="mb-6">
         <h1 class="text-[clamp(40px,6vw,64px)] leading-[1.08] font-normal">{{ t('Configurações') }}</h1>
-        <PixelGlobe width="100" height="100" alt="" class="size-[100px] max-[480px]:size-[72px]" />
       </header>
       <UiPanel as="section" padding="none" class="overflow-hidden" aria-labelledby="access-title">
         <div class="px-8 py-5 max-[900px]:px-5 max-[480px]:px-4">

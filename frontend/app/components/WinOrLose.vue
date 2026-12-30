@@ -3,6 +3,7 @@ import type { AssistantName } from '~/utils/assistants'
 import { gsap } from 'gsap'
 import { moveFocusByArrow } from '~/utils/keyboard'
 const { t } = useI18n()
+const { settings } = useGameSettings()
 const props = defineProps<{
   titulo: string
   texto: string
@@ -22,7 +23,7 @@ const primaryBtn = ref<{ focus: () => void }>()
 let animation: gsap.core.Tween | undefined
 function animate() {
   primaryBtn.value?.focus()
-  if (!content.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (!content.value || settings.value.reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   animation?.kill()
   animation = gsap.fromTo(content.value.querySelectorAll('[data-result]'), { opacity: 0, y: 10, scale: 0.96 }, {
     opacity: 1, y: 0, scale: 1, duration: 0.36, stagger: 0.065, ease: 'back.out(1.3)', clearProps: 'all',

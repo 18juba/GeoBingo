@@ -117,3 +117,11 @@ body {
   .intro-step-enter-from { opacity: 0; transform: translateY(8px); }
   .intro-step-leave-to { opacity: 0; transform: translateY(-8px); }
 }
+
+:root[data-reduced-motion='true'] *,
+:root[data-reduced-motion='true'] *::before,
+:root[data-reduced-motion='true'] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

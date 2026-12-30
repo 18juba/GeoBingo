@@ -154,7 +154,7 @@ function onEffectsInput(event: Event) {
       </div>
     </div>
 
-    <div :class="[rowClass, showBottomBorder && 'border-b border-[var(--color-border-subtle)]']">
+    <div class="border-b border-[var(--color-border-subtle)]" :class="rowClass">
       <div>
         <label :class="labelClass" :for="idPrefix + 'effects-toggle'">{{ t('Efeitos sonoros') }}</label>
       </div>
@@ -183,6 +183,19 @@ function onEffectsInput(event: Event) {
           @update:model-value="toggleEffects"
         />
       </div>
+    </div>
+
+    <div :class="[rowClass, showBottomBorder && 'border-b border-[var(--color-border-subtle)]']">
+      <div>
+        <label :class="labelClass" :for="idPrefix + 'reduced-motion-toggle'">{{ t('Animações reduzidas') }}</label>
+      </div>
+      <UiSwitch
+        :id="idPrefix + 'reduced-motion-toggle'"
+        v-model="settings.reducedMotion"
+        :size="compact ? 'sm' : 'md'"
+        :label-on="t('Ativado')"
+        :label-off="t('Desativado')"
+      />
     </div>
   </div>
 </template>
