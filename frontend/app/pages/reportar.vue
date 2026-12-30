@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { t } = useI18n()
 usePageSeo({
-  title: () => `${t('Reportar problema')} — GeoBingo`,
+  title: () => `${t('Reportar problema')} · GeoBingo`,
   description: () => t('Envie um relato de erro ou sugestão para a equipe do GeoBingo.'),
   path: '/reportar',
   noindex: true,

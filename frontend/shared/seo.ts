@@ -144,7 +144,7 @@ export function getSitemapRoutes(baseUrl = SITE_URL): SitemapRoute[] {
   const guideAlternates = guideAlternateLinks(baseUrl)
   const coverImage: SitemapImage = {
     loc: ogImageUrl(baseUrl),
-    title: 'GeoBingo — Daily 3×3 Geography Grid Game',
+    title: 'GeoBingo · Daily 3×3 Geography Grid Game',
     caption: 'Pixel-art daily geography puzzle with 250 countries, flags, 1v1 duels and country passport.',
   }
   const globeImage: SitemapImage = {
@@ -425,7 +425,7 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
   'pt-BR': {
     locale: 'pt-BR',
     path: '/como-jogar',
-    metaTitle: 'Como Jogar GeoBingo — Jogo Diário de Geografia 3×3 e FAQ',
+    metaTitle: 'Como Jogar GeoBingo · Jogo Diário de Geografia 3×3 e FAQ',
     metaDescription: 'Aprenda como jogar GeoBingo: preencha a grade 3×3 com 250 países, enfrente o desafio diário, modo treino ou duelo 1v1, colecione bandeiras no Passaporte e leia as perguntas frequentes.',
     ogImageAlt: 'GeoBingo — Jogo diário de geografia em grade 3×3 com bandeiras em pixel art',
     breadcrumbHome: 'Início',
@@ -555,7 +555,7 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
   'en-US': {
     locale: 'en-US',
     path: '/en',
-    metaTitle: 'GeoBingo — Free Daily 3×3 Geography Grid Game, Rules & FAQ',
+    metaTitle: 'GeoBingo · Free Daily 3×3 Geography Grid Game, Rules & FAQ',
     metaDescription: 'Play GeoBingo free in your browser: solve a daily 3×3 geography grid across 250 countries and territories, practice by difficulty, challenge friends 1v1, and collect pixel-art flags in your Passport.',
     ogImageAlt: 'GeoBingo — Daily 3×3 geography grid puzzle game with pixel-art country flags',
     breadcrumbHome: 'Home',
@@ -685,7 +685,7 @@ export const GUIDE_CONTENT: Record<SeoLocale, GuideContent> = {
   'es-ES': {
     locale: 'es-ES',
     path: '/es',
-    metaTitle: 'GeoBingo — Juego Diario de Geografía 3×3 Gratis, Reglas y FAQ',
+    metaTitle: 'GeoBingo · Juego Diario de Geografía 3×3 Gratis, Reglas y FAQ',
     metaDescription: 'Juega GeoBingo gratis en el navegador: completa la cuadrícula diaria 3×3 con 250 países, practica por dificultad, reta a un amigo 1v1 y colecciona banderas en pixel art en tu Pasaporte.',
     ogImageAlt: 'GeoBingo — Juego diario de geografía en cuadrícula 3×3 con banderas en pixel art',
     breadcrumbHome: 'Inicio',

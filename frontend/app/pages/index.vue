@@ -8,7 +8,7 @@ const runtimeConfig = useRuntimeConfig()
 const baseUrl = String(runtimeConfig.public?.siteUrl || SITE_URL)
 const guidePath = computed(() => GUIDE_PATHS[locale.value])
 usePageSeo({
-  title: () => `GeoBingo — ${t('Jogo Diário de Geografia e Países 3×3')}`,
+  title: () => `GeoBingo · ${t('Jogo Diário de Geografia e Países 3×3')}`,
   description: () => t('Jogue GeoBingo grátis no navegador: complete a grade 3×3 cruzando pistas de 250 países, bandeiras em pixel art, treino, duelo 1v1, passaporte e ranking diário.'),
   path: '/',
   ogImageAlt: () => t('GeoBingo — Jogo diário de geografia em grade 3×3 com bandeiras em pixel art'),

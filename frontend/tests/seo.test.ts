@@ -117,7 +117,7 @@ describe('Structured data (JSON-LD) for SEO and AEO', () => {
     const schema = buildPageJsonLd({
       pageType: 'CollectionPage',
       path: '/passaporte',
-      name: 'Passaporte — GeoBingo',
+      name: 'Passaporte · GeoBingo',
       description: '250 bandeiras.',
       locale: 'pt-BR',
       breadcrumbs: [

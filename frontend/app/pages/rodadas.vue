@@ -9,13 +9,13 @@ const { t, locale, formatDay } = useI18n()
 const runtimeConfig = useRuntimeConfig()
 const baseUrl = String(runtimeConfig.public?.siteUrl || SITE_URL)
 usePageSeo({
-  title: () => `${t('Cartelas passadas')} — GeoBingo`,
+  title: () => `${t('Cartelas passadas')} · GeoBingo`,
   description: () => t('Jogue o arquivo de cartelas anteriores do GeoBingo. Escolha qualquer data disponível e teste seus conhecimentos de geografia na grade 3×3.'),
   path: '/rodadas',
   jsonLd: () => buildPageJsonLd({
     pageType: 'CollectionPage',
     path: '/rodadas',
-    name: `${t('Cartelas passadas')} — GeoBingo`,
+    name: `${t('Cartelas passadas')} · GeoBingo`,
     description: t('Jogue o arquivo de cartelas anteriores do GeoBingo. Escolha qualquer data disponível e teste seus conhecimentos de geografia na grade 3×3.'),
     locale: locale.value,
     breadcrumbs: [

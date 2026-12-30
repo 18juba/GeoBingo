@@ -26,13 +26,13 @@ let datesRequest: AbortController | undefined
 const isViewingPastDate = computed(() => Boolean(selectedDate.value && todayDate.value && selectedDate.value !== todayDate.value))
 const headingText = computed(() => isViewingPastDate.value ? t('Ranking') : t('Ranking de hoje'))
 usePageSeo({
-  title: () => `${headingText.value} — GeoBingo`,
+  title: () => `${headingText.value} · GeoBingo`,
   description: () => t('Confira os tempos mais rápidos do desafio diário de geografia no GeoBingo e compare resultados de hoje e de cartelas anteriores.'),
   path: '/ranking',
   jsonLd: () => buildPageJsonLd({
     pageType: 'WebPage',
     path: '/ranking',
-    name: `${t('Ranking de hoje')} — GeoBingo`,
+    name: `${t('Ranking de hoje')} · GeoBingo`,
     description: t('Confira os tempos mais rápidos do desafio diário de geografia no GeoBingo e compare resultados de hoje e de cartelas anteriores.'),
     locale: locale.value,
     breadcrumbs: [

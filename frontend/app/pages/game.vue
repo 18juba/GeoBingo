@@ -87,8 +87,8 @@ const hasEphemeralQuery = computed(() => Boolean(
 ))
 usePageSeo({
   title: () => requestedChallenge
-    ? `${t('Desafio 1v1 #{code}', { code: requestedChallenge })} — GeoBingo`
-    : `${t('Cartela do dia')} — GeoBingo`,
+    ? `${t('Desafio 1v1 #{code}', { code: requestedChallenge })} · GeoBingo`
+    : `${t('Cartela do dia')} · GeoBingo`,
   description: () => requestedChallenge
     ? t('Aceite o desafio 1v1 no GeoBingo! Mesma cartela 3×3 de geografia — quem acertar mais países no menor tempo vence.')
     : t('Jogue a cartela 3×3 de geografia no GeoBingo. Combine pistas de linha e coluna entre 250 países, sem repetir respostas.'),

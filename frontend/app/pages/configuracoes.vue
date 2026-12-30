@@ -6,7 +6,7 @@ import { moveFocusByArrow } from '~/utils/keyboard'
 
 const { t, locale } = useI18n()
 usePageSeo({
-  title: () => `${t('Configurações')} — GeoBingo`,
+  title: () => `${t('Configurações')} · GeoBingo`,
   description: () => t('Personalize idioma, assistente em pixel art, efeitos sonoros e faça backup dos seus dados no GeoBingo.'),
   path: '/configuracoes',
   noindex: true,
