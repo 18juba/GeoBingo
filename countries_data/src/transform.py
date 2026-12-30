@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .corrections import correct_borders, correct_memberships, flag_features
+
 
 def first_or_none(values: Any) -> Any | None:
     if not isinstance(values, list) or not values:
@@ -47,6 +49,7 @@ def normalize_capital(
             "latitude": coordinates.get("lat"),
             "longitude": coordinates.get("lng"),
         },
+        "timezone": capital.get("timezone") or None,
     }
 
 
@@ -130,6 +133,22 @@ def normalize_coordinates(
     }
 
 
+# Stable 3-letter GeoBingo identifiers for REST Countries places without an
+# ISO 3166-1 alpha-3 code, keyed by REST Countries UUID so refreshes stay stable.
+# UK constituent countries use their official FIFA codes; disputed/partially
+# recognized territories use ISO 3166-1 user-assigned X-codes (XAA-XZZ).
+UNASSIGNED_COUNTRY_IDS: dict[str, str] = {
+    "0e1bae13-c4c6-40d7-955f-f2c6062381cc": "XAB",  # Abkhazia
+    "83ad83fb-983c-427c-a9ce-2a8b2921385e": "ENG",  # England
+    "c93f0d11-1370-45ae-8d38-8d494b167e19": "XNC",  # Northern Cyprus
+    "56b54f5d-06c4-4375-8f3c-1c9780672f11": "NIR",  # Northern Ireland
+    "6ba76b95-e6bc-4387-b342-2f2d6636c0eb": "SCO",  # Scotland
+    "81dd5319-a5ad-4b18-b68e-88a883bcbeb1": "XSL",  # Somaliland
+    "518bc5f5-4316-4fee-88ad-f2b233224136": "XSO",  # South Ossetia
+    "b944c71e-8136-4b7e-9e29-561777f13fe5": "WAL",  # Wales
+}
+
+
 def normalize_flag(
     flag: Any,
 ) -> dict[str, Any]:
@@ -139,6 +158,9 @@ def normalize_flag(
             "png": None,
             "svg": None,
             "description": None,
+            "adopted": None,
+            "aspect_ratio": None,
+            "proportions": None,
             "dominant_color": None,
             "prominent_color": None,
         }
@@ -151,8 +173,62 @@ def normalize_flag(
         "png": flag.get("url_png"),
         "svg": flag.get("url_svg"),
         "description": flag.get("description"),
+        "adopted": flag.get("adopted") or None,
+        "aspect_ratio": flag.get("aspect_ratio"),
+        "proportions": flag.get("proportions") or None,
         "dominant_color": colors.get("dominant"),
         "prominent_color": colors.get("prominent"),
+    }
+
+
+def normalize_descriptions(
+    descriptions: Any,
+) -> dict[str, str | None]:
+    if not isinstance(descriptions, dict):
+        return {
+            "short": None,
+            "long": None,
+        }
+
+    return {
+        "short": descriptions.get("short") or None,
+        "long": descriptions.get("long") or None,
+    }
+
+
+def normalize_election_branch(
+    branch: Any,
+) -> dict[str, str | None]:
+    if not isinstance(branch, dict):
+        return {
+            "last": None,
+            "next": None,
+            "term": None,
+        }
+
+    return {
+        "last": branch.get("last") or None,
+        "next": branch.get("next") or None,
+        "term": branch.get("term") or None,
+    }
+
+
+def normalize_elections(
+    elections: Any,
+) -> dict[str, dict[str, str | None]]:
+    if not isinstance(elections, dict):
+        return {
+            "head_of_state": normalize_election_branch(None),
+            "legislature": normalize_election_branch(None),
+        }
+
+    return {
+        "head_of_state": normalize_election_branch(
+            elections.get("head_of_state")
+        ),
+        "legislature": normalize_election_branch(
+            elections.get("legislature")
+        ),
     }
 
 
@@ -346,10 +422,16 @@ def normalize_country(
     calling_codes = country.get("calling_codes")
     tlds = country.get("tlds")
 
+    country_uuid = country.get("uuid")
     country_id = (
         codes.get("alpha_3")
+        or (
+            UNASSIGNED_COUNTRY_IDS.get(country_uuid)
+            if isinstance(country_uuid, str)
+            else None
+        )
         or codes.get("alpha_2")
-        or country.get("uuid")
+        or country_uuid
     )
 
     return {
@@ -399,7 +481,10 @@ def normalize_country(
                 country.get("coordinates")
             ),
             "landlocked": country.get("landlocked"),
-            "borders": borders if isinstance(borders, list) else [],
+            "borders": correct_borders(
+                country_id,
+                borders if isinstance(borders, list) else [],
+            ),
             "parent": normalize_parent(
                 country.get("parent")
             ),
@@ -464,17 +549,27 @@ def normalize_country(
             country.get("classification")
         ),
 
-        "memberships": normalize_memberships(
-            country.get("memberships")
+        "memberships": correct_memberships(
+            country_id,
+            normalize_memberships(country.get("memberships")),
+        ),
+
+        "elections": normalize_elections(
+            country.get("elections")
+        ),
+
+        "descriptions": normalize_descriptions(
+            country.get("descriptions")
         ),
 
         # --------------------------------------------------------------
         # Cultura / detalhes
         # --------------------------------------------------------------
 
-        "flag": normalize_flag(
-            country.get("flag")
-        ),
+        "flag": {
+            **normalize_flag(country.get("flag")),
+            "features": flag_features(country_id),
+        },
 
         "cars": normalize_cars(
             country.get("cars")

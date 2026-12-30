@@ -38,7 +38,7 @@ func (r *PostgresRepository) GetDailyBoardByDate(ctx context.Context, gameMode s
 		return nil, errors.New("snapshot incompleto")
 	}
 	if board.Snapshot.Statistics.Difficulty == "" {
-		board.Snapshot.Statistics = engine.Statistics(board.Snapshot.Cells)
+		board.Snapshot.Statistics = engine.Statistics(board.Snapshot.Cells, nil)
 	}
 	board.Modality = "daily"
 	board.ApplySnapshot()
@@ -92,8 +92,7 @@ func (r *PostgresRepository) SaveSnapshotBoard(ctx context.Context, theme string
 	if snapshot.Theme != theme {
 		return nil, engine.ErrUnsupportedTheme
 	}
-	statistics := engine.Statistics(snapshot.Cells)
-	if statistics.Minimum < snapshot.Rules.MinimumCandidates || (snapshot.Rules.UniqueAnswers && !engine.DistinctAssignment(snapshot.Cells)) {
+	if engine.Statistics(snapshot.Cells, nil).Minimum < snapshot.Rules.MinimumCandidates || (snapshot.Rules.UniqueAnswers && !engine.DistinctAssignment(snapshot.Cells)) {
 		return nil, errors.New("snapshot não permite um tabuleiro válido")
 	}
 	raw, err := json.Marshal(snapshot)

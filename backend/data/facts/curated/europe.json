@@ -796,6 +796,62 @@
     }
   },
   {
+    "entity_id": "ENG",
+    "fact_key": "curated-cornish-english",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/England",
+      "https://pt.wikipedia.org/wiki/Inglaterra"
+    ],
+    "text": {
+      "pt-BR": "Além do inglês, a Inglaterra abriga o córnico, uma língua celta originária da Cornualha revitalizada na era moderna e exclusiva desse território na Europa.",
+      "en-US": "Alongside English, England is home to Cornish, a Celtic language from Cornwall revived in modern times and unique in Europe to its territory.",
+      "es-ES": "Además del inglés, Inglaterra alberga el córnico, una lengua celta originaria de Cornualles revitalizada en la era moderna y propia de este territorio en Europa."
+    }
+  },
+  {
+    "entity_id": "ENG",
+    "fact_key": "curated-great-britain-share",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/England",
+      "https://pt.wikipedia.org/wiki/Inglaterra"
+    ],
+    "text": {
+      "pt-BR": "A Inglaterra cobre cerca de 62% da ilha da Grã-Bretanha e mais de cem ilhas adjacentes, banhada pelos mares do Norte, Céltico, da Irlanda e pelo Canal da Mancha.",
+      "en-US": "England covers about 62% of the island of Great Britain plus over 100 adjacent islands, bordered by the North Sea, English Channel, Celtic Sea, and Irish Sea.",
+      "es-ES": "Inglaterra ocupa alrededor del 62% de la isla de Gran Bretaña y más de cien islas adyacentes, bañada por los mares del Norte, Céltico, de Irlanda y el canal de la Mancha."
+    }
+  },
+  {
+    "entity_id": "ENG",
+    "fact_key": "curated-saint-george-cross",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/England",
+      "https://en.wikipedia.org/wiki/Flag_of_England"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da Inglaterra traz a Cruz de São Jorge — uma cruz vermelha sobre fundo branco — usada desde a Idade Média e base da cruz central da Union Jack.",
+      "en-US": "The flag of England features the Cross of Saint George — a red cross on a white field — used since the Middle Ages and forming the central cross of the Union Jack.",
+      "es-ES": "La bandera de Inglaterra muestra la Cruz de San Jorge — una cruz roja sobre fondo blanco — usada desde la Edad Media y base de la cruz central de la Union Jack."
+    }
+  },
+  {
     "entity_id": "ESP",
     "fact_key": "curated-autonomous-communities",
     "category": "society",
@@ -2248,6 +2304,63 @@
     }
   },
   {
+    "entity_id": "NIR",
+    "fact_key": "curated-stormont-devolved",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Northern_Ireland",
+      "https://pt.wikipedia.org/wiki/Irlanda_do_Norte"
+    ],
+    "text": {
+      "pt-BR": "Com capital em Belfast, a Irlanda do Norte opera uma assembleia autônoma de poder compartilhado criada em 1998 no âmbito do Acordo da Sexta-Feira Santa.",
+      "en-US": "With Belfast as its capital, Northern Ireland operates a devolved power-sharing assembly established in 1998 under the Good Friday Agreement.",
+      "es-ES": "Con capital en Belfast, Irlanda del Norte cuenta con una asamblea autónoma de poder compartido creada en 1998 en el marco del Acuerdo de Viernes Santo."
+    }
+  },
+  {
+    "entity_id": "NIR",
+    "fact_key": "curated-uk-only-land-border",
+    "category": "borders",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Northern_Ireland",
+      "https://pt.wikipedia.org/wiki/Irlanda_do_Norte"
+    ],
+    "text": {
+      "pt-BR": "Localizada no nordeste da ilha da Irlanda, a Irlanda do Norte concentra a única fronteira terrestre do Reino Unido, mantida aberta com a República da Irlanda.",
+      "en-US": "Located in the northeast of the island of Ireland, Northern Ireland holds the United Kingdom's only land border, shared openly with the Republic of Ireland.",
+      "es-ES": "Situada en el noreste de la isla de Irlanda, Irlanda del Norte alberga la única frontera terrestre del Reino Unido, compartida de forma abierta con la República de Irlanda."
+    }
+  },
+  {
+    "entity_id": "NIR",
+    "fact_key": "curated-ulster-languages",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Northern_Ireland",
+      "https://pt.wikipedia.org/wiki/Irlanda_do_Norte"
+    ],
+    "text": {
+      "pt-BR": "Além do inglês e do irlandês, a Irlanda do Norte reconhece o escocês do Ulster (Ulster Scots), variedade linguística regional falada em partes da província.",
+      "en-US": "Alongside English and Irish, Northern Ireland recognizes Ulster Scots, a regional linguistic variety spoken across parts of the province.",
+      "es-ES": "Además del inglés y el irlandés, Irlanda del Norte reconoce el escocés del Úlster (Ulster Scots), una variedad lingüística regional hablada en partes del territorio."
+    }
+  },
+  {
     "entity_id": "NLD",
     "fact_key": "curated-kingdom-caribbean",
     "category": "society",
@@ -2590,6 +2703,63 @@
       "pt-BR": "Entre os sítios históricos da Rússia na UNESCO estão a cidadela de Derbent, as Ilhas Solovetsky, a Lavra da Trindade de São Sérgio e a Igreja da Ascensão em Kolomenskoye.",
       "en-US": "Russia's historic UNESCO sites include the citadel of Derbent, the Solovetsky Islands, the Trinity Lavra of St. Sergius, and the Church of the Ascension in Kolomenskoye.",
       "es-ES": "El patrimonio histórico UNESCO de Rusia incluye la ciudadela de Derbent, las islas Solovetsky, la Laura de la Trinidad y San Sergio y la iglesia de la Ascensión en Kolómenskoye."
+    }
+  },
+  {
+    "entity_id": "SCO",
+    "fact_key": "curated-archipelagos-edinburgh",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Scotland",
+      "https://pt.wikipedia.org/wiki/Esc%C3%B3cia"
+    ],
+    "text": {
+      "pt-BR": "Ocupando o terço norte da Grã-Bretanha junto às Hébridas e às Ilhas do Norte, a Escócia tem Edimburgo como capital, enquanto Glasgow é sua cidade mais populosa.",
+      "en-US": "Occupying the northern third of Great Britain along with the Hebrides and Northern Isles, Scotland has Edinburgh as its capital while Glasgow is its largest city.",
+      "es-ES": "Ocupando el tercio norte de Gran Bretaña junto a las Hébridas y las Islas del Norte, Escocia tiene su capital en Edimburgo, mientras que Glasgow es su ciudad más poblada."
+    }
+  },
+  {
+    "entity_id": "SCO",
+    "fact_key": "curated-saltire-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Scotland",
+      "https://en.wikipedia.org/wiki/Flag_of_Scotland"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da Escócia, conhecida como Saltire ou Cruz de Santo André, exibe uma cruz diagonal branca em campo azul e está entre os desenhos nacionais mais antigos em uso.",
+      "en-US": "Scotland's flag, known as the Saltire or Saint Andrew's Cross, places a white diagonal cross on a blue field and ranks among the oldest national flag designs still in use.",
+      "es-ES": "La bandera de Escocia, conocida como Saltire o Cruz de San Andrés, muestra una cruz diagonal blanca sobre fondo azul y es uno de los diseños nacionales más antiguos en uso."
+    }
+  },
+  {
+    "entity_id": "SCO",
+    "fact_key": "curated-scots-gaelic",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Scotland",
+      "https://pt.wikipedia.org/wiki/Esc%C3%B3cia"
+    ],
+    "text": {
+      "pt-BR": "Chamada de Alba em gaélico escocês, a Escócia possui parlamento próprio, sistema jurídico distinto do inglês e reconhece o escocês e o gaélico escocês junto ao inglês.",
+      "en-US": "Called Alba in Scottish Gaelic, Scotland maintains its own parliament, a distinct legal system, and recognizes both Scots and Scottish Gaelic alongside English.",
+      "es-ES": "Llamada Alba en gaélico escocés, Escocia dispone de parlamento propio, un sistema jurídico distinto y reconoce el escocés y el gaélico escocés junto al inglés."
     }
   },
   {
@@ -3165,6 +3335,120 @@
       "pt-BR": "O Vaticano tem uma bandeira quadrada amarela e branca com a Tiara Papal sobre duas chaves cruzadas e é o único Estado europeu com o latim como idioma oficial.",
       "en-US": "Vatican City flies a square yellow-and-white flag bearing the Papal Tiara over two crossed keys, and is the only state in Europe with Latin as an official language.",
       "es-ES": "La Ciudad del Vaticano ondea una bandera cuadrada amarilla y blanca con la tiara papal sobre dos llaves cruzadas y es el único Estado europeo con el latín como idioma oficial."
+    }
+  },
+  {
+    "entity_id": "WAL",
+    "fact_key": "curated-cymru-welsh",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Wales",
+      "https://pt.wikipedia.org/wiki/Pa%C3%ADs_de_Gales"
+    ],
+    "text": {
+      "pt-BR": "Chamado de Cymru em seu idioma nativo, o País de Gales reconhece o galês como língua oficial ao lado do inglês e tem seu parlamento autônomo no Senedd.",
+      "en-US": "Known as Cymru in its native language, Wales recognizes Welsh alongside English as an official language and governs devolved affairs through its parliament, the Senedd.",
+      "es-ES": "Llamado Cymru en su idioma nativo, Gales reconoce el galés como lengua oficial junto al inglés y gestiona sus competencias autónomas a través de su parlamento, el Senedd."
+    }
+  },
+  {
+    "entity_id": "WAL",
+    "fact_key": "curated-red-dragon-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Wales",
+      "https://en.wikipedia.org/wiki/Flag_of_Wales"
+    ],
+    "text": {
+      "pt-BR": "A bandeira do País de Gales, Y Ddraig Goch, exibe um dragão vermelho centralizado sobre duas faixas horizontais de branco e verde, sendo uma das raras bandeiras com dragão.",
+      "en-US": "Wales's flag, Y Ddraig Goch, displays a red dragon centered across equal horizontal bands of white and green, making it one of the rare national flags featuring a dragon.",
+      "es-ES": "La bandera de Gales, Y Ddraig Goch, muestra un dragón rojo centrado sobre dos franjas horizontales de blanco y verde, siendo una de las pocas banderas nacionales con dragón."
+    }
+  },
+  {
+    "entity_id": "WAL",
+    "fact_key": "curated-snowdon-coastline",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Wales",
+      "https://pt.wikipedia.org/wiki/Pa%C3%ADs_de_Gales"
+    ],
+    "text": {
+      "pt-BR": "Majoritariamente montanhoso e com mais de 2.700 km de litoral, o País de Gales tem Cardiff como capital e atinge seu cume mais alto no monte Snowdon (Yr Wyddfa).",
+      "en-US": "Largely mountainous with more than 2,700 km of coastline, Wales has Cardiff as its capital and reaches its highest peak at Snowdon (Yr Wyddfa).",
+      "es-ES": "Mayormente montañoso y con más de 2.700 km de costa, Gales tiene su capital en Cardiff y alcanza su cima más alta en el monte Snowdon (Yr Wyddfa)."
+    }
+  },
+  {
+    "entity_id": "XNC",
+    "fact_key": "curated-divided-nicosia",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Northern_Cyprus",
+      "https://pt.wikipedia.org/wiki/Rep%C3%BAblica_Turca_de_Chipre_do_Norte"
+    ],
+    "text": {
+      "pt-BR": "Ocupando o terço norte da ilha de Chipre, Chipre do Norte é separado da República de Chipre por uma zona tampão da ONU que atravessa a própria cidade de Nicósia.",
+      "en-US": "Occupying the northern third of the island of Cyprus, Northern Cyprus is separated from the Republic of Cyprus by a UN buffer zone running directly through Nicosia.",
+      "es-ES": "Ocupando el tercio norte de la isla de Chipre, Chipre del Norte está separado de la República de Chipre por una zona colchón de la ONU que atraviesa la propia ciudad de Nicosia."
+    }
+  },
+  {
+    "entity_id": "XNC",
+    "fact_key": "curated-inverted-crescent-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Northern_Cyprus",
+      "https://en.wikipedia.org/wiki/Flag_of_Northern_Cyprus"
+    ],
+    "text": {
+      "pt-BR": "A bandeira de Chipre do Norte inverte as cores da bandeira turca, colocando uma lua crescente e uma estrela vermelhas entre duas faixas horizontais vermelhas sobre fundo branco.",
+      "en-US": "The flag of Northern Cyprus reverses Turkey's flag colors, placing a red crescent and five-pointed star between two red horizontal stripes on a white field.",
+      "es-ES": "La bandera de Chipre del Norte invierte los colores de la bandera turca, colocando una media luna y una estrella rojas entre dos franjas horizontales rojas sobre fondo blanco."
+    }
+  },
+  {
+    "entity_id": "XNC",
+    "fact_key": "curated-karpass-peninsula",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Northern_Cyprus",
+      "https://pt.wikipedia.org/wiki/Rep%C3%BAblica_Turca_de_Chipre_do_Norte"
+    ],
+    "text": {
+      "pt-BR": "No leste do Mediterrâneo, Chipre do Norte estende-se da baía de Morphou, a noroeste, até o cabo Apostolos Andreas, na ponta da longa península de Karpass.",
+      "en-US": "In the eastern Mediterranean, Northern Cyprus stretches from Morphou Bay in the northwest to Cape Apostolos Andreas at the tip of the long Karpass Peninsula.",
+      "es-ES": "En el Mediterráneo oriental, Chipre del Norte se extiende desde la bahía de Morfu, al noroeste, hasta el cabo Apóstol Andrés, en la punta de la larga península de Karpas."
     }
   }
 ]

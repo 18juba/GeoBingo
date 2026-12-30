@@ -7110,6 +7110,111 @@
     ]
   },
   {
+    "entity_id": "ENG",
+    "locale": "pt-BR",
+    "fact_key": "curated-cornish-english",
+    "category": "language",
+    "fact_text": "Além do inglês, a Inglaterra abriga o córnico, uma língua celta originária da Cornualha revitalizada na era moderna e exclusiva desse território na Europa.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "ENG",
+    "locale": "en-US",
+    "fact_key": "curated-cornish-english",
+    "category": "language",
+    "fact_text": "Alongside English, England is home to Cornish, a Celtic language from Cornwall revived in modern times and unique in Europe to its territory.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "ENG",
+    "locale": "es-ES",
+    "fact_key": "curated-cornish-english",
+    "category": "language",
+    "fact_text": "Además del inglés, Inglaterra alberga el córnico, una lengua celta originaria de Cornualles revitalizada en la era moderna y propia de este territorio en Europa.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "ENG",
+    "locale": "pt-BR",
+    "fact_key": "curated-great-britain-share",
+    "category": "geography",
+    "fact_text": "A Inglaterra cobre cerca de 62% da ilha da Grã-Bretanha e mais de cem ilhas adjacentes, banhada pelos mares do Norte, Céltico, da Irlanda e pelo Canal da Mancha.",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "ENG",
+    "locale": "en-US",
+    "fact_key": "curated-great-britain-share",
+    "category": "geography",
+    "fact_text": "England covers about 62% of the island of Great Britain plus over 100 adjacent islands, bordered by the North Sea, English Channel, Celtic Sea, and Irish Sea.",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "ENG",
+    "locale": "es-ES",
+    "fact_key": "curated-great-britain-share",
+    "category": "geography",
+    "fact_text": "Inglaterra ocupa alrededor del 62% de la isla de Gran Bretaña y más de cien islas adyacentes, bañada por los mares del Norte, Céltico, de Irlanda y el canal de la Mancha.",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "ENG",
+    "locale": "pt-BR",
+    "fact_key": "curated-saint-george-cross",
+    "category": "flag",
+    "fact_text": "A bandeira da Inglaterra traz a Cruz de São Jorge — uma cruz vermelha sobre fundo branco — usada desde a Idade Média e base da cruz central da Union Jack.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "ENG",
+    "locale": "en-US",
+    "fact_key": "curated-saint-george-cross",
+    "category": "flag",
+    "fact_text": "The flag of England features the Cross of Saint George — a red cross on a white field — used since the Middle Ages and forming the central cross of the Union Jack.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "ENG",
+    "locale": "es-ES",
+    "fact_key": "curated-saint-george-cross",
+    "category": "flag",
+    "fact_text": "La bandera de Inglaterra muestra la Cruz de San Jorge — una cruz roja sobre fondo blanco — usada desde la Edad Media y base de la cruz central de la Union Jack.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
     "entity_id": "ERI",
     "locale": "pt-BR",
     "fact_key": "curated-asmara-modernist",
@@ -17664,6 +17769,114 @@
     ]
   },
   {
+    "entity_id": "NIR",
+    "locale": "pt-BR",
+    "fact_key": "curated-stormont-devolved",
+    "category": "society",
+    "fact_text": "Com capital em Belfast, a Irlanda do Norte opera uma assembleia autônoma de poder compartilhado criada em 1998 no âmbito do Acordo da Sexta-Feira Santa.",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "NIR",
+    "locale": "en-US",
+    "fact_key": "curated-stormont-devolved",
+    "category": "society",
+    "fact_text": "With Belfast as its capital, Northern Ireland operates a devolved power-sharing assembly established in 1998 under the Good Friday Agreement.",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "NIR",
+    "locale": "es-ES",
+    "fact_key": "curated-stormont-devolved",
+    "category": "society",
+    "fact_text": "Con capital en Belfast, Irlanda del Norte cuenta con una asamblea autónoma de poder compartido creada en 1998 en el marco del Acuerdo de Viernes Santo.",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "NIR",
+    "locale": "pt-BR",
+    "fact_key": "curated-uk-only-land-border",
+    "category": "borders",
+    "fact_text": "Localizada no nordeste da ilha da Irlanda, a Irlanda do Norte concentra a única fronteira terrestre do Reino Unido, mantida aberta com a República da Irlanda.",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "NIR",
+    "locale": "en-US",
+    "fact_key": "curated-uk-only-land-border",
+    "category": "borders",
+    "fact_text": "Located in the northeast of the island of Ireland, Northern Ireland holds the United Kingdom's only land border, shared openly with the Republic of Ireland.",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "NIR",
+    "locale": "es-ES",
+    "fact_key": "curated-uk-only-land-border",
+    "category": "borders",
+    "fact_text": "Situada en el noreste de la isla de Irlanda, Irlanda del Norte alberga la única frontera terrestre del Reino Unido, compartida de forma abierta con la República de Irlanda.",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "NIR",
+    "locale": "pt-BR",
+    "fact_key": "curated-ulster-languages",
+    "category": "language",
+    "fact_text": "Além do inglês e do irlandês, a Irlanda do Norte reconhece o escocês do Ulster (Ulster Scots), variedade linguística regional falada em partes da província.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "NIR",
+    "locale": "en-US",
+    "fact_key": "curated-ulster-languages",
+    "category": "language",
+    "fact_text": "Alongside English and Irish, Northern Ireland recognizes Ulster Scots, a regional linguistic variety spoken across parts of the province.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "NIR",
+    "locale": "es-ES",
+    "fact_key": "curated-ulster-languages",
+    "category": "language",
+    "fact_text": "Además del inglés y el irlandés, Irlanda del Norte reconoce el escocés del Úlster (Ulster Scots), una variedad lingüística regional hablada en partes del territorio.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ]
+  },
+  {
     "entity_id": "NIU",
     "locale": "pt-BR",
     "fact_key": "curated-free-association-niuean",
@@ -20533,6 +20746,114 @@
     "category": "flag",
     "fact_text": "La bandera verde de Arabia Saudí luce la Shahada en caligrafía árabe blanca sobre un sable blanco horizontal con la punta orientada hacia el asta.",
     "status": "approved"
+  },
+  {
+    "entity_id": "SCO",
+    "locale": "pt-BR",
+    "fact_key": "curated-archipelagos-edinburgh",
+    "category": "geography",
+    "fact_text": "Ocupando o terço norte da Grã-Bretanha junto às Hébridas e às Ilhas do Norte, a Escócia tem Edimburgo como capital, enquanto Glasgow é sua cidade mais populosa.",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "coast",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "SCO",
+    "locale": "en-US",
+    "fact_key": "curated-archipelagos-edinburgh",
+    "category": "geography",
+    "fact_text": "Occupying the northern third of Great Britain along with the Hebrides and Northern Isles, Scotland has Edinburgh as its capital while Glasgow is its largest city.",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "coast",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "SCO",
+    "locale": "es-ES",
+    "fact_key": "curated-archipelagos-edinburgh",
+    "category": "geography",
+    "fact_text": "Ocupando el tercio norte de Gran Bretaña junto a las Hébridas y las Islas del Norte, Escocia tiene su capital en Edimburgo, mientras que Glasgow es su ciudad más poblada.",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "coast",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "SCO",
+    "locale": "pt-BR",
+    "fact_key": "curated-saltire-flag",
+    "category": "flag",
+    "fact_text": "A bandeira da Escócia, conhecida como Saltire ou Cruz de Santo André, exibe uma cruz diagonal branca em campo azul e está entre os desenhos nacionais mais antigos em uso.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "SCO",
+    "locale": "en-US",
+    "fact_key": "curated-saltire-flag",
+    "category": "flag",
+    "fact_text": "Scotland's flag, known as the Saltire or Saint Andrew's Cross, places a white diagonal cross on a blue field and ranks among the oldest national flag designs still in use.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "SCO",
+    "locale": "es-ES",
+    "fact_key": "curated-saltire-flag",
+    "category": "flag",
+    "fact_text": "La bandera de Escocia, conocida como Saltire o Cruz de San Andrés, muestra una cruz diagonal blanca sobre fondo azul y es uno de los diseños nacionales más antiguos en uso.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "SCO",
+    "locale": "pt-BR",
+    "fact_key": "curated-scots-gaelic",
+    "category": "language",
+    "fact_text": "Chamada de Alba em gaélico escocês, a Escócia possui parlamento próprio, sistema jurídico distinto do inglês e reconhece o escocês e o gaélico escocês junto ao inglês.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "SCO",
+    "locale": "en-US",
+    "fact_key": "curated-scots-gaelic",
+    "category": "language",
+    "fact_text": "Called Alba in Scottish Gaelic, Scotland maintains its own parliament, a distinct legal system, and recognizes both Scots and Scottish Gaelic alongside English.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "SCO",
+    "locale": "es-ES",
+    "fact_key": "curated-scots-gaelic",
+    "category": "language",
+    "fact_text": "Llamada Alba en gaélico escocés, Escocia dispone de parlamento propio, un sistema jurídico distinto y reconoce el escocés y el gaélico escocés junto al inglés.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ]
   },
   {
     "entity_id": "SDN",
@@ -26058,6 +26379,114 @@
     ]
   },
   {
+    "entity_id": "WAL",
+    "locale": "pt-BR",
+    "fact_key": "curated-cymru-welsh",
+    "category": "language",
+    "fact_text": "Chamado de Cymru em seu idioma nativo, o País de Gales reconhece o galês como língua oficial ao lado do inglês e tem seu parlamento autônomo no Senedd.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "WAL",
+    "locale": "en-US",
+    "fact_key": "curated-cymru-welsh",
+    "category": "language",
+    "fact_text": "Known as Cymru in its native language, Wales recognizes Welsh alongside English as an official language and governs devolved affairs through its parliament, the Senedd.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "WAL",
+    "locale": "es-ES",
+    "fact_key": "curated-cymru-welsh",
+    "category": "language",
+    "fact_text": "Llamado Cymru en su idioma nativo, Gales reconoce el galés como lengua oficial junto al inglés y gestiona sus competencias autónomas a través de su parlamento, el Senedd.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Europe",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "WAL",
+    "locale": "pt-BR",
+    "fact_key": "curated-red-dragon-flag",
+    "category": "flag",
+    "fact_text": "A bandeira do País de Gales, Y Ddraig Goch, exibe um dragão vermelho centralizado sobre duas faixas horizontais de branco e verde, sendo uma das raras bandeiras com dragão.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "WAL",
+    "locale": "en-US",
+    "fact_key": "curated-red-dragon-flag",
+    "category": "flag",
+    "fact_text": "Wales's flag, Y Ddraig Goch, displays a red dragon centered across equal horizontal bands of white and green, making it one of the rare national flags featuring a dragon.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "WAL",
+    "locale": "es-ES",
+    "fact_key": "curated-red-dragon-flag",
+    "category": "flag",
+    "fact_text": "La bandera de Gales, Y Ddraig Goch, muestra un dragón rojo centrado sobre dos franjas horizontales de blanco y verde, siendo una de las pocas banderas nacionales con dragón.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "WAL",
+    "locale": "pt-BR",
+    "fact_key": "curated-snowdon-coastline",
+    "category": "geography",
+    "fact_text": "Majoritariamente montanhoso e com mais de 2.700 km de litoral, o País de Gales tem Cardiff como capital e atinge seu cume mais alto no monte Snowdon (Yr Wyddfa).",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "coast",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "WAL",
+    "locale": "en-US",
+    "fact_key": "curated-snowdon-coastline",
+    "category": "geography",
+    "fact_text": "Largely mountainous with more than 2,700 km of coastline, Wales has Cardiff as its capital and reaches its highest peak at Snowdon (Yr Wyddfa).",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "coast",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "WAL",
+    "locale": "es-ES",
+    "fact_key": "curated-snowdon-coastline",
+    "category": "geography",
+    "fact_text": "Mayormente montañoso y con más de 2.700 km de costa, Gales tiene su capital en Cardiff y alcanza su cima más alta en el monte Snowdon (Yr Wyddfa).",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "coast",
+      "continent:Europe"
+    ]
+  },
+  {
     "entity_id": "WLF",
     "locale": "pt-BR",
     "fact_key": "curated-eu-oct-demographics",
@@ -26271,6 +26700,444 @@
     "status": "approved",
     "spoiler_tags": [
       "continent:Oceania"
+    ]
+  },
+  {
+    "entity_id": "XAB",
+    "locale": "pt-BR",
+    "fact_key": "curated-apsny-abkhaz",
+    "category": "language",
+    "fact_text": "Chamada localmente de Apsny, a Abecásia adota o abecásio — uma língua caucasiana do noroeste — ao lado do russo em seu território parcialmente reconhecido.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "XAB",
+    "locale": "en-US",
+    "fact_key": "curated-apsny-abkhaz",
+    "category": "language",
+    "fact_text": "Known locally as Apsny, Abkhazia uses Abkhaz — a Northwest Caucasian language — alongside Russian across its partially recognized territory.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "XAB",
+    "locale": "es-ES",
+    "fact_key": "curated-apsny-abkhaz",
+    "category": "language",
+    "fact_text": "Llamada localmente Apsny, Abjasia utiliza el abjasio — una lengua caucásica noroccidental — junto al ruso en su territorio parcialmente reconocido.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "XAB",
+    "locale": "pt-BR",
+    "fact_key": "curated-black-sea-caucasus",
+    "category": "geography",
+    "fact_text": "Encaixada entre a cordilheira do Cáucaso e a costa leste do Mar Negro, a Abecásia tem Sukhumi como capital e maior cidade.",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "coast",
+      "continent:Asia"
+    ]
+  },
+  {
+    "entity_id": "XAB",
+    "locale": "en-US",
+    "fact_key": "curated-black-sea-caucasus",
+    "category": "geography",
+    "fact_text": "Nestled between the Caucasus Mountains and the eastern shore of the Black Sea, Abkhazia has Sukhumi as its capital and largest city.",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "coast",
+      "continent:Asia"
+    ]
+  },
+  {
+    "entity_id": "XAB",
+    "locale": "es-ES",
+    "fact_key": "curated-black-sea-caucasus",
+    "category": "geography",
+    "fact_text": "Enclavada entre la cordillera del Cáucaso y la costa oriental del mar Negro, Abjasia tiene a Sujumi como capital y ciudad más grande.",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "coast",
+      "continent:Asia"
+    ]
+  },
+  {
+    "entity_id": "XAB",
+    "locale": "pt-BR",
+    "fact_key": "curated-open-hand-flag",
+    "category": "flag",
+    "fact_text": "A bandeira da Abecásia alterna sete faixas horizontais verdes e brancas e traz no cantão vermelho uma mão direita aberta branca sob um arco de sete estrelas.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "XAB",
+    "locale": "en-US",
+    "fact_key": "curated-open-hand-flag",
+    "category": "flag",
+    "fact_text": "Abkhazia's flag alternates seven green and white horizontal stripes with a red canton displaying an open white right hand beneath an arc of seven stars.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "XAB",
+    "locale": "es-ES",
+    "fact_key": "curated-open-hand-flag",
+    "category": "flag",
+    "fact_text": "La bandera de Abjasia alterna siete franjas horizontales verdes y blancas y muestra en el cantón rojo una mano derecha abierta blanca bajo un arco de siete estrellas.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "XNC",
+    "locale": "pt-BR",
+    "fact_key": "curated-divided-nicosia",
+    "category": "geography",
+    "fact_text": "Ocupando o terço norte da ilha de Chipre, Chipre do Norte é separado da República de Chipre por uma zona tampão da ONU que atravessa a própria cidade de Nicósia.",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "XNC",
+    "locale": "en-US",
+    "fact_key": "curated-divided-nicosia",
+    "category": "geography",
+    "fact_text": "Occupying the northern third of the island of Cyprus, Northern Cyprus is separated from the Republic of Cyprus by a UN buffer zone running directly through Nicosia.",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "XNC",
+    "locale": "es-ES",
+    "fact_key": "curated-divided-nicosia",
+    "category": "geography",
+    "fact_text": "Ocupando el tercio norte de la isla de Chipre, Chipre del Norte está separado de la República de Chipre por una zona colchón de la ONU que atraviesa la propia ciudad de Nicosia.",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "XNC",
+    "locale": "pt-BR",
+    "fact_key": "curated-inverted-crescent-flag",
+    "category": "flag",
+    "fact_text": "A bandeira de Chipre do Norte inverte as cores da bandeira turca, colocando uma lua crescente e uma estrela vermelhas entre duas faixas horizontais vermelhas sobre fundo branco.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "XNC",
+    "locale": "en-US",
+    "fact_key": "curated-inverted-crescent-flag",
+    "category": "flag",
+    "fact_text": "The flag of Northern Cyprus reverses Turkey's flag colors, placing a red crescent and five-pointed star between two red horizontal stripes on a white field.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "XNC",
+    "locale": "es-ES",
+    "fact_key": "curated-inverted-crescent-flag",
+    "category": "flag",
+    "fact_text": "La bandera de Chipre del Norte invierte los colores de la bandera turca, colocando una media luna y una estrella rojas entre dos franjas horizontales rojas sobre fondo blanco.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "XNC",
+    "locale": "pt-BR",
+    "fact_key": "curated-karpass-peninsula",
+    "category": "geography",
+    "fact_text": "No leste do Mediterrâneo, Chipre do Norte estende-se da baía de Morphou, a noroeste, até o cabo Apostolos Andreas, na ponta da longa península de Karpass.",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "XNC",
+    "locale": "en-US",
+    "fact_key": "curated-karpass-peninsula",
+    "category": "geography",
+    "fact_text": "In the eastern Mediterranean, Northern Cyprus stretches from Morphou Bay in the northwest to Cape Apostolos Andreas at the tip of the long Karpass Peninsula.",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "XNC",
+    "locale": "es-ES",
+    "fact_key": "curated-karpass-peninsula",
+    "category": "geography",
+    "fact_text": "En el Mediterráneo oriental, Chipre del Norte se extiende desde la bahía de Morfu, al noroeste, hasta el cabo Apóstol Andrés, en la punta de la larga península de Karpas.",
+    "status": "approved",
+    "spoiler_tags": [
+      "coast",
+      "continent:Europe"
+    ]
+  },
+  {
+    "entity_id": "XSL",
+    "locale": "pt-BR",
+    "fact_key": "curated-adal-sultanate",
+    "category": "history",
+    "fact_text": "A costa da Somalilândia abrigou antigos portos comerciais como Zeila, ligados entre os séculos XIV e XV ao Sultanato de Adal no Golfo de Áden.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ]
+  },
+  {
+    "entity_id": "XSL",
+    "locale": "en-US",
+    "fact_key": "curated-adal-sultanate",
+    "category": "history",
+    "fact_text": "Somaliland's coastline hosted historic maritime trading ports such as Zeila, linked during the 14th and 15th centuries to the medieval Adal Sultanate.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ]
+  },
+  {
+    "entity_id": "XSL",
+    "locale": "es-ES",
+    "fact_key": "curated-adal-sultanate",
+    "category": "history",
+    "fact_text": "La costa de Somalilandia albergó antiguos puertos comerciales como Zeila, vinculados entre los siglos XIV y XV al Sultanato de Adal en el golfo de Adén.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ]
+  },
+  {
+    "entity_id": "XSL",
+    "locale": "pt-BR",
+    "fact_key": "curated-gulf-of-aden",
+    "category": "geography",
+    "fact_text": "Situada no Chifre da África ao longo da costa sul do Golfo de Áden, a Somalilândia tem Hargeisa como capital e faz divisa com Djibuti, Etiópia e Somália.",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "coast",
+      "continent:Africa"
+    ]
+  },
+  {
+    "entity_id": "XSL",
+    "locale": "en-US",
+    "fact_key": "curated-gulf-of-aden",
+    "category": "geography",
+    "fact_text": "Located in the Horn of Africa along the southern coast of the Gulf of Aden, Somaliland has Hargeisa as its capital and borders Djibouti, Ethiopia, and Somalia.",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "coast",
+      "continent:Africa"
+    ]
+  },
+  {
+    "entity_id": "XSL",
+    "locale": "es-ES",
+    "fact_key": "curated-gulf-of-aden",
+    "category": "geography",
+    "fact_text": "Situada en el Cuerno de África a lo largo de la costa sur del golfo de Adén, Somalilandia tiene su capital en Hargeisa y limita con Yibuti, Etiopía y Somalia.",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "coast",
+      "continent:Africa"
+    ]
+  },
+  {
+    "entity_id": "XSL",
+    "locale": "pt-BR",
+    "fact_key": "curated-shilling-tricolor",
+    "category": "society",
+    "fact_text": "A Somalilândia emite sua própria moeda, o xelim da Somalilândia, e usa uma bandeira tricolor horizontal verde, branca e vermelha com uma estrela negra no centro.",
+    "status": "approved",
+    "spoiler_tags": [
+      "currency",
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "XSL",
+    "locale": "en-US",
+    "fact_key": "curated-shilling-tricolor",
+    "category": "society",
+    "fact_text": "Somaliland issues its own currency, the Somaliland shilling, and flies a green, white, and red horizontal tricolor with a black five-pointed star in the center.",
+    "status": "approved",
+    "spoiler_tags": [
+      "currency",
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "XSL",
+    "locale": "es-ES",
+    "fact_key": "curated-shilling-tricolor",
+    "category": "society",
+    "fact_text": "Somalilandia emite su propia moneda, el chelín de Somalilandia, y luce una bandera tricolor horizontal verde, blanca y roja con una estrella negra en el centro.",
+    "status": "approved",
+    "spoiler_tags": [
+      "currency",
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "XSO",
+    "locale": "pt-BR",
+    "fact_key": "curated-caucasus-landlocked",
+    "category": "geography",
+    "fact_text": "Sem saída para o mar nas encostas sul do Cáucaso entre a Rússia e a Geórgia, a Ossétia do Sul concentra mais da metade da população em sua capital, Tskhinvali.",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "continent:Asia",
+      "landlocked"
+    ]
+  },
+  {
+    "entity_id": "XSO",
+    "locale": "en-US",
+    "fact_key": "curated-caucasus-landlocked",
+    "category": "geography",
+    "fact_text": "Landlocked on the southern slopes of the Caucasus between Russia and Georgia, South Ossetia concentrates more than half its population in its capital, Tskhinvali.",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "continent:Asia",
+      "landlocked"
+    ]
+  },
+  {
+    "entity_id": "XSO",
+    "locale": "es-ES",
+    "fact_key": "curated-caucasus-landlocked",
+    "category": "geography",
+    "fact_text": "Sin salida al mar en las laderas sur del Cáucaso entre Rusia y Georgia, Osetia del Sur concentra más de la mitad de su población en su capital, Tsjinvali.",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "continent:Asia",
+      "landlocked"
+    ]
+  },
+  {
+    "entity_id": "XSO",
+    "locale": "pt-BR",
+    "fact_key": "curated-ossetic-alania",
+    "category": "language",
+    "fact_text": "Denominada formalmente Estado da Alânia desde 2017, a Ossétia do Sul usa o russo junto ao osseto, um idioma iraniano oriental falado na região do Cáucaso.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "XSO",
+    "locale": "en-US",
+    "fact_key": "curated-ossetic-alania",
+    "category": "language",
+    "fact_text": "Formally styled the State of Alania since 2017, South Ossetia uses Russian alongside Ossetic, an Eastern Iranian language spoken in the Caucasus region.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "XSO",
+    "locale": "es-ES",
+    "fact_key": "curated-ossetic-alania",
+    "category": "language",
+    "fact_text": "Denominada formalmente Estado de Alania desde 2017, Osetia del Sur emplea el ruso junto al osetio, una lengua irania oriental hablada en la región del Cáucaso.",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language"
+    ]
+  },
+  {
+    "entity_id": "XSO",
+    "locale": "pt-BR",
+    "fact_key": "curated-tricolor-flag",
+    "category": "flag",
+    "fact_text": "A bandeira da Ossétia do Sul reúne três faixas horizontais iguais nas cores branca, vermelha e amarela, o mesmo desenho tricolor usado pela Ossétia do Norte-Alânia.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "XSO",
+    "locale": "en-US",
+    "fact_key": "curated-tricolor-flag",
+    "category": "flag",
+    "fact_text": "South Ossetia's flag consists of three equal horizontal bands of white, red, and yellow, a tricolor design shared with North Ossetia-Alania across the Caucasus.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ]
+  },
+  {
+    "entity_id": "XSO",
+    "locale": "es-ES",
+    "fact_key": "curated-tricolor-flag",
+    "category": "flag",
+    "fact_text": "La bandera de Osetia del Sur está formada por tres franjas horizontales iguales de blanco, rojo y amarillo, el mismo diseño tricolor usado por Osetia del Norte-Alania.",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
     ]
   },
   {

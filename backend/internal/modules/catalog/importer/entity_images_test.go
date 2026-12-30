@@ -9,6 +9,10 @@ func TestCountryFlagThumbnailURL(t *testing.T) {
 		{"https://flagcdn.com/w320/mx.png", "", "https://flags.restcountries.com/v5/w160/mx.png"},
 		{"", "https://flagcdn.com/xk.svg", "https://flags.restcountries.com/v5/w160/xk.png"},
 		{"https://example.org/flag.png", "https://flags.restcountries.com/v5/svg/br.svg", "https://flags.restcountries.com/v5/w160/br.png"},
+		{"https://flags.restcountries.com/v5/w640/gb-eng.png", "", "https://flags.restcountries.com/v5/w160/gb-eng.png"},
+		{"", "https://flags.restcountries.com/v5/svg/gb-wls.svg", "https://flags.restcountries.com/v5/w160/gb-wls.png"},
+		{"https://flags.restcountries.com/v5/w640/northern-cyprus.png", "", "https://flags.restcountries.com/v5/w160/northern-cyprus.png"},
+		{"https://flags.restcountries.com/v5/w640/abkhazia.png", "", "https://flags.restcountries.com/v5/w160/abkhazia.png"},
 	} {
 		got := countryFlagImageURL(test.png, test.svg)
 		if got == nil || *got != test.want {

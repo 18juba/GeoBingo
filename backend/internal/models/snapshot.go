@@ -26,6 +26,7 @@ type BoardRules struct {
 }
 type BoardStatistics struct {
 	Minimum          int     `json:"minimum"`
+	MinimumFamiliar  int     `json:"minimum_familiar"`
 	Maximum          int     `json:"maximum"`
 	Average          float64 `json:"average"`
 	UniqueCandidates int     `json:"unique_candidates"`

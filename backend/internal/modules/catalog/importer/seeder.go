@@ -69,11 +69,12 @@ type currInfo struct {
 }
 
 type flagInfo struct {
-	Emoji          string `json:"emoji"`
-	SVG            string `json:"svg"`
-	PNG            string `json:"png"`
-	DominantColor  string `json:"dominant_color"`
-	ProminentColor string `json:"prominent_color"`
+	Emoji          string   `json:"emoji"`
+	SVG            string   `json:"svg"`
+	PNG            string   `json:"png"`
+	DominantColor  string   `json:"dominant_color"`
+	ProminentColor string   `json:"prominent_color"`
+	Features       []string `json:"features"`
 }
 
 type classInfo struct {
@@ -131,11 +132,12 @@ func RunSeeder(ctx context.Context, pool *pgxpool.Pool, filePath string) error {
 			is_un_member, driving_side, government_type, flag_emoji,
 			flag_svg, dominant_color, prominent_color,
 			borders, languages, currencies, timezones, tlds,
-			calling_codes, memberships, latitude, longitude, image_url
+			calling_codes, memberships, latitude, longitude, image_url,
+			flag_features
 		) VALUES (
 			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
 			$12, $13, $14, $15, $16, $17, $18, $19, $20,
-			$21, $22, $23, $24, $25, $26, $27, $28
+			$21, $22, $23, $24, $25, $26, $27, $28, $29
 		)
 		ON CONFLICT (id) DO UPDATE SET
 			name = EXCLUDED.name,
@@ -163,7 +165,8 @@ func RunSeeder(ctx context.Context, pool *pgxpool.Pool, filePath string) error {
 			calling_codes = EXCLUDED.calling_codes,
 			memberships = EXCLUDED.memberships,
 			latitude = EXCLUDED.latitude,
-			longitude = EXCLUDED.longitude;
+			longitude = EXCLUDED.longitude,
+			flag_features = EXCLUDED.flag_features;
 	`
 
 	batch := &pgx.Batch{}
@@ -181,7 +184,7 @@ func RunSeeder(ctx context.Context, pool *pgxpool.Pool, filePath string) error {
 			c.FlagSVG, c.DominantColor, c.ProminentColor,
 			c.Borders, c.Languages, c.Currencies, c.Timezones, c.TLDs,
 			c.CallingCodes, c.Memberships, c.Latitude, c.Longitude,
-			countryFlagImageURL(rc.Flag.PNG, rc.Flag.SVG),
+			countryFlagImageURL(rc.Flag.PNG, rc.Flag.SVG), c.FlagFeatures,
 		)
 	}
 
@@ -257,6 +260,7 @@ func mapJsonToModel(rc jsonCountry) models.Country {
 		FlagSVG:        rc.Flag.SVG,
 		DominantColor:  rc.Flag.DominantColor,
 		ProminentColor: rc.Flag.ProminentColor,
+		FlagFeatures:   nonNilSlice(rc.Flag.Features),
 		Borders:        nonNilSlice(rc.Geography.Borders),
 		Languages:      langs,
 		Currencies:     currs,

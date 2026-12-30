@@ -36,6 +36,13 @@ func categoryCondition(category models.Category, parameter int) (string, any, er
 	case "border_count_min":
 		value, err := strconv.Atoi(category.RuleValue)
 		return "COALESCE(cardinality(borders), 0) >= " + placeholder, value, err
+	case "border_count_max":
+		value, err := strconv.Atoi(category.RuleValue)
+		return "COALESCE(cardinality(borders), 0) <= " + placeholder, value, err
+	case "borders_country":
+		return placeholder + " = ANY(borders)", category.RuleValue, nil
+	case "flag_feature":
+		return placeholder + " = ANY(flag_features)", category.RuleValue, nil
 	case "timezone_count_min":
 		value, err := strconv.Atoi(category.RuleValue)
 		return "COALESCE(cardinality(timezones), 0) >= " + placeholder, value, err

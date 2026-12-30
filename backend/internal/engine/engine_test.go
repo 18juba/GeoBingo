@@ -30,11 +30,11 @@ func TestDistinctAssignmentFindsHallConflict(t *testing.T) {
 	}
 }
 func TestGenerateIsThemeIndependentAndDeterministic(t *testing.T) {
-	a, err := Generate(context.Background(), catalogFixture(), 12, "medium", 100)
+	a, err := Generate(context.Background(), catalogFixture(), 12, "easy", 100)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := Generate(context.Background(), catalogFixture(), 12, "medium", 100)
+	b, err := Generate(context.Background(), catalogFixture(), 12, "easy", 100)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -112,6 +112,52 @@ func TestDifficultyCancellationAndScarcity(t *testing.T) {
 	}
 	if _, err := Generate(context.Background(), catalogFixture(), 0, "hard", 10); err == nil {
 		t.Fatal("ignored requested difficulty")
+	}
+}
+func TestDifficultyFollowsTheHardestCell(t *testing.T) {
+	wide := []string{"a", "b", "c", "d", "e", "f", "g", "h", "i", "j"}
+	for _, tc := range []struct {
+		hardest []string
+		want    string
+	}{
+		{wide[:8], "easy"},
+		{wide[:7], "medium"},
+		{wide[:3], "medium"},
+		{wide[:2], "hard"},
+	} {
+		cells := [][]string{wide, wide, wide, wide, tc.hardest, wide, wide, wide, wide}
+		if got := Statistics(cells, nil).Difficulty; got != tc.want {
+			t.Fatalf("hardest cell with %d answers: expected %s, got %s", len(tc.hardest), tc.want, got)
+		}
+	}
+	// Two obscure territories do not make a cell easier.
+	statistics := Statistics([][]string{{"a", "b", "c", "d"}}, []string{"c", "d"})
+	if statistics.Minimum != 4 || statistics.MinimumFamiliar != 2 || statistics.Difficulty != "hard" {
+		t.Fatalf("unfamiliar answers were counted: %+v", statistics)
+	}
+}
+func TestGenerateNeverLeavesACellWithoutFamiliarAnswers(t *testing.T) {
+	c := catalogFixture()
+	c.Familiar = []string{"p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9"}
+	// The only categories in the first group cross the others in unfamiliar answers only.
+	c.EntityIDs = append(c.EntityIDs, "x1", "x2", "x3")
+	for i := int64(2); i <= 6; i++ {
+		c.Candidates[i] = append(c.Candidates[i], "x1", "x2", "x3")
+	}
+	c.Candidates[1] = []string{"x1", "x2", "x3"}
+	if _, err := Generate(context.Background(), c, 0, "any", 100); !errors.Is(err, ErrNoValidBoard) {
+		t.Fatalf("expected no valid board, got %v", err)
+	}
+	c.Categories = append(c.Categories, models.Category{ID: 7, GroupKey: "spare", GameMode: "football"})
+	c.Candidates[7] = append([]string{}, c.Candidates[2]...)
+	snapshot, err := Generate(context.Background(), c, 0, "any", 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, category := range append(snapshot.Rows, snapshot.Columns...) {
+		if category.ID == 1 {
+			t.Fatal("board uses a category without familiar answers")
+		}
 	}
 }
 func TestNormalization(t *testing.T) {

@@ -2753,6 +2753,121 @@
     }
   },
   {
+    "entity_id": "XAB",
+    "fact_key": "curated-apsny-abkhaz",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Abkhazia",
+      "https://pt.wikipedia.org/wiki/Abec%C3%A1sia"
+    ],
+    "text": {
+      "pt-BR": "Chamada localmente de Apsny, a Abecásia adota o abecásio — uma língua caucasiana do noroeste — ao lado do russo em seu território parcialmente reconhecido.",
+      "en-US": "Known locally as Apsny, Abkhazia uses Abkhaz — a Northwest Caucasian language — alongside Russian across its partially recognized territory.",
+      "es-ES": "Llamada localmente Apsny, Abjasia utiliza el abjasio — una lengua caucásica noroccidental — junto al ruso en su territorio parcialmente reconocido."
+    }
+  },
+  {
+    "entity_id": "XAB",
+    "fact_key": "curated-black-sea-caucasus",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "capital",
+      "coast",
+      "continent:Asia"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Abkhazia",
+      "https://pt.wikipedia.org/wiki/Abec%C3%A1sia"
+    ],
+    "text": {
+      "pt-BR": "Encaixada entre a cordilheira do Cáucaso e a costa leste do Mar Negro, a Abecásia tem Sukhumi como capital e maior cidade.",
+      "en-US": "Nestled between the Caucasus Mountains and the eastern shore of the Black Sea, Abkhazia has Sukhumi as its capital and largest city.",
+      "es-ES": "Enclavada entre la cordillera del Cáucaso y la costa oriental del mar Negro, Abjasia tiene a Sujumi como capital y ciudad más grande."
+    }
+  },
+  {
+    "entity_id": "XAB",
+    "fact_key": "curated-open-hand-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Abkhazia",
+      "https://en.wikipedia.org/wiki/Flag_of_Abkhazia"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da Abecásia alterna sete faixas horizontais verdes e brancas e traz no cantão vermelho uma mão direita aberta branca sob um arco de sete estrelas.",
+      "en-US": "Abkhazia's flag alternates seven green and white horizontal stripes with a red canton displaying an open white right hand beneath an arc of seven stars.",
+      "es-ES": "La bandera de Abjasia alterna siete franjas horizontales verdes y blancas y muestra en el cantón rojo una mano derecha abierta blanca bajo un arco de siete estrellas."
+    }
+  },
+  {
+    "entity_id": "XSO",
+    "fact_key": "curated-caucasus-landlocked",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "continent:Asia",
+      "landlocked"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/South_Ossetia",
+      "https://pt.wikipedia.org/wiki/Oss%C3%A9tia_do_Sul"
+    ],
+    "text": {
+      "pt-BR": "Sem saída para o mar nas encostas sul do Cáucaso entre a Rússia e a Geórgia, a Ossétia do Sul concentra mais da metade da população em sua capital, Tskhinvali.",
+      "en-US": "Landlocked on the southern slopes of the Caucasus between Russia and Georgia, South Ossetia concentrates more than half its population in its capital, Tskhinvali.",
+      "es-ES": "Sin salida al mar en las laderas sur del Cáucaso entre Rusia y Georgia, Osetia del Sur concentra más de la mitad de su población en su capital, Tsjinvali."
+    }
+  },
+  {
+    "entity_id": "XSO",
+    "fact_key": "curated-ossetic-alania",
+    "category": "language",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Asia",
+      "language"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/South_Ossetia",
+      "https://pt.wikipedia.org/wiki/Oss%C3%A9tia_do_Sul"
+    ],
+    "text": {
+      "pt-BR": "Denominada formalmente Estado da Alânia desde 2017, a Ossétia do Sul usa o russo junto ao osseto, um idioma iraniano oriental falado na região do Cáucaso.",
+      "en-US": "Formally styled the State of Alania since 2017, South Ossetia uses Russian alongside Ossetic, an Eastern Iranian language spoken in the Caucasus region.",
+      "es-ES": "Denominada formalmente Estado de Alania desde 2017, Osetia del Sur emplea el ruso junto al osetio, una lengua irania oriental hablada en la región del Cáucaso."
+    }
+  },
+  {
+    "entity_id": "XSO",
+    "fact_key": "curated-tricolor-flag",
+    "category": "flag",
+    "status": "approved",
+    "spoiler_tags": [
+      "flag"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/South_Ossetia",
+      "https://en.wikipedia.org/wiki/Flag_of_South_Ossetia"
+    ],
+    "text": {
+      "pt-BR": "A bandeira da Ossétia do Sul reúne três faixas horizontais iguais nas cores branca, vermelha e amarela, o mesmo desenho tricolor usado pela Ossétia do Norte-Alânia.",
+      "en-US": "South Ossetia's flag consists of three equal horizontal bands of white, red, and yellow, a tricolor design shared with North Ossetia-Alania across the Caucasus.",
+      "es-ES": "La bandera de Osetia del Sur está formada por tres franjas horizontales iguales de blanco, rojo y amarillo, el mismo diseño tricolor usado por Osetia del Norte-Alania."
+    }
+  },
+  {
     "entity_id": "YEM",
     "fact_key": "curated-nabi-shuayb",
     "category": "geography",

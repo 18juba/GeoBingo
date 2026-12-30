@@ -21,13 +21,22 @@ var ErrNoValidBoard = errors.New("nenhum tabuleiro válido para as categorias e 
 var ErrInsufficientCategories = errors.New("são necessários ao menos 6 grupos de categorias ativos")
 var ErrInvalidDifficulty = errors.New("dificuldade deve ser any, easy, medium ou hard")
 
+// Familiar answers every cell needs for a board to earn each difficulty.
+const (
+	easyCellMinimum   = 8
+	mediumCellMinimum = 3
+	hardCellMinimum   = 1
+)
+
 type Catalog struct {
 	Theme      string
 	Categories []models.Category
 	Candidates map[int64][]string
 	EntityIDs  []string
-	Rules      models.BoardRules
-	Version    string
+	// Familiar holds the answers players can be expected to recall. Nil means all.
+	Familiar []string
+	Rules    models.BoardRules
+	Version  string
 }
 
 func sortedUnique(ids []string) []string {
@@ -53,6 +62,9 @@ func (c *Catalog) Seal() error {
 	}
 	sort.Slice(c.Categories, func(i, j int) bool { return c.Categories[i].ID < c.Categories[j].ID })
 	c.EntityIDs = sortedUnique(c.EntityIDs)
+	if c.Familiar != nil {
+		c.Familiar = sortedUnique(c.Familiar)
+	}
 	seen := map[int64]bool{}
 	frozen := make([]models.FrozenCategory, 0, len(c.Categories))
 	for _, category := range c.Categories {
@@ -80,8 +92,9 @@ func (c *Catalog) Seal() error {
 		Categories []models.FrozenCategory
 		Candidates map[int64][]string
 		Entities   []string
+		Familiar   []string
 		Rules      models.BoardRules
-	}{c.Theme, frozen, c.Candidates, c.EntityIDs, c.Rules})
+	}{c.Theme, frozen, c.Candidates, c.EntityIDs, c.Familiar, c.Rules})
 	if err != nil {
 		return err
 	}
@@ -135,14 +148,23 @@ func (c *Catalog) Snapshot(rows, columns []models.Category) *models.BoardSnapsho
 			s.Cells = append(s.Cells, Intersection(c.Candidates[row.ID], c.Candidates[col.ID]))
 		}
 	}
-	s.Statistics = Statistics(s.Cells)
+	s.Statistics = Statistics(s.Cells, c.Familiar)
 	return s
 }
-func Statistics(cells [][]string) models.BoardStatistics {
+
+// Statistics describes a board; familiar must be sorted, and nil counts every answer.
+func Statistics(cells [][]string, familiar []string) models.BoardStatistics {
 	s := models.BoardStatistics{}
 	counts := map[string]int{}
 	total := 0
 	for i, cell := range cells {
+		known := len(cell)
+		if familiar != nil {
+			known = intersectionCount(cell, familiar)
+		}
+		if i == 0 || known < s.MinimumFamiliar {
+			s.MinimumFamiliar = known
+		}
 		if i == 0 || len(cell) < s.Minimum {
 			s.Minimum = len(cell)
 		}
@@ -167,13 +189,29 @@ func Statistics(cells [][]string) models.BoardStatistics {
 	if len(cells) > 0 {
 		s.Concentration = float64(peak) / float64(len(cells))
 	}
-	s.Difficulty = "hard"
-	if s.Average >= 15 {
-		s.Difficulty = "easy"
-	} else if s.Average >= 5 {
-		s.Difficulty = "medium"
-	}
+	s.Difficulty = difficultyOf(s.MinimumFamiliar)
 	return s
+}
+
+// difficultyOf rates a board by its hardest cell: one that nobody can fill
+// spoils the other eight, however easy they are.
+func difficultyOf(minimumFamiliar int) string {
+	switch {
+	case minimumFamiliar >= easyCellMinimum:
+		return "easy"
+	case minimumFamiliar >= mediumCellMinimum:
+		return "medium"
+	}
+	return "hard"
+}
+func familiarFloor(difficulty string) int {
+	switch difficulty {
+	case "easy":
+		return easyCellMinimum
+	case "medium":
+		return mediumCellMinimum
+	}
+	return hardCellMinimum
 }
 
 // DistinctAssignment uses augmenting paths, avoiding exponential backtracking.
@@ -225,15 +263,23 @@ func Generate(ctx context.Context, c *Catalog, seed int64, difficulty string, at
 		return nil, ErrInsufficientCategories
 	}
 	random := rand.New(rand.NewSource(seed))
-	// Compatibility is precomputed once; every selected column must have enough
-	// candidates for all three rows before a snapshot is constructed.
-	compatible := map[[2]int64]int{}
-	for _, a := range c.Categories {
-		for _, b := range c.Categories {
-			if a.ID < b.ID && a.GroupKey != b.GroupKey {
-				count := intersectionCount(c.Candidates[a.ID], c.Candidates[b.ID])
-				compatible[[2]int64{a.ID, b.ID}] = count
-				compatible[[2]int64{b.ID, a.ID}] = count
+	// Compatibility is precomputed once: two categories may only cross when their
+	// cell has enough answers, and enough familiar ones for the difficulty.
+	floor := familiarFloor(difficulty)
+	compatible := map[[2]int64]bool{}
+	for i, a := range c.Categories {
+		for _, b := range c.Categories[i+1:] {
+			if a.GroupKey == b.GroupKey {
+				continue
+			}
+			cell := Intersection(c.Candidates[a.ID], c.Candidates[b.ID])
+			known := len(cell)
+			if c.Familiar != nil {
+				known = intersectionCount(cell, c.Familiar)
+			}
+			if len(cell) >= c.Rules.MinimumCandidates && known >= floor {
+				compatible[[2]int64{a.ID, b.ID}] = true
+				compatible[[2]int64{b.ID, a.ID}] = true
 			}
 		}
 	}
@@ -243,90 +289,32 @@ func Generate(ctx context.Context, c *Catalog, seed int64, difficulty string, at
 				return nil, err
 			}
 		}
-		rows := make([]models.Category, 0, 3)
 		used := map[string]bool{}
-		permutation := random.Perm(len(c.Categories))
-		for _, i := range permutation {
-			cat := c.Categories[i]
-			if used[cat.GroupKey] {
-				continue
-			}
-			used[cat.GroupKey] = true
-			rows = append(rows, cat)
-			if len(rows) == 3 {
-				break
-			}
-		}
-		choices := make([]models.Category, 0, len(c.Categories))
-		score := map[int64]float64{}
-		for _, i := range random.Perm(len(c.Categories)) {
-			cat := c.Categories[i]
-			if used[cat.GroupKey] {
-				continue
-			}
-			valid := true
-			total := 0
-			for _, row := range rows {
-				count := compatible[[2]int64{row.ID, cat.ID}]
-				if count < c.Rules.MinimumCandidates {
-					valid = false
+		pick := func(accepts func(models.Category) bool) []models.Category {
+			picked := make([]models.Category, 0, models.BoardSize)
+			for _, i := range random.Perm(len(c.Categories)) {
+				category := c.Categories[i]
+				if used[category.GroupKey] || !accepts(category) {
+					continue
+				}
+				used[category.GroupKey] = true
+				if picked = append(picked, category); len(picked) == models.BoardSize {
 					break
 				}
-				total += count
 			}
-			if valid {
-				choices = append(choices, cat)
-				score[cat.ID] = float64(total) / 3
-			}
+			return picked
 		}
-		switch difficulty {
-		case "hard":
-			sort.SliceStable(choices, func(i, j int) bool { return score[choices[i].ID] < score[choices[j].ID] })
-		case "easy":
-			sort.SliceStable(choices, func(i, j int) bool { return score[choices[i].ID] > score[choices[j].ID] })
-		case "medium":
-			sort.SliceStable(choices, func(i, j int) bool {
-				a, b := score[choices[i].ID]-9, score[choices[j].ID]-9
-				if a < 0 {
-					a = -a
-				}
-				if b < 0 {
-					b = -b
-				}
-				return a < b
-			})
-		}
-		columns := make([]models.Category, 0, 3)
-		for _, cat := range choices {
-			if used[cat.GroupKey] {
-				continue
-			}
-			used[cat.GroupKey] = true
-			columns = append(columns, cat)
-			if len(columns) == 3 {
-				break
-			}
-		}
-		if len(columns) != 3 {
-			continue
-		}
-		if difficulty != "" && difficulty != "any" {
-			totalCandidates := 0
+		rows := pick(func(models.Category) bool { return true })
+		columns := pick(func(column models.Category) bool {
 			for _, row := range rows {
-				for _, col := range columns {
-					totalCandidates += compatible[[2]int64{row.ID, col.ID}]
+				if !compatible[[2]int64{row.ID, column.ID}] {
+					return false
 				}
 			}
-			avg := float64(totalCandidates) / float64(models.BoardSize*models.BoardSize)
-			expectedDifficulty := "hard"
-			if avg >= 15 {
-				expectedDifficulty = "easy"
-			} else if avg >= 5 {
-				expectedDifficulty = "medium"
-			}
-			if expectedDifficulty != difficulty {
-				continue
-			}
+			return true
+		})
+		if len(columns) != models.BoardSize {
+			continue
 		}
 		snapshot := c.Snapshot(rows, columns)
 		if c.Rules.UniqueAnswers && !DistinctAssignment(snapshot.Cells) {

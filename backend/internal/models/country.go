@@ -21,6 +21,7 @@ type Country struct {
 	FlagSVG        string
 	DominantColor  string
 	ProminentColor string
+	FlagFeatures   []string
 	Borders        []string
 	Languages      []string
 	Currencies     []string

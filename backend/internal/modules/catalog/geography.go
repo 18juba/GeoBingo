@@ -84,7 +84,16 @@ func (d *GeographyDomain) Load(ctx context.Context) (*engine.Catalog, error) {
 	if err != nil {
 		return nil, err
 	}
-	catalog := &engine.Catalog{Theme: "geography", Categories: categories, EntityIDs: entities, Candidates: map[int64][]string{}, Rules: models.BoardRules{Size: 3, UniqueAnswers: true, MinimumCandidates: 2, EligibleEntities: "countries_and_territories"}}
+	// Territories are valid answers, but only UN members count as names players can recall.
+	rows, err = tx.Query(ctx, `SELECT id FROM countries WHERE is_un_member ORDER BY id`)
+	if err != nil {
+		return nil, err
+	}
+	familiar, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return nil, err
+	}
+	catalog := &engine.Catalog{Theme: "geography", Categories: categories, EntityIDs: entities, Familiar: familiar, Candidates: map[int64][]string{}, Rules: models.BoardRules{Size: 3, UniqueAnswers: true, MinimumCandidates: 2, EligibleEntities: "countries_and_territories"}}
 	for _, category := range categories {
 		if err := d.ValidateCategory(category); err != nil {
 			return nil, fmt.Errorf("categoria %s: %w", category.Slug, err)

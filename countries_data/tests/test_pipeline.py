@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from src import config
+from src.corrections import BORDER_CORRECTIONS, FLAG_FEATURES, MEMBERSHIP_CORRECTIONS
 from src.transform import normalize_country, transform_countries
 
 
@@ -128,6 +129,80 @@ class CountriesTransformTests(unittest.TestCase):
         ]
         result = transform_countries(items)
         self.assertEqual([c["id"] for c in result], ["ARG", "BRA", "ZWE"])
+
+    def test_unassigned_places_receive_stable_three_letter_ids_and_new_fields(self) -> None:
+        raw = {
+            "uuid": "83ad83fb-983c-427c-a9ce-2a8b2921385e",
+            "names": {"common": "England", "official": "England"},
+            "codes": {"alpha_2": "", "alpha_3": "", "fifa": "ENG"},
+            "capitals": [
+                {
+                    "name": "London",
+                    "attributes": {"primary": True},
+                    "coordinates": {"lat": 51.5072, "lng": -0.1275},
+                    "timezone": "Europe/London",
+                }
+            ],
+            "flag": {
+                "url_png": "https://flags.restcountries.com/v5/w640/gb-eng.png",
+                "adopted": "1190",
+                "aspect_ratio": 1.667,
+                "proportions": "3:5",
+            },
+            "descriptions": {"short": "Short summary.", "long": "Long summary."},
+            "elections": {
+                "head_of_state": {"last": "2026-10-04", "next": "2030-10-04", "term": "P4Y"},
+                "legislature": {"last": None, "next": None, "term": None},
+            },
+        }
+        normalized = normalize_country(raw)
+        self.assertEqual(normalized["id"], "ENG")
+        self.assertIsNone(normalized["codes"]["iso2"])
+        self.assertIsNone(normalized["codes"]["iso3"])
+        self.assertEqual(normalized["codes"]["fifa"], "ENG")
+        self.assertEqual(normalized["capital"]["timezone"], "Europe/London")
+        self.assertEqual(normalized["flag"]["adopted"], "1190")
+        self.assertEqual(normalized["flag"]["proportions"], "3:5")
+        self.assertEqual(normalized["descriptions"]["short"], "Short summary.")
+        self.assertEqual(normalized["elections"]["head_of_state"]["term"], "P4Y")
+        self.assertIsNone(normalized["elections"]["legislature"]["last"])
+
+    def test_editorial_corrections_survive_a_new_download(self) -> None:
+        indonesia = normalize_country(
+            {
+                "codes": {"alpha_3": "IDN"},
+                "memberships": {"brics": False, "asean": True},
+            }
+        )
+        self.assertEqual(indonesia["memberships"], {"brics": True, "asean": True})
+
+        england = normalize_country(
+            {"uuid": "83ad83fb-983c-427c-a9ce-2a8b2921385e", "borders": []}
+        )
+        self.assertEqual(england["geography"]["borders"], ["SCO", "WAL"])
+
+        brazil = normalize_country({"codes": {"alpha_3": "BRA"}, "borders": ["ARG"]})
+        self.assertEqual(brazil["geography"]["borders"], ["ARG"])
+        self.assertEqual(brazil["flag"]["features"], ["green", "star"])
+
+    def test_published_dataset_reflects_every_correction(self) -> None:
+        dataset = Path(__file__).resolve().parents[2] / "backend" / "countries.json"
+        countries = {
+            country["id"]: country
+            for country in json.loads(dataset.read_text(encoding="utf-8"))
+        }
+        for country_id, memberships in MEMBERSHIP_CORRECTIONS.items():
+            for name, value in memberships.items():
+                self.assertIs(countries[country_id]["memberships"][name], value)
+        for country_id, borders in BORDER_CORRECTIONS.items():
+            self.assertEqual(countries[country_id]["geography"]["borders"], borders)
+        for feature, ids in FLAG_FEATURES.items():
+            published = {
+                country_id
+                for country_id, country in countries.items()
+                if feature in country["flag"]["features"]
+            }
+            self.assertEqual(published, set(ids), feature)
 
 
 class CountriesClientTests(unittest.TestCase):

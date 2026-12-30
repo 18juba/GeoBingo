@@ -3138,6 +3138,64 @@
     }
   },
   {
+    "entity_id": "XSL",
+    "fact_key": "curated-adal-sultanate",
+    "category": "history",
+    "status": "approved",
+    "spoiler_tags": [
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Somaliland",
+      "https://pt.wikipedia.org/wiki/Somalil%C3%A2ndia"
+    ],
+    "text": {
+      "pt-BR": "A costa da Somalilândia abrigou antigos portos comerciais como Zeila, ligados entre os séculos XIV e XV ao Sultanato de Adal no Golfo de Áden.",
+      "en-US": "Somaliland's coastline hosted historic maritime trading ports such as Zeila, linked during the 14th and 15th centuries to the medieval Adal Sultanate.",
+      "es-ES": "La costa de Somalilandia albergó antiguos puertos comerciales como Zeila, vinculados entre los siglos XIV y XV al Sultanato de Adal en el golfo de Adén."
+    }
+  },
+  {
+    "entity_id": "XSL",
+    "fact_key": "curated-gulf-of-aden",
+    "category": "geography",
+    "status": "approved",
+    "spoiler_tags": [
+      "borders",
+      "capital",
+      "coast",
+      "continent:Africa"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Somaliland",
+      "https://pt.wikipedia.org/wiki/Somalil%C3%A2ndia"
+    ],
+    "text": {
+      "pt-BR": "Situada no Chifre da África ao longo da costa sul do Golfo de Áden, a Somalilândia tem Hargeisa como capital e faz divisa com Djibuti, Etiópia e Somália.",
+      "en-US": "Located in the Horn of Africa along the southern coast of the Gulf of Aden, Somaliland has Hargeisa as its capital and borders Djibouti, Ethiopia, and Somalia.",
+      "es-ES": "Situada en el Cuerno de África a lo largo de la costa sur del golfo de Adén, Somalilandia tiene su capital en Hargeisa y limita con Yibuti, Etiopía y Somalia."
+    }
+  },
+  {
+    "entity_id": "XSL",
+    "fact_key": "curated-shilling-tricolor",
+    "category": "society",
+    "status": "approved",
+    "spoiler_tags": [
+      "currency",
+      "flag"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Somaliland",
+      "https://en.wikipedia.org/wiki/Flag_of_Somaliland"
+    ],
+    "text": {
+      "pt-BR": "A Somalilândia emite sua própria moeda, o xelim da Somalilândia, e usa uma bandeira tricolor horizontal verde, branca e vermelha com uma estrela negra no centro.",
+      "en-US": "Somaliland issues its own currency, the Somaliland shilling, and flies a green, white, and red horizontal tricolor with a black five-pointed star in the center.",
+      "es-ES": "Somalilandia emite su propia moneda, el chelín de Somalilandia, y luce una bandera tricolor horizontal verde, blanca y roja con una estrella negra en el centro."
+    }
+  },
+  {
     "entity_id": "ZAF",
     "fact_key": "curated-three-capitals",
     "category": "society",

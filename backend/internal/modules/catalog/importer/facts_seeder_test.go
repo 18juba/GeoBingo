@@ -36,7 +36,7 @@ func TestBuildCountryFactsFromRealCatalog(t *testing.T) {
 		byCountryLocale[key] = append(byCountryLocale[key], fact)
 	}
 
-	for _, id := range []string{"BRA", "JPN", "SGP", "FRA", "VAT"} {
+	for _, id := range []string{"BRA", "JPN", "SGP", "FRA", "VAT", "ENG", "SCO", "WAL", "NIR", "XAB", "XNC", "XSL", "XSO"} {
 		for _, locale := range supportedFactLocales {
 			list := byCountryLocale[id+"|"+locale]
 			if len(list) < 6 {
