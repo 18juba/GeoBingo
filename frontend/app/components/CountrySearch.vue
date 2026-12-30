@@ -4,6 +4,7 @@ import { isLocalBoardImage, optionImageCandidates } from '~/utils/game-display'
 import type { GameOption } from '#shared/game-themes'
 
 const { t } = useI18n()
+const { settings } = useGameSettings()
 const props = defineProps<{
   countries: GameOption[]
   usedCodes: string[]
@@ -30,7 +31,7 @@ const rowHeight = ref(50)
 const failedImages = ref<Record<string, boolean>>({})
 
 const imageFor = (country: GameOption) =>
-  optionImageCandidates(country).find(src => !failedImages.value[src]) || ''
+  optionImageCandidates(country, settings.value.flagStyle).find(src => !failedImages.value[src]) || ''
 function markImageFailed(country: GameOption) {
   const src = imageFor(country)
   if (src) failedImages.value[src] = true

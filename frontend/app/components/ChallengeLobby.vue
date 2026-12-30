@@ -126,7 +126,7 @@ function submitJoin() {
     as="section"
     variant="elevated"
     padding="md"
-    class="mx-auto mt-6 grid w-full max-w-[640px] gap-4 !border-2 max-[600px]:mt-4"
+    class="mx-auto my-auto grid w-full max-w-[640px] gap-4 !border-2"
     aria-live="polite"
   >
     <template v-if="isFull">

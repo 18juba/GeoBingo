@@ -953,6 +953,19 @@ export const messages: Record<string, [string, string]> = {
     'Customize interface language, pixel-art assistant, sound effects, and back up your GeoBingo progress.',
     'Personaliza el idioma, el asistente en pixel art, los efectos de sonido y haz copia de seguridad de tus datos en GeoBingo.',
   ],
+  'Cartelas': ['Boards', 'Cartones'],
+  'Jogar cartela {date}': ['Play board {date}', 'Jugar cartón {date}'],
+  'Nenhum resultado publicado em {date}.': ['No results published on {date}.', 'No hay resultados publicados el {date}.'],
+  'Configurações rápidas': ['Quick settings', 'Configuración rápida'],
+  'Ajuste som, idioma, assistente e visual dos países.': [
+    'Adjust sound, language, assistant, and country visuals.',
+    'Ajusta sonido, idioma, asistente y visual de los países.',
+  ],
+  'Idioma': ['Language', 'Idioma'],
+  'Visual dos países': ['Country visuals', 'Visual de los países'],
+  'Bandeiras reais': ['Real flags', 'Banderas reales'],
+  'Pixelizadas': ['Pixelated', 'Pixeladas'],
+  'Bandeiras pixelizadas': ['Pixelated flags', 'Banderas pixeladas'],
 }
 
 export function translate(locale: Locale, key: string, values: Record<string, string | number> = {}) {

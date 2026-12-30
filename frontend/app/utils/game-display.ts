@@ -8,10 +8,16 @@ export function durationLabel(seconds: number) {
   }
   return [mins, secs].map(v => String(v).padStart(2, '0')).join(':')
 }
-export function optionImageCandidates(option: { code: string; flag: boolean; imageUrl?: string }): string[] {
+export type FlagStyle = 'real' | 'pixelated'
+
+export function optionImageCandidates(
+  option: { code: string; flag: boolean; imageUrl?: string },
+  flagStyle: FlagStyle = 'real',
+): string[] {
   const local = option.flag ? `/images/board/${option.code}.png` : ''
   const remote = option.imageUrl || ''
-  return [...new Set([local, remote].filter(Boolean))]
+  const ordered = flagStyle === 'pixelated' ? [local, remote] : [remote, local]
+  return [...new Set(ordered.filter(Boolean))]
 }
 export function isLocalBoardImage(src: string): boolean {
   return src.startsWith('/images/board/')

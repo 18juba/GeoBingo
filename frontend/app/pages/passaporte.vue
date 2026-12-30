@@ -29,9 +29,12 @@ usePageSeo({
 
 const api = useGameApi()
 const passport = usePassport()
+const { settings } = useGameSettings()
 
-type CatalogCountry = { id: string; code: string; name: string; flag: boolean; capital: string; continent: string }
+type CatalogCountry = { id: string; code: string; name: string; flag: boolean; capital: string; continent: string; imageUrl?: string }
 const catalog = boardCountries as CatalogCountry[]
+const entityImageUrls = shallowRef<Record<string, string>>({})
+let entitiesRequest: AbortController | undefined
 
 const query = ref('')
 const selectedContinents = ref<string[]>([])
@@ -80,6 +83,7 @@ const localizedCatalog = computed(() =>
   catalog
     .map(country => ({
       ...country,
+      imageUrl: entityImageUrls.value[country.id],
       displayName: countryName(country.code, country.name),
       searchKeys: countryAliases(country).map(normalizeCountry),
       discovered: passport.isDiscovered(country.id),
@@ -110,10 +114,11 @@ const curatedFacts = computed(() => {
   return curated.length > 0 ? curated : activeFacts.value.slice(0, 3)
 })
 
-const imageFor = (country: { code: string; flag: boolean }) =>
-  optionImageCandidates(country).find(src => !failedImages.value[src]) || ''
+const imageFor = (country: { id: string; code: string; flag: boolean; imageUrl?: string }) =>
+  optionImageCandidates({ ...country, imageUrl: country.imageUrl ?? entityImageUrls.value[country.id] }, settings.value.flagStyle)
+    .find(src => !failedImages.value[src]) || ''
 
-function markImageFailed(country: { code: string; flag: boolean }) {
+function markImageFailed(country: { id: string; code: string; flag: boolean; imageUrl?: string }) {
   const src = imageFor(country)
   if (src) failedImages.value[src] = true
 }
@@ -214,8 +219,31 @@ function onPageKeydown(event: KeyboardEvent) {
   searchInputRef.value?.focus()
 }
 
-onMounted(() => window.addEventListener('keydown', onPageKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', onPageKeydown))
+async function loadEntityImages() {
+  entitiesRequest?.abort()
+  const controller = new AbortController()
+  entitiesRequest = controller
+  try {
+    const res = await api.entities('geography', controller.signal)
+    if (controller.signal.aborted) return
+    const urls: Record<string, string> = {}
+    for (const entity of res.entities) {
+      if (entity.imageUrl) urls[entity.id] = entity.imageUrl
+    }
+    entityImageUrls.value = urls
+  } catch {
+    // Non-blocking: falls back to local pixelated flags if unavailable.
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onPageKeydown)
+  void loadEntityImages()
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onPageKeydown)
+  entitiesRequest?.abort()
+})
 
 watch(locale, () => {
   if (dialogOpen.value && activeCountry.value) {
@@ -226,7 +254,7 @@ watch(locale, () => {
 
 <template>
   <WorldPage>
-    <section class="mx-auto max-w-[1140px]">
+    <section class="mx-auto w-full max-w-[1240px]">
       <WorldBackLink chevron />
 
       <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -299,7 +327,7 @@ watch(locale, () => {
           type="button"
           :disabled="!country.discovered"
           :tabindex="country.discovered ? (country.id === focusableCountryId ? 0 : -1) : undefined"
-          class="group flex min-h-[112px] flex-col items-center justify-center gap-1.5 rounded-lg border-2 px-2.5 py-3 text-center focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-safe:transition-[transform,border-color,background-color] motion-safe:duration-150"
+          class="group relative flex min-h-[112px] flex-col items-center justify-center gap-1.5 rounded-lg border-2 px-2.5 py-3 text-center focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-safe:transition-[transform,border-color,background-color] motion-safe:duration-150"
           :class="country.discovered
             ? 'cursor-pointer border-[var(--color-success-border)]/75 bg-[var(--color-surface-elevated)] hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-hover)] motion-safe:active:scale-[0.98]'
             : 'cursor-default border-[var(--color-border-subtle)] bg-[var(--color-surface)]/70 opacity-60'"
@@ -309,19 +337,19 @@ watch(locale, () => {
           @keydown="onGridKeydown($event, index)"
         >
           <template v-if="country.discovered">
+            <small v-if="country.entry && country.entry.count > 1" class="absolute top-1.5 right-2 text-[14px] leading-none text-[var(--color-accent)] tabular-nums">×{{ country.entry.count }}</small>
             <img
               v-if="imageFor(country)"
               :src="imageFor(country)"
               alt=""
-              width="54"
-              height="36"
+              width="60"
+              height="40"
               loading="lazy"
-              class="h-9 w-[54px] object-contain"
+              class="h-10 w-[60px] object-contain"
               :class="isLocalBoardImage(imageFor(country)) && '[image-rendering:pixelated]'"
               @error="markImageFailed(country)"
             >
             <span class="line-clamp-2 text-[19px] leading-[1.1] text-white">{{ country.displayName }}</span>
-            <small v-if="country.entry && country.entry.count > 1" class="font-body text-[11px] text-[var(--color-accent)] tabular-nums">×{{ country.entry.count }}</small>
           </template>
           <template v-else>
             <UIcon name="i-pixelarticons-lock" class="size-6 text-[var(--color-ink-subtle)]" aria-hidden="true" />

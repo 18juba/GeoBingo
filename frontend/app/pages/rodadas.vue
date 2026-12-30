@@ -3,24 +3,26 @@ import { themeLabels, visibleGameThemes } from '#shared/game-themes'
 import type { GameTheme } from '#shared/game-themes'
 import { SITE_URL, buildPageJsonLd } from '#shared/seo'
 import { normalizeCountry } from '~/utils/countries'
+import { localTodayISO } from '~/utils/game-rules'
 import { shouldIgnoreGlobalKey } from '~/utils/keyboard'
+import { formatLocaleShortDate } from '~/utils/share'
 
 const { t, locale, formatDay } = useI18n()
 const runtimeConfig = useRuntimeConfig()
 const baseUrl = String(runtimeConfig.public?.siteUrl || SITE_URL)
 usePageSeo({
-  title: () => `${t('Cartelas passadas')} · GeoBingo`,
+  title: () => `${t('Cartelas')} · GeoBingo`,
   description: () => t('Jogue o arquivo de cartelas anteriores do GeoBingo. Escolha qualquer data disponível e teste seus conhecimentos de geografia na grade 3×3.'),
   path: '/rodadas',
   jsonLd: () => buildPageJsonLd({
     pageType: 'CollectionPage',
     path: '/rodadas',
-    name: `${t('Cartelas passadas')} · GeoBingo`,
+    name: `${t('Cartelas')} · GeoBingo`,
     description: t('Jogue o arquivo de cartelas anteriores do GeoBingo. Escolha qualquer data disponível e teste seus conhecimentos de geografia na grade 3×3.'),
     locale: locale.value,
     breadcrumbs: [
       { name: 'GeoBingo', path: '/' },
-      { name: t('Cartelas passadas'), path: '/rodadas' },
+      { name: t('Cartelas'), path: '/rodadas' },
     ],
     baseUrl,
   }),
@@ -55,6 +57,12 @@ const boards = computed(() => {
   })
 })
 const visibleDate = computed(() => boards.value.includes(selectedDate.value) ? selectedDate.value : boards.value[0])
+const isTodaySelected = computed(() => Boolean(visibleDate.value && visibleDate.value === localTodayISO()))
+const playButtonLabel = computed(() => {
+  if (!visibleDate.value) return ''
+  if (isTodaySelected.value) return t('Jogar cartela de hoje')
+  return t('Jogar cartela {date}', { date: formatLocaleShortDate(visibleDate.value, locale.value) })
+})
 
 async function loadDates() {
   request?.abort()
@@ -142,10 +150,11 @@ onBeforeUnmount(() => {
 
 <template>
   <WorldPage>
+    <div class="mx-auto w-full max-w-[1240px]">
     <WorldBackLink chevron />
     <WorldSplit>
       <template #menu>
-        <h1 class="mb-4 text-[clamp(40px,5.2vw,58px)] leading-[1.05] font-normal short-desktop:mb-3 short-desktop:text-[clamp(38px,7.5svh,54px)]">{{ t('Cartelas passadas') }}</h1>
+        <h1 class="mb-4 text-[clamp(40px,5.2vw,58px)] leading-[1.05] font-normal short-desktop:mb-3 short-desktop:text-[clamp(38px,7.5svh,54px)]">{{ t('Cartelas') }}</h1>
         <ThemeButtons v-model="theme" />
         <DatePicker
           ref="datePickerRef"
@@ -153,7 +162,7 @@ onBeforeUnmount(() => {
           v-model:query="query"
           :available-dates="dates"
           :placeholder="t(showTheme ? 'Tema ou data' : 'Data')"
-          :aria-label="t('Cartelas passadas')"
+          :aria-label="t('Cartelas')"
           :disabled="loading"
           shortcut="/"
           @update:model-value="selectedDate = $event"
@@ -213,7 +222,7 @@ onBeforeUnmount(() => {
             :to="{ path: '/game', query: { date: visibleDate, theme, session: 'new' } }"
             @keydown="onPlayKeydown"
           >
-            {{ t('Jogar esta cartela') }}
+            {{ playButtonLabel }}
             <UiKbd aria-hidden="true" tone="accent">↵</UiKbd>
           </GameAction>
         </template>
@@ -225,5 +234,6 @@ onBeforeUnmount(() => {
         </template>
       </UiPanel>
     </WorldSplit>
+    </div>
   </WorldPage>
 </template>

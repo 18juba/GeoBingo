@@ -30,6 +30,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { settings } = useGameSettings()
 const grid = ref<HTMLElement>()
 const failedImages = ref<Record<string, boolean>>({})
 
@@ -37,7 +38,7 @@ const activeRow = computed(() => Math.floor(props.current / 3))
 const activeCol = computed(() => props.current % 3)
 
 const imageFor = (answer: BoardAnswer | null) =>
-  answer ? (optionImageCandidates(answer).find(src => !failedImages.value[src]) || '') : ''
+  answer ? (optionImageCandidates(answer, settings.value.flagStyle).find(src => !failedImages.value[src]) || '') : ''
 function markImageFailed(answer: BoardAnswer | null) {
   const src = imageFor(answer)
   if (src) failedImages.value[src] = true
@@ -130,7 +131,7 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
     role="grid"
     :aria-label="t('Cartela do GeoBingo')"
     :aria-readonly="phase !== 'play' ? 'true' : undefined"
-    class="board group grid grid-cols-[minmax(0,.88fr)_repeat(3,minmax(0,1fr))] items-stretch gap-[clamp(8px,1vw,14px)] max-[480px]:grid-cols-[minmax(0,.78fr)_repeat(3,minmax(0,1fr))] max-[480px]:gap-1"
+    class="board group grid grid-cols-[minmax(0,.88fr)_repeat(3,minmax(0,1fr))] items-stretch gap-[clamp(8px,1vw,14px)] max-[480px]:grid-cols-[minmax(0,.82fr)_repeat(3,minmax(0,1fr))] max-[480px]:gap-1"
     :class="{ readonly: phase !== 'play' && !reviewable }"
   >
     <div role="row" class="contents">
@@ -139,7 +140,7 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
         v-for="(column, ci) in columns"
         :key="columnKeys[ci] || ci"
         role="columnheader"
-        class="flex min-w-0 items-center justify-center rounded-md p-[.32em] text-center text-[.95em] leading-[1.18] font-normal break-words motion-safe:transition-[background-color,color] motion-safe:duration-150 max-[480px]:p-1 max-[480px]:text-[clamp(11px,3.2vw,14px)] max-[480px]:leading-[1.12] max-[480px]:hyphens-auto"
+        class="flex min-h-[44px] min-w-0 items-center justify-center rounded-md p-[.32em] text-center text-[.95em] leading-[1.18] font-normal break-words motion-safe:transition-[background-color,color] motion-safe:duration-150 max-[480px]:min-h-[44px] max-[480px]:p-1 max-[480px]:text-[clamp(11px,3vw,13px)] max-[480px]:leading-[1.12] short-game:min-h-[34px]"
         :class="phase === 'play' && activeCol === ci ? 'bg-[#202d3e] text-[#c8f0f7]' : 'text-[var(--color-accent)]'"
       >
         {{ column }}
@@ -149,7 +150,7 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
     <div v-for="(row, l) in rows" :key="rowKeys[l] || l" role="row" class="contents">
       <strong
         role="rowheader"
-        class="flex min-w-0 items-center justify-center rounded-md p-[.32em] text-center text-[.95em] leading-[1.18] font-normal break-words motion-safe:transition-[background-color,color] motion-safe:duration-150 max-[480px]:p-1 max-[480px]:text-[clamp(11px,3.2vw,14px)] max-[480px]:leading-[1.12] max-[480px]:hyphens-auto"
+        class="flex min-w-0 items-center justify-center rounded-md p-[.32em] text-center text-[.95em] leading-[1.18] font-normal break-words motion-safe:transition-[background-color,color] motion-safe:duration-150 max-[480px]:p-1 max-[480px]:text-[clamp(11px,3vw,13px)] max-[480px]:leading-[1.12]"
         :class="phase === 'play' && activeRow === l ? 'bg-[#202d3e] text-[#c8f0f7]' : 'text-[var(--color-accent)]'"
       >
         {{ row }}
@@ -158,7 +159,7 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
       <div v-for="(answer, k) in cells.slice(l * 3, l * 3 + 3)" :key="k" role="gridcell" class="contents">
         <button
           type="button"
-          class="cell flex min-h-[clamp(80px,8vw,122px)] min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border p-[.45em] text-center text-[clamp(15px,1.7vw,25px)] leading-[1.15] break-words enabled:hover:brightness-120 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] disabled:cursor-default group-[.readonly]:opacity-100 motion-safe:transition-[transform,background-color,border-color] motion-safe:duration-150 motion-safe:enabled:active:scale-[.97] max-[480px]:min-h-[78px] max-[480px]:gap-1 max-[480px]:px-1 max-[480px]:py-1.5 max-[480px]:text-[clamp(12px,3.4vw,16px)] short-game:min-h-[clamp(56px,10.5svh,90px)]"
+          class="cell flex h-[116px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border px-2 py-1.5 text-center text-[clamp(15px,1.45vw,21px)] leading-[1.05] break-words enabled:hover:brightness-120 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] disabled:cursor-default group-[.readonly]:opacity-100 motion-safe:transition-[transform,background-color,border-color] motion-safe:duration-150 motion-safe:enabled:active:scale-[.97] max-[480px]:h-[86px] max-[480px]:gap-0.5 max-[480px]:px-1 max-[480px]:py-1 max-[480px]:text-[clamp(11px,3.1vw,14px)] max-[480px]:leading-[1.05] short-game:h-[clamp(72px,11.5svh,98px)] short-game:gap-0.5 short-game:py-1 short-game:text-[clamp(13px,1.35vw,18px)] short-game:leading-[1.04]"
           :class="[
             (phase === 'play' || reviewable) && current === l * 3 + k && 'active ring-2 ring-inset ring-[#87d1df]',
             results?.[l * 3 + k] === true
@@ -176,10 +177,10 @@ function cellAriaLabel(row: number, col: number, answer: BoardAnswer | null) {
           @focus="(phase === 'play' || reviewable) && emit('move', l * 3 + k)"
           @keydown="onCellKeydown($event, l * 3 + k)"
         >
-          <img v-if="imageFor(answer)" :src="imageFor(answer)" alt="" width="72" height="48" class="h-[clamp(34px,3.2vw,48px)] w-[clamp(52px,4.8vw,72px)] object-contain max-[480px]:h-6 max-[480px]:w-9 short-game:h-[clamp(26px,4.2svh,38px)] short-game:w-[clamp(40px,6.3svh,58px)]" :class="isLocalBoardImage(imageFor(answer)) && '[image-rendering:pixelated]'" @error="markImageFailed(answer)">
-          <span v-if="answer">{{ answerName(answer) }}</span>
+          <img v-if="imageFor(answer)" :src="imageFor(answer)" alt="" width="72" height="48" class="h-[clamp(34px,3vw,44px)] w-[clamp(52px,4.5vw,66px)] shrink-0 object-contain max-[480px]:h-6 max-[480px]:w-9 short-game:h-[clamp(22px,3.6svh,34px)] short-game:w-[clamp(34px,5.4svh,52px)]" :class="isLocalBoardImage(imageFor(answer)) && '[image-rendering:pixelated]'" @error="markImageFailed(answer)">
+          <span v-if="answer" class="line-clamp-2 max-w-full [overflow-wrap:anywhere]">{{ answerName(answer) }}</span>
           <span v-else aria-hidden="true" class="text-[1.25em] text-[var(--color-ink-subtle)]">+</span>
-          <small v-if="results?.[l * 3 + k] === true || results?.[l * 3 + k] === false" class="flex flex-wrap items-center justify-center gap-1.5 text-[max(12px,0.68em)] leading-none">
+          <small v-if="results?.[l * 3 + k] === true || results?.[l * 3 + k] === false" class="flex shrink-0 flex-wrap items-center justify-center gap-1 text-[max(11px,0.62em)] leading-none max-[480px]:text-[10px]">
             <span>{{ results[l * 3 + k] ? '✓ ' + t('Correto') : '✕ ' + t('Incorreto') }}</span>
             <UiBadge
               v-if="results[l * 3 + k] === true && rarity?.[l * 3 + k]"

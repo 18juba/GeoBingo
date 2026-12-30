@@ -136,6 +136,7 @@ const sessionReview = shallowRef<SessionReview | null>(null)
 const showExamples = ref<Record<number, boolean>>({})
 const newlyUnlockedCount = ref(0)
 const shareOpen = ref(false)
+const quickSettingsOpen = ref(false)
 const entityFacts = useEntityFacts()
 
 const isPracticeSession = computed(() => session.value?.modality === 'practice')
@@ -475,7 +476,7 @@ const displayDate = computed(() => {
   const raw = board.value?.date || requestedDate
   return raw ? formatDay(raw, true) : ''
 })
-const hasActiveDialog = computed(() => intro.value || pickingAssistant.value || search.value || exitOpen.value || resultOpen.value || shareOpen.value)
+const hasActiveDialog = computed(() => intro.value || pickingAssistant.value || search.value || exitOpen.value || resultOpen.value || shareOpen.value || quickSettingsOpen.value)
 
 const draft = useBoardDraft(theme)
 watch(cells, answers => {
@@ -1299,13 +1300,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main id="main-content" ref="root" tabindex="-1" class="game relative isolate grid min-h-svh content-center px-[clamp(12px,3.5vw,56px)] py-[clamp(76px,9vh,100px)] text-[clamp(1.08rem,1.75vw,1.65rem)] leading-[1.15] text-[#f7f7fb] focus:outline-none max-[600px]:content-start max-[600px]:pt-[max(10px,env(safe-area-inset-top))] max-[600px]:pr-[max(6px,env(safe-area-inset-right))] max-[600px]:pb-[max(12px,env(safe-area-inset-bottom))] max-[600px]:pl-[max(6px,env(safe-area-inset-left))] short-game:pt-[clamp(60px,9svh,72px)] short-game:pb-3 short-game:text-[clamp(18px,1.6vw,23px)]">
+  <main id="main-content" ref="root" tabindex="-1" class="game relative isolate grid min-h-svh grid-cols-[minmax(0,1fr)] content-center px-[clamp(12px,3.5vw,56px)] py-[clamp(60px,6vh,80px)] text-[clamp(1.08rem,1.75vw,1.65rem)] leading-[1.15] text-[#f7f7fb] focus:outline-none max-[600px]:pt-[max(24px,env(safe-area-inset-top))] max-[600px]:pr-[max(12px,env(safe-area-inset-right))] max-[600px]:pb-[max(24px,env(safe-area-inset-bottom))] max-[600px]:pl-[max(12px,env(safe-area-inset-left))] short-game:pt-[54px] short-game:pb-3 short-game:text-[clamp(18px,1.6vw,23px)]">
     <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#03040a] max-[600px]:bg-[radial-gradient(#40445d_1px,transparent_1px),radial-gradient(#25293f_1px,transparent_1px),linear-gradient(112deg,#080a12,#10121e_48%,#17192c)] max-[600px]:[background-size:143px_131px,193px_173px,100%_100%]" aria-hidden="true">
       <div ref="stars" class="pointer-events-none fixed -inset-3 bg-[url(/images/game-starfield.webp)] bg-cover bg-center max-[600px]:hidden" />
       <div class="pointer-events-none fixed bottom-0 left-[-4%] aspect-[752/444] w-[48%] bg-[url(/images/globo-tile.webp)] bg-contain bg-left-bottom bg-no-repeat [image-rendering:pixelated] max-[600px]:hidden" />
     </div>
-    <UiPanel as="section" padding="none" class="panel mx-auto w-full max-w-[min(1180px,100%)] min-w-0 p-[clamp(20px,3vw,42px)] max-[600px]:px-2.5 max-[600px]:py-3 max-[480px]:px-2 max-[480px]:pt-2.5 max-[480px]:pb-0 short-game:p-[clamp(16px,2.4svh,26px)]" :aria-label="t('Cartela do GeoBingo')">
-      <header class="flex flex-wrap items-center gap-[clamp(12px,2vw,28px)] border-b-2 border-[var(--color-border-subtle)] pb-4 max-[600px]:gap-x-2 max-[600px]:gap-y-1.5 max-[600px]:pb-2.5 short-game:gap-2.5 short-game:pb-2.5">
+    <UiPanel as="section" padding="none" class="panel mx-auto flex min-h-[clamp(768px,calc(100svh-124px),784px)] w-full max-w-[min(1180px,100%)] min-w-0 flex-col p-[clamp(20px,3vw,42px)] max-[600px]:min-h-[650px] max-[600px]:px-3 max-[600px]:pt-4 max-[600px]:pb-0 short-game:min-h-[clamp(508px,calc(100svh-84px),640px)] short-game:p-[clamp(16px,2.4svh,26px)]" :aria-label="t('Cartela do GeoBingo')">
+      <header class="flex flex-wrap items-center gap-[clamp(12px,2vw,28px)] border-b-2 border-[var(--color-border-subtle)] pb-4 min-[601px]:min-h-[52px] max-[600px]:gap-x-2.5 max-[600px]:gap-y-2.5 max-[600px]:pb-3 short-game:gap-2.5 short-game:pb-2.5">
         <div class="inline-flex shrink-0 items-center gap-1.5 min-[601px]:absolute min-[601px]:top-[max(12px,env(safe-area-inset-top))] min-[601px]:left-[max(16px,env(safe-area-inset-left))]">
           <GameAction class="back shrink-0 max-[600px]:min-h-10 max-[600px]:px-2.5 max-[600px]:py-1 max-[600px]:text-[18px]" aria-keyshortcuts="Escape" @click="requestExit">‹ {{ t('Voltar') }}</GameAction>
           <UiKbd aria-hidden="true">Esc</UiKbd>
@@ -1347,20 +1348,29 @@ onBeforeUnmount(() => {
         >
           {{ opponentProgress.name }}: {{ opponentProgress.filledCount }}/9
         </UiBadge>
-        <div class="ml-auto flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(18px,1.5vw,22px)] text-[var(--color-accent)] tabular-nums max-[600px]:ml-0 max-[600px]:w-full max-[600px]:text-[18px]">
+        <div class="ml-auto flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(18px,1.5vw,22px)] text-[var(--color-accent)] tabular-nums max-[600px]:order-3 max-[600px]:ml-0 max-[600px]:w-full max-[600px]:text-[18px]">
           <span class="max-[480px]:max-w-[140px] max-[480px]:truncate [overflow-wrap:anywhere]">{{ name || t('Jogador') }}</span>
           <span v-if="football" class="text-[var(--color-ink-muted)]">· {{ t(themeLabels[theme]) }}</span>
           <template v-if="!showChallengeLobby">
             <span class="text-[var(--color-ink-subtle)]" aria-hidden="true">·</span>
             <span class="text-white">{{ time }}</span>
           </template>
-          <UiBadge v-if="board && phase === 'play'" tone="accent" size="sm" class="!border-transparent !bg-[var(--color-surface-elevated)] !font-sans !text-[0.88em]" :aria-label="t(isPracticeSession ? '{count} de 9 corretas' : '{count} de 9 casas preenchidas', { count: isPracticeSession ? practiceCorrectCount : count })">{{ isPracticeSession ? practiceCorrectCount : count }}/9</UiBadge>
+          <UiBadge v-if="board && phase === 'play'" tone="accent" size="sm" class="!border-transparent !bg-[var(--color-surface-elevated)] !font-sans !text-[0.88em] max-[600px]:ml-auto" :aria-label="t(isPracticeSession ? '{count} de 9 corretas' : '{count} de 9 casas preenchidas', { count: isPracticeSession ? practiceCorrectCount : count })">{{ isPracticeSession ? practiceCorrectCount : count }}/9</UiBadge>
         </div>
+        <UiIconButton
+          icon="i-pixelarticons-settings-cog"
+          :label="t('Configurações rápidas')"
+          variant="ghost"
+          size="md"
+          class="max-[600px]:order-2 max-[600px]:ml-auto max-[600px]:size-10"
+          @click="quickSettingsOpen = true"
+        />
       </header>
-      <p v-if="loading" role="status" class="board-notice mt-6 grid justify-items-start gap-4 leading-[1.4]">{{ t(isChallengeRoute && !challengeRoom ? 'Carregando sala…' : 'Carregando cartela…') }}</p>
-      <div v-else-if="loadError" class="board-notice mt-6 grid justify-items-start gap-4 leading-[1.4]">
+      <div class="flex min-w-0 flex-1 flex-col pb-5 max-[480px]:pb-3.5 short-game:pb-2.5">
+      <p v-if="loading" role="status" class="board-notice my-auto grid justify-items-center gap-4 py-8 text-center leading-[1.4]">{{ t(isChallengeRoute && !challengeRoom ? 'Carregando sala…' : 'Carregando cartela…') }}</p>
+      <div v-else-if="loadError" class="board-notice my-auto grid justify-items-center gap-4 py-8 text-center leading-[1.4]">
         <p role="alert">{{ t(loadError) }}</p>
-        <div class="flex flex-wrap gap-2.5">
+        <div class="flex flex-wrap justify-center gap-2.5">
           <GameAction class="action" @click="isChallengeRoute && !challengeRoom ? initChallengeRoute() : loadBoard(resumeUnavailable)">
             {{ t(resumeUnavailable ? 'Começar nova partida' : 'Tentar novamente') }}
           </GameAction>
@@ -1444,9 +1454,10 @@ onBeforeUnmount(() => {
         />
         <UiNotice v-if="historyStorageError" class="mt-2 !text-[14px]">{{ t('Não foi possível salvar esta partida no histórico do navegador.') }}</UiNotice>
       </div>
-      <footer class="game-actions mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-4 max-[480px]:sticky max-[480px]:bottom-0 max-[480px]:z-10 max-[480px]:-mx-2 max-[480px]:mt-4 max-[480px]:flex-nowrap max-[480px]:gap-2 max-[480px]:rounded-b-[10px] max-[480px]:bg-[rgb(22_23_42/0.96)] max-[480px]:px-2 max-[480px]:pt-2.5 max-[480px]:pb-[max(10px,env(safe-area-inset-bottom))] max-[480px]:backdrop-blur-sm short-game:mt-2.5 short-game:pt-2.5">
-        <div class="flex items-center gap-1">
-          <ReportProblem subtle class="text-[18px] max-[480px]:shrink-0 max-[480px]:px-2 max-[480px]:text-[15px] max-[480px]:tracking-normal" />
+      </div>
+      <footer class="game-actions mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-4 max-[600px]:pb-3 max-[480px]:sticky max-[480px]:bottom-0 max-[480px]:z-10 max-[480px]:-mx-3 max-[480px]:flex-col max-[480px]:items-stretch max-[480px]:gap-1.5 max-[480px]:rounded-b-[10px] max-[480px]:bg-[rgb(22_23_42/0.96)] max-[480px]:px-3 max-[480px]:pt-3 max-[480px]:pb-3 max-[480px]:backdrop-blur-sm short-game:pt-2.5">
+        <div class="flex items-center gap-1 max-[480px]:order-2 max-[480px]:justify-center">
+          <ReportProblem subtle class="text-[18px] max-[480px]:min-h-9 max-[480px]:shrink-0 max-[480px]:px-2 max-[480px]:text-[15px] max-[480px]:tracking-normal" />
           <GameAction
             variant="subtle"
             size="sm"
@@ -1459,12 +1470,12 @@ onBeforeUnmount(() => {
             <UiKbd aria-hidden="true">?</UiKbd>
           </GameAction>
         </div>
-        <p v-if="board && isPracticeSession && phase === 'play'" role="status" class="text-[18px] text-[var(--color-accent-soft)] tabular-nums">
+        <p v-if="board && isPracticeSession && phase === 'play'" role="status" class="text-[18px] text-[var(--color-accent-soft)] tabular-nums max-[480px]:order-1 max-[480px]:text-center">
           {{ t('{count} de 9 corretas', { count: practiceCorrectCount }) }}
         </p>
         <GameAction
           v-else-if="board"
-          class="action submit-board max-w-full gap-2 text-center [overflow-wrap:anywhere] max-[480px]:flex-1"
+          class="action submit-board max-w-full gap-2 text-center [overflow-wrap:anywhere] max-[480px]:order-1 max-[480px]:min-h-11 max-[480px]:w-full"
           :variant="canSubmit ? 'board-primary' : 'board'"
           :class="{ ready: canSubmit }"
           :disabled="!canSubmit"
@@ -1515,5 +1526,6 @@ onBeforeUnmount(() => {
       @share="openShareDialog"
     />
     <ShareResultDialog v-model:open="shareOpen" :card="shareCardData" />
+    <QuickSettingsDialog v-model:open="quickSettingsOpen" />
   </main>
 </template>

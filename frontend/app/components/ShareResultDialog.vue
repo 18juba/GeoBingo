@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { isLocalBoardImage, optionImageCandidates } from '~/utils/game-display'
+import type { FlagStyle } from '~/utils/game-display'
 import { moveFocusByArrow } from '~/utils/keyboard'
 import { buildRichShareHtml, buildShareChannels, displayShareHost, shareFilename } from '~/utils/share'
 import type { ShareCardAnswer, ShareCardData, ShareChannelOption } from '~/utils/share'
@@ -11,11 +12,13 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const { settings } = useGameSettings()
 const channelsEl = ref<HTMLElement>()
 const mediaActionsEl = ref<HTMLElement>()
 
 const showAnswers = ref(false)
-const failedCounts = ref<Record<string, number>>({})
+const usePixelatedFlags = ref(settings.value.flagStyle === 'pixelated')
+const failedImages = ref<Record<string, boolean>>({})
 const statusMessage = ref('')
 const statusTone = ref<'muted' | 'accent' | 'success' | 'danger'>('success')
 const copiedBundle = ref(false)
@@ -32,6 +35,8 @@ let copiedImageTimer: ReturnType<typeof setTimeout> | undefined
 let cachedBlob: { key: string; blob: Blob } | null = null
 
 const hasAnswers = computed(() => Boolean(props.card?.answers?.some(Boolean)))
+const hasFlagIdentity = computed(() => Boolean(props.card?.answers?.some(answer => Boolean(answer?.flag))))
+const shareFlagStyle = computed<FlagStyle>(() => usePixelatedFlags.value ? 'pixelated' : 'real')
 const toggleLabel = computed(() => props.card?.answersToggleLabel || t('Mostrar países'))
 
 const channels = computed(() => {
@@ -55,6 +60,7 @@ const cacheKey = computed(() => {
     props.card.headline,
     props.card.playerName,
     showAnswers.value,
+    shareFlagStyle.value,
     showAnswers.value ? props.card.answers?.map(a => (a ? `${a.code}:${a.name}` : '')) : null,
     props.card.timeText,
     props.card.streakCount,
@@ -70,7 +76,9 @@ onMounted(() => {
 })
 
 watch(open, value => {
-  if (!value) {
+  if (value) {
+    usePixelatedFlags.value = settings.value.flagStyle === 'pixelated'
+  } else {
     statusMessage.value = ''
     copiedBundle.value = false
     copiedLink.value = false
@@ -84,8 +92,9 @@ watch(cacheKey, () => {
 })
 
 watch(() => props.card?.answers, () => {
-  failedCounts.value = {}
+  failedImages.value = {}
   showAnswers.value = false
+  usePixelatedFlags.value = settings.value.flagStyle === 'pixelated'
 })
 
 onBeforeUnmount(() => {
@@ -97,16 +106,15 @@ onBeforeUnmount(() => {
 
 function answerImageSrc(answer: ShareCardAnswer | null | undefined): string {
   if (!answer) return ''
-  const candidates = optionImageCandidates(answer)
-  const index = failedCounts.value[answer.code] ?? 0
-  return candidates[index] || ''
+  return optionImageCandidates(answer, shareFlagStyle.value).find(src => !failedImages.value[src]) || ''
 }
 
 function onAnswerImageError(answer: ShareCardAnswer | null | undefined) {
-  if (!answer) return
-  failedCounts.value = {
-    ...failedCounts.value,
-    [answer.code]: (failedCounts.value[answer.code] ?? 0) + 1,
+  const src = answerImageSrc(answer)
+  if (!src) return
+  failedImages.value = {
+    ...failedImages.value,
+    [src]: true,
   }
 }
 
@@ -120,7 +128,7 @@ function flashStatus(message: string, tone: 'success' | 'danger' | 'accent' = 's
 async function ensureCardBlob(): Promise<Blob | null> {
   if (!props.card) return null
   if (cachedBlob && cachedBlob.key === cacheKey.value) return cachedBlob.blob
-  const blob = await renderShareCardBlob(props.card, showAnswers.value)
+  const blob = await renderShareCardBlob(props.card, showAnswers.value, shareFlagStyle.value)
   if (blob) cachedBlob = { key: cacheKey.value, blob }
   return blob
 }
@@ -409,14 +417,23 @@ async function nativeShare() {
 
       <!-- Optional toggle to reveal answers on the card + media actions -->
       <div class="flex flex-wrap items-center justify-between gap-2.5">
-        <UiSwitch
-          v-if="hasAnswers"
-          id="share-show-answers"
-          v-model="showAnswers"
-          size="sm"
-          :label-on="toggleLabel"
-          :label-off="toggleLabel"
-        />
+        <div v-if="hasAnswers" class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <UiSwitch
+            id="share-show-answers"
+            v-model="showAnswers"
+            size="sm"
+            :label-on="toggleLabel"
+            :label-off="toggleLabel"
+          />
+          <UiSwitch
+            v-if="showAnswers && hasFlagIdentity"
+            id="share-pixelated-flags"
+            v-model="usePixelatedFlags"
+            size="sm"
+            :label-on="t('Bandeiras pixelizadas')"
+            :label-off="t('Bandeiras pixelizadas')"
+          />
+        </div>
         <div
           ref="mediaActionsEl"
           class="flex flex-wrap gap-2"

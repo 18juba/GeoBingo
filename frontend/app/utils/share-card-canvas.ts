@@ -1,6 +1,7 @@
 import edsonSheet from '~/assets/assistants/edson.png'
 import guilhermeSheet from '~/assets/assistants/guilherme.png'
 import { isLocalBoardImage, optionImageCandidates } from '~/utils/game-display'
+import type { FlagStyle } from '~/utils/game-display'
 import { displayShareHost } from '~/utils/share'
 import type { ShareCardAnswer, ShareCardData } from '~/utils/share'
 
@@ -47,8 +48,8 @@ function loadImage(src: string, crossOrigin?: 'anonymous', timeoutMs = 2500): Pr
   })
 }
 
-async function loadAnswerImage(answer: ShareCardAnswer): Promise<{ img: HTMLImageElement; local: boolean } | null> {
-  for (const src of optionImageCandidates(answer)) {
+async function loadAnswerImage(answer: ShareCardAnswer, flagStyle: FlagStyle): Promise<{ img: HTMLImageElement; local: boolean } | null> {
+  for (const src of optionImageCandidates(answer, flagStyle)) {
     const local = isLocalBoardImage(src)
     const img = await loadImage(src, local ? undefined : 'anonymous', local ? 2000 : 1500)
     if (img && img.naturalWidth > 0) {
@@ -227,7 +228,11 @@ async function ensureJerseyFont() {
   }
 }
 
-export async function renderShareCardBlob(card: ShareCardData, showAnswers = false): Promise<Blob | null> {
+export async function renderShareCardBlob(
+  card: ShareCardData,
+  showAnswers = false,
+  flagStyle: FlagStyle = 'real',
+): Promise<Blob | null> {
   if (typeof document === 'undefined') return null
 
   await ensureJerseyFont()
@@ -246,7 +251,7 @@ export async function renderShareCardBlob(card: ShareCardData, showAnswers = fal
     loadImage('/images/globo-tile.webp'),
     ...Array.from({ length: 9 }, (_, i) => {
       const answer = answers[i]
-      return showAnswers && answer ? loadAnswerImage(answer) : Promise.resolve(null)
+      return showAnswers && answer ? loadAnswerImage(answer, flagStyle) : Promise.resolve(null)
     }),
   ])
 

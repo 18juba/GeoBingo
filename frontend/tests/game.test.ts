@@ -16,10 +16,16 @@ describe('public game data', () => {
       expect(Object.keys(country).sort()).toEqual(['capital','code','continent','flag','id','name'])
     }
   })
-  test('board image resolution prefers local pixel assets and falls back to imageUrl', () => {
+  test('board image resolution defaults to real flags and supports pixelated mode with fallbacks', () => {
     expect(optionImageCandidates({ code: 'br', flag: true, imageUrl: 'https://flags.restcountries.com/v5/w160/br.png' }))
+      .toEqual(['https://flags.restcountries.com/v5/w160/br.png', '/images/board/br.png'])
+    expect(optionImageCandidates({ code: 'br', flag: true, imageUrl: 'https://flags.restcountries.com/v5/w160/br.png' }, 'pixelated'))
       .toEqual(['/images/board/br.png', 'https://flags.restcountries.com/v5/w160/br.png'])
+    expect(optionImageCandidates({ code: 'br', flag: true }))
+      .toEqual(['/images/board/br.png'])
     expect(optionImageCandidates({ code: 'bv', flag: false, imageUrl: 'https://flags.restcountries.com/v5/w160/bv.png' }))
+      .toEqual(['https://flags.restcountries.com/v5/w160/bv.png'])
+    expect(optionImageCandidates({ code: 'bv', flag: false, imageUrl: 'https://flags.restcountries.com/v5/w160/bv.png' }, 'pixelated'))
       .toEqual(['https://flags.restcountries.com/v5/w160/bv.png'])
     expect(optionImageCandidates({ code: 'bv', flag: false })).toEqual([])
     expect(isLocalBoardImage('/images/board/br.png')).toBe(true)

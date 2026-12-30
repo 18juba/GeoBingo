@@ -219,7 +219,7 @@ test('archive switches themes without revealing clues before starting a game', a
     await page.getByRole('button', { name: 'Brasileirão', exact: true }).click()
     await page.locator('.archive-list button').last().click()
     await page.getByRole('heading', { name: 'Brasileirão', exact: true }).waitFor()
-    const play = page.getByRole('link', { name: 'Jogar esta cartela' })
+    const play = page.getByRole('link', { name: 'Jogar cartela 01/01/2000' })
     assert.match(await play.getAttribute('href'), /date=2000-01-01/)
     assert.match(await play.getAttribute('href'), /theme=football_brasileirao/)
     assert.equal(await page.locator('.archive-board').count(), 0)

@@ -144,8 +144,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onMenuShortcut))
           @keydown="onNavKeydown"
         >
           <MenuButton play-icon shortcut="1" @click="introOpen = true">{{ t('Jogar') }}</MenuButton>
-          <MenuButton to="/rodadas" shortcut="2">{{ t('Cartelas passadas') }}</MenuButton>
-          <MenuButton to="/ranking" shortcut="3">{{ t('Ranking de hoje') }}</MenuButton>
+          <MenuButton to="/rodadas" shortcut="2">{{ t('Cartelas') }}</MenuButton>
+          <MenuButton to="/ranking" shortcut="3">{{ t('Ranking') }}</MenuButton>
           <MenuButton to="/passaporte" shortcut="4">{{ t('Passaporte') }}</MenuButton>
         </nav>
 

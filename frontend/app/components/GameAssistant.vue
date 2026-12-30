@@ -38,11 +38,11 @@ const containerClass = computed(() => {
 <template>
   <aside
     v-if="showContent"
-    class="mt-4 flex flex-col gap-2.5 rounded-lg border px-3.5 py-2.5 motion-safe:transition-[background-color,border-color] motion-safe:duration-150 short-game:mt-3 short-game:py-2"
+    class="mt-4 flex min-h-[72px] flex-col justify-center gap-2.5 rounded-lg border px-3.5 py-2.5 motion-safe:transition-[background-color,border-color] motion-safe:duration-150 max-[480px]:mt-3.5 max-[480px]:min-h-[104px] max-[480px]:px-3 max-[480px]:py-2.5 short-game:mt-2.5 short-game:min-h-[54px] short-game:py-1.5"
     :class="containerClass"
     :aria-label="t('Assistente') + ' · ' + character"
   >
-    <div class="flex flex-wrap items-center gap-3 max-[480px]:gap-2">
+    <div class="flex flex-wrap items-center gap-3 max-[480px]:grid max-[480px]:grid-cols-[auto_minmax(0,1fr)] max-[480px]:items-center max-[480px]:gap-x-2.5 max-[480px]:gap-y-2">
       <AssistantSprite :key="pose + message" :character="character" :pose="pose" class="size-10 max-[480px]:size-9" />
       <div class="min-w-0 flex-1" aria-live="polite">
         <span
@@ -52,13 +52,13 @@ const containerClass = computed(() => {
         >
           {{ label }}
         </span>
-        <p class="bubble text-[clamp(17px,1.4vw,21px)] leading-[1.2] text-[var(--color-ink-soft)] [overflow-wrap:anywhere]">
+        <p class="bubble text-[clamp(17px,1.4vw,21px)] leading-[1.2] text-[var(--color-ink-soft)] [overflow-wrap:anywhere] max-[480px]:text-[16px] max-[480px]:leading-[1.24]">
           {{ message }}
         </p>
       </div>
       <GameAction
         v-if="showAction"
-        class="action shrink-0 gap-1.5 text-[19px]"
+        class="action shrink-0 gap-1.5 text-[19px] max-[480px]:col-span-2 max-[480px]:min-h-10 max-[480px]:w-full max-[480px]:py-1.5 max-[480px]:text-[18px]"
         :disabled="!canRequestAction"
         :aria-keyshortcuts="shortcut || undefined"
         @click="emit('action')"

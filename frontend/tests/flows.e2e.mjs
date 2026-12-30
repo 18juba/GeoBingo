@@ -187,7 +187,7 @@ test('keyboard navigation, type-to-search, shortcuts modal and skip link', { tim
     assert.equal(await page.locator('kbd').first().isVisible(), true)
     await page.getByRole('button', { name: 'Jogar', exact: true }).focus()
     await page.keyboard.press('ArrowDown')
-    assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Cartelas passadas')
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Cartelas')
     await page.keyboard.press('ArrowUp')
     await page.keyboard.press('Enter')
     await page.getByRole('heading', { name: 'Nova partida' }).waitFor()

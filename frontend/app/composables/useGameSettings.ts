@@ -1,5 +1,6 @@
 import { locales, type Locale } from '~/i18n/messages'
 import { isAssistantName, type AssistantName } from '~/utils/assistants'
+import type { FlagStyle } from '~/utils/game-display'
 
 export function useGameSettings(initialize = false) {
   const settings = useState('game-settings', () => ({
@@ -7,6 +8,7 @@ export function useGameSettings(initialize = false) {
     music: 50,
     effects: 75,
     assistant: null as AssistantName | null,
+    flagStyle: 'real' as FlagStyle,
   }))
   const loaded = useState('settings-loaded', () => false)
   const storageError = useState('settings-storage-error', () => false)
@@ -18,6 +20,7 @@ export function useGameSettings(initialize = false) {
       const data = JSON.parse(localStorage.getItem('geobingo-settings') || '{}')
       if (locales.includes(data.interfaceLanguage)) settings.value.interfaceLanguage = data.interfaceLanguage
       if (isAssistantName(data.assistant)) settings.value.assistant = data.assistant
+      if (data.flagStyle === 'real' || data.flagStyle === 'pixelated') settings.value.flagStyle = data.flagStyle
       for (const key of ['music', 'effects'] as const) {
         if (typeof data[key] === 'number' && Number.isFinite(data[key])) settings.value[key] = Math.max(0, Math.min(100, data[key]))
       }

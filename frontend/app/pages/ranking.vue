@@ -4,6 +4,7 @@ import type { Leaderboard } from '#shared/game-contract'
 import { SITE_URL, buildPageJsonLd } from '#shared/seo'
 import { durationLabel } from '~/utils/game-display'
 import { shouldIgnoreGlobalKey } from '~/utils/keyboard'
+import { formatLocaleShortDate } from '~/utils/share'
 
 const { t, locale, formatDay } = useI18n()
 const runtimeConfig = useRuntimeConfig()
@@ -24,7 +25,9 @@ let request: AbortController | undefined
 let datesRequest: AbortController | undefined
 
 const isViewingPastDate = computed(() => Boolean(selectedDate.value && todayDate.value && selectedDate.value !== todayDate.value))
-const headingText = computed(() => isViewingPastDate.value ? t('Ranking') : t('Ranking de hoje'))
+const headingText = computed(() => t('Ranking'))
+const activeDate = computed(() => selectedDate.value || day.value)
+const formattedActiveDate = computed(() => activeDate.value ? formatLocaleShortDate(activeDate.value, locale.value) : '')
 usePageSeo({
   title: () => `${headingText.value} · GeoBingo`,
   description: () => t('Confira os tempos mais rápidos do desafio diário de geografia no GeoBingo e compare resultados de hoje e de cartelas anteriores.'),
@@ -32,12 +35,12 @@ usePageSeo({
   jsonLd: () => buildPageJsonLd({
     pageType: 'WebPage',
     path: '/ranking',
-    name: `${t('Ranking de hoje')} · GeoBingo`,
+    name: `${t('Ranking')} · GeoBingo`,
     description: t('Confira os tempos mais rápidos do desafio diário de geografia no GeoBingo e compare resultados de hoje e de cartelas anteriores.'),
     locale: locale.value,
     breadcrumbs: [
       { name: 'GeoBingo', path: '/' },
-      { name: t('Ranking de hoje'), path: '/ranking' },
+      { name: t('Ranking'), path: '/ranking' },
     ],
     baseUrl,
   }),
@@ -149,6 +152,7 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <WorldPage>
+    <div class="mx-auto w-full max-w-[1240px]">
     <WorldBackLink chevron />
     <WorldSplit>
       <template #menu>
@@ -204,16 +208,20 @@ onBeforeUnmount(() => {
 
       <section
         class="ranking-view min-h-[340px] max-[900px]:min-h-[220px]"
-        :aria-label="day ? t('Ranking de {day}', { day: formatDay(day) }) : t('Ranking de hoje')"
+        :aria-label="day ? t('Ranking de {day}', { day: formatDay(day) }) : t('Ranking')"
       >
         <template v-if="!loading && !error">
           <UiPanel v-if="!ranking.length" variant="default" padding="lg" class="flex min-h-[260px] flex-col items-center justify-center gap-4 !border text-center">
             <PixelGlobe alt="" width="110" height="110" class="size-[110px] opacity-80" />
             <p class="font-body text-[16px] text-[var(--color-ink-muted)]">
-              {{ t(isViewingPastDate ? 'Nenhum resultado publicado nesta data.' : 'Nenhum resultado publicado hoje.') }}
+              {{ isViewingPastDate && formattedActiveDate
+                ? t('Nenhum resultado publicado em {date}.', { date: formattedActiveDate })
+                : t('Nenhum resultado publicado hoje.') }}
             </p>
             <GameAction variant="board-primary" :to="playLink">
-              {{ t(isViewingPastDate ? 'Jogar esta cartela' : 'Jogar cartela de hoje') }}
+              {{ isViewingPastDate && formattedActiveDate
+                ? t('Jogar cartela {date}', { date: formattedActiveDate })
+                : t('Jogar cartela de hoje') }}
             </GameAction>
           </UiPanel>
 
@@ -287,5 +295,6 @@ onBeforeUnmount(() => {
         </template>
       </section>
     </WorldSplit>
+    </div>
   </WorldPage>
 </template>

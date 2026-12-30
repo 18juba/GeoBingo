@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatLocaleShortDate } from '~/utils/share'
+
 const props = withDefaults(defineProps<{
   availableDates: string[]
   placeholder?: string
@@ -20,11 +22,29 @@ const emit = defineEmits<{ select: [date: string] }>()
 
 const { t, locale, formatDay } = useI18n()
 const open = ref(false)
+const focused = ref(false)
 const gridEl = ref<HTMLElement>()
 const anchorEl = ref<HTMLElement>()
 const inputEl = ref<HTMLInputElement>()
 const triggerEl = ref<{ focus: () => void }>()
 let shouldFocusGrid = false
+
+const formattedSelected = computed(() =>
+  modelValue.value ? formatLocaleShortDate(modelValue.value, locale.value) : '',
+)
+const inputValue = computed(() => (focused.value ? query.value : (query.value || formattedSelected.value)))
+
+function onInput(event: Event) {
+  query.value = (event.target as HTMLInputElement).value
+}
+
+function onInputFocus() {
+  focused.value = true
+}
+
+function onInputBlur() {
+  focused.value = false
+}
 
 defineExpose({
   focus: () => inputEl.value?.focus(),
@@ -362,16 +382,19 @@ function cellAriaLabel(cell: CalendarCell) {
         <UIcon name="i-pixelarticons-search" class="size-5 shrink-0 text-[#93a0be]" aria-hidden="true" />
         <input
           ref="inputEl"
-          v-model="query"
+          :value="inputValue"
           type="search"
           autocapitalize="none"
           autocorrect="off"
           spellcheck="false"
           enterkeyhint="search"
-          class="w-full min-w-0 cursor-pointer bg-transparent py-1 text-[25px] leading-[1.1] text-white placeholder:text-[var(--color-placeholder)] focus:cursor-text focus:outline-none"
-          :placeholder="placeholder"
+          class="w-full min-w-0 cursor-pointer bg-transparent py-1 text-[25px] leading-[1.1] text-white placeholder:text-[var(--color-placeholder)] focus:cursor-text focus:outline-none max-[480px]:text-[21px]"
+          :placeholder="formattedSelected || placeholder"
           :aria-label="ariaLabel"
           :disabled="disabled"
+          @input="onInput"
+          @focus="onInputFocus"
+          @blur="onInputBlur"
           @keydown="onInputKeydown"
         >
         <UiKbd v-if="shortcut && !query" aria-hidden="true">{{ shortcut }}</UiKbd>
