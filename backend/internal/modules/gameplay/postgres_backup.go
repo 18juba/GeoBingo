@@ -19,6 +19,7 @@ const (
 	maxBackupGameSeconds     = 1_000_000_000
 	maxBackupGameIDBytes     = 80
 	maxBackupPlayerRunes     = 40
+	maxBackupStreak          = 99_999
 	backupCountriesCount     = models.BoardSize * models.BoardSize
 )
 
@@ -39,14 +40,38 @@ func isISO3Code(value string) bool {
 	return true
 }
 
-func isISO2LowerCode(value string) bool {
-	if len(value) != 2 {
+func isCountryHistoryCode(value string) bool {
+	if len(value) == 2 {
+		return value[0] >= 'a' && value[0] <= 'z' && value[1] >= 'a' && value[1] <= 'z'
+	}
+	if len(value) == 6 && value[2] == '-' {
+		for i, ch := range []byte(value) {
+			if i == 2 {
+				continue
+			}
+			if ch < 'a' || ch > 'z' {
+				return false
+			}
+		}
+		return true
+	}
+	if len(value) < 4 || len(value) > 32 {
 		return false
 	}
-	for i := 0; i < 2; i++ {
-		if value[i] < 'a' || value[i] > 'z' {
+	prevDash := true
+	for i := 0; i < len(value); i++ {
+		ch := value[i]
+		if ch == '-' {
+			if prevDash || i == len(value)-1 {
+				return false
+			}
+			prevDash = true
+			continue
+		}
+		if ch < 'a' || ch > 'z' {
 			return false
 		}
+		prevDash = false
 	}
 	return true
 }
@@ -110,7 +135,7 @@ func validateBackupPayload(payload models.BackupPayload) (models.BackupPayload, 
 		}
 		countries := make([]string, backupCountriesCount)
 		for i, code := range item.Countries {
-			if !isISO2LowerCode(code) {
+			if !isCountryHistoryCode(code) {
 				return models.BackupPayload{}, ErrInvalidBackup
 			}
 			countries[i] = code
@@ -125,9 +150,18 @@ func validateBackupPayload(payload models.BackupPayload) (models.BackupPayload, 
 		})
 	}
 
+	if streak := payload.Streak; streak != nil {
+		_, err := game.ParseDate(streak.Last)
+		if err != nil || len(streak.Last) != 10 || streak.Current < 1 || streak.Best < streak.Current ||
+			streak.Best > maxBackupStreak || streak.Correct < 0 || streak.Correct > backupCountriesCount {
+			return models.BackupPayload{}, ErrInvalidBackup
+		}
+	}
+
 	return models.BackupPayload{
 		Passport: passport,
 		History:  history,
+		Streak:   payload.Streak,
 	}, nil
 }
 
@@ -194,5 +228,6 @@ func (r *PostgresRepository) GetBackup(ctx context.Context, code string) (*model
 	}
 	record.Passport = payload.Passport
 	record.History = payload.History
+	record.Streak = payload.Streak
 	return &record, nil
 }

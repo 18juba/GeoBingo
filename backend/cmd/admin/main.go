@@ -2,9 +2,12 @@
 package main
 
 import (
+	"GeoBingo/internal/app"
 	"GeoBingo/internal/database"
+	"GeoBingo/internal/game"
 	"GeoBingo/internal/modules/catalog"
 	"GeoBingo/internal/modules/gameplay"
+	"GeoBingo/internal/modules/reminders"
 	"context"
 	"encoding/json"
 	"errors"
@@ -23,16 +26,23 @@ func main() {
 	}
 }
 func run() error {
-	command := flag.String("command", "list", "list, import, audit, prune-sessions, import-facts, audit-facts, export-facts ou metrics-report")
+	command := flag.String("command", "list", "list, import, audit, prune-sessions, import-facts, audit-facts, export-facts, metrics-report, retention-report ou vapid-key")
 	theme := flag.String("theme", "geography", "Tema das categorias")
 	file := flag.String("file", "", "Arquivo JSON para importação")
 	locale := flag.String("locale", "", "Idioma opcional para export-facts (pt-BR, en-US, es-ES)")
 	status := flag.String("status", "", "Status opcional para export-facts (draft, approved, rejected)")
-	days := flag.Int("days", 30, "Janela em dias para metrics-report")
+	days := flag.Int("days", 30, "Janela em dias para metrics-report e retention-report")
 	dryRun := flag.Bool("dry-run", false, "Validar a importação sem gravar")
 	timeout := flag.Duration("timeout", 2*time.Minute, "Tempo máximo da operação")
 	flag.Parse()
 	_ = godotenv.Load()
+	if *command == "vapid-key" {
+		key, err := reminders.GenerateKey()
+		if err == nil {
+			fmt.Println(key)
+		}
+		return err
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
 	defer cancel()
 	db, err := database.NewPostgresPool(ctx)
@@ -51,6 +61,12 @@ func run() error {
 		output, err = gameplay.NewPostgresRepository(db, repo).PruneSessions(ctx)
 	case "metrics-report":
 		output, err = gameplay.NewPostgresRepository(db, repo).ListFunnelMetrics(ctx, *days)
+	case "retention-report":
+		location, locationErr := app.GameLocation()
+		if locationErr != nil {
+			return locationErr
+		}
+		output, err = gameplay.NewPostgresRepository(db, repo).RetentionReport(ctx, *days, game.NewClock(location).Today())
 	case "import-facts":
 		if *file == "" {
 			return errors.New("informe -file")

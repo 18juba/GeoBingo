@@ -48,6 +48,7 @@ func TestNewThemeUsesSameBackendWithLongEntityIdentifiers(t *testing.T) {
 	applyMigration(t, pool, 4)
 	applyMigration(t, pool, 6)
 	applyMigration(t, pool, 5)
+	applyMigrationsFrom(t, pool, 7)
 	ctx := context.Background()
 	repo := newTestModules(pool)
 	if err := repo.Catalog.RegisterDomain("fixture-sport", &footballFixtureDomain{repo}); err != nil {
@@ -79,7 +80,7 @@ func TestNewThemeUsesSameBackendWithLongEntityIdentifiers(t *testing.T) {
 	if err != nil || !submitted.Won {
 		t.Fatal(submitted, err)
 	}
-	session, err := sessions.Create(ctx, "fixture-sport", models.SessionRequest{Modality: "practice", Difficulty: "medium"})
+	session, err := sessions.Create(ctx, "fixture-sport", models.SessionRequest{Modality: "practice", Difficulty: "easy"})
 	if err != nil {
 		t.Fatal(err)
 	}

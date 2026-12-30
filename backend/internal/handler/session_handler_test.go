@@ -31,6 +31,7 @@ type sessionServiceStub struct {
 	backupCreated *models.BackupCreated
 	backupRecord  *models.BackupRecord
 	backupErr     error
+	lastPlayer    string
 }
 
 func (s *sessionServiceStub) GetResult(context.Context, string) (*models.GameResult, error) {
@@ -83,16 +84,14 @@ func (s *sessionServiceStub) RematchChallenge(context.Context, string, string, s
 func (s *sessionServiceStub) UpdateChallengeProgress(context.Context, string, string, string, int) error {
 	return s.challengeErr
 }
-func (s *sessionServiceStub) CreateLeague(context.Context, string, models.LeagueCreateRequest, string) (*models.League, error) {
+func (s *sessionServiceStub) CreateLeague(_ context.Context, _ string, _ models.LeagueCreateRequest, playerKey string) (*models.League, error) {
+	s.lastPlayer = playerKey
 	return s.leagueRes, s.leagueErr
 }
 func (s *sessionServiceStub) GetLeague(context.Context, string, string) (*models.League, error) {
 	return s.leagueRes, s.leagueErr
 }
 func (s *sessionServiceStub) JoinLeague(context.Context, string, models.LeagueJoinRequest, string) (*models.League, error) {
-	return s.leagueRes, s.leagueErr
-}
-func (s *sessionServiceStub) RecordLeagueResult(context.Context, string, string, models.LeagueRecordRequest) (*models.League, error) {
 	return s.leagueRes, s.leagueErr
 }
 func (s *sessionServiceStub) RecordFunnelEvent(context.Context, models.FunnelEventRequest) error {
@@ -380,6 +379,24 @@ func TestSessionHandlerRematchLeaguesAndMetrics(t *testing.T) {
 	h.CreateLeague(res, req)
 	if res.Code != http.StatusCreated {
 		t.Fatalf("esperava 201 em CreateLeague, recebeu %d: %s", res.Code, res.Body.String())
+	}
+	if stub.lastPlayer != "" {
+		t.Fatalf("requisição sem identificador não deveria ter jogador, recebeu %q", stub.lastPlayer)
+	}
+
+	// The raw token never leaves the handler, and an offensive name is told apart.
+	token := strings.Repeat("a", 64)
+	stub.leagueErr = gameplay.ErrOffensiveName
+	req = httptest.NewRequest(http.MethodPost, "/themes/geography/leagues", strings.NewReader(`{"name":"Geo Club","player_name":"Lucas"}`))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Player", token)
+	res = httptest.NewRecorder()
+	h.CreateLeague(res, req)
+	if res.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("esperava 422 em nome ofensivo, recebeu %d", res.Code)
+	}
+	if len(stub.lastPlayer) != 64 || stub.lastPlayer == token {
+		t.Fatalf("identificador deveria chegar ao serviço apenas como hash, recebeu %q", stub.lastPlayer)
 	}
 
 	req = httptest.NewRequest(http.MethodPost, "/metrics/events", strings.NewReader(`{"event":"session_started","theme":"geography","modality":"daily"}`))

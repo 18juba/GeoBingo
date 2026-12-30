@@ -31,6 +31,7 @@ func TestSessionsSurviveInstanceChanges(t *testing.T) {
 	applyMigration(t, pool, 10)
 	applyMigration(t, pool, 11)
 	conmebolFixtures(t, pool)
+	applyMigrationsFrom(t, pool, 12)
 	ctx := context.Background()
 
 	newInstance := func(t *testing.T) (*app.Modules, http.Handler, *pgxpool.Pool) {
@@ -177,6 +178,12 @@ func TestSessionsSurviveInstanceChanges(t *testing.T) {
 				if !won.Won || won.Attempts != 10 || won.CompletedAt == nil {
 					t.Fatal("completion was not persisted", won)
 				}
+				// Without an anonymous player nothing marks a daily attempt as the
+				// first one, so it never reaches the ranking.
+				if modality == "daily" {
+					request(t, routerB, "POST", path+"/result", `{"player_name":"Lucas"}`, 409, nil)
+					return
+				}
 				var published models.GameResult
 				request(t, routerB, "POST", path+"/result", `{"player_name":"Lucas"}`, 200, &published)
 				request(t, routerA, "POST", path+"/result", `{"player_name":"Outro"}`, 409, nil)
@@ -200,7 +207,7 @@ func TestSessionsSurviveInstanceChanges(t *testing.T) {
 	poolA.Close()
 	var leaderboard models.Leaderboard
 	request(t, routerB, "GET", "/themes/geography/daily/today/leaderboard", "", 200, &leaderboard)
-	if leaderboard.Total != 1 {
-		t.Fatal("daily ranking included practice results or lost a published result", leaderboard)
+	if leaderboard.Total != 0 {
+		t.Fatal("daily ranking included practice results", leaderboard)
 	}
 }

@@ -13,6 +13,9 @@ import (
 	"time"
 )
 
+// Below this many official players, percentages say more about chance than play.
+const minimumDailyPlayers = 20
+
 var (
 	ErrInvalidSessionRequest = errors.New("modalidade, data ou dificuldade inválida")
 	ErrFactsNotReady         = errors.New("curiosidades disponíveis apenas após acertar a casa no treino ou concluir a partida")
@@ -20,7 +23,7 @@ var (
 )
 
 type sessionRepository interface {
-	CreateSession(context.Context, string, string, *int64, *models.BoardSnapshot) (*models.Session, error)
+	CreateSession(context.Context, NewSession) (*models.Session, error)
 	CreateChallengeSession(context.Context, string, string, string, *models.BoardSnapshot) (*models.Session, error)
 	GetSession(context.Context, string) (*models.Session, error)
 	SessionGuess(context.Context, string, models.Guess) (*models.SessionGuessResult, error)
@@ -35,13 +38,13 @@ type sessionRepository interface {
 	RematchChallenge(context.Context, string, string, string, *models.BoardSnapshot) (*models.ChallengeBoard, error)
 	UpdateChallengeProgress(context.Context, string, string, string, int) error
 	CreateLeague(context.Context, string, models.LeagueCreateRequest, string, time.Time) (*models.League, error)
-	GetLeague(context.Context, string, string, time.Time) (*models.League, error)
-	JoinLeague(context.Context, string, string, string, time.Time) (*models.League, error)
-	RecordLeagueResult(context.Context, string, string, string, time.Time) (*models.League, error)
+	GetLeague(context.Context, string, string) (*models.League, error)
+	JoinLeague(context.Context, string, string, string) (*models.League, error)
 	RecordFunnelEvent(context.Context, models.FunnelEventRequest, time.Time) error
 	CreateBackup(context.Context, models.BackupPayload) (*models.BackupCreated, error)
 	GetBackup(context.Context, string) (*models.BackupRecord, error)
 	GetDailyCellPicks(context.Context, int64) (map[int]map[string]int, error)
+	DailyStanding(context.Context, int64, int, int64) (players, worse int, err error)
 }
 
 // Catalog and DailyBoards are read-only ports owned by gameplay.
@@ -85,21 +88,26 @@ func (s *Service) Create(ctx context.Context, theme string, request models.Sessi
 		if (request.Difficulty != "" && request.Difficulty != "any") || request.ChallengeCode != "" {
 			return nil, ErrInvalidSessionRequest
 		}
-		date := s.clock.Today()
+		today := s.clock.Today()
+		date := today
 		if request.Date != "" {
 			date, err = game.ParseDate(request.Date)
 			if err != nil {
 				return nil, err
 			}
 		}
-		if date.After(s.clock.Today()) {
+		if date.After(today) {
 			return nil, ErrInvalidSessionRequest
 		}
 		board, err := s.boards.GetDailyBoardByDate(ctx, mode, date)
 		if err != nil {
 			return nil, err
 		}
-		session, err := s.repo.CreateSession(ctx, mode, "daily", &board.ID, board.Snapshot)
+		// Only today's board can count. Older ones are the archive.
+		session, err := s.repo.CreateSession(ctx, NewSession{
+			Theme: mode, Modality: "daily", BoardID: &board.ID, Snapshot: board.Snapshot,
+			PlayerKey: request.PlayerKey, Official: date.Equal(today), Day: today,
+		})
 		if err == nil {
 			session.Board.PlayDate = board.PlayDate
 		}
@@ -134,7 +142,9 @@ func (s *Service) Create(ctx context.Context, theme string, request models.Sessi
 	if err != nil {
 		return nil, err
 	}
-	return s.repo.CreateSession(ctx, mode, "practice", nil, snapshot)
+	return s.repo.CreateSession(ctx, NewSession{
+		Theme: mode, Modality: "practice", Snapshot: snapshot, PlayerKey: request.PlayerKey, Day: s.clock.Today(),
+	})
 }
 
 func (s *Service) CreateChallenge(ctx context.Context, theme string, request models.ChallengeRequest) (*models.ChallengeBoard, error) {
@@ -257,7 +267,7 @@ func (s *Service) today() time.Time {
 	return time.Now().UTC()
 }
 
-func (s *Service) CreateLeague(ctx context.Context, theme string, request models.LeagueCreateRequest, existingToken string) (*models.League, error) {
+func (s *Service) CreateLeague(ctx context.Context, theme string, request models.LeagueCreateRequest, playerKey string) (*models.League, error) {
 	mode, err := game.ParseTheme(theme)
 	if err != nil {
 		return nil, err
@@ -275,22 +285,15 @@ func (s *Service) CreateLeague(ctx context.Context, theme string, request models
 	request.DurationKind = kind
 	request.StartDate = start.Format("2006-01-02")
 	request.EndDate = end.Format("2006-01-02")
-	return s.repo.CreateLeague(ctx, mode, request, existingToken, s.today())
+	return s.repo.CreateLeague(ctx, mode, request, playerKey, s.today())
 }
 
-func (s *Service) GetLeague(ctx context.Context, code, memberToken string) (*models.League, error) {
-	return s.repo.GetLeague(ctx, code, memberToken, s.today())
+func (s *Service) GetLeague(ctx context.Context, code, playerKey string) (*models.League, error) {
+	return s.repo.GetLeague(ctx, code, playerKey)
 }
 
-func (s *Service) JoinLeague(ctx context.Context, code string, request models.LeagueJoinRequest, existingToken string) (*models.League, error) {
-	if _, err := normalizePlayerName(request.PlayerName); err != nil {
-		return nil, err
-	}
-	return s.repo.JoinLeague(ctx, code, request.PlayerName, existingToken, s.today())
-}
-
-func (s *Service) RecordLeagueResult(ctx context.Context, code, memberToken string, request models.LeagueRecordRequest) (*models.League, error) {
-	return s.repo.RecordLeagueResult(ctx, code, memberToken, strings.TrimSpace(request.SessionID), s.today())
+func (s *Service) JoinLeague(ctx context.Context, code string, request models.LeagueJoinRequest, playerKey string) (*models.League, error) {
+	return s.repo.JoinLeague(ctx, code, request.PlayerName, playerKey)
 }
 
 func (s *Service) RecordFunnelEvent(ctx context.Context, request models.FunnelEventRequest) error {
@@ -328,7 +331,8 @@ func (s *Service) GetBackup(ctx context.Context, code string) (*models.BackupRec
 	return s.repo.GetBackup(ctx, normalized)
 }
 
-// Review returns valid candidate examples and (for daily boards) answer rarity strictly after a session finishes.
+// Review returns valid answer examples strictly after a session finishes. Daily
+// boards also compare the match with the other players, once there are enough.
 func (s *Service) Review(ctx context.Context, id string) (*models.SessionReviewResponse, error) {
 	session, err := s.repo.GetSession(ctx, id)
 	if err != nil {
@@ -378,53 +382,52 @@ func (s *Service) Review(ctx context.Context, id string) (*models.SessionReviewR
 		examples[i] = fresh
 	}
 
-	var rarity []*models.CellRarity
-	if session.Modality == "daily" && session.BoardID != nil {
-		picksByCell, err := s.repo.GetDailyCellPicks(ctx, *session.BoardID)
-		if err != nil {
-			return nil, err
+	review := &models.SessionReviewResponse{Theme: session.Theme, Modality: session.Modality, Examples: examples}
+	if session.Modality != "daily" || session.BoardID == nil {
+		return review, nil
+	}
+	players, worse, err := s.repo.DailyStanding(ctx, *session.BoardID, countCorrect(session.CellResults), session.DurationMS)
+	if err != nil {
+		return nil, err
+	}
+	if players < minimumDailyPlayers {
+		return review, nil
+	}
+	if session.Official {
+		betterThan := worse * 100 / (players - 1)
+		review.BetterThan = &betterThan
+	}
+	picks, err := s.repo.GetDailyCellPicks(ctx, *session.BoardID)
+	if err != nil {
+		return nil, err
+	}
+	review.Rarity = cellRarity(session, picks)
+	return review, nil
+}
+
+// cellRarity tells how many official players gave the same correct answer.
+func cellRarity(session *models.Session, picks map[int]map[string]int) []*models.CellRarity {
+	rarity := make([]*models.CellRarity, models.BoardSize*models.BoardSize)
+	for i := range rarity {
+		if i >= len(session.CellResults) || !session.CellResults[i] {
+			continue
 		}
-		rarity = make([]*models.CellRarity, models.BoardSize*models.BoardSize)
-		for i := 0; i < models.BoardSize*models.BoardSize; i++ {
-			if i >= len(session.CellResults) || !session.CellResults[i] {
-				continue
-			}
-			entityID := session.Matrix[i/models.BoardSize][i%models.BoardSize]
-			if entityID == "" {
-				continue
-			}
-			cellMap := picksByCell[i]
-			total := 0
-			for _, count := range cellMap {
-				total += count
-			}
-			pickCount := cellMap[entityID]
-			if total == 0 || pickCount == 0 {
-				pickCount = 1
-				total = 1
-			}
-			pct := int(math.Round(float64(pickCount) * 100.0 / float64(total)))
-			if pct < 1 {
-				pct = 1
-			}
-			if pct > 100 {
-				pct = 100
-			}
-			rarity[i] = &models.CellRarity{
-				EntityID:   entityID,
-				PickCount:  pickCount,
-				TotalPicks: total,
-				Percentage: pct,
-			}
+		entityID := session.Matrix[i/models.BoardSize][i%models.BoardSize]
+		total := 0
+		for _, count := range picks[i] {
+			total += count
+		}
+		// Practice picks are not counted, so the answer may be new to this board.
+		count := max(picks[i][entityID], 1)
+		total = max(total, count)
+		rarity[i] = &models.CellRarity{
+			EntityID:   entityID,
+			PickCount:  count,
+			TotalPicks: total,
+			Percentage: max(int(math.Round(float64(count)*100/float64(total))), 1),
 		}
 	}
-
-	return &models.SessionReviewResponse{
-		Theme:    session.Theme,
-		Modality: session.Modality,
-		Examples: examples,
-		Rarity:   rarity,
-	}, nil
+	return rarity
 }
 func (s *Service) Get(ctx context.Context, id string) (*models.Session, error) {
 	return s.repo.GetSession(ctx, id)

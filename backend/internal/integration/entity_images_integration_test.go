@@ -25,7 +25,7 @@ func TestEntityImagesMigrationSeedAndHTTP(t *testing.T) {
  ('XXX','Unknown','Asia','https://example.org/custom.svg')`); err != nil {
 		t.Fatal(err)
 	}
-	applyMigration(t, pool, 11)
+	applyMigrationsFrom(t, pool, 11)
 	repo := newTestModules(pool)
 	router := testHTTPServer(repo, nil, nil).Handler
 	entities := func(theme string) map[string]models.Entity {

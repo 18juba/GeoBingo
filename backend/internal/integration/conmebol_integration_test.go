@@ -156,20 +156,22 @@ func TestLegacyFootballMigrationPreservesPublishedGames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	session, err := repo.Gameplay.CreateSession(ctx, "football", "daily", &board.ID, snapshot)
+	rawSnapshot, err := json.Marshal(snapshot)
 	if err != nil {
 		t.Fatal(err)
 	}
-	resultSession, err := repo.Gameplay.CreateSession(ctx, "football", "daily", &board.ID, snapshot)
-	if err != nil {
-		t.Fatal(err)
+	sessionID, resultSessionID := strings.Repeat("a", 64), strings.Repeat("b", 64)
+	for _, id := range []string{sessionID, resultSessionID} {
+		if _, err := pool.Exec(ctx, `INSERT INTO game_sessions(id,theme,modality,board_id,snapshot,expires_at) VALUES($1,'football','daily',$2,$3,NOW()+interval '1 hour')`, id, board.ID, rawSnapshot); err != nil {
+			t.Fatal(err)
+		}
 	}
 	matrix := [][]string{{snapshot.Cells[0][0], "", ""}, {"", "", ""}, {"", "", ""}}
 	raw, err := json.Marshal(matrix)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(ctx, `UPDATE game_sessions SET matrix=$2,attempts=1 WHERE id=$1`, session.ID, raw); err != nil {
+	if _, err := pool.Exec(ctx, `UPDATE game_sessions SET matrix=$2,attempts=1 WHERE id=$1`, sessionID, raw); err != nil {
 		t.Fatal(err)
 	}
 	var resultID int64
@@ -177,14 +179,14 @@ func TestLegacyFootballMigrationPreservesPublishedGames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(ctx, `UPDATE game_sessions SET won=true,matrix=$2,attempts=9,completed_at=clock_timestamp() WHERE id=$1`, resultSession.ID, completedMatrix); err != nil {
+	if _, err := pool.Exec(ctx, `UPDATE game_sessions SET won=true,matrix=$2,attempts=9,completed_at=clock_timestamp() WHERE id=$1`, resultSessionID, completedMatrix); err != nil {
 		t.Fatal(err)
 	}
-	keyHash := sha256.Sum256([]byte(resultSession.ID))
+	keyHash := sha256.Sum256([]byte(resultSessionID))
 	if err := pool.QueryRow(ctx, `INSERT INTO game_results(session_key,theme,modality,board_id,play_date,started_at,completed_at,duration_ms,attempts,player_name) VALUES($1,'football','daily',$2,$3,clock_timestamp()-interval '1 minute',clock_timestamp(),60000,9,'Legacy') RETURNING id`, hex.EncodeToString(keyHash[:]), board.ID, today).Scan(&resultID); err != nil {
 		t.Fatal(err)
 	}
-	applyMigration(t, pool, 9)
+	applyMigrationsFrom(t, pool, 9)
 	migrated, err := repo.Boards.GetDailyBoardByDate(ctx, catalogmodule.ThemeBrasileirao, today)
 	if err != nil {
 		t.Fatal(err)
@@ -197,7 +199,7 @@ func TestLegacyFootballMigrationPreservesPublishedGames(t *testing.T) {
 			t.Fatal("snapshot category not renamed")
 		}
 	}
-	loaded, err := repo.Gameplay.GetSession(ctx, session.ID)
+	loaded, err := repo.Gameplay.GetSession(ctx, sessionID)
 	if err != nil || loaded.Theme != catalogmodule.ThemeBrasileirao || loaded.Attempts != 1 || !reflect.DeepEqual(loaded.Matrix, matrix) {
 		t.Fatal(loaded, err)
 	}
@@ -208,10 +210,10 @@ func TestLegacyFootballMigrationPreservesPublishedGames(t *testing.T) {
 			break
 		}
 	}
-	if r, err := repo.Gameplay.SessionGuess(ctx, session.ID, models.Guess{Row: 0, Column: 1, AnswerID: chosen}); err != nil || !r.Correct {
+	if r, err := repo.Gameplay.SessionGuess(ctx, sessionID, models.Guess{Row: 0, Column: 1, AnswerID: chosen}); err != nil || !r.Correct {
 		t.Fatal(r, err)
 	}
-	result, err := repo.Gameplay.GetSessionResult(ctx, resultSession.ID)
+	result, err := repo.Gameplay.GetSessionResult(ctx, resultSessionID)
 	if err != nil || result.Theme != catalogmodule.ThemeBrasileirao || result.ID != resultID {
 		t.Fatal(result, err)
 	}

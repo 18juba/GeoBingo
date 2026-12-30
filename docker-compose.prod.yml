@@ -26,6 +26,10 @@ services:
       TRUST_PROXY: ${TRUST_PROXY:-true}
 
   worker:
+    # Daily reminders are delivered through the browsers' push services.
+    networks:
+      - edge
+      - internal
     environment:
       ENVIRONMENT: production
       DATABASE_URL: ${DATABASE_URL:-}

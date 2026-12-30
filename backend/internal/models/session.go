@@ -9,6 +9,8 @@ type Session struct {
 	Modality      string         `json:"modality"`
 	ChallengeCode string         `json:"challenge_code,omitempty"`
 	BoardID       *int64         `json:"-"`
+	PlayerKey     string         `json:"-"`
+	Official      bool           `json:"official"`
 	Board         *DailyBoard    `json:"board"`
 	Snapshot      *BoardSnapshot `json:"-"`
 	Matrix        [][]string     `json:"matrix"`
@@ -40,6 +42,7 @@ type SessionRequest struct {
 	Difficulty       string `json:"difficulty,omitempty"`
 	ChallengeCode    string `json:"challenge_code,omitempty"`
 	ParticipantToken string `json:"-"`
+	PlayerKey        string `json:"-"`
 }
 
 type ChallengeRequest struct {
@@ -94,7 +97,10 @@ type SessionReviewResponse struct {
 	Modality string        `json:"modality"`
 	Examples [][]string    `json:"examples"`
 	Rarity   []*CellRarity `json:"rarity,omitempty"`
+	// BetterThan is the share of today's other players with a worse result.
+	BetterThan *int `json:"better_than,omitempty"`
 }
+
 type SessionGuessResult struct {
 	Correct bool     `json:"correct"`
 	Reason  string   `json:"reason,omitempty"`

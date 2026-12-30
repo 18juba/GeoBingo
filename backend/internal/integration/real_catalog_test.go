@@ -17,12 +17,7 @@ import (
 
 func TestRealCountryCatalogAndHTTPGameplay(t *testing.T) {
 	pool := testPool(t)
-	applyMigration(t, pool, 4)
-	applyMigration(t, pool, 6)
-	applyMigration(t, pool, 5)
-	for _, n := range []int{7, 8, 9, 10, 11} {
-		applyMigration(t, pool, n)
-	}
+	applyMigrationsFrom(t, pool, 4)
 	ctx := context.Background()
 	if err := importer.RunSeeder(ctx, pool, "../../countries.json"); err != nil {
 		t.Fatal(err)

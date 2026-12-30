@@ -3,9 +3,9 @@ package integration_test
 import (
 	"GeoBingo/internal/models"
 	catalogmodule "GeoBingo/internal/modules/catalog"
+	"GeoBingo/internal/modules/gameplay"
 
 	"context"
-	"os"
 	"testing"
 	"time"
 )
@@ -16,6 +16,7 @@ func TestTerritoryCanBePlayedInSnapshotAndSession(t *testing.T) {
 	applyMigration(t, pool, 4)
 	applyMigration(t, pool, 6)
 	applyMigration(t, pool, 5)
+	applyMigrationsFrom(t, pool, 7)
 	ctx := context.Background()
 	repo := newTestModules(pool)
 	categories, err := repo.Catalog.GetActiveCategories(ctx, "geography")
@@ -39,7 +40,7 @@ func TestTerritoryCanBePlayedInSnapshotAndSession(t *testing.T) {
 	if board.Rules.EligibleEntities != "countries_and_territories" {
 		t.Fatal("wrong rules")
 	}
-	session, err := repo.Gameplay.CreateSession(ctx, "geography", "daily", &board.ID, board.Snapshot)
+	session, err := repo.Gameplay.CreateSession(ctx, gameplay.NewSession{Theme: "geography", Modality: "daily", BoardID: &board.ID, Snapshot: board.Snapshot})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,12 +75,6 @@ func TestTerritoryCanBePlayedInSnapshotAndSession(t *testing.T) {
 			t.Fatal("invalid boolean accepted", kind)
 		}
 	}
-	raw, err := os.ReadFile("../../db/migrations/000005_add_independence_and_un_categories.down.sql")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := pool.Exec(ctx, string(raw)); err != nil {
-		t.Fatal(err)
-	}
+	revertMigration(t, pool, 5)
 	applyMigration(t, pool, 5)
 }

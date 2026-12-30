@@ -74,6 +74,7 @@ func TestFootballAndGeographyShareHTTPContract(t *testing.T) {
 	applyMigration(t, pool, 10)
 	applyMigration(t, pool, 11)
 	conmebolFixtures(t, pool)
+	applyMigrationsFrom(t, pool, 12)
 	ctx := context.Background()
 	repo := newTestModules(pool)
 	football, err := repo.Catalog.LoadCatalog(ctx, "football_brasileirao")
@@ -117,10 +118,12 @@ func TestFootballAndGeographyShareHTTPContract(t *testing.T) {
 	boards := newTestBoardService(repo, nil, time.UTC)
 	sessions := newTestSessionService(repo, boards)
 	router := testHTTPServer(repo, boards, sessions).Handler
+	player := ""
 	request := func(method, path, body string, status int) []byte {
 		t.Helper()
 		response := httptest.NewRecorder()
 		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		req.Header.Set("X-Player", player)
 		if method == "POST" {
 			req.Header.Set("Content-Type", "application/json")
 		}
@@ -203,12 +206,23 @@ func TestFootballAndGeographyShareHTTPContract(t *testing.T) {
 			t.Fatal(r)
 		}
 		request("GET", "/sessions/"+daily.ID+"/result", "", 200)
-		request("POST", "/sessions/"+daily.ID+"/result", `{"player_name":"`+theme+`"}`, 200)
+		player = strings.Repeat("a", 64)
+		var official models.Session
+		if err := json.Unmarshal(request("POST", "/themes/"+theme+"/sessions", `{"modality":"daily"}`, 201), &official); err != nil || !official.Official {
+			t.Fatal(official, err)
+		}
+		submission, err := json.Marshal(models.BoardSubmission{Matrix: matrix})
+		if err != nil {
+			t.Fatal(err)
+		}
+		request("POST", "/sessions/"+official.ID+"/submit", string(submission), 200)
+		request("POST", "/sessions/"+official.ID+"/result", `{"player_name":"`+theme+`"}`, 200)
+		player = ""
 		var leaderboard models.Leaderboard
 		if err := json.Unmarshal(request("GET", "/themes/"+theme+"/daily/today/leaderboard", "", 200), &leaderboard); err != nil || leaderboard.Total != 1 || leaderboard.Entries[0].PlayerName != theme {
 			t.Fatal(leaderboard, err)
 		}
-		for _, difficulty := range []string{"any", "medium"} {
+		for _, difficulty := range []string{"any", "easy"} {
 			request("POST", "/themes/"+theme+"/sessions", `{"modality":"practice","difficulty":"`+difficulty+`"}`, 201)
 		}
 	}

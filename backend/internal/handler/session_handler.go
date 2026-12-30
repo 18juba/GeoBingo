@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"GeoBingo/internal/game"
 	"GeoBingo/internal/models"
 	"context"
 	"encoding/json"
@@ -27,7 +28,6 @@ type sessionService interface {
 	CreateLeague(context.Context, string, models.LeagueCreateRequest, string) (*models.League, error)
 	GetLeague(context.Context, string, string) (*models.League, error)
 	JoinLeague(context.Context, string, models.LeagueJoinRequest, string) (*models.League, error)
-	RecordLeagueResult(context.Context, string, string, models.LeagueRecordRequest) (*models.League, error)
 	RecordFunnelEvent(context.Context, models.FunnelEventRequest) error
 	CreateBackup(context.Context, models.BackupPayload) (*models.BackupCreated, error)
 	GetBackup(context.Context, string) (*models.BackupRecord, error)
@@ -35,8 +35,13 @@ type sessionService interface {
 
 const (
 	challengeParticipantHeader = "X-Challenge-Participant"
-	leagueMemberHeader         = "X-League-Member"
+	playerHeader               = "X-Player"
 )
+
+// playerKey identifies the anonymous player. The token itself stops here.
+func playerKey(r *http.Request) string {
+	return game.PlayerKey(strings.TrimSpace(r.Header.Get(playerHeader)))
+}
 
 type SessionHandler struct{ service sessionService }
 
@@ -89,6 +94,7 @@ func (h *SessionHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	request.ParticipantToken = strings.TrimSpace(r.Header.Get(challengeParticipantHeader))
+	request.PlayerKey = playerKey(r)
 	s, err := h.service.Create(r.Context(), r.PathValue("theme"), request)
 	if err != nil {
 		writeServiceError(w, r, err)
@@ -283,8 +289,7 @@ func (h *SessionHandler) CreateLeague(w http.ResponseWriter, r *http.Request) {
 	if !decodeSessionBody(w, r, &request) {
 		return
 	}
-	memberToken := strings.TrimSpace(r.Header.Get(leagueMemberHeader))
-	result, err := h.service.CreateLeague(r.Context(), r.PathValue("theme"), request, memberToken)
+	result, err := h.service.CreateLeague(r.Context(), r.PathValue("theme"), request, playerKey(r))
 	if err != nil {
 		writeServiceError(w, r, err)
 		return
@@ -296,8 +301,7 @@ func (h *SessionHandler) GetLeague(w http.ResponseWriter, r *http.Request) {
 	if h.unavailable(w) {
 		return
 	}
-	memberToken := strings.TrimSpace(r.Header.Get(leagueMemberHeader))
-	result, err := h.service.GetLeague(r.Context(), r.PathValue("code"), memberToken)
+	result, err := h.service.GetLeague(r.Context(), r.PathValue("code"), playerKey(r))
 	if err != nil {
 		writeServiceError(w, r, err)
 		return
@@ -313,25 +317,7 @@ func (h *SessionHandler) JoinLeague(w http.ResponseWriter, r *http.Request) {
 	if !decodeSessionBody(w, r, &request) {
 		return
 	}
-	memberToken := strings.TrimSpace(r.Header.Get(leagueMemberHeader))
-	result, err := h.service.JoinLeague(r.Context(), r.PathValue("code"), request, memberToken)
-	if err != nil {
-		writeServiceError(w, r, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, result)
-}
-
-func (h *SessionHandler) RecordLeagueResult(w http.ResponseWriter, r *http.Request) {
-	if h.unavailable(w) {
-		return
-	}
-	var request models.LeagueRecordRequest
-	if !decodeSessionBody(w, r, &request) {
-		return
-	}
-	memberToken := strings.TrimSpace(r.Header.Get(leagueMemberHeader))
-	result, err := h.service.RecordLeagueResult(r.Context(), r.PathValue("code"), memberToken, request)
+	result, err := h.service.JoinLeague(r.Context(), r.PathValue("code"), request, playerKey(r))
 	if err != nil {
 		writeServiceError(w, r, err)
 		return

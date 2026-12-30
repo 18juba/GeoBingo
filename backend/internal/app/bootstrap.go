@@ -22,6 +22,15 @@ type Dependencies struct {
 	Location *time.Location
 }
 
+// GameLocation is where the daily board changes at midnight.
+func GameLocation() (*time.Location, error) {
+	name := os.Getenv("GAME_TIMEZONE")
+	if name == "" {
+		name = defaultGameTimezone
+	}
+	return time.LoadLocation(name)
+}
+
 func New(ctx context.Context) (*Dependencies, error) {
 	logger := slog.Default()
 
@@ -41,33 +50,25 @@ func New(ctx context.Context) (*Dependencies, error) {
 	}
 	logger.Info("postgresql conectado")
 
-	locationName := os.Getenv("GAME_TIMEZONE")
-	if locationName == "" {
-		locationName = defaultGameTimezone
-	}
-	location, err := time.LoadLocation(locationName)
-	if err != nil {
-		dbPool.Close()
-		if redisClient != nil {
-			_ = redisClient.Close()
-		}
+	dependencies := &Dependencies{DB: dbPool, Redis: redisClient}
+	if err := dependencies.configure(); err != nil {
+		dependencies.Close()
 		return nil, err
 	}
+	return dependencies, nil
+}
 
-	modules := NewModules(dbPool, redisClient, location)
-	if err := modules.Boards.SetDifficulty(os.Getenv("BOARD_DIFFICULTY")); err != nil {
-		dbPool.Close()
-		if redisClient != nil {
-			_ = redisClient.Close()
-		}
-		return nil, err
+func (d *Dependencies) configure() error {
+	location, err := GameLocation()
+	if err != nil {
+		return err
 	}
-	return &Dependencies{
-		DB:       dbPool,
-		Redis:    redisClient,
-		Modules:  modules,
-		Location: location,
-	}, nil
+	d.Location = location
+	d.Modules = NewModules(d.DB, d.Redis, location)
+	if err := d.Modules.Boards.SetDifficulty(os.Getenv("BOARD_DIFFICULTY")); err != nil {
+		return err
+	}
+	return d.Modules.EnableReminders(d.DB, location)
 }
 
 func (d *Dependencies) Close() {

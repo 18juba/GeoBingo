@@ -42,10 +42,16 @@ type fakeSessionRepo struct {
 	lastBackupIn  models.BackupPayload
 	lastBackupCod string
 	cellPicks     map[int]map[string]int
+	players       int
+	worse         int
+	lastSession   NewSession
 }
 
-func (f *fakeSessionRepo) CreateSession(_ context.Context, theme, modality string, boardID *int64, snapshot *models.BoardSnapshot) (*models.Session, error) {
-	return &models.Session{Theme: theme, Modality: modality, BoardID: boardID, Snapshot: snapshot}, nil
+func (f *fakeSessionRepo) CreateSession(_ context.Context, input NewSession) (*models.Session, error) {
+	f.lastSession = input
+	session := &models.Session{Theme: input.Theme, Modality: input.Modality, BoardID: input.BoardID, Snapshot: input.Snapshot}
+	session.ApplySnapshot()
+	return session, nil
 }
 func (f *fakeSessionRepo) CreateChallengeSession(_ context.Context, theme, challengeCode, _ string, snapshot *models.BoardSnapshot) (*models.Session, error) {
 	return &models.Session{Theme: theme, Modality: "challenge", ChallengeCode: challengeCode, Snapshot: snapshot}, nil
@@ -90,13 +96,10 @@ func (f *fakeSessionRepo) UpdateChallengeProgress(context.Context, string, strin
 func (f *fakeSessionRepo) CreateLeague(context.Context, string, models.LeagueCreateRequest, string, time.Time) (*models.League, error) {
 	return f.leagueRes, f.leagueErr
 }
-func (f *fakeSessionRepo) GetLeague(context.Context, string, string, time.Time) (*models.League, error) {
+func (f *fakeSessionRepo) GetLeague(context.Context, string, string) (*models.League, error) {
 	return f.leagueRes, f.leagueErr
 }
-func (f *fakeSessionRepo) JoinLeague(context.Context, string, string, string, time.Time) (*models.League, error) {
-	return f.leagueRes, f.leagueErr
-}
-func (f *fakeSessionRepo) RecordLeagueResult(context.Context, string, string, string, time.Time) (*models.League, error) {
+func (f *fakeSessionRepo) JoinLeague(context.Context, string, string, string) (*models.League, error) {
 	return f.leagueRes, f.leagueErr
 }
 func (f *fakeSessionRepo) RecordFunnelEvent(_ context.Context, req models.FunnelEventRequest, _ time.Time) error {
@@ -113,6 +116,9 @@ func (f *fakeSessionRepo) GetBackup(_ context.Context, code string) (*models.Bac
 }
 func (f *fakeSessionRepo) GetDailyCellPicks(context.Context, int64) (map[int]map[string]int, error) {
 	return f.cellPicks, nil
+}
+func (f *fakeSessionRepo) DailyStanding(context.Context, int64, int, int64) (int, int, error) {
+	return f.players, f.worse, nil
 }
 
 func TestServiceValidatesInputsOnCreateGuessAndSubmit(t *testing.T) {
@@ -142,6 +148,21 @@ func TestServiceValidatesInputsOnCreateGuessAndSubmit(t *testing.T) {
 	}
 	if _, err := svc.Submit(context.Background(), "s1", models.BoardSubmission{Matrix: [][]string{{"a", "b"}}}); !errors.Is(err, game.ErrInvalidMatrix) {
 		t.Fatalf("esperava ErrInvalidMatrix, recebeu %v", err)
+	}
+}
+
+func TestOnlyTodaysBoardCanBeOfficial(t *testing.T) {
+	today := time.Date(2026, time.April, 15, 0, 0, 0, 0, time.UTC)
+	repo := &fakeSessionRepo{}
+	board := &models.DailyBoard{ID: 7, Snapshot: &models.BoardSnapshot{Theme: "geography"}}
+	svc := NewService(repo, nil, stubBoards{board: board}, stubClock{today: today})
+	for date, official := range map[string]bool{"": true, "2026-04-15": true, "2026-04-14": false} {
+		if _, err := svc.Create(context.Background(), "geography", models.SessionRequest{Modality: "daily", Date: date, PlayerKey: "key"}); err != nil {
+			t.Fatal(err)
+		}
+		if repo.lastSession.Official != official || repo.lastSession.PlayerKey != "key" || !repo.lastSession.Day.Equal(today) {
+			t.Fatalf("data %q: tentativa inesperada %+v", date, repo.lastSession)
+		}
 	}
 }
 
@@ -233,6 +254,8 @@ func TestServiceReviewGatingAndRarity(t *testing.T) {
 		cellPicks: map[int]map[string]int{
 			0: {"BRA": 1, "ARG": 9},
 		},
+		players: minimumDailyPlayers - 1,
+		worse:   5,
 	}
 	svc := NewService(repo, nil, nil, nil)
 	if _, err := svc.Review(context.Background(), "s1"); !errors.Is(err, ErrReviewNotReady) {
@@ -247,11 +270,29 @@ func TestServiceReviewGatingAndRarity(t *testing.T) {
 	if len(review.Examples) != 9 || len(review.Examples[1]) != 3 {
 		t.Fatalf("exemplos inesperados na célula 1: %+v", review.Examples)
 	}
+	if review.Rarity != nil || review.BetterThan != nil {
+		t.Fatalf("percentuais exibidos com poucos jogadores: %+v", review)
+	}
+
+	repo.players = minimumDailyPlayers + 1
+	review, err = svc.Review(context.Background(), "s1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if review.BetterThan != nil {
+		t.Fatal("treino não deve ser comparado com os resultados do dia")
+	}
 	if len(review.Rarity) != 9 || review.Rarity[0] == nil || review.Rarity[0].Percentage != 10 {
 		t.Fatalf("raridade inesperada na célula 0: %+v", review.Rarity)
 	}
 	if review.Rarity[1] != nil {
 		t.Fatalf("célula incorreta não deve receber raridade: %+v", review.Rarity[1])
+	}
+
+	repo.session.Official = true
+	review, err = svc.Review(context.Background(), "s1")
+	if err != nil || review.BetterThan == nil || *review.BetterThan != 25 {
+		t.Fatalf("esperava resultado melhor que 25%% dos outros jogadores: %+v %v", review, err)
 	}
 }
 
@@ -287,20 +328,28 @@ func TestServiceBackupValidation(t *testing.T) {
 	svc := NewService(repo, nil, nil, nil)
 
 	valid := models.BackupPayload{
-		Passport: map[string]models.BackupPassportEntry{"BRA": {FirstAt: "2026-12-10", Count: 3}},
-		History: []models.BackupGame{
-			{ID: "g1", Date: "2026-12-10", Player: "Lucas", Seconds: 42, Won: true, Countries: []string{"br", "ar", "uy", "cl", "pe", "co", "ec", "bo", "py"}},
+		Passport: map[string]models.BackupPassportEntry{
+			"BRA": {FirstAt: "2026-12-10", Count: 3},
+			"ENG": {FirstAt: "2026-12-10", Count: 1},
 		},
+		History: []models.BackupGame{
+			{ID: "g1", Date: "2026-12-10", Player: "Lucas", Seconds: 42, Won: true, Countries: []string{"br", "gb-eng", "northern-cyprus", "cl", "pe", "co", "ec", "bo", "py"}},
+		},
+		Streak: &models.BackupStreak{Current: 3, Best: 5, Last: "2026-12-10", Correct: 8},
 	}
 	created, err := svc.CreateBackup(context.Background(), valid)
 	if err != nil || created.Code != "ABCD2345" {
 		t.Fatalf("esperava criação de backup válida, recebeu %+v %v", created, err)
 	}
-	if len(repo.lastBackupIn.Passport) != 1 || len(repo.lastBackupIn.History) != 1 {
+	if len(repo.lastBackupIn.Passport) != 2 || len(repo.lastBackupIn.History) != 1 {
 		t.Fatalf("payload inesperado encaminhado ao repositório: %+v", repo.lastBackupIn)
 	}
 
 	invalidCases := []models.BackupPayload{
+		{Streak: &models.BackupStreak{Current: 0, Best: 5, Last: "2026-12-10", Correct: 8}},
+		{Streak: &models.BackupStreak{Current: 6, Best: 5, Last: "2026-12-10", Correct: 8}},
+		{Streak: &models.BackupStreak{Current: 3, Best: 5, Last: "2026-02-30", Correct: 8}},
+		{Streak: &models.BackupStreak{Current: 3, Best: 5, Last: "2026-12-10", Correct: 10}},
 		{Passport: map[string]models.BackupPassportEntry{"bra": {FirstAt: "2026-12-10", Count: 1}}},
 		{Passport: map[string]models.BackupPassportEntry{"BRA": {FirstAt: "2026-02-30", Count: 1}}},
 		{Passport: map[string]models.BackupPassportEntry{"BRA": {FirstAt: "2026-12-10", Count: 0}}},

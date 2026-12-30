@@ -12,9 +12,7 @@ import (
 
 func TestGameplayEnhancementsMigrationCategoriesRarityAndChallenges(t *testing.T) {
 	pool := testPool(t)
-	for n := 4; n <= 16; n++ {
-		applyMigration(t, pool, n)
-	}
+	applyMigrationsFrom(t, pool, 4)
 	ctx := context.Background()
 	if err := importer.RunSeeder(ctx, pool, "../../countries.json"); err != nil {
 		t.Fatalf("RunSeeder failed: %v", err)
@@ -31,8 +29,8 @@ func TestGameplayEnhancementsMigrationCategoriesRarityAndChallenges(t *testing.T
 	if err != nil {
 		t.Fatalf("ImportCuratedFactsFile failed: %v", err)
 	}
-	if curatedCount != 2250 {
-		t.Fatalf("expected 2250 curated facts, got %d", curatedCount)
+	if curatedCount != 2322 {
+		t.Fatalf("expected 2322 curated facts, got %d", curatedCount)
 	}
 
 	// Verify new categories load with non-empty candidates.
@@ -50,7 +48,7 @@ func TestGameplayEnhancementsMigrationCategoriesRarityAndChallenges(t *testing.T
 		}
 	}
 
-	// Verify daily submit records rarity and gates review until finished.
+	// Verify the review is gated until finished and hides percentages while few have played.
 	today := time.Now().UTC()
 	today = time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, time.UTC)
 	board, err := boardSvc.EnsureBoardForDate(ctx, "geography", today)
@@ -99,7 +97,7 @@ func TestGameplayEnhancementsMigrationCategoriesRarityAndChallenges(t *testing.T
 	if err != nil {
 		t.Fatalf("Review after finish failed: %v", err)
 	}
-	if len(review.Examples) != 9 || len(review.Rarity) != 9 || review.Rarity[0] == nil || review.Rarity[0].Percentage != 100 {
+	if len(review.Examples) != 9 || review.Rarity != nil || review.BetterThan != nil {
 		t.Fatalf("unexpected review payload: %+v", review)
 	}
 

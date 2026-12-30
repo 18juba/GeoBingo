@@ -65,6 +65,36 @@ func applyMigration(t *testing.T, pool *pgxpool.Pool, n int) {
 		t.Fatalf("migration %d: %v", n, err)
 	}
 }
+
+// applyMigrationsFrom brings the schema up to date, starting at migration n.
+func applyMigrationsFrom(t *testing.T, pool *pgxpool.Pool, n int) {
+	t.Helper()
+	for ; n <= latestMigration(t); n++ {
+		applyMigration(t, pool, n)
+	}
+}
+func latestMigration(t *testing.T) int {
+	t.Helper()
+	files, err := filepath.Glob("../../db/migrations/*.up.sql")
+	if err != nil || len(files) == 0 {
+		t.Fatal(files, err)
+	}
+	return len(files)
+}
+func revertMigration(t *testing.T, pool *pgxpool.Pool, n int) {
+	t.Helper()
+	files, err := filepath.Glob(fmt.Sprintf("../../db/migrations/%06d_*.down.sql", n))
+	if err != nil || len(files) != 1 {
+		t.Fatal(files, err)
+	}
+	raw, err := os.ReadFile(files[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(context.Background(), string(raw)); err != nil {
+		t.Fatalf("revert migration %d: %v", n, err)
+	}
+}
 func fixtures(t *testing.T, pool *pgxpool.Pool) {
 	t.Helper()
 	ctx := context.Background()
@@ -185,7 +215,7 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	snapshot, err := engine.Generate(ctx, catalog, 99, "medium", 100)
+	snapshot, err := engine.Generate(ctx, catalog, 99, "easy", 100)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -235,7 +265,9 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 	if err := repo.Catalog.ImportCategories(ctx, "geography", []catalogmodule.CategoryDefinition{item}, false); err != nil {
 		t.Fatal(err)
 	}
-	session, err := repo.Gameplay.CreateSession(ctx, "geography", "daily", &generated.ID, generated.Snapshot)
+	applyMigration(t, pool, 5)
+	applyMigrationsFrom(t, pool, 7)
+	session, err := repo.Gameplay.CreateSession(ctx, gameplay.NewSession{Theme: "geography", Modality: "daily", BoardID: &generated.ID, Snapshot: generated.Snapshot})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -291,22 +323,9 @@ func TestPostgresRulesSnapshotsAdministrationAndSessions(t *testing.T) {
 	if count, err := repo.Gameplay.PruneSessions(ctx); err != nil || count != 1 {
 		t.Fatal(count, err)
 	}
-	// A reversible migration is also tested against the isolated schema.
-	timerDown, err := os.ReadFile("../../db/migrations/000006_add_results_and_timer.down.sql")
-	if err != nil {
-		t.Fatal(err)
+	// Every migration since the snapshots must be reversible, and repeatable.
+	for n := latestMigration(t); n >= 4; n-- {
+		revertMigration(t, pool, n)
 	}
-	if _, err = pool.Exec(ctx, string(timerDown)); err != nil {
-		t.Fatal(err)
-	}
-	raw, err := os.ReadFile("../../db/migrations/000004_freeze_boards_and_sessions.down.sql")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := pool.Exec(ctx, string(raw)); err != nil {
-		t.Fatal(err)
-	}
-	applyMigration(t, pool, 4)
-	applyMigration(t, pool, 6)
-
+	applyMigrationsFrom(t, pool, 4)
 }

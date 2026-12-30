@@ -9,6 +9,8 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"time"
+
 	"github.com/jackc/pgx/v5"
 )
 
@@ -16,58 +18,86 @@ var ErrSessionNotFound = errors.New("sessão não encontrada ou expirada")
 
 const pruneBatchSize = 1000
 
-func validSessionID(id string) bool {
-	if len(id) != 64 {
-		return false
-	}
-	for i := 0; i < len(id); i++ {
-		c := id[i]
-		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
-			return false
-		}
-	}
-	return true
+// NewSession describes a match about to start. PlayerKey is empty when the
+// browser sent no anonymous token; Official asks for the attempt that counts.
+type NewSession struct {
+	Theme     string
+	Modality  string
+	BoardID   *int64
+	Snapshot  *models.BoardSnapshot
+	PlayerKey string
+	Official  bool
+	Day       time.Time
 }
 
-func (r *PostgresRepository) CreateSession(ctx context.Context, theme, modality string, boardID *int64, snapshot *models.BoardSnapshot) (*models.Session, error) {
-	if err := engine.ValidateSnapshot(snapshot); err != nil {
-		return nil, err
-	}
-	if snapshot.Theme != theme {
-		return nil, engine.ErrUnsupportedTheme
-	}
-	token := make([]byte, 32)
-	if _, err := rand.Read(token); err != nil {
-		return nil, err
-	}
-	raw, err := json.Marshal(snapshot)
+// CreateSession opens a match. Asking again for an official attempt still in
+// progress returns the same one, clock included; once finished, it is practice.
+func (r *PostgresRepository) CreateSession(ctx context.Context, input NewSession) (*models.Session, error) {
+	id, raw, err := prepareSession(input.Theme, input.Snapshot)
 	if err != nil {
 		return nil, err
 	}
-	id := hex.EncodeToString(token)
-	_, err = r.db.Exec(ctx, `INSERT INTO game_sessions(id,theme,modality,board_id,snapshot,expires_at) VALUES($1,$2,$3,$4,$5,NOW()+interval '24 hours')`, id, theme, modality, boardID, raw)
+	tx, err := r.db.Begin(ctx)
 	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback(ctx)
+	if err := recordActivity(ctx, tx, input.PlayerKey, input.Day); err != nil {
+		return nil, err
+	}
+	insert := func(official bool) (int64, error) {
+		tag, err := tx.Exec(ctx, `
+			INSERT INTO game_sessions(id,theme,modality,board_id,snapshot,expires_at,player_key,official)
+			SELECT $1,$2,$3,$4::bigint,$5,NOW()+interval '24 hours',NULLIF($6,''),$7::boolean
+			WHERE NOT $7::boolean OR NOT EXISTS (
+				SELECT 1 FROM game_results WHERE player_key=$6 AND board_id=$4::bigint AND official
+			)
+			ON CONFLICT (player_key,board_id) WHERE official DO NOTHING
+		`, id, input.Theme, input.Modality, input.BoardID, raw, input.PlayerKey, official)
+		return tag.RowsAffected(), err
+	}
+	inserted, err := insert(input.Official && input.PlayerKey != "")
+	if err != nil {
+		return nil, err
+	}
+	if inserted == 0 {
+		err := tx.QueryRow(ctx, `
+			SELECT id FROM game_sessions
+			WHERE player_key=$1 AND board_id=$2 AND official AND completed_at IS NULL AND expires_at>NOW()
+		`, input.PlayerKey, input.BoardID).Scan(&id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			_, err = insert(false)
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
 		return nil, err
 	}
 	return r.GetSession(ctx, id)
 }
 
-func (r *PostgresRepository) CreateChallengeSession(ctx context.Context, theme, challengeCode, participantToken string, snapshot *models.BoardSnapshot) (*models.Session, error) {
+func prepareSession(theme string, snapshot *models.BoardSnapshot) (id string, raw []byte, err error) {
 	if err := engine.ValidateSnapshot(snapshot); err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	if snapshot.Theme != theme {
-		return nil, engine.ErrUnsupportedTheme
+		return "", nil, engine.ErrUnsupportedTheme
 	}
 	token := make([]byte, 32)
 	if _, err := rand.Read(token); err != nil {
-		return nil, err
+		return "", nil, err
 	}
-	raw, err := json.Marshal(snapshot)
+	raw, err = json.Marshal(snapshot)
+	return hex.EncodeToString(token), raw, err
+}
+
+func (r *PostgresRepository) CreateChallengeSession(ctx context.Context, theme, challengeCode, participantToken string, snapshot *models.BoardSnapshot) (*models.Session, error) {
+	id, raw, err := prepareSession(theme, snapshot)
 	if err != nil {
 		return nil, err
 	}
-	id := hex.EncodeToString(token)
 	normalizedCode := normalizeChallengeCode(challengeCode)
 	tx, err := r.db.Begin(ctx)
 	if err != nil {
@@ -80,7 +110,7 @@ func (r *PostgresRepository) CreateChallengeSession(ctx context.Context, theme, 
 	if _, err := tx.Exec(ctx, `INSERT INTO session_challenges(session_id,challenge_code) VALUES($1,$2)`, id, normalizedCode); err != nil {
 		return nil, err
 	}
-	if validParticipantToken(participantToken) {
+	if game.ValidToken(participantToken) {
 		var hasParticipants bool
 		if err := tx.QueryRow(ctx, `SELECT to_regclass('challenge_participants') IS NOT NULL`).Scan(&hasParticipants); err != nil {
 			return nil, err
@@ -101,12 +131,12 @@ func (r *PostgresRepository) CreateChallengeSession(ctx context.Context, theme, 
 	return r.GetSession(ctx, id)
 }
 
-const sessionSelect = `SELECT id,theme,modality,board_id,(SELECT play_date FROM daily_boards WHERE id=game_sessions.board_id),snapshot,matrix,attempts,won,created_at,expires_at,started_at,completed_at,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM (COALESCE(completed_at,clock_timestamp())-started_at))*1000))::bigint FROM game_sessions WHERE id=$1 AND expires_at>NOW()`
+const sessionSelect = `SELECT id,theme,modality,board_id,COALESCE(player_key,''),official,(SELECT play_date FROM daily_boards WHERE id=game_sessions.board_id),snapshot,matrix,attempts,won,created_at,expires_at,started_at,completed_at,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM (COALESCE(completed_at,clock_timestamp())-started_at))*1000))::bigint FROM game_sessions WHERE id=$1 AND expires_at>NOW()`
 
 func scanSession(row pgx.Row) (*models.Session, error) {
 	s := &models.Session{}
 	var snapshot, matrix []byte
-	err := row.Scan(&s.ID, &s.Theme, &s.Modality, &s.BoardID, &s.BoardDate, &snapshot, &matrix, &s.Attempts, &s.Won, &s.CreatedAt, &s.ExpiresAt, &s.StartedAt, &s.CompletedAt, &s.DurationMS)
+	err := row.Scan(&s.ID, &s.Theme, &s.Modality, &s.BoardID, &s.PlayerKey, &s.Official, &s.BoardDate, &snapshot, &matrix, &s.Attempts, &s.Won, &s.CreatedAt, &s.ExpiresAt, &s.StartedAt, &s.CompletedAt, &s.DurationMS)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrSessionNotFound
 	}
@@ -151,7 +181,7 @@ func scanSession(row pgx.Row) (*models.Session, error) {
 	return s, nil
 }
 func (r *PostgresRepository) GetSession(ctx context.Context, id string) (*models.Session, error) {
-	if !validSessionID(id) {
+	if !game.ValidToken(id) {
 		return nil, ErrSessionNotFound
 	}
 	s, err := scanSession(r.db.QueryRow(ctx, sessionSelect, id))
@@ -164,7 +194,7 @@ func (r *PostgresRepository) GetSession(ctx context.Context, id string) (*models
 	return s, nil
 }
 func (r *PostgresRepository) SessionGuess(ctx context.Context, id string, g models.Guess) (*models.SessionGuessResult, error) {
-	if !validSessionID(id) {
+	if !game.ValidToken(id) {
 		return nil, ErrSessionNotFound
 	}
 	if g.Row < 0 || g.Row >= 3 || g.Column < 0 || g.Column >= 3 {
@@ -179,8 +209,11 @@ func (r *PostgresRepository) SessionGuess(ctx context.Context, id string, g mode
 	if err != nil {
 		return nil, err
 	}
-	answer := g.AnswerID
-	answer, err = r.normalizer.NormalizeAnswer(session.Theme, answer)
+	// Feedback cell by cell would hand over the answers of the attempt that counts.
+	if session.Official {
+		return nil, ErrInvalidSessionRequest
+	}
+	answer, err := r.normalizer.NormalizeAnswer(session.Theme, g.AnswerID)
 	if err != nil {
 		return nil, err
 	}
@@ -203,10 +236,7 @@ func (r *PostgresRepository) SessionGuess(ctx context.Context, id string, g mode
 	}
 	session.Finished = session.Won || session.CompletedAt != nil
 	if session.Won {
-		_, err = tx.Exec(ctx, `INSERT INTO game_results(session_key,theme,modality,board_id,play_date,started_at,completed_at,duration_ms,attempts)
- VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(session_key) DO NOTHING`,
-			sessionKey(id), session.Theme, session.Modality, session.BoardID, session.BoardDate, session.StartedAt, session.CompletedAt, session.DurationMS, session.Attempts)
-		if err != nil {
+		if err := recordResult(ctx, tx, session, models.BoardSize*models.BoardSize); err != nil {
 			return nil, err
 		}
 	}
@@ -216,7 +246,7 @@ func (r *PostgresRepository) SessionGuess(ctx context.Context, id string, g mode
 	return result, nil
 }
 func (r *PostgresRepository) SessionSubmit(ctx context.Context, id string, matrix [][]string) (*models.SessionSubmitResult, error) {
-	if !validSessionID(id) {
+	if !game.ValidToken(id) {
 		return nil, ErrSessionNotFound
 	}
 	if len(matrix) != models.BoardSize {
@@ -263,7 +293,7 @@ func (r *PostgresRepository) SessionSubmit(ctx context.Context, id string, matri
 		return nil, err
 	}
 	session.Finished = true
-	if session.Modality == "daily" && session.BoardID != nil {
+	if session.Official {
 		if err := recordDailyCellPicks(ctx, tx, *session.BoardID, session.Matrix, result.CellResults); err != nil {
 			return nil, err
 		}
@@ -273,13 +303,8 @@ func (r *PostgresRepository) SessionSubmit(ctx context.Context, id string, matri
 			return nil, err
 		}
 	}
-	if session.Won {
-		_, err = tx.Exec(ctx, `INSERT INTO game_results(session_key,theme,modality,board_id,play_date,started_at,completed_at,duration_ms,attempts)
- VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(session_key) DO NOTHING`,
-			sessionKey(id), session.Theme, session.Modality, session.BoardID, session.BoardDate, session.StartedAt, session.CompletedAt, session.DurationMS, session.Attempts)
-		if err != nil {
-			return nil, err
-		}
+	if err := recordResult(ctx, tx, session, countCorrect(result.CellResults)); err != nil {
+		return nil, err
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err
@@ -307,7 +332,18 @@ func (r *PostgresRepository) PruneSessions(ctx context.Context) (int64, error) {
 			if err := r.db.QueryRow(ctx, `SELECT to_regclass('local_backups') IS NOT NULL`).Scan(&hasBackups); err == nil && hasBackups {
 				_, _ = r.db.Exec(ctx, `DELETE FROM local_backups WHERE expires_at <= NOW()`)
 			}
+			_, _ = r.db.Exec(ctx, `DELETE FROM player_activity WHERE activity_date < CURRENT_DATE - $1::int`, activityRetentionDays)
 			return total, nil
 		}
 	}
+}
+
+func countCorrect(results []bool) int {
+	correct := 0
+	for _, ok := range results {
+		if ok {
+			correct++
+		}
+	}
+	return correct
 }

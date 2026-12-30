@@ -14,7 +14,7 @@ func NewPostgresRepository(db *pgxpool.Pool) *PostgresRepository { return &Postg
 func (r *PostgresRepository) Leaderboard(ctx context.Context, theme string, date time.Time) (*models.Leaderboard, error) {
 	result := &models.Leaderboard{Theme: theme, Date: date.Format("2006-01-02"), Entries: []models.LeaderboardEntry{}}
 	rows, err := r.db.Query(ctx, `SELECT ROW_NUMBER() OVER (ORDER BY duration_ms,attempts,completed_at,id),id,player_name,duration_ms,attempts,completed_at,COUNT(*) OVER ()
- FROM game_results WHERE theme=$1 AND play_date=$2 AND modality='daily' AND player_name IS NOT NULL
+ FROM game_results WHERE theme=$1 AND play_date=$2 AND official AND won AND player_name IS NOT NULL
  ORDER BY duration_ms,attempts,completed_at,id LIMIT 100`, theme, date)
 	if err != nil {
 		return nil, err

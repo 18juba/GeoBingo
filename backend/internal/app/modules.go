@@ -7,6 +7,7 @@ import (
 	"GeoBingo/internal/modules/catalog"
 	"GeoBingo/internal/modules/gameplay"
 	"GeoBingo/internal/modules/ranking"
+	"GeoBingo/internal/modules/reminders"
 	"GeoBingo/internal/server"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
@@ -33,10 +34,11 @@ func catalogCacheTTL() time.Duration {
 // Modules is the composition root. All match state lives in PostgreSQL;
 // constructing another instance does not create an independent set of sessions.
 type Modules struct {
-	Catalog  *catalog.Service
-	Boards   *boards.Service
-	Gameplay *gameplay.Service
-	Ranking  *ranking.Service
+	Catalog   *catalog.Service
+	Boards    *boards.Service
+	Gameplay  *gameplay.Service
+	Ranking   *ranking.Service
+	Reminders *reminders.Service
 }
 
 func NewModules(db *pgxpool.Pool, redisClient *redis.Client, location *time.Location) *Modules {
@@ -46,7 +48,20 @@ func NewModules(db *pgxpool.Pool, redisClient *redis.Client, location *time.Loca
 	sessionService := gameplay.NewService(gameplay.NewPostgresRepository(db, catalogService), catalogService, boardService, clock)
 	sessionService.SetFactReader(catalogService)
 	rankingService := ranking.NewService(ranking.NewPostgresRepository(db), catalogService, boardService, clock)
-	return &Modules{Catalog: catalogService, Boards: boardService, Gameplay: sessionService, Ranking: rankingService}
+	return &Modules{
+		Catalog: catalogService, Boards: boardService, Gameplay: sessionService, Ranking: rankingService,
+		Reminders: reminders.NewService(reminders.NewPostgresRepository(db), nil, clock),
+	}
+}
+
+// EnableReminders reads the push credentials. Without them the feature stays off.
+func (m *Modules) EnableReminders(db *pgxpool.Pool, location *time.Location) error {
+	push, err := reminders.NewWebPush(os.Getenv("VAPID_PRIVATE_KEY"), os.Getenv("VAPID_SUBJECT"))
+	if err != nil {
+		return err
+	}
+	m.Reminders = reminders.NewService(reminders.NewPostgresRepository(db), push, game.NewClock(location))
+	return nil
 }
 
 func (m *Modules) HTTPServer(address string, health *handler.HealthHandler) *http.Server {
@@ -55,6 +70,7 @@ func (m *Modules) HTTPServer(address string, health *handler.HealthHandler) *htt
 		Entities: handler.NewEntityHandler(m.Catalog),
 		Sessions: handler.NewSessionHandler(m.Gameplay),
 		Ranking:  handler.NewRankingHandler(m.Ranking),
+		Reminder: handler.NewReminderHandler(m.Reminders),
 		Health:   health,
 	})
 }

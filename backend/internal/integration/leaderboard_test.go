@@ -6,6 +6,7 @@ import (
 
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http/httptest"
 	"strings"
@@ -17,8 +18,7 @@ import (
 func TestLeaderboardTimerPublicationAndRetention(t *testing.T) {
 	pool := testPool(t)
 	fixtures(t, pool)
-	applyMigration(t, pool, 4)
-	applyMigration(t, pool, 6)
+	applyMigrationsFrom(t, pool, 4)
 	ctx := context.Background()
 	repo := newTestModules(pool)
 	catalog, err := repo.Catalog.LoadCatalog(ctx, "geography")
@@ -48,6 +48,7 @@ func TestLeaderboardTimerPublicationAndRetention(t *testing.T) {
 		req := httptest.NewRequest(method, path, strings.NewReader(body))
 		if method == "POST" {
 			req.Header.Set("Content-Type", "application/json")
+			req.Header.Set("X-Player", strings.Repeat("c", 64))
 		}
 		router.ServeHTTP(response, req)
 		if response.Code != status {
@@ -91,31 +92,31 @@ func TestLeaderboardTimerPublicationAndRetention(t *testing.T) {
 		t.Fatal(err)
 	}
 	solution := solveSnapshot(t, snapshot)
-	for row := 0; row < 3; row++ {
-		for col := 0; col < 3; col++ {
-			if row == 2 && col == 2 {
-				continue
-			}
-			request("POST", "/sessions/"+session.ID+"/guesses", fmt.Sprintf(`{"row":%d,"column":%d,"answer_id":%q}`, row, col, solution[row][col]), 200)
-		}
-	}
-	// Concurrent final answers must save exactly one immutable result.
+	// The attempt that counts gives no feedback cell by cell.
+	request("POST", "/sessions/"+session.ID+"/guesses", fmt.Sprintf(`{"row":0,"column":0,"answer_id":%q}`, solution[0][0]), 400)
+	// Concurrent submissions must save exactly one immutable result.
 	var wg sync.WaitGroup
 	failures := make(chan error, 2)
 	for i := 0; i < 2; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			_, err := sessions.Guess(ctx, session.ID, models.Guess{Row: 2, Column: 2, AnswerID: solution[2][2]})
+			_, err := sessions.Submit(ctx, session.ID, models.BoardSubmission{Matrix: solution})
 			failures <- err
 		}()
 	}
 	wg.Wait()
 	close(failures)
+	accepted := 0
 	for err := range failures {
-		if err != nil {
+		if err == nil {
+			accepted++
+		} else if !errors.Is(err, engine.ErrSessionFinished) {
 			t.Fatal(err)
 		}
+	}
+	if accepted != 1 {
+		t.Fatal("concurrent submissions accepted", accepted)
 	}
 	finished, err := repo.Gameplay.GetSession(ctx, session.ID)
 	if err != nil {
@@ -148,7 +149,6 @@ func TestLeaderboardTimerPublicationAndRetention(t *testing.T) {
 	}
 	request("POST", "/sessions/"+session.ID+"/result", `{"player_name":"Lucas Silva"}`, 200)
 	request("POST", "/sessions/"+session.ID+"/result", `{"player_name":"Outro"}`, 409)
-	request("POST", "/sessions/"+session.ID+"/guesses", fmt.Sprintf(`{"row":2,"column":2,"answer_id":%q}`, solution[2][2]), 200)
 	again, err := repo.Gameplay.GetSessionResult(ctx, session.ID)
 	if err != nil || again.DurationMS != saved.DurationMS || !again.CompletedAt.Equal(saved.CompletedAt) {
 		t.Fatal("timer restarted", err)
@@ -160,8 +160,8 @@ func TestLeaderboardTimerPublicationAndRetention(t *testing.T) {
 	// Add reference results to check ordering, filters and the top-100 bound.
 	add := func(key, name, theme, modality string, date *time.Time, boardID *int64, duration int64, attempts int) {
 		t.Helper()
-		_, err := pool.Exec(ctx, `INSERT INTO game_results(session_key,theme,modality,board_id,play_date,started_at,completed_at,duration_ms,attempts,player_name)
- VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, fmt.Sprintf("%064s", key), theme, modality, boardID, date, now.Add(-time.Duration(duration)*time.Millisecond), now, duration, attempts, name)
+		_, err := pool.Exec(ctx, `INSERT INTO game_results(session_key,theme,modality,board_id,play_date,started_at,completed_at,duration_ms,attempts,player_name,official)
+ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, fmt.Sprintf("%064s", key), theme, modality, boardID, date, now.Add(-time.Duration(duration)*time.Millisecond), now, duration, attempts, name, modality == "daily")
 		if err != nil {
 			t.Fatal(err)
 		}

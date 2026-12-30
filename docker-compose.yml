@@ -37,6 +37,8 @@ x-backend-env: &backend-env
   GAME_THEMES: ${GAME_THEMES:-geography,football_brasileirao,football_conmebol}
   BOARD_DIFFICULTY: ${BOARD_DIFFICULTY:-any}
   TRUST_PROXY: ${TRUST_PROXY:-false}
+  VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+  VAPID_SUBJECT: ${VAPID_SUBJECT:-}
 
 services:
   db:

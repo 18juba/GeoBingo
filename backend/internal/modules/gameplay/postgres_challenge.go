@@ -2,6 +2,7 @@ package gameplay
 
 import (
 	"GeoBingo/internal/engine"
+	"GeoBingo/internal/game"
 	"GeoBingo/internal/models"
 	"context"
 	"crypto/rand"
@@ -53,10 +54,6 @@ func validChallengeCode(code string) bool {
 	return true
 }
 
-func validParticipantToken(token string) bool {
-	return validSessionID(token)
-}
-
 func generateChallengeCode() (string, error) {
 	buf := make([]byte, challengeCodeLen)
 	if _, err := rand.Read(buf); err != nil {
@@ -79,7 +76,7 @@ func generateParticipantToken() (string, error) {
 }
 
 func loadChallengeParticipants(ctx context.Context, q challengeQueryer, code, selfToken string) ([]models.ChallengeParticipant, bool, error) {
-	if !validParticipantToken(selfToken) {
+	if !game.ValidToken(selfToken) {
 		selfToken = ""
 	}
 	rows, err := q.Query(ctx, `
@@ -322,7 +319,7 @@ func (r *PostgresRepository) JoinChallenge(ctx context.Context, theme, code, pla
 	}
 
 	token := existingToken
-	if alreadyJoined && validParticipantToken(existingToken) {
+	if alreadyJoined && game.ValidToken(existingToken) {
 		if _, err := tx.Exec(ctx, `
 			UPDATE challenge_participants
 			SET player_name = $1
@@ -366,7 +363,7 @@ func (r *PostgresRepository) StartChallenge(ctx context.Context, theme, code, pa
 	if !validChallengeCode(normalized) {
 		return nil, ErrChallengeNotFound
 	}
-	if !validParticipantToken(participantToken) {
+	if !game.ValidToken(participantToken) {
 		return nil, ErrChallengeNotMember
 	}
 	tx, err := r.db.Begin(ctx)
@@ -459,7 +456,7 @@ func (r *PostgresRepository) RematchChallenge(ctx context.Context, theme, code, 
 	if !validChallengeCode(normalized) {
 		return nil, ErrChallengeNotFound
 	}
-	if !validParticipantToken(participantToken) {
+	if !game.ValidToken(participantToken) {
 		return nil, ErrChallengeNotMember
 	}
 	if err := engine.ValidateSnapshot(snapshot); err != nil {
@@ -642,7 +639,7 @@ func (r *PostgresRepository) UpdateChallengeProgress(ctx context.Context, theme,
 	if !validChallengeCode(normalized) {
 		return ErrChallengeNotFound
 	}
-	if !validParticipantToken(participantToken) {
+	if !game.ValidToken(participantToken) {
 		return ErrChallengeNotMember
 	}
 	if filledCount < 0 || filledCount > models.BoardSize*models.BoardSize {
@@ -690,27 +687,17 @@ func recordChallengeParticipantResult(ctx context.Context, tx pgx.Tx, sessionID 
 	if err := tx.QueryRow(ctx, `SELECT to_regclass('challenge_participants') IS NOT NULL`).Scan(&hasTable); err != nil || !hasTable {
 		return err
 	}
-	correct := 0
-	for _, ok := range results {
-		if ok {
-			correct++
-		}
-	}
 	_, err := tx.Exec(ctx, `
 		UPDATE challenge_participants
 		SET filled_count = 9, completed_at = $2, won = $3, correct_count = $4, duration_ms = $5
 		WHERE session_id = $1 AND completed_at IS NULL
-	`, sessionID, completedAt, won, correct, durationMS)
+	`, sessionID, completedAt, won, countCorrect(results), durationMS)
 	return err
 }
 
 func recordDailyCellPicks(ctx context.Context, tx pgx.Tx, boardID int64, matrix [][]string, results []bool) error {
 	if len(results) != models.BoardSize*models.BoardSize {
 		return nil
-	}
-	var hasTable bool
-	if err := tx.QueryRow(ctx, `SELECT to_regclass('daily_cell_picks') IS NOT NULL`).Scan(&hasTable); err != nil || !hasTable {
-		return err
 	}
 	const upsertSQL = `
 		INSERT INTO daily_cell_picks (board_id, cell_index, entity_id, pick_count)

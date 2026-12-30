@@ -15,6 +15,7 @@ const (
 	DefaultBoardGenerationSchedule = "55 23 * * *"
 	DefaultBoardReconcileSchedule  = "*/15 * * * *"
 	DefaultSessionPruneSchedule    = "0 * * * *"
+	DefaultReminderSchedule        = "5 * * * *"
 )
 
 type ScheduledBoardJob interface {

@@ -116,6 +116,18 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 
+	if err := scheduler.AddPeriodicTask("daily_reminders", jobs.DefaultReminderSchedule, func(runCtx context.Context) error {
+		reminderCtx, cancel := context.WithTimeout(runCtx, 10*time.Minute)
+		defer cancel()
+		sent, failed, err := dependencies.Modules.Reminders.SendDue(reminderCtx)
+		if sent+failed > 0 {
+			logger.Info("lembretes diários enviados", "sent", sent, "failed", failed)
+		}
+		return err
+	}); err != nil {
+		return err
+	}
+
 	workerPort := os.Getenv("WORKER_HTTP_PORT")
 	if workerPort == "" {
 		workerPort = ":9091"

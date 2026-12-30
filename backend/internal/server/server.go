@@ -14,6 +14,7 @@ type Handlers struct {
 	Entities *handler.EntityHandler
 	Sessions *handler.SessionHandler
 	Ranking  *handler.RankingHandler
+	Reminder *handler.ReminderHandler
 	Health   *handler.HealthHandler
 }
 
@@ -45,7 +46,6 @@ func New(address string, handlers Handlers) *http.Server {
 		mux.HandleFunc("POST /themes/{theme}/leagues", handlers.Sessions.CreateLeague)
 		mux.HandleFunc("GET /leagues/{code}", handlers.Sessions.GetLeague)
 		mux.HandleFunc("POST /leagues/{code}/join", handlers.Sessions.JoinLeague)
-		mux.HandleFunc("POST /leagues/{code}/record", handlers.Sessions.RecordLeagueResult)
 		mux.HandleFunc("POST /metrics/events", handlers.Sessions.RecordFunnelEvent)
 		mux.HandleFunc("POST /backups", handlers.Sessions.CreateBackup)
 		mux.HandleFunc("GET /backups/{code}", handlers.Sessions.GetBackup)
@@ -61,6 +61,11 @@ func New(address string, handlers Handlers) *http.Server {
 	if handlers.Ranking != nil {
 		mux.HandleFunc("GET /themes/{theme}/daily/today/leaderboard", handlers.Ranking.Leaderboard)
 		mux.HandleFunc("GET /themes/{theme}/daily/{date}/leaderboard", handlers.Ranking.LeaderboardByDate)
+	}
+	if handlers.Reminder != nil {
+		mux.HandleFunc("GET /reminders/key", handlers.Reminder.Key)
+		mux.HandleFunc("POST /reminders", handlers.Reminder.Subscribe)
+		mux.HandleFunc("POST /reminders/cancel", handlers.Reminder.Unsubscribe)
 	}
 	mux.HandleFunc("GET /health/live", handlers.Health.Live)
 	mux.HandleFunc("GET /health/ready", handlers.Health.Ready)

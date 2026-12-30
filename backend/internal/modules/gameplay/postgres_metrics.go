@@ -5,9 +5,15 @@ import (
 	"GeoBingo/internal/models"
 	"context"
 	"errors"
+	"math"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
+
+// As long as the browser keeps the anonymous player token.
+const activityRetentionDays = 400
 
 var ErrInvalidFunnelEvent = errors.New("evento de métrica inválido")
 
@@ -20,6 +26,7 @@ var allowedFunnelEvents = map[string]struct{}{
 	"challenge_created": {},
 	"league_created":    {},
 	"pwa_installed":     {},
+	"reminder_enabled":  {},
 }
 
 var allowedFunnelModalities = map[string]struct{}{
@@ -92,6 +99,73 @@ func (r *PostgresRepository) ListFunnelMetrics(ctx context.Context, days int) ([
 			return nil, err
 		}
 		row.Date = date.Format("2006-01-02")
+		out = append(out, row)
+	}
+	return out, rows.Err()
+}
+
+func recordActivity(ctx context.Context, tx pgx.Tx, playerKey string, day time.Time) error {
+	if playerKey == "" {
+		return nil
+	}
+	_, err := tx.Exec(ctx, `INSERT INTO player_activity(player_key,activity_date) VALUES($1,$2) ON CONFLICT DO NOTHING`, playerKey, day)
+	return err
+}
+
+// RetentionReport tells, for each day, how many anonymous players showed up and
+// how many of the new ones came back one, seven and thirty days later.
+func (r *PostgresRepository) RetentionReport(ctx context.Context, days int, today time.Time) ([]models.RetentionRow, error) {
+	if days <= 0 {
+		days = 30
+	}
+	days = min(days, activityRetentionDays)
+	last := dateUTC(today)
+	rows, err := r.db.Query(ctx, `
+		WITH firsts AS (
+			SELECT player_key, MIN(activity_date) AS first_day
+			FROM player_activity
+			GROUP BY player_key
+		)
+		SELECT
+			a.activity_date,
+			COUNT(*),
+			COUNT(*) FILTER (WHERE f.first_day = a.activity_date),
+			COUNT(d1.player_key) FILTER (WHERE f.first_day = a.activity_date),
+			COUNT(d7.player_key) FILTER (WHERE f.first_day = a.activity_date),
+			COUNT(d30.player_key) FILTER (WHERE f.first_day = a.activity_date)
+		FROM player_activity a
+		JOIN firsts f ON f.player_key = a.player_key
+		LEFT JOIN player_activity d1 ON d1.player_key = a.player_key AND d1.activity_date = a.activity_date + 1
+		LEFT JOIN player_activity d7 ON d7.player_key = a.player_key AND d7.activity_date = a.activity_date + 7
+		LEFT JOIN player_activity d30 ON d30.player_key = a.player_key AND d30.activity_date = a.activity_date + 30
+		WHERE a.activity_date BETWEEN $1 AND $2
+		GROUP BY a.activity_date
+		ORDER BY a.activity_date DESC
+	`, last.AddDate(0, 0, -(days-1)), last)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	out := make([]models.RetentionRow, 0)
+	for rows.Next() {
+		var row models.RetentionRow
+		var date time.Time
+		var day1, day7, day30 int64
+		if err := rows.Scan(&date, &row.Active, &row.New, &day1, &day7, &day30); err != nil {
+			return nil, err
+		}
+		row.Date = date.Format("2006-01-02")
+		row.Returning = row.Active - row.New
+		// A day still in progress would understate the rate.
+		rate := func(back int64, offset int) *float64 {
+			if row.New == 0 || !date.AddDate(0, 0, offset).Before(last) {
+				return nil
+			}
+			percent := math.Round(float64(back)*1000/float64(row.New)) / 10
+			return &percent
+		}
+		row.Day1, row.Day7, row.Day30 = rate(day1, 1), rate(day7, 7), rate(day30, 30)
 		out = append(out, row)
 	}
 	return out, rows.Err()
