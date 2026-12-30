@@ -32,7 +32,7 @@ func (r *Service) GroupAchievements(ctx context.Context, theme string, ids []str
 
 	groups := make([]models.GroupAchievement, 0)
 	for _, cat := range loaded.Categories {
-		if cat.GroupKey != "membership" && cat.GroupKey != "un-membership" {
+		if cat.GroupKey != "membership" && cat.GroupKey != "un-membership" && cat.GroupKey != "independence" {
 			continue
 		}
 		if cat.Slug == "not-un-member" {

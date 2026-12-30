@@ -18,8 +18,8 @@ func (achievementsTestDomain) Load(context.Context) (*engine.Catalog, error) {
 			{ID: 2, Slug: "un-member", Label: "ONU", GroupKey: "un-membership", GameMode: "achievements-test"},
 			{ID: 3, Slug: "not-un-member", Label: "Fora da ONU", GroupKey: "un-membership", GameMode: "achievements-test"},
 			{ID: 4, Slug: "europe", Label: "Europa", GroupKey: "continent", GameMode: "achievements-test"},
-			{ID: 5, Slug: "dummy-a", Label: "A", GroupKey: "group-a", GameMode: "achievements-test"},
-			{ID: 6, Slug: "dummy-b", Label: "B", GroupKey: "group-b", GameMode: "achievements-test"},
+			{ID: 5, Slug: "independent", Label: "País independente", GroupKey: "independence", GameMode: "achievements-test"},
+			{ID: 6, Slug: "non-independent", Label: "Território não independente", GroupKey: "independence", GameMode: "achievements-test"},
 		},
 		Candidates: map[int64][]string{
 			1: {"USA", "FRA"},
@@ -50,13 +50,19 @@ func TestGroupAchievementsExposesOnlyAggregatesAndSkipsNotUN(t *testing.T) {
 	if err != nil {
 		t.Fatalf("erro inesperado: %v", err)
 	}
-	if len(resp.Groups) != 2 {
-		t.Fatalf("esperava apenas 2 grupos (nato e un-member), recebeu %+v", resp.Groups)
+	if len(resp.Groups) != 4 {
+		t.Fatalf("esperava 4 grupos (nato, un-member, independent e non-independent), recebeu %+v", resp.Groups)
 	}
 	if resp.Groups[0].Slug != "nato" || resp.Groups[0].Unlocked != 2 || resp.Groups[0].Total != 2 || !resp.Groups[0].Completed {
 		t.Fatalf("grupo nato inesperado: %+v", resp.Groups[0])
 	}
 	if resp.Groups[1].Slug != "un-member" || resp.Groups[1].Unlocked != 2 || resp.Groups[1].Total != 3 || resp.Groups[1].Completed {
 		t.Fatalf("grupo un-member inesperado: %+v", resp.Groups[1])
+	}
+	if resp.Groups[2].Slug != "independent" || resp.Groups[2].Unlocked != 2 || resp.Groups[2].Total != 6 {
+		t.Fatalf("grupo independent inesperado: %+v", resp.Groups[2])
+	}
+	if resp.Groups[3].Slug != "non-independent" || resp.Groups[3].Unlocked != 2 || resp.Groups[3].Total != 6 {
+		t.Fatalf("grupo non-independent inesperado: %+v", resp.Groups[3])
 	}
 }

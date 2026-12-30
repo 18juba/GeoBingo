@@ -36,6 +36,9 @@ type boardRepository interface {
 	GetDailyBoardByDate(context.Context, string, time.Time) (*models.DailyBoard, error)
 	GetBoardDates(context.Context, string, time.Time) ([]time.Time, error)
 }
+type boardDifficultiesReader interface {
+	GetBoardDifficulties(context.Context, string, time.Time) (map[time.Time]string, error)
+}
 type Catalog interface {
 	ValidateTheme(string) error
 	LoadCatalog(context.Context, string) (*engine.Catalog, error)
@@ -230,7 +233,25 @@ func (s *Service) GetAvailableBoardDates(ctx context.Context, gameMode string) (
 		dates = append(dates, d.Format("2006-01-02"))
 	}
 
-	return models.AvailableBoardDates{Theme: mode, Dates: dates}, nil
+	var difficulties map[string]string
+	if reader, ok := s.repo.(boardDifficultiesReader); ok {
+		rawDiffs, err := reader.GetBoardDifficulties(ctx, mode, today)
+		if err != nil {
+			return models.AvailableBoardDates{}, err
+		}
+		difficulties = make(map[string]string, len(rawDiffs))
+		for boardDate, diff := range rawDiffs {
+			d := dateOnly(boardDate)
+			if d.After(today) {
+				continue
+			}
+			if diff == "easy" || diff == "medium" || diff == "hard" {
+				difficulties[d.Format("2006-01-02")] = diff
+			}
+		}
+	}
+
+	return models.AvailableBoardDates{Theme: mode, Dates: dates, Difficulties: difficulties}, nil
 }
 
 func (s *Service) cacheBoard(ctx context.Context, mode string, board *models.DailyBoard, ttl time.Duration) {

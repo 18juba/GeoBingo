@@ -13,6 +13,7 @@ import (
 type boardRepositoryStub struct {
 	board          *models.DailyBoard
 	dates          []time.Time
+	difficulties   map[time.Time]string
 	missingBoard   bool
 	savedCalls     int
 	requestedModes []string
@@ -64,6 +65,15 @@ func (s *boardRepositoryStub) GetBoardDates(_ context.Context, _ string, maxDate
 	}
 	return filtered, nil
 }
+func (s *boardRepositoryStub) GetBoardDifficulties(_ context.Context, _ string, maxDate time.Time) (map[time.Time]string, error) {
+	out := make(map[time.Time]string)
+	for d, diff := range s.difficulties {
+		if !dateOnly(d).After(maxDate) {
+			out[d] = diff
+		}
+	}
+	return out, nil
+}
 func testBoard() *models.DailyBoard {
 	snapshot, err := engine.Generate(context.Background(), fixtureCatalog(), 1, "any", 100)
 	if err != nil {
@@ -103,6 +113,11 @@ func TestGetAvailableBoardDatesExcludesFutureBoardsAndValidatesTheme(t *testing.
 			time.Date(2026, time.August, 29, 0, 0, 0, 0, time.UTC),
 			time.Date(2026, time.August, 30, 0, 0, 0, 0, time.UTC),
 		},
+		difficulties: map[time.Time]string{
+			time.Date(2026, time.August, 27, 0, 0, 0, 0, time.UTC): "easy",
+			time.Date(2026, time.August, 29, 0, 0, 0, 0, time.UTC): "hard",
+			time.Date(2026, time.August, 30, 0, 0, 0, 0, time.UTC): "medium",
+		},
 	}
 	service := &Service{
 		repo:     repo,
@@ -119,6 +134,9 @@ func TestGetAvailableBoardDatesExcludesFutureBoardsAndValidatesTheme(t *testing.
 	}
 	if len(result.Dates) != 2 || result.Dates[0] != "2026-08-27" || result.Dates[1] != "2026-08-29" {
 		t.Fatalf("data futura vazou na lista: %#v", result.Dates)
+	}
+	if result.Difficulties["2026-08-27"] != "easy" || result.Difficulties["2026-08-29"] != "hard" || result.Difficulties["2026-08-30"] != "" {
+		t.Fatalf("dificuldades inesperadas: %#v", result.Difficulties)
 	}
 	if _, err := service.GetAvailableBoardDates(context.Background(), "fake-theme"); !errors.Is(err, engine.ErrUnsupportedTheme) {
 		t.Fatalf("tema desconhecido deveria retornar erro, recebeu: %v", err)

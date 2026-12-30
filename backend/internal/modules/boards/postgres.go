@@ -62,6 +62,29 @@ func (r *PostgresRepository) GetBoardDates(ctx context.Context, gameMode string,
 	return dates, nil
 }
 
+func (r *PostgresRepository) GetBoardDifficulties(ctx context.Context, gameMode string, maxDate time.Time) (map[time.Time]string, error) {
+	rows, err := r.db.Query(ctx, `
+		SELECT play_date, COALESCE(snapshot->'statistics'->>'difficulty', '')
+		FROM daily_boards
+		WHERE game_mode = $1 AND play_date <= $2
+		ORDER BY play_date`, gameMode, maxDate)
+	if err != nil {
+		return nil, fmt.Errorf("erro ao buscar dificuldades dos tabuleiros: %w", err)
+	}
+	defer rows.Close()
+
+	out := make(map[time.Time]string)
+	for rows.Next() {
+		var playDate time.Time
+		var difficulty string
+		if err := rows.Scan(&playDate, &difficulty); err != nil {
+			return nil, fmt.Errorf("erro ao ler dificuldade do tabuleiro: %w", err)
+		}
+		out[playDate] = difficulty
+	}
+	return out, rows.Err()
+}
+
 func (r *PostgresRepository) SaveSnapshotBoard(ctx context.Context, theme string, date time.Time, snapshot *models.BoardSnapshot) (*models.DailyBoard, error) {
 	if err := engine.ValidateSnapshot(snapshot); err != nil {
 		return nil, err

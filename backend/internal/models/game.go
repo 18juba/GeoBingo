@@ -29,8 +29,9 @@ type DailyBoard struct {
 }
 
 type AvailableBoardDates struct {
-	Theme string   `json:"theme"`
-	Dates []string `json:"dates"`
+	Theme        string            `json:"theme"`
+	Dates        []string          `json:"dates"`
+	Difficulties map[string]string `json:"difficulties,omitempty"`
 }
 
 type Guess struct {
