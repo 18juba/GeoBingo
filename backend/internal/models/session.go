@@ -73,6 +73,7 @@ type ChallengeBoard struct {
 	Theme            string                 `json:"theme"`
 	Difficulty       string                 `json:"difficulty"`
 	Status           string                 `json:"status"`
+	RematchCode      string                 `json:"rematch_code,omitempty"`
 	StartedAt        *time.Time             `json:"started_at,omitempty"`
 	Board            *DailyBoard            `json:"board,omitempty"`
 	Participants     []ChallengeParticipant `json:"participants"`

@@ -22,12 +22,21 @@ type sessionService interface {
 	GetChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error)
 	JoinChallenge(context.Context, string, string, models.ChallengeJoinRequest, string) (*models.ChallengeBoard, error)
 	StartChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error)
+	RematchChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error)
 	UpdateChallengeProgress(context.Context, string, string, string, int) error
+	CreateLeague(context.Context, string, models.LeagueCreateRequest, string) (*models.League, error)
+	GetLeague(context.Context, string, string) (*models.League, error)
+	JoinLeague(context.Context, string, models.LeagueJoinRequest, string) (*models.League, error)
+	RecordLeagueResult(context.Context, string, string, models.LeagueRecordRequest) (*models.League, error)
+	RecordFunnelEvent(context.Context, models.FunnelEventRequest) error
 	CreateBackup(context.Context, models.BackupPayload) (*models.BackupCreated, error)
 	GetBackup(context.Context, string) (*models.BackupRecord, error)
 }
 
-const challengeParticipantHeader = "X-Challenge-Participant"
+const (
+	challengeParticipantHeader = "X-Challenge-Participant"
+	leagueMemberHeader         = "X-League-Member"
+)
 
 type SessionHandler struct{ service sessionService }
 
@@ -251,6 +260,98 @@ func (h *SessionHandler) StartChallenge(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	writeJSON(w, http.StatusOK, result)
+}
+
+func (h *SessionHandler) RematchChallenge(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	participantToken := strings.TrimSpace(r.Header.Get(challengeParticipantHeader))
+	result, err := h.service.RematchChallenge(r.Context(), r.PathValue("theme"), r.PathValue("code"), participantToken)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, result)
+}
+
+func (h *SessionHandler) CreateLeague(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	var request models.LeagueCreateRequest
+	if !decodeSessionBody(w, r, &request) {
+		return
+	}
+	memberToken := strings.TrimSpace(r.Header.Get(leagueMemberHeader))
+	result, err := h.service.CreateLeague(r.Context(), r.PathValue("theme"), request, memberToken)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, result)
+}
+
+func (h *SessionHandler) GetLeague(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	memberToken := strings.TrimSpace(r.Header.Get(leagueMemberHeader))
+	result, err := h.service.GetLeague(r.Context(), r.PathValue("code"), memberToken)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, result)
+}
+
+func (h *SessionHandler) JoinLeague(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	var request models.LeagueJoinRequest
+	if !decodeSessionBody(w, r, &request) {
+		return
+	}
+	memberToken := strings.TrimSpace(r.Header.Get(leagueMemberHeader))
+	result, err := h.service.JoinLeague(r.Context(), r.PathValue("code"), request, memberToken)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, result)
+}
+
+func (h *SessionHandler) RecordLeagueResult(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	var request models.LeagueRecordRequest
+	if !decodeSessionBody(w, r, &request) {
+		return
+	}
+	memberToken := strings.TrimSpace(r.Header.Get(leagueMemberHeader))
+	result, err := h.service.RecordLeagueResult(r.Context(), r.PathValue("code"), memberToken, request)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, result)
+}
+
+func (h *SessionHandler) RecordFunnelEvent(w http.ResponseWriter, r *http.Request) {
+	if h.unavailable(w) {
+		return
+	}
+	var request models.FunnelEventRequest
+	if !decodeSessionBody(w, r, &request) {
+		return
+	}
+	if err := h.service.RecordFunnelEvent(r.Context(), request); err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusAccepted, map[string]bool{"ok": true})
 }
 
 func (h *SessionHandler) UpdateChallengeProgress(w http.ResponseWriter, r *http.Request) {

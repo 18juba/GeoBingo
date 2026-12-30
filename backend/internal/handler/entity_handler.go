@@ -7,11 +7,15 @@ import (
 	"strings"
 )
 
-const maxPublicFactLookupIDs = 50
+const (
+	maxPublicFactLookupIDs  = 50
+	maxAchievementLookupIDs = 400
+)
 
 type entityCatalog interface {
 	ListEntities(context.Context, string) ([]models.Entity, error)
 	ListEntityFacts(context.Context, string, string, []string) (map[string][]models.EntityFact, error)
+	GroupAchievements(context.Context, string, []string) (*models.AchievementsResponse, error)
 }
 type EntityHandler struct{ catalog entityCatalog }
 
@@ -90,4 +94,25 @@ func (h *EntityHandler) Facts(w http.ResponseWriter, r *http.Request) {
 		Locale: locale,
 		Facts:  facts,
 	})
+}
+
+func (h *EntityHandler) Achievements(w http.ResponseWriter, r *http.Request) {
+	if h.catalog == nil {
+		writeError(w, http.StatusServiceUnavailable, "catálogo não configurado")
+		return
+	}
+	var request models.AchievementsRequest
+	if !decodeJSONBodyWithLimit(w, r, &request, 16<<10) {
+		return
+	}
+	if len(request.IDs) > maxAchievementLookupIDs {
+		writeError(w, http.StatusBadRequest, "quantidade de identificadores inválida")
+		return
+	}
+	resp, err := h.catalog.GroupAchievements(r.Context(), r.PathValue("theme"), request.IDs)
+	if err != nil {
+		writeServiceError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, resp)
 }

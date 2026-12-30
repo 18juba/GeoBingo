@@ -31,6 +31,11 @@ type fakeSessionRepo struct {
 	challenge     *models.ChallengeBoard
 	challengeSnap *models.BoardSnapshot
 	challengeErr  error
+	rematchRes    *models.ChallengeBoard
+	leagueRes     *models.League
+	leagueErr     error
+	lastMetric    models.FunnelEventRequest
+	metricsErr    error
 	backupCreated *models.BackupCreated
 	backupRecord  *models.BackupRecord
 	backupErr     error
@@ -73,8 +78,30 @@ func (f *fakeSessionRepo) JoinChallenge(context.Context, string, string, string,
 func (f *fakeSessionRepo) StartChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error) {
 	return f.challenge, f.challengeErr
 }
+func (f *fakeSessionRepo) RematchChallenge(context.Context, string, string, string, *models.BoardSnapshot) (*models.ChallengeBoard, error) {
+	if f.rematchRes != nil {
+		return f.rematchRes, f.challengeErr
+	}
+	return f.challenge, f.challengeErr
+}
 func (f *fakeSessionRepo) UpdateChallengeProgress(context.Context, string, string, string, int) error {
 	return f.challengeErr
+}
+func (f *fakeSessionRepo) CreateLeague(context.Context, string, models.LeagueCreateRequest, string, time.Time) (*models.League, error) {
+	return f.leagueRes, f.leagueErr
+}
+func (f *fakeSessionRepo) GetLeague(context.Context, string, string, time.Time) (*models.League, error) {
+	return f.leagueRes, f.leagueErr
+}
+func (f *fakeSessionRepo) JoinLeague(context.Context, string, string, string, time.Time) (*models.League, error) {
+	return f.leagueRes, f.leagueErr
+}
+func (f *fakeSessionRepo) RecordLeagueResult(context.Context, string, string, string, time.Time) (*models.League, error) {
+	return f.leagueRes, f.leagueErr
+}
+func (f *fakeSessionRepo) RecordFunnelEvent(_ context.Context, req models.FunnelEventRequest, _ time.Time) error {
+	f.lastMetric = req
+	return f.metricsErr
 }
 func (f *fakeSessionRepo) CreateBackup(_ context.Context, payload models.BackupPayload) (*models.BackupCreated, error) {
 	f.lastBackupIn = payload
@@ -295,5 +322,58 @@ func TestServiceBackupValidation(t *testing.T) {
 	rec, err := svc.GetBackup(context.Background(), "  abcd2345  ")
 	if err != nil || rec.Code != "ABCD2345" || repo.lastBackupCod != "ABCD2345" {
 		t.Fatalf("normalização de código inesperada: %+v cod=%q err=%v", rec, repo.lastBackupCod, err)
+	}
+}
+
+func TestServiceLeaguesAndFunnelMetricsValidation(t *testing.T) {
+	repo := &fakeSessionRepo{
+		leagueRes: &models.League{Code: "LEAG2345", Name: "Amigos", Theme: "geography", Joined: true},
+	}
+	svc := NewService(repo, nil, nil, stubClock{today: time.Date(2026, time.April, 15, 0, 0, 0, 0, time.UTC)})
+
+	if _, err := svc.CreateLeague(context.Background(), "geography", models.LeagueCreateRequest{Name: "A", PlayerName: "Lucas"}, ""); !errors.Is(err, ErrInvalidLeagueName) {
+		t.Fatalf("esperava ErrInvalidLeagueName para nome curto, recebeu %v", err)
+	}
+	if _, err := svc.CreateLeague(context.Background(), "geography", models.LeagueCreateRequest{Name: "Amigos\nGeo", PlayerName: "Lucas"}, ""); !errors.Is(err, ErrInvalidLeagueName) {
+		t.Fatalf("esperava ErrInvalidLeagueName para caractere de controle, recebeu %v", err)
+	}
+	if _, err := svc.CreateLeague(context.Background(), "geography", models.LeagueCreateRequest{Name: "Amigos", PlayerName: ""}, ""); !errors.Is(err, ErrInvalidPlayerName) {
+		t.Fatalf("esperava ErrInvalidPlayerName para jogador vazio, recebeu %v", err)
+	}
+	if league, err := svc.CreateLeague(context.Background(), "geography", models.LeagueCreateRequest{Name: "Amigos", PlayerName: "Lucas"}, ""); err != nil || league.Code != "LEAG2345" {
+		t.Fatalf("esperava criação válida de liga, recebeu %+v %v", league, err)
+	}
+	today := time.Date(2026, time.April, 15, 0, 0, 0, 0, time.UTC)
+	if kind, start, end, err := resolveLeaguePeriod("7d", "", "", today); err != nil || kind != "7d" || start.Format("2006-01-02") != "2026-04-15" || end.Format("2006-01-02") != "2026-04-21" {
+		t.Fatalf("período 7d inesperado: kind=%s start=%s end=%s err=%v", kind, start, end, err)
+	}
+	if kind, start, end, err := resolveLeaguePeriod("30d", "", "", today); err != nil || kind != "30d" || end.Format("2006-01-02") != "2026-05-14" {
+		t.Fatalf("período 30d inesperado: kind=%s start=%s end=%s err=%v", kind, start, end, err)
+	}
+	if _, start, end, err := resolveLeaguePeriod("custom", "2026-04-20", "2026-04-25", today); err != nil || start.Format("2006-01-02") != "2026-04-20" || end.Format("2006-01-02") != "2026-04-25" {
+		t.Fatalf("período futuro personalizado deveria ser aceito: %v", err)
+	}
+	for _, tc := range [][3]string{
+		{"custom", "2026-04-14", "2026-04-20"},
+		{"custom", "2026-04-20", "2026-04-19"},
+		{"custom", "2026-04-15", "2028-04-15"},
+		{"yearly", "", ""},
+	} {
+		if _, _, _, err := resolveLeaguePeriod(tc[0], tc[1], tc[2], today); !errors.Is(err, ErrInvalidLeaguePeriod) {
+			t.Fatalf("esperava ErrInvalidLeaguePeriod para %v, recebeu %v", tc, err)
+		}
+	}
+
+	if err := svc.RecordFunnelEvent(context.Background(), models.FunnelEventRequest{Event: "invalid_event"}); !errors.Is(err, ErrInvalidFunnelEvent) {
+		t.Fatalf("esperava ErrInvalidFunnelEvent para evento desconhecido, recebeu %v", err)
+	}
+	if err := svc.RecordFunnelEvent(context.Background(), models.FunnelEventRequest{Event: "session_won", Modality: "arcade"}); !errors.Is(err, ErrInvalidFunnelEvent) {
+		t.Fatalf("esperava ErrInvalidFunnelEvent para modalidade inválida, recebeu %v", err)
+	}
+	if err := svc.RecordFunnelEvent(context.Background(), models.FunnelEventRequest{Event: "session_won", Theme: "geography", Modality: "daily"}); err != nil {
+		t.Fatalf("esperava métrica válida, recebeu %v", err)
+	}
+	if repo.lastMetric.Event != "session_won" || repo.lastMetric.Theme != "geography" || repo.lastMetric.Modality != "daily" {
+		t.Fatalf("métrica normalizada inesperada: %+v", repo.lastMetric)
 	}
 }

@@ -59,9 +59,11 @@ func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 		errors.Is(err, gameplay.ErrChallengeNotStarted), errors.Is(err, gameplay.ErrChallengeNeedsPlayers),
 		errors.Is(err, gameplay.ErrChallengeRoomFull), errors.Is(err, gameplay.ErrChallengeNotMember),
 		errors.Is(err, gameplay.ErrChallengeHostOnly),
+		errors.Is(err, gameplay.ErrLeagueNotMember), errors.Is(err, gameplay.ErrLeagueResultNotEligible),
+		errors.Is(err, gameplay.ErrLeagueOutsideWindow),
 		errors.Is(err, engine.ErrSessionFinished), errors.Is(err, engine.ErrSessionConflict):
 		writeError(w, http.StatusConflict, err.Error())
-	case errors.Is(err, gameplay.ErrInvalidPlayerName):
+	case errors.Is(err, gameplay.ErrInvalidPlayerName), errors.Is(err, gameplay.ErrInvalidLeagueName), errors.Is(err, gameplay.ErrInvalidLeaguePeriod), errors.Is(err, gameplay.ErrInvalidFunnelEvent):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, engine.ErrNoValidBoard), errors.Is(err, engine.ErrInsufficientCategories):
 		writeError(w, http.StatusUnprocessableEntity, err.Error())
@@ -70,7 +72,8 @@ func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 		errors.Is(err, game.ErrInvalidCell), errors.Is(err, game.ErrInvalidMatrix), errors.Is(err, game.ErrInvalidTheme):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, engine.ErrUnknownEntity), errors.Is(err, gameplay.ErrSessionNotFound),
-		errors.Is(err, gameplay.ErrChallengeNotFound), errors.Is(err, gameplay.ErrBackupNotFound), errors.Is(err, boards.ErrBoardNotFound):
+		errors.Is(err, gameplay.ErrChallengeNotFound), errors.Is(err, gameplay.ErrLeagueNotFound),
+		errors.Is(err, gameplay.ErrBackupNotFound), errors.Is(err, boards.ErrBoardNotFound):
 		writeError(w, http.StatusNotFound, err.Error())
 	default:
 		slog.ErrorContext(r.Context(), "falha interna ao processar requisição", "route", r.Pattern, "error", err)

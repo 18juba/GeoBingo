@@ -3,6 +3,7 @@ package boards
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -106,6 +107,20 @@ func (s *Service) GetTodayBoard(ctx context.Context, gameMode string) (*models.D
 	return s.getBoardByDate(ctx, mode, today)
 }
 
+// dailyDifficultyForDate picks a deterministic 6/10 easy, 3/10 medium, 1/10 hard mix.
+func dailyDifficultyForDate(date time.Time) string {
+	sum := sha256.Sum256([]byte("geobingo-daily-difficulty:" + dateOnly(date).Format("2006-01-02")))
+	bucket := binary.BigEndian.Uint64(sum[:8]) % 10
+	switch {
+	case bucket < 6:
+		return "easy"
+	case bucket < 9:
+		return "medium"
+	default:
+		return "hard"
+	}
+}
+
 func (s *Service) generateDailyBoard(ctx context.Context, gameMode string, date time.Time) (*models.DailyBoard, error) {
 	mode, err := game.ParseTheme(gameMode)
 	if err != nil {
@@ -128,7 +143,16 @@ func (s *Service) generateDailyBoard(ctx context.Context, gameMode string, date 
 		return nil, err
 	}
 	seed := int64(binary.LittleEndian.Uint64(seedBytes[:]))
-	snapshot, err := engine.Generate(ctx, catalog, seed, s.difficulty, defaultGenerationAttempts)
+	targetDifficulty := s.difficulty
+	usedDefaultMix := false
+	if targetDifficulty == "" || targetDifficulty == "any" {
+		targetDifficulty = dailyDifficultyForDate(date)
+		usedDefaultMix = true
+	}
+	snapshot, err := engine.Generate(ctx, catalog, seed, targetDifficulty, defaultGenerationAttempts)
+	if err != nil && usedDefaultMix && errors.Is(err, engine.ErrNoValidBoard) {
+		snapshot, err = engine.Generate(ctx, catalog, seed, "any", defaultGenerationAttempts)
+	}
 	if err != nil {
 		return nil, err
 	}

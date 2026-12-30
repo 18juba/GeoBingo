@@ -23,11 +23,12 @@ func main() {
 	}
 }
 func run() error {
-	command := flag.String("command", "list", "list, import, audit, prune-sessions, import-facts, audit-facts ou export-facts")
+	command := flag.String("command", "list", "list, import, audit, prune-sessions, import-facts, audit-facts, export-facts ou metrics-report")
 	theme := flag.String("theme", "geography", "Tema das categorias")
 	file := flag.String("file", "", "Arquivo JSON para importação")
 	locale := flag.String("locale", "", "Idioma opcional para export-facts (pt-BR, en-US, es-ES)")
 	status := flag.String("status", "", "Status opcional para export-facts (draft, approved, rejected)")
+	days := flag.Int("days", 30, "Janela em dias para metrics-report")
 	dryRun := flag.Bool("dry-run", false, "Validar a importação sem gravar")
 	timeout := flag.Duration("timeout", 2*time.Minute, "Tempo máximo da operação")
 	flag.Parse()
@@ -48,6 +49,8 @@ func run() error {
 		output, err = repo.AuditCatalog(ctx, *theme)
 	case "prune-sessions":
 		output, err = gameplay.NewPostgresRepository(db, repo).PruneSessions(ctx)
+	case "metrics-report":
+		output, err = gameplay.NewPostgresRepository(db, repo).ListFunnelMetrics(ctx, *days)
 	case "import-facts":
 		if *file == "" {
 			return errors.New("informe -file")

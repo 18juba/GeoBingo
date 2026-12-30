@@ -25,6 +25,9 @@ type sessionServiceStub struct {
 	reviewErr     error
 	challengeRes  *models.ChallengeBoard
 	challengeErr  error
+	leagueRes     *models.League
+	leagueErr     error
+	metricsErr    error
 	backupCreated *models.BackupCreated
 	backupRecord  *models.BackupRecord
 	backupErr     error
@@ -74,8 +77,26 @@ func (s *sessionServiceStub) JoinChallenge(context.Context, string, string, mode
 func (s *sessionServiceStub) StartChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error) {
 	return s.challengeRes, s.challengeErr
 }
+func (s *sessionServiceStub) RematchChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error) {
+	return s.challengeRes, s.challengeErr
+}
 func (s *sessionServiceStub) UpdateChallengeProgress(context.Context, string, string, string, int) error {
 	return s.challengeErr
+}
+func (s *sessionServiceStub) CreateLeague(context.Context, string, models.LeagueCreateRequest, string) (*models.League, error) {
+	return s.leagueRes, s.leagueErr
+}
+func (s *sessionServiceStub) GetLeague(context.Context, string, string) (*models.League, error) {
+	return s.leagueRes, s.leagueErr
+}
+func (s *sessionServiceStub) JoinLeague(context.Context, string, models.LeagueJoinRequest, string) (*models.League, error) {
+	return s.leagueRes, s.leagueErr
+}
+func (s *sessionServiceStub) RecordLeagueResult(context.Context, string, string, models.LeagueRecordRequest) (*models.League, error) {
+	return s.leagueRes, s.leagueErr
+}
+func (s *sessionServiceStub) RecordFunnelEvent(context.Context, models.FunnelEventRequest) error {
+	return s.metricsErr
 }
 func (s *sessionServiceStub) CreateBackup(context.Context, models.BackupPayload) (*models.BackupCreated, error) {
 	return s.backupCreated, s.backupErr
@@ -336,5 +357,45 @@ func TestSessionHandlerBackups(t *testing.T) {
 	h.GetBackup(res, req)
 	if res.Code != http.StatusNotFound {
 		t.Fatalf("esperava 404 em GetBackup inexistente, recebeu %d", res.Code)
+	}
+}
+
+func TestSessionHandlerRematchLeaguesAndMetrics(t *testing.T) {
+	stub := &sessionServiceStub{
+		challengeRes: &models.ChallengeBoard{Code: "REMATCH1", Theme: "geography", Difficulty: "easy", Status: "waiting"},
+		leagueRes:    &models.League{Code: "LEAG2345", Name: "Geo Club", Theme: "geography", Joined: true},
+	}
+	h := NewSessionHandler(stub)
+
+	req := httptest.NewRequest(http.MethodPost, "/challenges/ABCD2345/rematch", nil)
+	res := httptest.NewRecorder()
+	h.RematchChallenge(res, req)
+	if res.Code != http.StatusOK {
+		t.Fatalf("esperava 200 em RematchChallenge, recebeu %d: %s", res.Code, res.Body.String())
+	}
+
+	req = httptest.NewRequest(http.MethodPost, "/themes/geography/leagues", strings.NewReader(`{"name":"Geo Club","player_name":"Lucas"}`))
+	req.Header.Set("Content-Type", "application/json")
+	res = httptest.NewRecorder()
+	h.CreateLeague(res, req)
+	if res.Code != http.StatusCreated {
+		t.Fatalf("esperava 201 em CreateLeague, recebeu %d: %s", res.Code, res.Body.String())
+	}
+
+	req = httptest.NewRequest(http.MethodPost, "/metrics/events", strings.NewReader(`{"event":"session_started","theme":"geography","modality":"daily"}`))
+	req.Header.Set("Content-Type", "application/json")
+	res = httptest.NewRecorder()
+	h.RecordFunnelEvent(res, req)
+	if res.Code != http.StatusAccepted {
+		t.Fatalf("esperava 202 em RecordFunnelEvent, recebeu %d: %s", res.Code, res.Body.String())
+	}
+
+	stub.metricsErr = gameplay.ErrInvalidFunnelEvent
+	req = httptest.NewRequest(http.MethodPost, "/metrics/events", strings.NewReader(`{"event":"bad"}`))
+	req.Header.Set("Content-Type", "application/json")
+	res = httptest.NewRecorder()
+	h.RecordFunnelEvent(res, req)
+	if res.Code != http.StatusBadRequest {
+		t.Fatalf("esperava 400 em evento inválido, recebeu %d", res.Code)
 	}
 }

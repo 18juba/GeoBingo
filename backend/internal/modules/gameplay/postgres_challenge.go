@@ -217,22 +217,23 @@ func (r *PostgresRepository) GetChallenge(ctx context.Context, theme, code, part
 	}
 	var challenge models.ChallengeBoard
 	var raw []byte
+	var rematchCode *string
 	var err error
 	if theme != "" {
 		err = r.db.QueryRow(ctx, `
-			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
+			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at, rematch_code
 			FROM challenge_boards
 			WHERE code = $1 AND theme = $2 AND expires_at > NOW()
 		`, normalized, theme).Scan(
-			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
+			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt, &rematchCode,
 		)
 	} else {
 		err = r.db.QueryRow(ctx, `
-			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
+			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at, rematch_code
 			FROM challenge_boards
 			WHERE code = $1 AND expires_at > NOW()
 		`, normalized).Scan(
-			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
+			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt, &rematchCode,
 		)
 	}
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -240,6 +241,9 @@ func (r *PostgresRepository) GetChallenge(ctx context.Context, theme, code, part
 	}
 	if err != nil {
 		return nil, nil, err
+	}
+	if rematchCode != nil {
+		challenge.RematchCode = *rematchCode
 	}
 	var snapshot models.BoardSnapshot
 	if err := json.Unmarshal(raw, &snapshot); err != nil {
@@ -275,23 +279,24 @@ func (r *PostgresRepository) JoinChallenge(ctx context.Context, theme, code, pla
 
 	var challenge models.ChallengeBoard
 	var raw []byte
+	var rematchCode *string
 	if theme != "" {
 		err = tx.QueryRow(ctx, `
-			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
+			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at, rematch_code
 			FROM challenge_boards
 			WHERE code = $1 AND theme = $2 AND expires_at > NOW()
 			FOR UPDATE
 		`, normalized, theme).Scan(
-			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
+			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt, &rematchCode,
 		)
 	} else {
 		err = tx.QueryRow(ctx, `
-			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
+			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at, rematch_code
 			FROM challenge_boards
 			WHERE code = $1 AND expires_at > NOW()
 			FOR UPDATE
 		`, normalized).Scan(
-			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
+			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt, &rematchCode,
 		)
 	}
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -299,6 +304,9 @@ func (r *PostgresRepository) JoinChallenge(ctx context.Context, theme, code, pla
 	}
 	if err != nil {
 		return nil, err
+	}
+	if rematchCode != nil {
+		challenge.RematchCode = *rematchCode
 	}
 	var snapshot models.BoardSnapshot
 	if err := json.Unmarshal(raw, &snapshot); err != nil {
@@ -369,23 +377,24 @@ func (r *PostgresRepository) StartChallenge(ctx context.Context, theme, code, pa
 
 	var challenge models.ChallengeBoard
 	var raw []byte
+	var rematchCode *string
 	if theme != "" {
 		err = tx.QueryRow(ctx, `
-			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
+			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at, rematch_code
 			FROM challenge_boards
 			WHERE code = $1 AND theme = $2 AND expires_at > NOW()
 			FOR UPDATE
 		`, normalized, theme).Scan(
-			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
+			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt, &rematchCode,
 		)
 	} else {
 		err = tx.QueryRow(ctx, `
-			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at
+			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at, rematch_code
 			FROM challenge_boards
 			WHERE code = $1 AND expires_at > NOW()
 			FOR UPDATE
 		`, normalized).Scan(
-			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt,
+			&challenge.Code, &challenge.Theme, &challenge.Difficulty, &challenge.Status, &challenge.StartedAt, &raw, &challenge.ExpiresAt, &rematchCode,
 		)
 	}
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -393,6 +402,9 @@ func (r *PostgresRepository) StartChallenge(ctx context.Context, theme, code, pa
 	}
 	if err != nil {
 		return nil, err
+	}
+	if rematchCode != nil {
+		challenge.RematchCode = *rematchCode
 	}
 	var snapshot models.BoardSnapshot
 	if err := json.Unmarshal(raw, &snapshot); err != nil {
@@ -440,6 +452,189 @@ func (r *PostgresRepository) StartChallenge(ctx context.Context, theme, code, pa
 	challenge.Joined = true
 	attachStartedChallengeBoard(&challenge, &snapshot)
 	return &challenge, nil
+}
+
+func (r *PostgresRepository) RematchChallenge(ctx context.Context, theme, code, participantToken string, snapshot *models.BoardSnapshot) (*models.ChallengeBoard, error) {
+	normalized := normalizeChallengeCode(code)
+	if !validChallengeCode(normalized) {
+		return nil, ErrChallengeNotFound
+	}
+	if !validParticipantToken(participantToken) {
+		return nil, ErrChallengeNotMember
+	}
+	if err := engine.ValidateSnapshot(snapshot); err != nil {
+		return nil, err
+	}
+
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback(ctx)
+
+	var oldCode, oldTheme, oldDifficulty string
+	var existingRematch *string
+	if theme != "" {
+		err = tx.QueryRow(ctx, `
+			SELECT code, theme, difficulty, rematch_code
+			FROM challenge_boards
+			WHERE code = $1 AND theme = $2 AND expires_at > NOW()
+			FOR UPDATE
+		`, normalized, theme).Scan(&oldCode, &oldTheme, &oldDifficulty, &existingRematch)
+	} else {
+		err = tx.QueryRow(ctx, `
+			SELECT code, theme, difficulty, rematch_code
+			FROM challenge_boards
+			WHERE code = $1 AND expires_at > NOW()
+			FOR UPDATE
+		`, normalized).Scan(&oldCode, &oldTheme, &oldDifficulty, &existingRematch)
+	}
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrChallengeNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	if snapshot.Theme != oldTheme {
+		return nil, engine.ErrUnsupportedTheme
+	}
+
+	oldParticipants, joined, err := loadChallengeParticipants(ctx, tx, oldCode, participantToken)
+	if err != nil {
+		return nil, err
+	}
+	if !joined {
+		return nil, ErrChallengeNotMember
+	}
+	callerName := ""
+	for _, p := range oldParticipants {
+		if p.IsSelf {
+			callerName = p.PlayerName
+			break
+		}
+	}
+
+	if existingRematch != nil && *existingRematch != "" {
+		var target models.ChallengeBoard
+		var targetRaw []byte
+		var targetRematch *string
+		err = tx.QueryRow(ctx, `
+			SELECT code, theme, difficulty, status, started_at, snapshot, expires_at, rematch_code
+			FROM challenge_boards
+			WHERE code = $1 AND expires_at > NOW()
+			FOR UPDATE
+		`, *existingRematch).Scan(
+			&target.Code, &target.Theme, &target.Difficulty, &target.Status, &target.StartedAt, &targetRaw, &target.ExpiresAt, &targetRematch,
+		)
+		if err == nil {
+			if targetRematch != nil {
+				target.RematchCode = *targetRematch
+			}
+			var targetSnap models.BoardSnapshot
+			if err := json.Unmarshal(targetRaw, &targetSnap); err != nil {
+				return nil, err
+			}
+			if err := engine.ValidateSnapshot(&targetSnap); err != nil {
+				return nil, err
+			}
+			participants, alreadyInTarget, err := loadChallengeParticipants(ctx, tx, target.Code, participantToken)
+			if err != nil {
+				return nil, err
+			}
+			returnedToken := ""
+			if !alreadyInTarget && len(participants) < maxChallengeParticipants && callerName != "" {
+				// Avoid matching the existing participant row by name if same player reopened from another tab;
+				// generate a fresh participant_token because challenge_participants.participant_token is globally UNIQUE.
+				freshToken, err := generateParticipantToken()
+				if err != nil {
+					return nil, err
+				}
+				if _, err := tx.Exec(ctx, `
+					INSERT INTO challenge_participants (challenge_code, participant_token, player_name, is_host)
+					VALUES ($1, $2, $3, FALSE)
+				`, target.Code, freshToken, callerName); err != nil {
+					return nil, err
+				}
+				returnedToken = freshToken
+				participants, alreadyInTarget, err = loadChallengeParticipants(ctx, tx, target.Code, freshToken)
+				if err != nil {
+					return nil, err
+				}
+			}
+			if err := tx.Commit(ctx); err != nil {
+				return nil, err
+			}
+			target.Participants = participants
+			target.Joined = alreadyInTarget
+			target.ParticipantToken = returnedToken
+			attachStartedChallengeBoard(&target, &targetSnap)
+			return &target, nil
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return nil, err
+		}
+	}
+
+	rawSnapshot, err := json.Marshal(snapshot)
+	if err != nil {
+		return nil, err
+	}
+	var newChallenge models.ChallengeBoard
+	inserted := false
+	for attempt := 0; attempt < 5; attempt++ {
+		newCode, err := generateChallengeCode()
+		if err != nil {
+			return nil, err
+		}
+		err = tx.QueryRow(ctx, `
+			INSERT INTO challenge_boards (code, theme, difficulty, snapshot, status, expires_at)
+			VALUES ($1, $2, $3, $4, 'waiting', NOW() + interval '7 days')
+			RETURNING code, theme, difficulty, status, started_at, expires_at
+		`, newCode, oldTheme, oldDifficulty, rawSnapshot).Scan(
+			&newChallenge.Code, &newChallenge.Theme, &newChallenge.Difficulty, &newChallenge.Status, &newChallenge.StartedAt, &newChallenge.ExpiresAt,
+		)
+		if err == nil {
+			inserted = true
+			break
+		}
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			continue
+		}
+		return nil, err
+	}
+	if !inserted {
+		return nil, errors.New("não foi possível gerar código único de revanche")
+	}
+
+	freshToken, err := generateParticipantToken()
+	if err != nil {
+		return nil, err
+	}
+	var host models.ChallengeParticipant
+	err = tx.QueryRow(ctx, `
+		INSERT INTO challenge_participants (challenge_code, participant_token, player_name, is_host)
+		VALUES ($1, $2, $3, TRUE)
+		RETURNING id, player_name, is_host, joined_at
+	`, newChallenge.Code, freshToken, callerName).Scan(&host.ID, &host.PlayerName, &host.IsHost, &host.JoinedAt)
+	if err != nil {
+		return nil, err
+	}
+	host.IsSelf = true
+	if _, err := tx.Exec(ctx, `
+		UPDATE challenge_boards
+		SET rematch_code = $2
+		WHERE code = $1
+	`, oldCode, newChallenge.Code); err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+	newChallenge.Participants = []models.ChallengeParticipant{host}
+	newChallenge.Joined = true
+	newChallenge.ParticipantToken = freshToken
+	return &newChallenge, nil
 }
 
 func (r *PostgresRepository) UpdateChallengeProgress(ctx context.Context, theme, code, participantToken string, filledCount int) error {

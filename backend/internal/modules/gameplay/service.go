@@ -32,7 +32,13 @@ type sessionRepository interface {
 	GetChallenge(context.Context, string, string, string) (*models.ChallengeBoard, *models.BoardSnapshot, error)
 	JoinChallenge(context.Context, string, string, string, string) (*models.ChallengeBoard, error)
 	StartChallenge(context.Context, string, string, string) (*models.ChallengeBoard, error)
+	RematchChallenge(context.Context, string, string, string, *models.BoardSnapshot) (*models.ChallengeBoard, error)
 	UpdateChallengeProgress(context.Context, string, string, string, int) error
+	CreateLeague(context.Context, string, models.LeagueCreateRequest, string, time.Time) (*models.League, error)
+	GetLeague(context.Context, string, string, time.Time) (*models.League, error)
+	JoinLeague(context.Context, string, string, string, time.Time) (*models.League, error)
+	RecordLeagueResult(context.Context, string, string, string, time.Time) (*models.League, error)
+	RecordFunnelEvent(context.Context, models.FunnelEventRequest, time.Time) error
 	CreateBackup(context.Context, models.BackupPayload) (*models.BackupCreated, error)
 	GetBackup(context.Context, string) (*models.BackupRecord, error)
 	GetDailyCellPicks(context.Context, int64) (map[int]map[string]int, error)
@@ -195,6 +201,104 @@ func (s *Service) StartChallenge(ctx context.Context, theme, code, participantTo
 		return nil, err
 	}
 	return s.repo.StartChallenge(ctx, mode, code, participantToken)
+}
+
+func (s *Service) RematchChallenge(ctx context.Context, theme, code, participantToken string) (*models.ChallengeBoard, error) {
+	mode, err := parseOptionalTheme(theme)
+	if err != nil {
+		return nil, err
+	}
+	existing, _, err := s.repo.GetChallenge(ctx, mode, code, participantToken)
+	if err != nil {
+		return nil, err
+	}
+	if !existing.Joined {
+		return nil, ErrChallengeNotMember
+	}
+	if existing.RematchCode != "" {
+		if target, _, err := s.repo.GetChallenge(ctx, mode, existing.RematchCode, participantToken); err == nil {
+			if target.Joined {
+				return target, nil
+			}
+			// Fall through to repo RematchChallenge so the opponent joins cleanly in the same tx.
+			dummySnap, loadErr := s.generateRematchSnapshot(ctx, existing.Theme, existing.Difficulty)
+			if loadErr != nil {
+				return nil, loadErr
+			}
+			return s.repo.RematchChallenge(ctx, mode, code, participantToken, dummySnap)
+		}
+	}
+	snapshot, err := s.generateRematchSnapshot(ctx, existing.Theme, existing.Difficulty)
+	if err != nil {
+		return nil, err
+	}
+	return s.repo.RematchChallenge(ctx, mode, code, participantToken, snapshot)
+}
+
+func (s *Service) generateRematchSnapshot(ctx context.Context, theme, difficulty string) (*models.BoardSnapshot, error) {
+	if difficulty == "" {
+		difficulty = "any"
+	}
+	catalog, err := s.catalog.LoadCatalog(ctx, theme)
+	if err != nil {
+		return nil, err
+	}
+	var seed [8]byte
+	if _, err := rand.Read(seed[:]); err != nil {
+		return nil, err
+	}
+	return engine.Generate(ctx, catalog, int64(binary.LittleEndian.Uint64(seed[:])), difficulty, 1000)
+}
+
+func (s *Service) today() time.Time {
+	if s.clock != nil {
+		return s.clock.Today()
+	}
+	return time.Now().UTC()
+}
+
+func (s *Service) CreateLeague(ctx context.Context, theme string, request models.LeagueCreateRequest, existingToken string) (*models.League, error) {
+	mode, err := game.ParseTheme(theme)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := normalizeLeagueName(request.Name); err != nil {
+		return nil, err
+	}
+	if _, err := normalizePlayerName(request.PlayerName); err != nil {
+		return nil, err
+	}
+	kind, start, end, err := resolveLeaguePeriod(request.DurationKind, request.StartDate, request.EndDate, s.today())
+	if err != nil {
+		return nil, err
+	}
+	request.DurationKind = kind
+	request.StartDate = start.Format("2006-01-02")
+	request.EndDate = end.Format("2006-01-02")
+	return s.repo.CreateLeague(ctx, mode, request, existingToken, s.today())
+}
+
+func (s *Service) GetLeague(ctx context.Context, code, memberToken string) (*models.League, error) {
+	return s.repo.GetLeague(ctx, code, memberToken, s.today())
+}
+
+func (s *Service) JoinLeague(ctx context.Context, code string, request models.LeagueJoinRequest, existingToken string) (*models.League, error) {
+	if _, err := normalizePlayerName(request.PlayerName); err != nil {
+		return nil, err
+	}
+	return s.repo.JoinLeague(ctx, code, request.PlayerName, existingToken, s.today())
+}
+
+func (s *Service) RecordLeagueResult(ctx context.Context, code, memberToken string, request models.LeagueRecordRequest) (*models.League, error) {
+	return s.repo.RecordLeagueResult(ctx, code, memberToken, strings.TrimSpace(request.SessionID), s.today())
+}
+
+func (s *Service) RecordFunnelEvent(ctx context.Context, request models.FunnelEventRequest) error {
+	clean, err := normalizeFunnelEvent(request)
+	if err != nil {
+		return err
+	}
+	return s.repo.RecordFunnelEvent(ctx, clean, s.today())
 }
 
 func (s *Service) UpdateChallengeProgress(ctx context.Context, theme, code, participantToken string, filledCount int) error {

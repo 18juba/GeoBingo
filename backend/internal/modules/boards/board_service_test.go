@@ -259,3 +259,28 @@ func TestGenerateBoardWorksWithoutRedis(t *testing.T) {
 		t.Fatalf("esperava um salvamento, recebeu %d", repo.savedCalls)
 	}
 }
+
+func TestDailyDifficultyForDateFollowsSixThreeOneMix(t *testing.T) {
+	counts := map[string]int{"easy": 0, "medium": 0, "hard": 0}
+	start := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
+	const totalDays = 1000
+	for i := 0; i < totalDays; i++ {
+		d := dailyDifficultyForDate(start.AddDate(0, 0, i))
+		if _, ok := counts[d]; !ok {
+			t.Fatalf("dificuldade inválida: %q", d)
+		}
+		counts[d]++
+	}
+	if got := dailyDifficultyForDate(start); got != dailyDifficultyForDate(start) {
+		t.Fatalf("dailyDifficultyForDate não é determinística")
+	}
+	if counts["easy"] < 540 || counts["easy"] > 660 {
+		t.Fatalf("proporção easy fora da faixa esperada (~600): %+v", counts)
+	}
+	if counts["medium"] < 240 || counts["medium"] > 360 {
+		t.Fatalf("proporção medium fora da faixa esperada (~300): %+v", counts)
+	}
+	if counts["hard"] < 60 || counts["hard"] > 140 {
+		t.Fatalf("proporção hard fora da faixa esperada (~100): %+v", counts)
+	}
+}
