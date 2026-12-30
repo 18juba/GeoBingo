@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import boardCountries from '~/utils/board-countries.json'
-import { countryAliases, normalizeCountry } from '~/utils/countries'
+import passportDetailsData from '~/utils/passport-details.json'
+import { countryAliases, normalizeCountry, wikipediaUrl } from '~/utils/countries'
 import { isLocalBoardImage, optionImageCandidates } from '~/utils/game-display'
 import { moveFocusByArrow, shouldIgnoreGlobalKey } from '~/utils/keyboard'
 import type { EntityFact, FactLocale } from '#shared/game-contract'
@@ -32,7 +33,9 @@ const passport = usePassport()
 const { settings } = useGameSettings()
 
 type CatalogCountry = { id: string; code: string; name: string; flag: boolean; capital: string; continent: string; imageUrl?: string }
+type PassportCountryDetails = { callingCode?: string; tld?: string; wiki?: string; maps?: string }
 const catalog = boardCountries as CatalogCountry[]
+const passportDetails = passportDetailsData as Record<string, PassportCountryDetails>
 const entityImageUrls = shallowRef<Record<string, string>>({})
 let entitiesRequest: AbortController | undefined
 
@@ -112,6 +115,28 @@ const activeFacts = computed(() => {
 const curatedFacts = computed(() => {
   const curated = activeFacts.value.filter(item => item.source === 'curated')
   return curated.length > 0 ? curated : activeFacts.value.slice(0, 3)
+})
+
+const activeDetails = computed<PassportCountryDetails | null>(() =>
+  activeCountry.value ? (passportDetails[activeCountry.value.id] ?? null) : null,
+)
+
+const activeWikiUrl = computed(() => {
+  if (!activeCountry.value) return ''
+  return wikipediaUrl(
+    countryName(activeCountry.value.code, activeCountry.value.name),
+    locale.value,
+    activeDetails.value?.wiki,
+  )
+})
+
+const activeMetaItems = computed(() => {
+  if (!activeCountry.value) return []
+  const items: Array<{ label: string; value: string }> = []
+  if (activeCountry.value.capital) items.push({ label: t('Capital'), value: activeCountry.value.capital })
+  if (activeDetails.value?.callingCode) items.push({ label: t('DDI'), value: activeDetails.value.callingCode })
+  if (activeDetails.value?.tld) items.push({ label: t('Domínio'), value: activeDetails.value.tld })
+  return items
 })
 
 const imageFor = (country: { id: string; code: string; flag: boolean; imageUrl?: string }) =>
@@ -368,40 +393,91 @@ watch(locale, () => {
         flow
       >
         <section v-if="activeCountry" class="dialog-scroll grid min-h-0 gap-4 overflow-auto px-7 pt-5 pb-6 max-[480px]:px-4">
-          <header class="flex items-center gap-4">
+          <header class="flex items-start gap-4">
             <img
               v-if="imageFor(activeCountry)"
               :src="imageFor(activeCountry)"
               alt=""
-              width="72"
-              height="48"
-              class="h-12 w-[72px] shrink-0 object-contain"
+              width="84"
+              height="56"
+              class="h-14 w-[84px] shrink-0 object-contain max-[480px]:h-12 max-[480px]:w-[72px]"
               :class="isLocalBoardImage(imageFor(activeCountry)) && '[image-rendering:pixelated]'"
             >
             <div class="min-w-0">
-              <h2 class="text-[clamp(30px,4vw,42px)] leading-[1.05] font-normal">{{ countryName(activeCountry.code, activeCountry.name) }}</h2>
-              <p class="mt-0.5 font-body text-[14px] text-[var(--color-ink-muted)]">
-                {{ t(activeCountry.continent) }}<span v-if="activeCountry.capital"> · {{ activeCountry.capital }}</span>
+              <h2 class="text-[clamp(32px,4.2vw,44px)] leading-[1.02] font-normal">{{ countryName(activeCountry.code, activeCountry.name) }}</h2>
+              <p class="mt-1 flex items-center gap-1.5 text-[20px] leading-none text-[var(--color-accent)]">
+                <ContinentIcon :continent="activeCountry.continent" class="size-5 shrink-0" />
+                <span>{{ t(activeCountry.continent) }}</span>
               </p>
-              <p v-if="passport.entryFor(activeCountry.id)" class="mt-0.5 font-body text-[12px] text-[var(--color-accent)]">
-                {{ t('Carimbado no passaporte em {date}', { date: formatDay(passport.entryFor(activeCountry.id)!.firstAt, true) }) }}
+              <p v-if="passport.entryFor(activeCountry.id)" class="mt-2 flex flex-wrap items-center gap-1.5 text-[18px] leading-[1.2] text-[var(--color-ink-soft)] max-[480px]:text-[16px]">
+                <UIcon name="i-pixelarticons-check" class="size-4 shrink-0 text-[var(--color-success-ink)]" aria-hidden="true" />
+                <span>{{ t('Carimbado no passaporte em {date}', { date: formatDay(passport.entryFor(activeCountry.id)!.firstAt, true) }) }}</span>
+                <span v-if="passport.entryFor(activeCountry.id)!.count > 1" class="text-[var(--color-accent)] tabular-nums">· ×{{ passport.entryFor(activeCountry.id)!.count }}</span>
               </p>
             </div>
           </header>
 
+          <dl
+            v-if="activeMetaItems.length"
+            class="grid grid-cols-3 gap-x-5 gap-y-3 border-t border-[var(--color-border-subtle)] pt-4 max-[480px]:grid-cols-2"
+          >
+            <div v-for="item in activeMetaItems" :key="item.label" class="grid gap-0.5">
+              <dt class="text-[14px] leading-none tracking-[0.04em] uppercase text-[var(--color-ink-subtle)]">
+                {{ item.label }}
+              </dt>
+              <dd class="text-[21px] leading-[1.15] text-white [overflow-wrap:anywhere] tabular-nums">
+                {{ item.value }}
+              </dd>
+            </div>
+          </dl>
+
           <WorldNotice v-if="factsLoading" role="status">{{ t('Carregando curiosidades…') }}</WorldNotice>
           <WorldNotice v-else-if="factsError" role="alert">{{ t('Não foi possível carregar as curiosidades agora.') }}</WorldNotice>
-          <ul v-else-if="curatedFacts.length" class="grid gap-2.5">
-            <UiCallout
-              v-for="fact in curatedFacts"
-              :key="fact.id"
-              as="li"
-              tone="success"
-              class="px-4 py-3 text-[19px]"
+          <section v-else-if="curatedFacts.length" class="grid gap-1.5 border-t border-[var(--color-border-subtle)] pt-4">
+            <h3 class="text-[21px] leading-none font-normal text-[var(--color-accent)]">{{ t('Curiosidades') }}</h3>
+            <ul class="divide-y divide-[var(--color-border-subtle)]/70">
+              <li
+                v-for="fact in curatedFacts"
+                :key="fact.id"
+                class="flex items-start gap-2.5 py-2.5 text-[19px] leading-[1.3] text-[var(--color-ink-soft)] first:pt-1.5 last:pb-0"
+              >
+                <span aria-hidden="true" class="mt-[0.44em] size-1.5 shrink-0 bg-[var(--color-success-border)]" />
+                <span>{{ fact.text }}</span>
+              </li>
+            </ul>
+          </section>
+
+          <div
+            v-if="activeWikiUrl || activeDetails?.maps"
+            class="flex flex-wrap items-center gap-2 border-t border-[var(--color-border-subtle)] pt-3.5"
+          >
+            <GameAction
+              v-if="activeWikiUrl"
+              variant="board"
+              size="sm"
+              :href="activeWikiUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="gap-1.5 !text-[18px]"
             >
-              {{ fact.text }}
-            </UiCallout>
-          </ul>
+              <UIcon name="i-pixelarticons-book-open" class="size-4 shrink-0" aria-hidden="true" />
+              <span>{{ t('Ver na Wikipédia') }}</span>
+              <UIcon name="i-pixelarticons-external-link" class="size-3.5 shrink-0 opacity-75" aria-hidden="true" />
+            </GameAction>
+            <GameAction
+              v-if="activeDetails?.maps"
+              variant="board"
+              size="sm"
+              :href="activeDetails?.maps"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="gap-1.5 !text-[18px]"
+            >
+              <UIcon name="i-pixelarticons-map-pin" class="size-4 shrink-0" aria-hidden="true" />
+              <span>{{ t('Abrir no Google Maps') }}</span>
+              <UIcon name="i-pixelarticons-external-link" class="size-3.5 shrink-0 opacity-75" aria-hidden="true" />
+            </GameAction>
+          </div>
         </section>
       </GameDialog>
     </section>

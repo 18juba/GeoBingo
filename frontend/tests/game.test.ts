@@ -3,7 +3,7 @@ import catalog from '../app/utils/board-countries.json'
 import { allCategoryHintKeys, buildShareText, categoryHintKey, computeDailyStreak, pickNextFactId, rarestCellPick, reasoningHint, resolveChallengeDuel } from '../app/utils/game-rules'
 import { buildRichShareHtml, buildShareChannels, displayShareHost, formatLocaleShortDate, shareFilename } from '../app/utils/share'
 import { isLocalBoardImage, optionImageCandidates, translateCategoryLabel } from '../app/utils/game-display'
-import { countryAliases, countryName, normalizeCountry } from '../app/utils/countries'
+import { countryAliases, countryName, normalizeCountry, wikipediaUrl } from '../app/utils/countries'
 import { assistants, isAssistantName } from '../app/utils/assistants'
 import { locales, messages, translate } from '../app/i18n/messages'
 
@@ -151,7 +151,7 @@ describe('public game data', () => {
     expect(noUrlChannels.map(c => c.id)).toEqual(['whatsapp', 'x', 'telegram', 'bluesky', 'email'])
 
     expect(displayShareHost('https://geobingo.example/')).toBe('geobingo.example')
-    expect(displayShareHost(url)).toBe('geobingo.example/game')
+    expect(displayShareHost(url)).toBe('geobingo.example')
     expect(shareFilename('GeoBingo · Brasileirão', 'Desafio #AB12')).toBe('geobingo-brasileirao-desafio-ab12.png')
     expect(shareFilename('GeoBingo', '2026-12-23')).toBe('geobingo-2026-12-23.png')
     expect(formatLocaleShortDate('2026-12-23', 'pt-BR')).toBe('23/12/2026')
@@ -247,6 +247,9 @@ describe('languages and country identity', () => {
     const gb = catalog.find(p => p.code === 'gb')!
     expect(countryAliases(gb).map(normalizeCountry)).toContain('inglaterra')
     for (const locale of locales) for (const country of catalog) expect(countryName(country.code, locale)).toBeTruthy()
+    expect(wikipediaUrl('Brasil', 'pt-BR', 'https://en.wikipedia.org/wiki/Brazil')).toBe('https://pt.wikipedia.org/wiki/Special:Search?search=Brasil')
+    expect(wikipediaUrl('Brasil', 'es-ES', 'https://en.wikipedia.org/wiki/Brazil')).toBe('https://es.wikipedia.org/wiki/Special:Search?search=Brasil')
+    expect(wikipediaUrl('Brazil', 'en-US', 'https://en.wikipedia.org/wiki/Brazil')).toBe('https://en.wikipedia.org/wiki/Brazil')
   })
   test('assistants expose valid origin flags, translations and strict name guard', () => {
     expect(isAssistantName('Edson')).toBe(true)

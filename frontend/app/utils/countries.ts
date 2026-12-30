@@ -79,6 +79,14 @@ export function countryName(code: string, locale: Locale, fallback = code) {
   return names.get(locale)?.of(code.toUpperCase()) || fallback
 }
 
+export function wikipediaUrl(localizedName: string, locale: Locale, enWikiUrl?: string): string {
+  if (locale === 'en-US' && enWikiUrl) return enWikiUrl
+  const lang = locale === 'es-ES' ? 'es' : locale === 'pt-BR' ? 'pt' : 'en'
+  const clean = localizedName.trim()
+  if (!clean) return enWikiUrl || ''
+  return `https://${lang}.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(clean)}`
+}
+
 export function countryAliases(country: { id?: string; code: string; name: string }) {
   return [
     ...new Set([

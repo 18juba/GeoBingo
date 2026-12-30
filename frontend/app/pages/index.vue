@@ -159,6 +159,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onMenuShortcut))
             variant="ghost"
             size="md"
           />
+          <UiIconButton
+            :to="guidePath"
+            icon="i-pixelarticons-circle-question"
+            :label="t('Como jogar')"
+            variant="ghost"
+            size="md"
+          />
           <template v-if="currentStreak > 0">
             <span aria-hidden="true" class="h-6 w-px bg-[var(--color-border-subtle)]" />
             <UiBadge
@@ -199,9 +206,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onMenuShortcut))
         >
           <UIcon name="i-pixelarticons-keyboard" class="size-4 shrink-0" aria-hidden="true" />
           <UiKbd aria-hidden="true">?</UiKbd>
-        </GameAction>
-        <GameAction variant="subtle" size="sm" :to="guidePath">
-          {{ t('Como jogar') }}
         </GameAction>
         <GameAction variant="subtle" size="sm" @click="creditsOpen = true">
           {{ t('Créditos') }}

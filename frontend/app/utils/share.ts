@@ -65,10 +65,9 @@ export function formatLocaleShortDate(isoDate: string, locale: string): string {
 export function displayShareHost(url?: string): string {
   if (!url) return ''
   try {
-    const parsed = new URL(url)
-    return `${parsed.host}${parsed.pathname === '/' ? '' : parsed.pathname}`
+    return new URL(url).host
   } catch {
-    return url.replace(/^https?:\/\//, '')
+    return url.replace(/^https?:\/\//, '').split('/')[0] || ''
   }
 }
 

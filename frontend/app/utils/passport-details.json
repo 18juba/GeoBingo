@@ -1,0 +1,1501 @@
+{
+  "AFG": {
+    "callingCode": "+93",
+    "tld": ".af",
+    "wiki": "https://en.wikipedia.org/wiki/Afghanistan",
+    "maps": "https://goo.gl/maps/BXBGw7yUUFknCfva9"
+  },
+  "ALB": {
+    "callingCode": "+355",
+    "tld": ".al",
+    "wiki": "https://en.wikipedia.org/wiki/Albania",
+    "maps": "https://goo.gl/maps/BzN9cTuj68ZA8SyZ8"
+  },
+  "DZA": {
+    "callingCode": "+213",
+    "tld": ".dz",
+    "wiki": "https://en.wikipedia.org/wiki/Algeria",
+    "maps": "https://goo.gl/maps/RsAyAfyaiNVb8DpW8"
+  },
+  "ASM": {
+    "callingCode": "+1",
+    "tld": ".as",
+    "wiki": "https://en.wikipedia.org/wiki/American_Samoa",
+    "maps": "https://goo.gl/maps/Re9ePMjwP1sFCBFA6"
+  },
+  "AND": {
+    "callingCode": "+376",
+    "tld": ".ad",
+    "wiki": "https://en.wikipedia.org/wiki/Andorra",
+    "maps": "https://goo.gl/maps/JqAnacWE2qEznKgw7"
+  },
+  "AGO": {
+    "callingCode": "+244",
+    "tld": ".ao",
+    "wiki": "https://en.wikipedia.org/wiki/Angola",
+    "maps": "https://goo.gl/maps/q42Qbf1BmQL3fuZg9"
+  },
+  "AIA": {
+    "callingCode": "+1",
+    "tld": ".ai",
+    "wiki": "https://en.wikipedia.org/wiki/Anguilla",
+    "maps": "https://goo.gl/maps/3KgLnEyN7amdno2p9"
+  },
+  "ATA": {
+    "callingCode": "+672",
+    "tld": ".aq",
+    "wiki": "https://en.wikipedia.org/wiki/Antarctica",
+    "maps": "https://goo.gl/maps/kyBuJriu4itiXank7"
+  },
+  "ATG": {
+    "callingCode": "+1",
+    "tld": ".ag",
+    "wiki": "https://en.wikipedia.org/wiki/Antigua_and_Barbuda",
+    "maps": "https://goo.gl/maps/fnye4wGJ1RzC9jpX9"
+  },
+  "ARG": {
+    "callingCode": "+54",
+    "tld": ".ar",
+    "wiki": "https://en.wikipedia.org/wiki/Argentina",
+    "maps": "https://goo.gl/maps/Z9DXNxhf2o93kvyc6"
+  },
+  "ARM": {
+    "callingCode": "+374",
+    "tld": ".am",
+    "wiki": "https://en.wikipedia.org/wiki/Armenia",
+    "maps": "https://goo.gl/maps/azWUtK9bUQYEyccbA"
+  },
+  "ABW": {
+    "callingCode": "+297",
+    "tld": ".aw",
+    "wiki": "https://en.wikipedia.org/wiki/Aruba",
+    "maps": "https://goo.gl/maps/8hopbQqifHAgyZyg8"
+  },
+  "AUS": {
+    "callingCode": "+61",
+    "tld": ".au",
+    "wiki": "https://en.wikipedia.org/wiki/Australia",
+    "maps": "https://goo.gl/maps/DcjaDa7UbhnZTndH6"
+  },
+  "AUT": {
+    "callingCode": "+43",
+    "tld": ".at",
+    "wiki": "https://en.wikipedia.org/wiki/Austria",
+    "maps": "https://goo.gl/maps/pCWpWQhznHyRzQcu9"
+  },
+  "AZE": {
+    "callingCode": "+994",
+    "tld": ".az",
+    "wiki": "https://en.wikipedia.org/wiki/Azerbaijan",
+    "maps": "https://goo.gl/maps/az3Zz7ar2aoB9AUc6"
+  },
+  "BHS": {
+    "callingCode": "+1",
+    "tld": ".bs",
+    "wiki": "https://en.wikipedia.org/wiki/The_Bahamas",
+    "maps": "https://goo.gl/maps/1YzRs1BZrG8p8pmVA"
+  },
+  "BHR": {
+    "callingCode": "+973",
+    "tld": ".bh",
+    "wiki": "https://en.wikipedia.org/wiki/Bahrain",
+    "maps": "https://goo.gl/maps/5Zue99Zc6vFBHxzJ7"
+  },
+  "BGD": {
+    "callingCode": "+880",
+    "tld": ".bd",
+    "wiki": "https://en.wikipedia.org/wiki/Bangladesh",
+    "maps": "https://goo.gl/maps/op6gmLbHcvv6rLhH6"
+  },
+  "BRB": {
+    "callingCode": "+1",
+    "tld": ".bb",
+    "wiki": "https://en.wikipedia.org/wiki/Barbados",
+    "maps": "https://goo.gl/maps/2m36v8STvbGAWd9c7"
+  },
+  "BLR": {
+    "callingCode": "+375",
+    "tld": ".by",
+    "wiki": "https://en.wikipedia.org/wiki/Belarus",
+    "maps": "https://goo.gl/maps/PJUDU3EBPSszCQcu6"
+  },
+  "BEL": {
+    "callingCode": "+32",
+    "tld": ".be",
+    "wiki": "https://en.wikipedia.org/wiki/Belgium",
+    "maps": "https://goo.gl/maps/UQQzat85TCtPRXAL8"
+  },
+  "BLZ": {
+    "callingCode": "+501",
+    "tld": ".bz",
+    "wiki": "https://en.wikipedia.org/wiki/Belize",
+    "maps": "https://goo.gl/maps/jdCccpdLodm1uTmo9"
+  },
+  "BEN": {
+    "callingCode": "+229",
+    "tld": ".bj",
+    "wiki": "https://en.wikipedia.org/wiki/Benin",
+    "maps": "https://goo.gl/maps/uMw1BsHEXQYgVFFu6"
+  },
+  "BMU": {
+    "callingCode": "+1",
+    "tld": ".bm",
+    "wiki": "https://en.wikipedia.org/wiki/Bermuda",
+    "maps": "https://goo.gl/maps/NLsRGNjTzDghTtAJA"
+  },
+  "BTN": {
+    "callingCode": "+975",
+    "tld": ".bt",
+    "wiki": "https://en.wikipedia.org/wiki/Bhutan",
+    "maps": "https://goo.gl/maps/VEfXXBftTFLUpNgp8"
+  },
+  "BOL": {
+    "callingCode": "+591",
+    "tld": ".bo",
+    "wiki": "https://en.wikipedia.org/wiki/Bolivia",
+    "maps": "https://goo.gl/maps/9DfnyfbxNM2g5U9b9"
+  },
+  "BIH": {
+    "callingCode": "+387",
+    "tld": ".ba",
+    "wiki": "https://en.wikipedia.org/wiki/Bosnia_and_Herzegovina",
+    "maps": "https://www.google.com/maps/place/Bosnia+and+Herzegovina"
+  },
+  "BWA": {
+    "callingCode": "+267",
+    "tld": ".bw",
+    "wiki": "https://en.wikipedia.org/wiki/Botswana",
+    "maps": "https://goo.gl/maps/E364KeLy6N4JwxwQ8"
+  },
+  "BVT": {
+    "callingCode": "+47",
+    "tld": ".bv",
+    "wiki": "https://en.wikipedia.org/wiki/Bouvet_Island",
+    "maps": "https://goo.gl/maps/7WRQAEKZb4uK36yi9"
+  },
+  "BRA": {
+    "callingCode": "+55",
+    "tld": ".br",
+    "wiki": "https://en.wikipedia.org/wiki/Brazil",
+    "maps": "https://goo.gl/maps/waCKk21HeeqFzkNC9"
+  },
+  "IOT": {
+    "callingCode": "+246",
+    "tld": ".io",
+    "wiki": "https://en.wikipedia.org/wiki/British_Indian_Ocean_Territory",
+    "maps": "https://goo.gl/maps/bheNucgekVEYozoi6"
+  },
+  "VGB": {
+    "callingCode": "+1",
+    "tld": ".vg",
+    "wiki": "https://en.wikipedia.org/wiki/British_Virgin_Islands",
+    "maps": "https://goo.gl/maps/49C9cSesNVAR9DQk8"
+  },
+  "BRN": {
+    "callingCode": "+673",
+    "tld": ".bn",
+    "wiki": "https://en.wikipedia.org/wiki/Brunei",
+    "maps": "https://goo.gl/maps/4jb4CqBXhr8vNh579"
+  },
+  "BGR": {
+    "callingCode": "+359",
+    "tld": ".bg",
+    "wiki": "https://en.wikipedia.org/wiki/Bulgaria",
+    "maps": "https://goo.gl/maps/F5uAhDGWzc3BrHfm9"
+  },
+  "BFA": {
+    "callingCode": "+226",
+    "tld": ".bf",
+    "wiki": "https://en.wikipedia.org/wiki/Burkina_Faso",
+    "maps": "https://goo.gl/maps/rKRmpcMbFher2ozb7"
+  },
+  "BDI": {
+    "callingCode": "+257",
+    "tld": ".bi",
+    "wiki": "https://en.wikipedia.org/wiki/Burundi",
+    "maps": "https://goo.gl/maps/RXPWoRrB9tfrJpUG7"
+  },
+  "CPV": {
+    "callingCode": "+238",
+    "tld": ".cv",
+    "wiki": "https://en.wikipedia.org/wiki/Cape_Verde",
+    "maps": "https://goo.gl/maps/Kc9vy5ChjuiAgMfXA"
+  },
+  "KHM": {
+    "callingCode": "+855",
+    "tld": ".kh",
+    "wiki": "https://en.wikipedia.org/wiki/Cambodia",
+    "maps": "https://goo.gl/maps/nztQtFSrUXZymJaW8"
+  },
+  "CMR": {
+    "callingCode": "+237",
+    "tld": ".cm",
+    "wiki": "https://en.wikipedia.org/wiki/Cameroon",
+    "maps": "https://goo.gl/maps/JqiipHgFboG3rBJh9"
+  },
+  "CAN": {
+    "callingCode": "+1",
+    "tld": ".ca",
+    "wiki": "https://en.wikipedia.org/wiki/Canada",
+    "maps": "https://goo.gl/maps/jmEVLugreeqiZXxbA"
+  },
+  "BES": {
+    "callingCode": "+599",
+    "tld": ".bq",
+    "wiki": "https://en.wikipedia.org/wiki/Caribbean_Netherlands",
+    "maps": "https://goo.gl/maps/4XVes1P6uEDTz77WA"
+  },
+  "CYM": {
+    "callingCode": "+1",
+    "tld": ".ky",
+    "wiki": "https://en.wikipedia.org/wiki/Cayman_Islands",
+    "maps": "https://goo.gl/maps/P3ZVXX3LH63t91hL8"
+  },
+  "CAF": {
+    "callingCode": "+236",
+    "tld": ".cf",
+    "wiki": "https://en.wikipedia.org/wiki/Central_African_Republic",
+    "maps": "https://goo.gl/maps/51V8dsi2rGYC9n3c9"
+  },
+  "TCD": {
+    "callingCode": "+235",
+    "tld": ".td",
+    "wiki": "https://en.wikipedia.org/wiki/Chad",
+    "maps": "https://goo.gl/maps/ziUdAZ8skuNfx5Hx7"
+  },
+  "CHL": {
+    "callingCode": "+56",
+    "tld": ".cl",
+    "wiki": "https://en.wikipedia.org/wiki/Chile",
+    "maps": "https://goo.gl/maps/XboxyNHh2fAjCPNn9"
+  },
+  "CHN": {
+    "callingCode": "+86",
+    "tld": ".cn",
+    "wiki": "https://en.wikipedia.org/wiki/China",
+    "maps": "https://goo.gl/maps/p9qC6vgiFRRXzvGi7"
+  },
+  "CXR": {
+    "callingCode": "+61",
+    "tld": ".cx",
+    "wiki": "https://en.wikipedia.org/wiki/Christmas_Island",
+    "maps": "https://goo.gl/maps/ZC17hHsQZpShN5wk9"
+  },
+  "CCK": {
+    "callingCode": "+61",
+    "tld": ".cc",
+    "wiki": "https://en.wikipedia.org/wiki/Cocos_%28Keeling%29_Islands",
+    "maps": "https://goo.gl/maps/3eCdKVpVfMcZyKcK6"
+  },
+  "COL": {
+    "callingCode": "+57",
+    "tld": ".co",
+    "wiki": "https://en.wikipedia.org/wiki/Colombia",
+    "maps": "https://goo.gl/maps/zix9qNFX69E9yZ2M6"
+  },
+  "COM": {
+    "callingCode": "+269",
+    "tld": ".km",
+    "wiki": "https://en.wikipedia.org/wiki/Comoros",
+    "maps": "https://goo.gl/maps/eas4GP28C1GyStnu6"
+  },
+  "COG": {
+    "callingCode": "+242",
+    "tld": ".cg",
+    "wiki": "https://en.wikipedia.org/wiki/Republic_of_the_Congo",
+    "maps": "https://goo.gl/maps/Phf5dDDKdfCtuBTb6"
+  },
+  "COK": {
+    "callingCode": "+682",
+    "tld": ".ck",
+    "wiki": "https://en.wikipedia.org/wiki/Cook_Islands",
+    "maps": "https://goo.gl/maps/nrGZrvWRGB4WHgDC9"
+  },
+  "CRI": {
+    "callingCode": "+506",
+    "tld": ".cr",
+    "wiki": "https://en.wikipedia.org/wiki/Costa_Rica",
+    "maps": "https://goo.gl/maps/RFiwytjvNrpfKN7k6"
+  },
+  "HRV": {
+    "callingCode": "+385",
+    "tld": ".hr",
+    "wiki": "https://en.wikipedia.org/wiki/Croatia",
+    "maps": "https://goo.gl/maps/qSG6xTKUmrYpwmGQ6"
+  },
+  "CUB": {
+    "callingCode": "+53",
+    "tld": ".cu",
+    "wiki": "https://en.wikipedia.org/wiki/Cuba",
+    "maps": "https://goo.gl/maps/1dDw1QfZspfMUTm99"
+  },
+  "CUW": {
+    "callingCode": "+599",
+    "tld": ".cw",
+    "wiki": "https://en.wikipedia.org/wiki/Cura%C3%A7ao",
+    "maps": "https://goo.gl/maps/9D3hTeA3qKaRT7S16"
+  },
+  "CYP": {
+    "callingCode": "+357",
+    "tld": ".cy",
+    "wiki": "https://en.wikipedia.org/wiki/Cyprus",
+    "maps": "https://goo.gl/maps/77hPBRdLid8yD5Bm7"
+  },
+  "CZE": {
+    "callingCode": "+420",
+    "tld": ".cz",
+    "wiki": "https://en.wikipedia.org/wiki/Czechia",
+    "maps": "https://goo.gl/maps/47dmgeXMZyhDHyQW8"
+  },
+  "DNK": {
+    "callingCode": "+45",
+    "tld": ".dk",
+    "wiki": "https://en.wikipedia.org/wiki/Denmark",
+    "maps": "https://goo.gl/maps/UddGPN7hAyrtpFiT6"
+  },
+  "DJI": {
+    "callingCode": "+253",
+    "tld": ".dj",
+    "wiki": "https://en.wikipedia.org/wiki/Djibouti",
+    "maps": "https://goo.gl/maps/V1HWfzN3bS1kwf4C6"
+  },
+  "DMA": {
+    "callingCode": "+1",
+    "tld": ".dm",
+    "wiki": "https://en.wikipedia.org/wiki/Dominica",
+    "maps": "https://goo.gl/maps/HSKdHYpFC8oHHuyV7"
+  },
+  "DOM": {
+    "callingCode": "+1",
+    "tld": ".do",
+    "wiki": "https://en.wikipedia.org/wiki/Dominican_Republic",
+    "maps": "https://goo.gl/maps/soxooTHxEeiAbn3UA"
+  },
+  "COD": {
+    "callingCode": "+243",
+    "tld": ".cd",
+    "wiki": "https://en.wikipedia.org/wiki/Democratic_Republic_of_the_Congo",
+    "maps": "https://goo.gl/maps/KfhNVn6VqdZXWu8n9"
+  },
+  "ECU": {
+    "callingCode": "+593",
+    "tld": ".ec",
+    "wiki": "https://en.wikipedia.org/wiki/Ecuador",
+    "maps": "https://goo.gl/maps/TbX8hUW4gcbRPZiK7"
+  },
+  "EGY": {
+    "callingCode": "+20",
+    "tld": ".eg",
+    "wiki": "https://en.wikipedia.org/wiki/Egypt",
+    "maps": "https://goo.gl/maps/uoDRhXbsqjG6L7VG7"
+  },
+  "SLV": {
+    "callingCode": "+503",
+    "tld": ".sv",
+    "wiki": "https://en.wikipedia.org/wiki/El_Salvador",
+    "maps": "https://goo.gl/maps/cZnCEi5sEMQtKKcB7"
+  },
+  "GNQ": {
+    "callingCode": "+240",
+    "tld": ".gq",
+    "wiki": "https://en.wikipedia.org/wiki/Equatorial_Guinea",
+    "maps": "https://goo.gl/maps/ucWfFd8aW1FbGMva9"
+  },
+  "ERI": {
+    "callingCode": "+291",
+    "tld": ".er",
+    "wiki": "https://en.wikipedia.org/wiki/Eritrea",
+    "maps": "https://goo.gl/maps/HRyqUpnPwwG6jY5j6"
+  },
+  "EST": {
+    "callingCode": "+372",
+    "tld": ".ee",
+    "wiki": "https://en.wikipedia.org/wiki/Estonia",
+    "maps": "https://goo.gl/maps/6SsynwGUodL1sDvq8"
+  },
+  "SWZ": {
+    "callingCode": "+268",
+    "tld": ".sz",
+    "wiki": "https://en.wikipedia.org/wiki/Eswatini",
+    "maps": "https://goo.gl/maps/cUY79eqQihFSE8hV6"
+  },
+  "ETH": {
+    "callingCode": "+251",
+    "tld": ".et",
+    "wiki": "https://en.wikipedia.org/wiki/Ethiopia",
+    "maps": "https://goo.gl/maps/2Q4hQWCbhuZLj3fG6"
+  },
+  "FLK": {
+    "callingCode": "+500",
+    "tld": ".fk",
+    "wiki": "https://en.wikipedia.org/wiki/Falkland_Islands",
+    "maps": "https://goo.gl/maps/TZH1x7AGanQKifNk7"
+  },
+  "FRO": {
+    "callingCode": "+298",
+    "tld": ".fo",
+    "wiki": "https://en.wikipedia.org/wiki/Faroe_Islands",
+    "maps": "https://goo.gl/maps/6sTru4SmHdEVcNkM6"
+  },
+  "FJI": {
+    "callingCode": "+679",
+    "tld": ".fj",
+    "wiki": "https://en.wikipedia.org/wiki/Fiji",
+    "maps": "https://goo.gl/maps/r9fhDqoLZdg1zmE99"
+  },
+  "FIN": {
+    "callingCode": "+358",
+    "tld": ".fi",
+    "wiki": "https://en.wikipedia.org/wiki/Finland",
+    "maps": "https://goo.gl/maps/HjgWDCNKRAYHrkMn8"
+  },
+  "FRA": {
+    "callingCode": "+33",
+    "tld": ".fr",
+    "wiki": "https://en.wikipedia.org/wiki/France",
+    "maps": "https://goo.gl/maps/g7QxxSFsWyTPKuzd7"
+  },
+  "GUF": {
+    "callingCode": "+594",
+    "tld": ".gf",
+    "wiki": "https://en.wikipedia.org/wiki/French_Guiana",
+    "maps": "https://goo.gl/maps/NJawFwMzG7YtCrVP7"
+  },
+  "PYF": {
+    "callingCode": "+689",
+    "tld": ".pf",
+    "wiki": "https://en.wikipedia.org/wiki/French_Polynesia",
+    "maps": "https://goo.gl/maps/xgg6BQTRyeQg4e1m6"
+  },
+  "ATF": {
+    "callingCode": "+262",
+    "tld": ".tf",
+    "wiki": "https://en.wikipedia.org/wiki/French_Southern_and_Antarctic_Lands",
+    "maps": "https://goo.gl/maps/6ua6CX1m4w1xF2Em7"
+  },
+  "GAB": {
+    "callingCode": "+241",
+    "tld": ".ga",
+    "wiki": "https://en.wikipedia.org/wiki/Gabon",
+    "maps": "https://goo.gl/maps/vyRSkqw1H1fnq4ry6"
+  },
+  "GMB": {
+    "callingCode": "+220",
+    "tld": ".gm",
+    "wiki": "https://en.wikipedia.org/wiki/The_Gambia",
+    "maps": "https://goo.gl/maps/bbGBCxxtfD2A9Z4m6"
+  },
+  "GEO": {
+    "callingCode": "+995",
+    "tld": ".ge",
+    "wiki": "https://en.wikipedia.org/wiki/Georgia_(country)",
+    "maps": "https://goo.gl/maps/bvCaGBePR1ZEDK5cA"
+  },
+  "DEU": {
+    "callingCode": "+49",
+    "tld": ".de",
+    "wiki": "https://en.wikipedia.org/wiki/Germany",
+    "maps": "https://goo.gl/maps/mD9FBMq1nvXUBrkv6"
+  },
+  "GHA": {
+    "callingCode": "+233",
+    "tld": ".gh",
+    "wiki": "https://en.wikipedia.org/wiki/Ghana",
+    "maps": "https://goo.gl/maps/Avy5RSmdsXFBaiXq8"
+  },
+  "GIB": {
+    "callingCode": "+350",
+    "tld": ".gi",
+    "wiki": "https://en.wikipedia.org/wiki/Gibraltar",
+    "maps": "https://goo.gl/maps/CEoHAs1t6byCBhHFA"
+  },
+  "GRC": {
+    "callingCode": "+30",
+    "tld": ".gr",
+    "wiki": "https://en.wikipedia.org/wiki/Greece",
+    "maps": "https://goo.gl/maps/LHGcAvuRyD2iKECC6"
+  },
+  "GRL": {
+    "callingCode": "+299",
+    "tld": ".gl",
+    "wiki": "https://en.wikipedia.org/wiki/Greenland",
+    "maps": "https://goo.gl/maps/j3289UPEQXt1ceSy8"
+  },
+  "GRD": {
+    "callingCode": "+1",
+    "tld": ".gd",
+    "wiki": "https://en.wikipedia.org/wiki/Grenada",
+    "maps": "https://goo.gl/maps/rqWyfUAt4xhvk1Zy9"
+  },
+  "GLP": {
+    "callingCode": "+590",
+    "tld": ".gp",
+    "wiki": "https://en.wikipedia.org/wiki/Guadeloupe",
+    "maps": "https://goo.gl/maps/Dy9R2EufJtoWm8UN9"
+  },
+  "GUM": {
+    "callingCode": "+1",
+    "tld": ".gu",
+    "wiki": "https://en.wikipedia.org/wiki/Guam",
+    "maps": "https://goo.gl/maps/Xfnq2i279b18cH3C9"
+  },
+  "GTM": {
+    "callingCode": "+502",
+    "tld": ".gt",
+    "wiki": "https://en.wikipedia.org/wiki/Guatemala",
+    "maps": "https://goo.gl/maps/JoRAbem4Hxb9FYbVA"
+  },
+  "GGY": {
+    "callingCode": "+44",
+    "tld": ".gg",
+    "wiki": "https://en.wikipedia.org/wiki/Guernsey",
+    "maps": "https://goo.gl/maps/6kXnQU5QvEZMD9VB7"
+  },
+  "GIN": {
+    "callingCode": "+224",
+    "tld": ".gn",
+    "wiki": "https://en.wikipedia.org/wiki/Guinea",
+    "maps": "https://goo.gl/maps/8J5oM5sA4Ayr1ZYGA"
+  },
+  "GNB": {
+    "callingCode": "+245",
+    "tld": ".gw",
+    "wiki": "https://en.wikipedia.org/wiki/Guinea-Bissau",
+    "maps": "https://goo.gl/maps/5Wyaz17miUc1zLc67"
+  },
+  "GUY": {
+    "callingCode": "+592",
+    "tld": ".gy",
+    "wiki": "https://en.wikipedia.org/wiki/Guyana",
+    "maps": "https://goo.gl/maps/DFsme2xEeugUAsCx5"
+  },
+  "HTI": {
+    "callingCode": "+509",
+    "tld": ".ht",
+    "wiki": "https://en.wikipedia.org/wiki/Haiti",
+    "maps": "https://goo.gl/maps/9o13xtjuUdqFnHbn9"
+  },
+  "HMD": {
+    "callingCode": "+672",
+    "tld": ".hm",
+    "wiki": "https://en.wikipedia.org/wiki/Heard_Island_and_McDonald_Islands",
+    "maps": "https://goo.gl/maps/k5FBAiVaVyozuYeA7"
+  },
+  "HND": {
+    "callingCode": "+504",
+    "tld": ".hn",
+    "wiki": "https://en.wikipedia.org/wiki/Honduras",
+    "maps": "https://goo.gl/maps/BbeJK8Sk2VkMHbdF8"
+  },
+  "HKG": {
+    "callingCode": "+852",
+    "tld": ".hk",
+    "wiki": "https://en.wikipedia.org/wiki/Hong_Kong",
+    "maps": "https://goo.gl/maps/1sEnNmT47ffrC8MU8"
+  },
+  "HUN": {
+    "callingCode": "+36",
+    "tld": ".hu",
+    "wiki": "https://en.wikipedia.org/wiki/Hungary",
+    "maps": "https://goo.gl/maps/9gfPupm5bffixiFJ6"
+  },
+  "ISL": {
+    "callingCode": "+354",
+    "tld": ".is",
+    "wiki": "https://en.wikipedia.org/wiki/Iceland",
+    "maps": "https://goo.gl/maps/WxFWSQuc3oamNxoE6"
+  },
+  "IND": {
+    "callingCode": "+91",
+    "tld": ".in",
+    "wiki": "https://en.wikipedia.org/wiki/India",
+    "maps": "https://goo.gl/maps/WSk3fLwG4vtPQetp7"
+  },
+  "IDN": {
+    "callingCode": "+62",
+    "tld": ".id",
+    "wiki": "https://en.wikipedia.org/wiki/Indonesia",
+    "maps": "https://goo.gl/maps/9gfPupm5bffixiFJ6"
+  },
+  "IRN": {
+    "callingCode": "+98",
+    "tld": ".ir",
+    "wiki": "https://en.wikipedia.org/wiki/Iran",
+    "maps": "https://goo.gl/maps/dMgEGuacBPGYQnjY7"
+  },
+  "IRQ": {
+    "callingCode": "+964",
+    "tld": ".iq",
+    "wiki": "https://en.wikipedia.org/wiki/Iraq",
+    "maps": "https://goo.gl/maps/iL8Bmy1sUCW9fUk18"
+  },
+  "IRL": {
+    "callingCode": "+353",
+    "tld": ".ie",
+    "wiki": "https://en.wikipedia.org/wiki/Ireland",
+    "maps": "https://goo.gl/maps/hxd1BKxgpchStzQC6"
+  },
+  "IMN": {
+    "callingCode": "+44",
+    "tld": ".im",
+    "wiki": "https://en.wikipedia.org/wiki/Isle_of_Man",
+    "maps": "https://goo.gl/maps/4DqVHDgVaFgnh8ZV8"
+  },
+  "ISR": {
+    "callingCode": "+972",
+    "tld": ".il",
+    "wiki": "https://en.wikipedia.org/wiki/Israel",
+    "maps": "https://goo.gl/maps/6UY1AH8XeafVwdC97"
+  },
+  "ITA": {
+    "callingCode": "+39",
+    "tld": ".it",
+    "wiki": "https://en.wikipedia.org/wiki/Italy",
+    "maps": "https://goo.gl/maps/8M1K27TDj7StTRTq8"
+  },
+  "CIV": {
+    "callingCode": "+225",
+    "tld": ".ci",
+    "wiki": "https://en.wikipedia.org/wiki/Ivory_Coast",
+    "maps": "https://goo.gl/maps/wKsmN7f5qAeNtGjP6"
+  },
+  "JAM": {
+    "callingCode": "+1",
+    "tld": ".jm",
+    "wiki": "https://en.wikipedia.org/wiki/Jamaica",
+    "maps": "https://goo.gl/maps/Z8mQ6jxnRQKFwJy9A"
+  },
+  "JPN": {
+    "callingCode": "+81",
+    "tld": ".jp",
+    "wiki": "https://en.wikipedia.org/wiki/Japan",
+    "maps": "https://goo.gl/maps/NGTLSCSrA8bMrvnX9"
+  },
+  "JEY": {
+    "callingCode": "+44",
+    "tld": ".je",
+    "wiki": "https://en.wikipedia.org/wiki/Jersey",
+    "maps": "https://goo.gl/maps/rXG8GZZtsqK92kTCA"
+  },
+  "JOR": {
+    "callingCode": "+962",
+    "tld": ".jo",
+    "wiki": "https://en.wikipedia.org/wiki/Jordan",
+    "maps": "https://goo.gl/maps/ko1dzSDKg8Gsi9A98"
+  },
+  "KAZ": {
+    "callingCode": "+7",
+    "tld": ".kz",
+    "wiki": "https://en.wikipedia.org/wiki/Kazakhstan",
+    "maps": "https://goo.gl/maps/8VohJGu7ShuzZYyeA"
+  },
+  "KEN": {
+    "callingCode": "+254",
+    "tld": ".ke",
+    "wiki": "https://en.wikipedia.org/wiki/Kenya",
+    "maps": "https://goo.gl/maps/Ni9M7wcCxf8bJHLX8"
+  },
+  "KIR": {
+    "callingCode": "+686",
+    "tld": ".ki",
+    "wiki": "https://en.wikipedia.org/wiki/Kiribati",
+    "maps": "https://goo.gl/maps/NBfYvrndW4skAimw9"
+  },
+  "UNK": {
+    "callingCode": "+383",
+    "wiki": "https://en.wikipedia.org/wiki/Kosovo",
+    "maps": "https://goo.gl/maps/CSC4Yc8SWPgburuD9"
+  },
+  "KWT": {
+    "callingCode": "+965",
+    "tld": ".kw",
+    "wiki": "https://en.wikipedia.org/wiki/Kuwait",
+    "maps": "https://goo.gl/maps/aqr3aNQjS1BAvksJ7"
+  },
+  "KGZ": {
+    "callingCode": "+996",
+    "tld": ".kg",
+    "wiki": "https://en.wikipedia.org/wiki/Kyrgyzstan",
+    "maps": "https://goo.gl/maps/SKG8BSMMQVvxkRkB7"
+  },
+  "LAO": {
+    "callingCode": "+856",
+    "tld": ".la",
+    "wiki": "https://en.wikipedia.org/wiki/Laos",
+    "maps": "https://goo.gl/maps/F3asVB7sRKgSnwbE7"
+  },
+  "LVA": {
+    "callingCode": "+371",
+    "tld": ".lv",
+    "wiki": "https://en.wikipedia.org/wiki/Latvia",
+    "maps": "https://goo.gl/maps/iQpUkH7ghq31ZtXe9"
+  },
+  "LBN": {
+    "callingCode": "+961",
+    "tld": ".lb",
+    "wiki": "https://en.wikipedia.org/wiki/Lebanon",
+    "maps": "https://goo.gl/maps/Sz5VCU8UFBqMyTdc9"
+  },
+  "LSO": {
+    "callingCode": "+266",
+    "tld": ".ls",
+    "wiki": "https://en.wikipedia.org/wiki/Lesotho",
+    "maps": "https://goo.gl/maps/H8gJi5mL4Cmd1SF28"
+  },
+  "LBR": {
+    "callingCode": "+231",
+    "tld": ".lr",
+    "wiki": "https://en.wikipedia.org/wiki/Liberia",
+    "maps": "https://goo.gl/maps/4VsHsc2oeGeRL3wg6"
+  },
+  "LBY": {
+    "callingCode": "+218",
+    "tld": ".ly",
+    "wiki": "https://en.wikipedia.org/wiki/Libya",
+    "maps": "https://goo.gl/maps/eLgGnaQWcJEdYRMy5"
+  },
+  "LIE": {
+    "callingCode": "+423",
+    "tld": ".li",
+    "wiki": "https://en.wikipedia.org/wiki/Liechtenstein",
+    "maps": "https://goo.gl/maps/KNuHeiJzAPodwM7y6"
+  },
+  "LTU": {
+    "callingCode": "+370",
+    "tld": ".lt",
+    "wiki": "https://en.wikipedia.org/wiki/Lithuania",
+    "maps": "https://goo.gl/maps/dd1s9rrLjrK2G8yY6"
+  },
+  "LUX": {
+    "callingCode": "+352",
+    "tld": ".lu",
+    "wiki": "https://en.wikipedia.org/wiki/Luxembourg",
+    "maps": "https://goo.gl/maps/L6b2AgndgHprt2Ko9"
+  },
+  "MAC": {
+    "callingCode": "+853",
+    "tld": ".mo",
+    "wiki": "https://en.wikipedia.org/wiki/Macau",
+    "maps": "https://goo.gl/maps/whymRdk3dZFfAAs4A"
+  },
+  "MDG": {
+    "callingCode": "+261",
+    "tld": ".mg",
+    "wiki": "https://en.wikipedia.org/wiki/Madagascar",
+    "maps": "https://goo.gl/maps/AHQh2ABBaFW6Ngj26"
+  },
+  "MWI": {
+    "callingCode": "+265",
+    "tld": ".mw",
+    "wiki": "https://en.wikipedia.org/wiki/Malawi",
+    "maps": "https://goo.gl/maps/mc6z83pW9m98X2Ef6"
+  },
+  "MYS": {
+    "callingCode": "+60",
+    "tld": ".my",
+    "wiki": "https://en.wikipedia.org/wiki/Malaysia",
+    "maps": "https://goo.gl/maps/qrY1PNeUXGyXDcPy6"
+  },
+  "MDV": {
+    "callingCode": "+960",
+    "tld": ".mv",
+    "wiki": "https://en.wikipedia.org/wiki/Maldives",
+    "maps": "https://goo.gl/maps/MNAWGq9vEdbZ9vUV7"
+  },
+  "MLI": {
+    "callingCode": "+223",
+    "tld": ".ml",
+    "wiki": "https://en.wikipedia.org/wiki/Mali",
+    "maps": "https://goo.gl/maps/u9mYJkCB19wyuzh27"
+  },
+  "MLT": {
+    "callingCode": "+356",
+    "tld": ".mt",
+    "wiki": "https://en.wikipedia.org/wiki/Malta",
+    "maps": "https://goo.gl/maps/skXCqguxDxxEKVk47"
+  },
+  "MHL": {
+    "callingCode": "+692",
+    "tld": ".mh",
+    "wiki": "https://en.wikipedia.org/wiki/Marshall_Islands",
+    "maps": "https://goo.gl/maps/A4xLi1XvcX88gi3W8"
+  },
+  "MTQ": {
+    "callingCode": "+596",
+    "tld": ".mq",
+    "wiki": "https://en.wikipedia.org/wiki/Martinique",
+    "maps": "https://goo.gl/maps/87ER7sDAFU7JjcvR6"
+  },
+  "MRT": {
+    "callingCode": "+222",
+    "tld": ".mr",
+    "wiki": "https://en.wikipedia.org/wiki/Mauritania",
+    "maps": "https://goo.gl/maps/im2MmQ5jFjzxWBks5"
+  },
+  "MUS": {
+    "callingCode": "+230",
+    "tld": ".mu",
+    "wiki": "https://en.wikipedia.org/wiki/Mauritius",
+    "maps": "https://goo.gl/maps/PpKtZ4W3tir5iGrz7"
+  },
+  "MYT": {
+    "callingCode": "+262",
+    "tld": ".yt",
+    "wiki": "https://en.wikipedia.org/wiki/Mayotte",
+    "maps": "https://goo.gl/maps/1e7MXmfBwQv3TQGF7"
+  },
+  "MEX": {
+    "callingCode": "+52",
+    "tld": ".mx",
+    "wiki": "https://en.wikipedia.org/wiki/Mexico",
+    "maps": "https://goo.gl/maps/s5g7imNPMDEePxzbA"
+  },
+  "FSM": {
+    "callingCode": "+691",
+    "tld": ".fm",
+    "wiki": "https://en.wikipedia.org/wiki/Federated_States_of_Micronesia",
+    "maps": "https://goo.gl/maps/LLcnofC5LxZsJXTo8"
+  },
+  "MDA": {
+    "callingCode": "+373",
+    "tld": ".md",
+    "wiki": "https://en.wikipedia.org/wiki/Moldova",
+    "maps": "https://goo.gl/maps/JjmyUuULujnDeFPf7"
+  },
+  "MCO": {
+    "callingCode": "+377",
+    "tld": ".mc",
+    "wiki": "https://en.wikipedia.org/wiki/Monaco",
+    "maps": "https://goo.gl/maps/DGpndDot28bYdXYn7"
+  },
+  "MNG": {
+    "callingCode": "+976",
+    "tld": ".mn",
+    "wiki": "https://en.wikipedia.org/wiki/Mongolia",
+    "maps": "https://goo.gl/maps/A1X7bMCKThBDNjzH6"
+  },
+  "MNE": {
+    "callingCode": "+382",
+    "tld": ".me",
+    "wiki": "https://en.wikipedia.org/wiki/Montenegro",
+    "maps": "https://goo.gl/maps/4THX1fM7WqANuPbB8"
+  },
+  "MSR": {
+    "callingCode": "+1",
+    "tld": ".ms",
+    "wiki": "https://en.wikipedia.org/wiki/Montserrat",
+    "maps": "https://goo.gl/maps/CSbe7UmxPmiwQB7GA"
+  },
+  "MAR": {
+    "callingCode": "+212",
+    "tld": ".ma",
+    "wiki": "https://en.wikipedia.org/wiki/Morocco",
+    "maps": "https://goo.gl/maps/6oMv3dyBZg3iaXQ5A"
+  },
+  "MOZ": {
+    "callingCode": "+258",
+    "tld": ".mz",
+    "wiki": "https://en.wikipedia.org/wiki/Mozambique",
+    "maps": "https://goo.gl/maps/xCLcY9fzU6x4Pueu5"
+  },
+  "MMR": {
+    "callingCode": "+95",
+    "tld": ".mm",
+    "wiki": "https://en.wikipedia.org/wiki/Myanmar",
+    "maps": "https://goo.gl/maps/4jrZyJkDERUfHyp26"
+  },
+  "NAM": {
+    "callingCode": "+264",
+    "tld": ".na",
+    "wiki": "https://en.wikipedia.org/wiki/Namibia",
+    "maps": "https://goo.gl/maps/oR1i8BFEYX3EY83WA"
+  },
+  "NRU": {
+    "callingCode": "+674",
+    "tld": ".nr",
+    "wiki": "https://en.wikipedia.org/wiki/Nauru",
+    "maps": "https://goo.gl/maps/kyAGw6XEJgjSMsTK7"
+  },
+  "NPL": {
+    "callingCode": "+977",
+    "tld": ".np",
+    "wiki": "https://en.wikipedia.org/wiki/Nepal",
+    "maps": "https://goo.gl/maps/UMj2zpbQp7B5c3yT7"
+  },
+  "NLD": {
+    "callingCode": "+31",
+    "tld": ".nl",
+    "wiki": "https://en.wikipedia.org/wiki/Netherlands",
+    "maps": "https://goo.gl/maps/Hv6zQswGhFxoVVBm6"
+  },
+  "NCL": {
+    "callingCode": "+687",
+    "tld": ".nc",
+    "wiki": "https://en.wikipedia.org/wiki/New_Caledonia",
+    "maps": "https://goo.gl/maps/cBhtCeMdob4U7FRU9"
+  },
+  "NZL": {
+    "callingCode": "+64",
+    "tld": ".nz",
+    "wiki": "https://en.wikipedia.org/wiki/New_Zealand",
+    "maps": "https://goo.gl/maps/xXiDQo65dwdpw9iu8"
+  },
+  "NIC": {
+    "callingCode": "+505",
+    "tld": ".ni",
+    "wiki": "https://en.wikipedia.org/wiki/Nicaragua",
+    "maps": "https://goo.gl/maps/P77LaEVkKJKXneRC6"
+  },
+  "NER": {
+    "callingCode": "+227",
+    "tld": ".ne",
+    "wiki": "https://en.wikipedia.org/wiki/Niger",
+    "maps": "https://goo.gl/maps/VKNU2TLsZcgxM49c8"
+  },
+  "NGA": {
+    "callingCode": "+234",
+    "tld": ".ng",
+    "wiki": "https://en.wikipedia.org/wiki/Nigeria",
+    "maps": "https://goo.gl/maps/LTn417qWwBPFszuV9"
+  },
+  "NIU": {
+    "callingCode": "+683",
+    "tld": ".nu",
+    "wiki": "https://en.wikipedia.org/wiki/Niue",
+    "maps": "https://goo.gl/maps/xFgdzs3E55Rk1y8P9"
+  },
+  "NFK": {
+    "callingCode": "+672",
+    "tld": ".nf",
+    "wiki": "https://en.wikipedia.org/wiki/Norfolk_Island",
+    "maps": "https://goo.gl/maps/pbvtm6XYd1iZbjky5"
+  },
+  "PRK": {
+    "callingCode": "+850",
+    "tld": ".kp",
+    "wiki": "https://en.wikipedia.org/wiki/North_Korea",
+    "maps": "https://goo.gl/maps/9q5T2DMeH5JL7Tky6"
+  },
+  "MKD": {
+    "callingCode": "+389",
+    "tld": ".mk",
+    "wiki": "https://en.wikipedia.org/wiki/North_Macedonia",
+    "maps": "https://goo.gl/maps/55Q8MEnF6ACdu3q79"
+  },
+  "MNP": {
+    "callingCode": "+1",
+    "tld": ".mp",
+    "wiki": "https://en.wikipedia.org/wiki/Northern_Mariana_Islands",
+    "maps": "https://goo.gl/maps/cpZ67knoRAcfu1417"
+  },
+  "NOR": {
+    "callingCode": "+47",
+    "tld": ".no",
+    "wiki": "https://en.wikipedia.org/wiki/Norway",
+    "maps": "https://goo.gl/maps/htWRrphA7vNgQNdSA"
+  },
+  "OMN": {
+    "callingCode": "+968",
+    "tld": ".om",
+    "wiki": "https://en.wikipedia.org/wiki/Oman",
+    "maps": "https://goo.gl/maps/L2BoXoAwDDwWecnw5"
+  },
+  "PAK": {
+    "callingCode": "+92",
+    "tld": ".pk",
+    "wiki": "https://en.wikipedia.org/wiki/Pakistan",
+    "maps": "https://goo.gl/maps/5LYujdfR5yLUXoERA"
+  },
+  "PLW": {
+    "callingCode": "+680",
+    "tld": ".pw",
+    "wiki": "https://en.wikipedia.org/wiki/Palau",
+    "maps": "https://goo.gl/maps/MVasQBbUkQP7qQDR9"
+  },
+  "PSE": {
+    "callingCode": "+970",
+    "tld": ".ps",
+    "wiki": "https://en.wikipedia.org/wiki/Palestine",
+    "maps": "https://goo.gl/maps/QvTbkRdmdWEoYAmt5"
+  },
+  "PAN": {
+    "callingCode": "+507",
+    "tld": ".pa",
+    "wiki": "https://en.wikipedia.org/wiki/Panama",
+    "maps": "https://goo.gl/maps/sEN7sKqeawa5oPNLA"
+  },
+  "PNG": {
+    "callingCode": "+675",
+    "tld": ".pg",
+    "wiki": "https://en.wikipedia.org/wiki/Papua_New_Guinea",
+    "maps": "https://goo.gl/maps/ChGmzZBjZ3vnBwR2A"
+  },
+  "PRY": {
+    "callingCode": "+595",
+    "tld": ".py",
+    "wiki": "https://en.wikipedia.org/wiki/Paraguay",
+    "maps": "https://goo.gl/maps/JtnqG73WJn1Gx6mz6"
+  },
+  "PER": {
+    "callingCode": "+51",
+    "tld": ".pe",
+    "wiki": "https://en.wikipedia.org/wiki/Peru",
+    "maps": "https://goo.gl/maps/uDWEUaXNcZTng1fP6"
+  },
+  "PHL": {
+    "callingCode": "+63",
+    "tld": ".ph",
+    "wiki": "https://en.wikipedia.org/wiki/Philippines",
+    "maps": "https://goo.gl/maps/k8T2fb5VMUfsWFX6A"
+  },
+  "PCN": {
+    "callingCode": "+64",
+    "tld": ".pn",
+    "wiki": "https://en.wikipedia.org/wiki/Pitcairn_Islands",
+    "maps": "https://goo.gl/maps/XGJMnMAigXjXcxSa7"
+  },
+  "POL": {
+    "callingCode": "+48",
+    "tld": ".pl",
+    "wiki": "https://en.wikipedia.org/wiki/Poland",
+    "maps": "https://goo.gl/maps/gY9Xw4Sf4415P4949"
+  },
+  "PRT": {
+    "callingCode": "+351",
+    "tld": ".pt",
+    "wiki": "https://en.wikipedia.org/wiki/Portugal",
+    "maps": "https://goo.gl/maps/BaTBSyc4GWMmbAKB8"
+  },
+  "PRI": {
+    "callingCode": "+1",
+    "tld": ".pr",
+    "wiki": "https://en.wikipedia.org/wiki/Puerto_Rico",
+    "maps": "https://goo.gl/maps/sygfDbtwn389wu8x5"
+  },
+  "QAT": {
+    "callingCode": "+974",
+    "tld": ".qa",
+    "wiki": "https://en.wikipedia.org/wiki/Qatar",
+    "maps": "https://goo.gl/maps/ZV76Y49z7LLUZ2KQ6"
+  },
+  "ROU": {
+    "callingCode": "+40",
+    "tld": ".ro",
+    "wiki": "https://en.wikipedia.org/wiki/Romania",
+    "maps": "https://goo.gl/maps/845hAgCf1mDkN3vr7"
+  },
+  "RUS": {
+    "callingCode": "+7",
+    "tld": ".ru",
+    "wiki": "https://en.wikipedia.org/wiki/Russia",
+    "maps": "https://goo.gl/maps/4F4PpDhGJgVvLby57"
+  },
+  "RWA": {
+    "callingCode": "+250",
+    "tld": ".rw",
+    "wiki": "https://en.wikipedia.org/wiki/Rwanda",
+    "maps": "https://goo.gl/maps/j5xb5r7CLqjYbyP86"
+  },
+  "REU": {
+    "callingCode": "+262",
+    "tld": ".re",
+    "wiki": "https://en.wikipedia.org/wiki/R%C3%A9union",
+    "maps": "https://goo.gl/maps/wWpBrXsp8UHVbah29"
+  },
+  "BLM": {
+    "callingCode": "+590",
+    "tld": ".bl",
+    "wiki": "https://en.wikipedia.org/wiki/Saint_Barth%C3%A9lemy",
+    "maps": "https://goo.gl/maps/Mc7GqH466S7AAk297"
+  },
+  "SHN": {
+    "callingCode": "+290",
+    "tld": ".sh",
+    "wiki": "https://en.wikipedia.org/wiki/Saint_Helena%2C_Ascension_and_Tristan_da_Cunha",
+    "maps": "https://goo.gl/maps/iv4VxnPzHkjLCJuc6"
+  },
+  "KNA": {
+    "callingCode": "+1",
+    "tld": ".kn",
+    "wiki": "https://en.wikipedia.org/wiki/Saint_Kitts_and_Nevis",
+    "maps": "https://goo.gl/maps/qiaVwcLVTXX3eoTNA"
+  },
+  "LCA": {
+    "callingCode": "+1",
+    "tld": ".lc",
+    "wiki": "https://en.wikipedia.org/wiki/Saint_Lucia",
+    "maps": "https://goo.gl/maps/4HhJ2jkPdSL9BPRcA"
+  },
+  "MAF": {
+    "callingCode": "+590",
+    "tld": ".fr",
+    "wiki": "https://en.wikipedia.org/wiki/Saint_Martin",
+    "maps": "https://goo.gl/maps/P9ho9QuJ9EAR28JEA"
+  },
+  "SPM": {
+    "callingCode": "+508",
+    "tld": ".pm",
+    "wiki": "https://en.wikipedia.org/wiki/Saint_Pierre_and_Miquelon",
+    "maps": "https://goo.gl/maps/bUM8Yc8pA8ghyhmt6"
+  },
+  "VCT": {
+    "callingCode": "+1",
+    "tld": ".vc",
+    "wiki": "https://en.wikipedia.org/wiki/Saint_Vincent_and_the_Grenadines",
+    "maps": "https://goo.gl/maps/wMbnMqjG37FMnrwf7"
+  },
+  "WSM": {
+    "callingCode": "+685",
+    "tld": ".ws",
+    "wiki": "https://en.wikipedia.org/wiki/Samoa",
+    "maps": "https://goo.gl/maps/CFC9fEFP9cfkYUBF9"
+  },
+  "SMR": {
+    "callingCode": "+378",
+    "tld": ".sm",
+    "wiki": "https://en.wikipedia.org/wiki/San_Marino",
+    "maps": "https://goo.gl/maps/rxCVJjm8dVY93RPY8"
+  },
+  "SAU": {
+    "callingCode": "+966",
+    "tld": ".sa",
+    "wiki": "https://en.wikipedia.org/wiki/Saudi_Arabia",
+    "maps": "https://goo.gl/maps/5PSjvdJ1AyaLFRrG9"
+  },
+  "SEN": {
+    "callingCode": "+221",
+    "tld": ".sn",
+    "wiki": "https://en.wikipedia.org/wiki/Senegal",
+    "maps": "https://goo.gl/maps/o5f1uD5nyihCL3HCA"
+  },
+  "SRB": {
+    "callingCode": "+381",
+    "tld": ".rs",
+    "wiki": "https://en.wikipedia.org/wiki/Serbia",
+    "maps": "https://goo.gl/maps/2Aqof7aV2Naq8YEK8"
+  },
+  "SYC": {
+    "callingCode": "+248",
+    "tld": ".sc",
+    "wiki": "https://en.wikipedia.org/wiki/Seychelles",
+    "maps": "https://goo.gl/maps/aqCcy2TKh5TV5MAX8"
+  },
+  "SLE": {
+    "callingCode": "+232",
+    "tld": ".sl",
+    "wiki": "https://en.wikipedia.org/wiki/Sierra_Leone",
+    "maps": "https://goo.gl/maps/jhacar85oq9QaeKB7"
+  },
+  "SGP": {
+    "callingCode": "+65",
+    "tld": ".sg",
+    "wiki": "https://en.wikipedia.org/wiki/Singapore",
+    "maps": "https://goo.gl/maps/QbQt9Y9b5KFzsahV6"
+  },
+  "SXM": {
+    "callingCode": "+1",
+    "tld": ".sx",
+    "wiki": "https://en.wikipedia.org/wiki/Sint_Maarten",
+    "maps": "https://goo.gl/maps/DjvcESy1a1oGEZuNA"
+  },
+  "SVK": {
+    "callingCode": "+421",
+    "tld": ".sk",
+    "wiki": "https://en.wikipedia.org/wiki/Slovakia",
+    "maps": "https://goo.gl/maps/uNSH2wW4bLoZVYJj7"
+  },
+  "SVN": {
+    "callingCode": "+386",
+    "tld": ".si",
+    "wiki": "https://en.wikipedia.org/wiki/Slovenia",
+    "maps": "https://goo.gl/maps/7zgFmswcCJh5L5D49"
+  },
+  "SLB": {
+    "callingCode": "+677",
+    "tld": ".sb",
+    "wiki": "https://en.wikipedia.org/wiki/Solomon_Islands",
+    "maps": "https://goo.gl/maps/JbPkx86Ywjv8C1n8A"
+  },
+  "SOM": {
+    "callingCode": "+252",
+    "tld": ".so",
+    "wiki": "https://en.wikipedia.org/wiki/Somalia",
+    "maps": "https://goo.gl/maps/8of8q7D1a8p7R6Fc9"
+  },
+  "ZAF": {
+    "callingCode": "+27",
+    "tld": ".za",
+    "wiki": "https://en.wikipedia.org/wiki/South_Africa",
+    "maps": "https://goo.gl/maps/CLCZ1R8Uz1KpYhRv6"
+  },
+  "SGS": {
+    "callingCode": "+500",
+    "tld": ".gs",
+    "wiki": "https://en.wikipedia.org/wiki/South_Georgia",
+    "maps": "https://goo.gl/maps/mJzdaBwKBbm2B81q9"
+  },
+  "KOR": {
+    "callingCode": "+82",
+    "tld": ".kr",
+    "wiki": "https://en.wikipedia.org/wiki/South_Korea",
+    "maps": "https://goo.gl/maps/7ecjaJXefjAQhxjGA"
+  },
+  "SSD": {
+    "callingCode": "+211",
+    "tld": ".ss",
+    "wiki": "https://en.wikipedia.org/wiki/South_Sudan",
+    "maps": "https://goo.gl/maps/Zm1AYCXb9HSNF1P27"
+  },
+  "ESP": {
+    "callingCode": "+34",
+    "tld": ".es",
+    "wiki": "https://en.wikipedia.org/wiki/Spain",
+    "maps": "https://goo.gl/maps/138JaXW8EZzRVitY9"
+  },
+  "LKA": {
+    "callingCode": "+94",
+    "tld": ".lk",
+    "wiki": "https://en.wikipedia.org/wiki/Sri_Lanka",
+    "maps": "https://goo.gl/maps/VkPHoeFSfgzRQCDv8"
+  },
+  "SDN": {
+    "callingCode": "+249",
+    "tld": ".sd",
+    "wiki": "https://en.wikipedia.org/wiki/Sudan",
+    "maps": "https://goo.gl/maps/bNW7YUJCaqR8zcXn7"
+  },
+  "SUR": {
+    "callingCode": "+597",
+    "tld": ".sr",
+    "wiki": "https://en.wikipedia.org/wiki/Suriname",
+    "maps": "https://goo.gl/maps/iy7TuQLSi4qgoBoG7"
+  },
+  "SJM": {
+    "callingCode": "+47",
+    "tld": ".sj",
+    "wiki": "https://en.wikipedia.org/wiki/Svalbard_and_Jan_Mayen",
+    "maps": "https://goo.gl/maps/L2wyyn3cQ16PzQ5J8"
+  },
+  "SWE": {
+    "callingCode": "+46",
+    "tld": ".se",
+    "wiki": "https://en.wikipedia.org/wiki/Sweden",
+    "maps": "https://goo.gl/maps/iqygE491ADVgnBW39"
+  },
+  "CHE": {
+    "callingCode": "+41",
+    "tld": ".ch",
+    "wiki": "https://en.wikipedia.org/wiki/Switzerland",
+    "maps": "https://goo.gl/maps/uVuZcXaxSx5jLyEC9"
+  },
+  "SYR": {
+    "callingCode": "+963",
+    "tld": ".sy",
+    "wiki": "https://en.wikipedia.org/wiki/Syria",
+    "maps": "https://goo.gl/maps/Xe3VnFbwdb4nv2SM9"
+  },
+  "STP": {
+    "callingCode": "+239",
+    "tld": ".st",
+    "wiki": "https://en.wikipedia.org/wiki/S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe",
+    "maps": "https://goo.gl/maps/9EUppm13RtPX9oF46"
+  },
+  "TWN": {
+    "callingCode": "+886",
+    "tld": ".tw",
+    "wiki": "https://en.wikipedia.org/wiki/Taiwan",
+    "maps": "https://goo.gl/maps/HgMKFQjNadF3Wa6B6"
+  },
+  "TJK": {
+    "callingCode": "+992",
+    "tld": ".tj",
+    "wiki": "https://en.wikipedia.org/wiki/Tajikistan",
+    "maps": "https://goo.gl/maps/8rQgW88jEXijhVb58"
+  },
+  "TZA": {
+    "callingCode": "+255",
+    "tld": ".tz",
+    "wiki": "https://en.wikipedia.org/wiki/Tanzania",
+    "maps": "https://goo.gl/maps/NWYMqZYXte4zGZ2Q8"
+  },
+  "THA": {
+    "callingCode": "+66",
+    "tld": ".th",
+    "wiki": "https://en.wikipedia.org/wiki/Thailand",
+    "maps": "https://goo.gl/maps/qeU6uqsfW4nCCwzw9"
+  },
+  "TLS": {
+    "callingCode": "+670",
+    "tld": ".tl",
+    "wiki": "https://en.wikipedia.org/wiki/Timor-Leste",
+    "maps": "https://goo.gl/maps/sFqBC9zjgUXPR1iTA"
+  },
+  "TGO": {
+    "callingCode": "+228",
+    "tld": ".tg",
+    "wiki": "https://en.wikipedia.org/wiki/Togo",
+    "maps": "https://goo.gl/maps/jzAa9feXuXPrKVb89"
+  },
+  "TKL": {
+    "callingCode": "+690",
+    "tld": ".tk",
+    "wiki": "https://en.wikipedia.org/wiki/Tokelau",
+    "maps": "https://goo.gl/maps/Ap5qN8qien6pT9UN6"
+  },
+  "TON": {
+    "callingCode": "+676",
+    "tld": ".to",
+    "wiki": "https://en.wikipedia.org/wiki/Tonga",
+    "maps": "https://goo.gl/maps/p5YALBY2QdEzswRo7"
+  },
+  "TTO": {
+    "callingCode": "+1",
+    "tld": ".tt",
+    "wiki": "https://en.wikipedia.org/wiki/Trinidad_and_Tobago",
+    "maps": "https://goo.gl/maps/NrRfDEWoG8FGZqWY7"
+  },
+  "TUN": {
+    "callingCode": "+216",
+    "tld": ".tn",
+    "wiki": "https://en.wikipedia.org/wiki/Tunisia",
+    "maps": "https://goo.gl/maps/KgUmpZdUuNRaougs8"
+  },
+  "TUR": {
+    "callingCode": "+90",
+    "tld": ".tr",
+    "wiki": "https://en.wikipedia.org/wiki/Turkey",
+    "maps": "https://goo.gl/maps/dXFFraiUDfcB6Quk6"
+  },
+  "TKM": {
+    "callingCode": "+993",
+    "tld": ".tm",
+    "wiki": "https://en.wikipedia.org/wiki/Turkmenistan",
+    "maps": "https://goo.gl/maps/cgfUcaQHSWKuqeKk9"
+  },
+  "TCA": {
+    "callingCode": "+1",
+    "tld": ".tc",
+    "wiki": "https://en.wikipedia.org/wiki/Turks_and_Caicos_Islands",
+    "maps": "https://goo.gl/maps/R8VUDQfwZiFtvmyn8"
+  },
+  "TUV": {
+    "callingCode": "+688",
+    "tld": ".tv",
+    "wiki": "https://en.wikipedia.org/wiki/Tuvalu",
+    "maps": "https://goo.gl/maps/LbuUxtkgm1dfN1Pn6"
+  },
+  "UGA": {
+    "callingCode": "+256",
+    "tld": ".ug",
+    "wiki": "https://en.wikipedia.org/wiki/Uganda",
+    "maps": "https://goo.gl/maps/Y7812hFiGa8LD9N68"
+  },
+  "UKR": {
+    "callingCode": "+380",
+    "tld": ".ua",
+    "wiki": "https://en.wikipedia.org/wiki/Ukraine",
+    "maps": "https://goo.gl/maps/DvgJMiPJ7aozKFZv7"
+  },
+  "ARE": {
+    "callingCode": "+971",
+    "tld": ".ae",
+    "wiki": "https://en.wikipedia.org/wiki/United_Arab_Emirates",
+    "maps": "https://goo.gl/maps/AZZTDA6GzVAnKMVd8"
+  },
+  "GBR": {
+    "callingCode": "+44",
+    "tld": ".uk",
+    "wiki": "https://en.wikipedia.org/wiki/United_Kingdom",
+    "maps": "https://goo.gl/maps/FoDtc3UKMkFsXAjHA"
+  },
+  "USA": {
+    "callingCode": "+1",
+    "tld": ".us",
+    "wiki": "https://en.wikipedia.org/wiki/United_States",
+    "maps": "https://goo.gl/maps/e8M246zY4BSjkjAv6"
+  },
+  "UMI": {
+    "callingCode": "+1",
+    "tld": ".us",
+    "wiki": "https://en.wikipedia.org/wiki/United_States_Minor_Outlying_Islands",
+    "maps": "https://goo.gl/maps/hZKnrzgeK69dDyPF8"
+  },
+  "VIR": {
+    "callingCode": "+1",
+    "tld": ".vi",
+    "wiki": "https://en.wikipedia.org/wiki/United_States_Virgin_Islands",
+    "maps": "https://goo.gl/maps/mBfreywj8dor6q4m9"
+  },
+  "URY": {
+    "callingCode": "+598",
+    "tld": ".uy",
+    "wiki": "https://en.wikipedia.org/wiki/Uruguay",
+    "maps": "https://goo.gl/maps/tiQ9Baekb1jQtDSD9"
+  },
+  "UZB": {
+    "callingCode": "+998",
+    "tld": ".uz",
+    "wiki": "https://en.wikipedia.org/wiki/Uzbekistan",
+    "maps": "https://goo.gl/maps/AJpo6MjMx23qSWCz8"
+  },
+  "VUT": {
+    "callingCode": "+678",
+    "tld": ".vu",
+    "wiki": "https://en.wikipedia.org/wiki/Vanuatu",
+    "maps": "https://goo.gl/maps/hwAjehcT7VfvP5zJ8"
+  },
+  "VAT": {
+    "callingCode": "+379",
+    "tld": ".va",
+    "wiki": "https://en.wikipedia.org/wiki/Vatican_City",
+    "maps": "https://goo.gl/maps/DTKvw5Bd1QZaDZmE8"
+  },
+  "VEN": {
+    "callingCode": "+58",
+    "tld": ".ve",
+    "wiki": "https://en.wikipedia.org/wiki/Venezuela",
+    "maps": "https://goo.gl/maps/KLCwDN8sec7z2kse9"
+  },
+  "VNM": {
+    "callingCode": "+84",
+    "tld": ".vn",
+    "wiki": "https://en.wikipedia.org/wiki/Vietnam",
+    "maps": "https://goo.gl/maps/PCpVt9WzdJ9A9nEZ9"
+  },
+  "WLF": {
+    "callingCode": "+681",
+    "tld": ".wf",
+    "wiki": "https://en.wikipedia.org/wiki/Wallis_and_Futuna",
+    "maps": "https://goo.gl/maps/CzVqK74QYtbHv65r5"
+  },
+  "ESH": {
+    "callingCode": "+212",
+    "tld": ".eh",
+    "wiki": "https://en.wikipedia.org/wiki/Western_Sahara",
+    "maps": "https://goo.gl/maps/7nU3mB69vP6zQp7A8"
+  },
+  "YEM": {
+    "callingCode": "+967",
+    "tld": ".ye",
+    "wiki": "https://en.wikipedia.org/wiki/Yemen",
+    "maps": "https://goo.gl/maps/WCmE76HKcLideQQw7"
+  },
+  "ZMB": {
+    "callingCode": "+260",
+    "tld": ".zm",
+    "wiki": "https://en.wikipedia.org/wiki/Zambia",
+    "maps": "https://goo.gl/maps/mweBcqvW8TppZW6q9"
+  },
+  "ZWE": {
+    "callingCode": "+263",
+    "tld": ".zw",
+    "wiki": "https://en.wikipedia.org/wiki/Zimbabwe",
+    "maps": "https://goo.gl/maps/M26BqdwQctqxXS65A"
+  },
+  "ALA": {
+    "callingCode": "+358",
+    "tld": ".ax",
+    "wiki": "https://en.wikipedia.org/wiki/%C3%85land_Islands",
+    "maps": "https://goo.gl/maps/ewFb3vYsfUmVCoSb8"
+  }
+}

@@ -1,7 +1,12 @@
 <script setup lang="ts">
+import boardCountries from '~/utils/board-countries.json'
+import passportDetailsData from '~/utils/passport-details.json'
+import { countryAliases, countryName, normalizeCountry, wikipediaUrl } from '~/utils/countries'
+import { isLocalBoardImage, optionImageCandidates } from '~/utils/game-display'
+import { shouldIgnoreGlobalKey } from '~/utils/keyboard'
+import { translate } from '~/i18n/messages'
 import {
   GUIDE_CONTENT,
-  GUIDE_PATHS,
   SITE_URL,
   buildGuideJsonLd,
   guideAlternateLinks,
@@ -13,16 +18,12 @@ const props = defineProps<{
 }>()
 
 const { settings } = useGameSettings()
+const api = useGameApi()
 const config = useRuntimeConfig()
 const baseUrl = String(config.public?.siteUrl || SITE_URL)
 
 const content = computed(() => GUIDE_CONTENT[props.pageLocale])
-
-const languageLinks: ReadonlyArray<{ locale: SeoLocale; short: string; label: string; to: string }> = [
-  { locale: 'pt-BR', short: 'PT', label: 'Português (Brasil)', to: GUIDE_PATHS['pt-BR'] },
-  { locale: 'en-US', short: 'EN', label: 'English (US)', to: GUIDE_PATHS['en-US'] },
-  { locale: 'es-ES', short: 'ES', label: 'Español (España)', to: GUIDE_PATHS['es-ES'] },
-]
+const tr = (key: string) => translate(props.pageLocale, key)
 
 function applyLocale() {
   settings.value.interfaceLanguage = props.pageLocale
@@ -37,177 +38,171 @@ usePageSeo({
   alternates: () => guideAlternateLinks(baseUrl),
   jsonLd: () => buildGuideJsonLd(content.value, baseUrl),
 })
+
+type CatalogCountry = { id: string; code: string; name: string; flag: boolean; capital: string; continent: string }
+type PassportCountryDetails = { wiki?: string }
+const catalog = boardCountries as CatalogCountry[]
+const passportDetails = passportDetailsData as Record<string, PassportCountryDetails>
+
+const query = ref('')
+const entityImageUrls = shallowRef<Record<string, string>>({})
+const failedImages = ref<Record<string, boolean>>({})
+const searchInputRef = ref<{ focus: () => void }>()
+let entitiesRequest: AbortController | undefined
+
+const localizedCountries = computed(() =>
+  catalog
+    .map(country => {
+      const displayName = countryName(country.code, props.pageLocale, country.name)
+      return {
+        ...country,
+        displayName,
+        searchKeys: countryAliases(country).map(normalizeCountry),
+        wiki: wikipediaUrl(displayName, props.pageLocale, passportDetails[country.id]?.wiki),
+      }
+    })
+    .filter(country => Boolean(country.wiki))
+    .sort((a, b) => a.displayName.localeCompare(b.displayName, props.pageLocale)),
+)
+
+const filteredCountries = computed(() => {
+  const term = normalizeCountry(query.value)
+  if (!term) return localizedCountries.value
+  return localizedCountries.value.filter(item => item.searchKeys.some(key => key.includes(term)))
+})
+
+const imageFor = (country: { id: string; code: string; flag: boolean }) =>
+  optionImageCandidates(
+    { ...country, imageUrl: entityImageUrls.value[country.id] },
+    settings.value.flagStyle,
+  ).find(src => !failedImages.value[src]) || ''
+
+function markImageFailed(country: { id: string; code: string; flag: boolean }) {
+  const src = imageFor(country)
+  if (src) failedImages.value[src] = true
+}
+
+function onSearchKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && query.value) {
+    event.preventDefault()
+    event.stopPropagation()
+    query.value = ''
+  }
+}
+
+function onPageKeydown(event: KeyboardEvent) {
+  if (shouldIgnoreGlobalKey(event) || event.key !== '/') return
+  event.preventDefault()
+  searchInputRef.value?.focus()
+}
+
+async function loadEntityImages() {
+  entitiesRequest?.abort()
+  const controller = new AbortController()
+  entitiesRequest = controller
+  try {
+    const res = await api.entities('geography', controller.signal)
+    if (controller.signal.aborted) return
+    const urls: Record<string, string> = {}
+    for (const entity of res.entities) {
+      if (entity.imageUrl) urls[entity.id] = entity.imageUrl
+    }
+    entityImageUrls.value = urls
+  } catch {
+    // Non-blocking: falls back to local pixelated flags if unavailable.
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onPageKeydown)
+  void loadEntityImages()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onPageKeydown)
+  entitiesRequest?.abort()
+})
 </script>
 
 <template>
-  <WorldPage settings>
-    <article class="mx-auto grid max-w-[1040px] gap-8 pb-8 max-[600px]:gap-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <WorldBackLink chevron :label="content.backToMenu" @click="applyLocale" />
-        <nav aria-label="Language" class="flex items-center gap-1.5">
-          <GameAction
-            v-for="item in languageLinks"
-            :key="item.locale"
-            :to="item.to"
-            :variant="item.locale === pageLocale ? 'board' : 'subtle'"
-            size="sm"
-            :aria-current="item.locale === pageLocale ? 'page' : undefined"
-            :aria-label="item.label"
-            class="!tracking-normal"
-          >
-            {{ item.short }}
-          </GameAction>
-        </nav>
-      </div>
+  <WorldPage>
+    <div class="mx-auto w-full max-w-[1240px]">
+      <WorldBackLink chevron :label="content.backToMenu" @click="applyLocale" />
 
-      <UiPanel as="section" variant="showcase" padding="lg" aria-labelledby="guide-title">
-        <div class="grid items-center gap-6 min-[820px]:grid-cols-[minmax(0,1fr)_160px]">
-          <div class="grid gap-4">
-            <div class="flex flex-wrap items-center gap-3">
-              <img
-                src="/images/group-6.svg"
-                alt=""
-                width="563"
-                height="124"
-                class="h-auto w-[190px] max-[480px]:w-[160px]"
-              >
-              <UiBadge tone="accent" size="sm">{{ content.eyebrow }}</UiBadge>
-            </div>
-            <h1 id="guide-title" class="text-[clamp(38px,5.2vw,58px)] leading-[1.04] font-normal text-white">
-              {{ content.h1 }}
-            </h1>
-            <p class="max-w-[68ch] text-[22px] leading-[1.35] text-[var(--color-ink-soft)] max-[480px]:text-[20px]">
-              {{ content.lead }}
-            </p>
-            <div class="flex flex-wrap gap-2">
-              <UiBadge v-for="stat in content.stats" :key="stat" tone="neutral" size="sm" class="!text-[14px]">
-                {{ stat }}
-              </UiBadge>
-            </div>
-            <div class="mt-1 flex flex-wrap items-center gap-2.5">
-              <GameAction variant="dialog-primary" to="/game" @click="applyLocale">
-                {{ content.ctaPlay }}
-              </GameAction>
-              <GameAction variant="secondary" :to="{ path: '/game', query: { modality: 'practice' } }" @click="applyLocale">
-                {{ content.ctaPractice }}
-              </GameAction>
-              <GameAction variant="board" size="sm" to="/rodadas" @click="applyLocale">
-                {{ content.ctaArchive }}
-              </GameAction>
-              <GameAction variant="board" size="sm" to="/ranking" @click="applyLocale">
-                {{ content.ctaRanking }}
-              </GameAction>
-              <GameAction variant="board" size="sm" to="/passaporte" @click="applyLocale">
-                {{ content.ctaPassport }}
-              </GameAction>
-            </div>
-          </div>
+      <header class="mb-6">
+        <h1 class="text-[clamp(40px,5.6vw,62px)] leading-[1.05] font-normal">{{ tr('Como jogar') }}</h1>
+      </header>
 
-          <div class="hidden justify-center min-[820px]:flex">
-            <PixelGlobe alt="" width="150" height="150" class="size-[150px] object-contain" />
-          </div>
-        </div>
+      <UiPanel as="section" variant="default" padding="none" class="overflow-hidden">
+        <HowToPlayGrid :page-locale="pageLocale" show-action @play="applyLocale" />
       </UiPanel>
 
-      <section aria-labelledby="guide-howto" class="grid gap-4">
-        <div class="grid gap-1">
-          <h2 id="guide-howto" class="text-[clamp(30px,3.6vw,40px)] leading-[1.08] font-normal text-[var(--color-accent)]">
-            {{ content.howToTitle }}
+      <section aria-labelledby="guide-countries-heading" class="mt-10 grid gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="guide-countries-heading" class="flex items-center gap-2 text-[clamp(28px,3.6vw,38px)] leading-none font-normal text-[var(--color-accent)]">
+            <UIcon name="i-pixelarticons-flag" class="size-6 shrink-0" aria-hidden="true" />
+            <span>{{ tr('Países') }}</span>
           </h2>
-          <p class="text-[20px] leading-[1.3] text-[var(--color-ink-muted)]">{{ content.howToDescription }}</p>
+          <span class="text-[20px] leading-none text-[var(--color-ink-muted)] tabular-nums">{{ filteredCountries.length }}/{{ localizedCountries.length }}</span>
         </div>
-        <ol class="grid gap-3.5 min-[760px]:grid-cols-3">
-          <li v-for="(step, idx) in content.steps" :key="step.title" class="min-w-0">
-            <UiPanel as="div" variant="elevated" padding="md" class="grid h-full content-start gap-2">
-              <UiBadge tone="accent" size="sm" class="w-fit">{{ idx + 1 }}/3</UiBadge>
-              <h3 class="text-[24px] leading-[1.12] font-normal text-white">{{ step.title }}</h3>
-              <p class="text-[19px] leading-[1.35] text-[var(--color-ink-muted)]">{{ step.text }}</p>
-            </UiPanel>
+
+        <UiInput
+          ref="searchInputRef"
+          v-model="query"
+          type="search"
+          variant="search"
+          size="sm"
+          leading-icon="i-pixelarticons-search"
+          :aria-label="tr('Buscar país')"
+          :placeholder="tr('Buscar país')"
+          clearable
+          :clear-label="tr('Limpar busca')"
+          wrapper-class="w-full"
+          @keydown="onSearchKeydown"
+        >
+          <template #trailing>
+            <UiKbd v-if="!query" aria-hidden="true">/</UiKbd>
+          </template>
+        </UiInput>
+
+        <ul
+          v-if="filteredCountries.length"
+          class="grid grid-cols-4 gap-x-4 max-[1024px]:grid-cols-3 max-[720px]:grid-cols-2 max-[480px]:grid-cols-1"
+        >
+          <li
+            v-for="country in filteredCountries"
+            :key="country.id"
+            class="border-b border-[var(--color-border-subtle)]/70"
+          >
+            <a
+              :href="country.wiki"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="`${country.displayName} · ${tr('Ver na Wikipédia')}`"
+              class="group flex min-h-12 items-center gap-2.5 rounded-md px-2 py-2 text-[20px] leading-[1.15] text-[var(--color-ink-soft)] no-underline hover:bg-[var(--color-overlay-hover)] hover:text-white focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-safe:transition-colors motion-safe:duration-150"
+            >
+              <img
+                v-if="imageFor(country)"
+                :src="imageFor(country)"
+                alt=""
+                width="30"
+                height="20"
+                loading="lazy"
+                class="h-5 w-[30px] shrink-0 object-contain"
+                :class="isLocalBoardImage(imageFor(country)) && '[image-rendering:pixelated]'"
+                @error="markImageFailed(country)"
+              >
+              <span class="min-w-0 flex-1 truncate">{{ country.displayName }}</span>
+              <UIcon
+                name="i-pixelarticons-external-link"
+                class="size-4 shrink-0 text-[var(--color-ink-subtle)] opacity-60 group-hover:text-[var(--color-accent)] group-hover:opacity-100"
+                aria-hidden="true"
+              />
+            </a>
           </li>
-        </ol>
-      </section>
-
-      <section aria-labelledby="guide-modes" class="grid gap-4">
-        <h2 id="guide-modes" class="text-[clamp(30px,3.6vw,40px)] leading-[1.08] font-normal text-[var(--color-accent)]">
-          {{ content.modesTitle }}
-        </h2>
-        <div class="grid gap-3.5 min-[760px]:grid-cols-2">
-          <UiPanel v-for="mode in content.modes" :key="mode.title" as="section" variant="subtle" padding="md" class="grid content-start gap-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-[26px] leading-[1.1] font-normal text-white">{{ mode.title }}</h3>
-              <UiBadge tone="success" size="sm">{{ mode.badge }}</UiBadge>
-            </div>
-            <p class="text-[19px] leading-[1.35] text-[var(--color-ink-muted)]">{{ mode.text }}</p>
-          </UiPanel>
-        </div>
-      </section>
-
-      <section aria-labelledby="guide-categories" class="grid gap-4">
-        <div class="grid gap-1">
-          <h2 id="guide-categories" class="text-[clamp(30px,3.6vw,40px)] leading-[1.08] font-normal text-[var(--color-accent)]">
-            {{ content.categoriesTitle }}
-          </h2>
-          <p class="text-[20px] leading-[1.3] text-[var(--color-ink-muted)]">{{ content.categoriesLead }}</p>
-        </div>
-        <div class="grid gap-3.5 min-[760px]:grid-cols-2">
-          <UiPanel v-for="group in content.categoryGroups" :key="group.title" as="section" variant="elevated" padding="md" class="grid content-start gap-3">
-            <h3 class="text-[24px] leading-[1.1] font-normal text-white">{{ group.title }}</h3>
-            <div class="flex flex-wrap gap-1.5">
-              <UiBadge v-for="item in group.items" :key="item" tone="neutral" size="sm" class="!text-[14px]">
-                {{ item }}
-              </UiBadge>
-            </div>
-          </UiPanel>
-        </div>
-      </section>
-
-      <section aria-labelledby="guide-assistants" class="grid gap-4">
-        <div class="grid gap-1">
-          <h2 id="guide-assistants" class="text-[clamp(30px,3.6vw,40px)] leading-[1.08] font-normal text-[var(--color-accent)]">
-            {{ content.assistantsTitle }}
-          </h2>
-          <p class="text-[20px] leading-[1.3] text-[var(--color-ink-muted)]">{{ content.assistantsLead }}</p>
-        </div>
-        <div class="grid gap-3.5 min-[760px]:grid-cols-2">
-          <UiPanel variant="subtle" padding="md" class="flex items-start gap-4">
-            <span class="grid size-16 shrink-0 place-items-end justify-center overflow-hidden rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]" aria-hidden="true">
-              <AssistantSprite character="Edson" class="size-14" />
-            </span>
-            <div class="grid gap-1">
-              <h3 class="text-[26px] leading-none font-normal text-white">{{ content.assistantEdson.name }}</h3>
-              <p class="text-[16px] text-[var(--color-accent)]">{{ content.assistantEdson.species }}</p>
-              <p class="text-[19px] leading-[1.3] text-[var(--color-ink-muted)]">{{ content.assistantEdson.text }}</p>
-            </div>
-          </UiPanel>
-          <UiPanel variant="subtle" padding="md" class="flex items-start gap-4">
-            <span class="grid size-16 shrink-0 place-items-end justify-center overflow-hidden rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-elevated)]" aria-hidden="true">
-              <AssistantSprite character="Guilherme" class="size-16" />
-            </span>
-            <div class="grid gap-1">
-              <h3 class="text-[26px] leading-none font-normal text-white">{{ content.assistantGuilherme.name }}</h3>
-              <p class="text-[16px] text-[var(--color-accent)]">{{ content.assistantGuilherme.species }}</p>
-              <p class="text-[19px] leading-[1.3] text-[var(--color-ink-muted)]">{{ content.assistantGuilherme.text }}</p>
-            </div>
-          </UiPanel>
-        </div>
-        <ul class="grid gap-2">
-          <UiCallout v-for="note in content.accessibilityNotes" :key="note" as="li" tone="default" class="text-[19px]">
-            {{ note }}
-          </UiCallout>
         </ul>
+        <WorldNotice v-else role="status">{{ tr('Nenhum país encontrado.') }}</WorldNotice>
       </section>
-
-      <section aria-labelledby="guide-faq" class="grid gap-4">
-        <h2 id="guide-faq" class="text-[clamp(30px,3.6vw,40px)] leading-[1.08] font-normal text-[var(--color-accent)]">
-          {{ content.faqTitle }}
-        </h2>
-        <dl class="grid gap-3">
-          <UiPanel v-for="faq in content.faqs" :key="faq.question" as="div" variant="elevated" padding="md" class="grid gap-1.5">
-            <dt class="text-[24px] leading-[1.15] font-normal text-white">{{ faq.question }}</dt>
-            <dd class="m-0 text-[19px] leading-[1.38] text-[var(--color-ink-muted)]">{{ faq.answer }}</dd>
-          </UiPanel>
-        </dl>
-      </section>
-    </article>
+    </div>
   </WorldPage>
 </template>

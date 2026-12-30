@@ -4,6 +4,7 @@ import type { RouteLocationRaw } from 'vue-router'
 
 withDefaults(defineProps<{
   to?: RouteLocationRaw
+  href?: string
   type?: 'button' | 'submit'
   variant?: 'dialog' | 'dialog-primary' | 'secondary' | 'board' | 'board-primary' | 'subtle'
   size?: 'sm' | 'md'
@@ -43,10 +44,11 @@ const compactOverrides = {
 
 <template>
   <component
-    :is="to ? NuxtLink : 'button'"
+    :is="to ? NuxtLink : href ? 'a' : 'button'"
     ref="el"
     :to="to"
-    :type="to ? undefined : type"
+    :href="to ? undefined : href"
+    :type="to || href ? undefined : type"
     class="inline-flex cursor-pointer items-center justify-center no-underline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] disabled:cursor-default"
     :class="[styles[variant], size === 'sm' && compactOverrides[variant]]"
   >
