@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { buildBackupPayload, normalizeBackupPayload, publicBackupCreated, publicBackupRecord, publicBoard, publicChallenge, publicFacts, publicResult, publicReview, submissionMatrix, isBackupCode, isChallengeCode, isGameDate, normalizePlayerName } from '../shared/game-contract'
+import { buildBackupPayload, isBackupCode, isChallengeCode, isFunnelEvent, isGameDate, isLeagueCode, normalizeBackupPayload, normalizeLeagueName, normalizePlayerName, publicAchievements, publicBackupCreated, publicBackupRecord, publicBoard, publicChallenge, publicDailyStatus, publicFacts, publicLeague, publicResult, publicReview, submissionMatrix } from '../shared/game-contract'
 import { safeEntityImage } from '../server/utils/game-session'
 import { isAllowedGameAPIPath, resolveClientIP } from '../server/utils/game-api'
 const category = { slug: 'europe', label: 'Europa', group_key: 'continent', rule_type: 'secret', rule_value: 'hidden', candidates: ['AAA'] }
@@ -146,13 +146,22 @@ test('BFF upstream path allowlist permits passport facts, review, and challenges
     '/themes/geography/challenges/ABCD2345',
     '/themes/geography/challenges/ABCD2345/join',
     '/themes/geography/challenges/ABCD2345/start',
+    '/themes/geography/challenges/ABCD2345/rematch',
     '/themes/geography/challenges/ABCD2345/progress',
+    '/themes/geography/achievements',
+    '/themes/geography/daily/today',
+    '/themes/geography/leagues',
     '/themes/geography/daily/today/leaderboard',
     '/themes/geography/daily/2026-12-15/leaderboard',
     '/challenges/ABCD2345',
     '/challenges/ABCD2345/join',
     '/challenges/ABCD2345/start',
+    '/challenges/ABCD2345/rematch',
     '/challenges/ABCD2345/progress',
+    '/leagues/LEAG2345',
+    '/leagues/LEAG2345/join',
+    '/leagues/LEAG2345/record',
+    '/metrics/events',
     '/backups',
     '/backups/ABCD2345',
     `/sessions/${token}/review`,
@@ -203,4 +212,64 @@ test('resolveClientIP resists X-Forwarded-For spoofing and ignores proxy headers
   expect(resolveClientIP({ forwardedFor: '198.51.100.1, 203.0.113.7' }, '172.18.0.5', true)).toBe('203.0.113.7')
   expect(resolveClientIP({ realIP: '198.51.100.42', forwardedFor: '203.0.113.7' }, '172.18.0.5', true)).toBe('198.51.100.42')
   expect(resolveClientIP({ realIP: 'invalid', forwardedFor: '203.0.113.7, not-an-ip' }, '172.18.0.5', true)).toBe('203.0.113.7')
+})
+test('daily status, rematch, achievements, leagues and funnel metrics contracts stay strict', () => {
+  expect(publicDailyStatus({ theme: 'geography', play_date: '2026-12-30T00:00:00Z', difficulty: 'medium', rows: ['secret'] })).toEqual({
+    date: '2026-12-30',
+    difficulty: 'medium',
+  })
+  expect(publicBoard({ theme: 'geography', play_date: '2026-12-30T00:00:00Z', difficulty: 'hard', rows: Array(3).fill(category), columns: Array(3).fill(category) }).difficulty).toBe('hard')
+
+  const rematched = publicChallenge({
+    code: 'ABCD2345',
+    theme: 'geography',
+    difficulty: 'easy',
+    status: 'started',
+    rematch_code: 'REMA2345',
+    joined: true,
+    participants: [],
+    expires_at: '2026-12-31T00:00:00Z',
+  })
+  expect(rematched.rematchCode).toBe('REMA2345')
+
+  expect(publicAchievements({
+    theme: 'geography',
+    groups: [{ slug: 'nato', label: 'OTAN', unlocked: 3, total: 32, completed: false, members: ['USA'] }],
+  }, 'geography')).toEqual({
+    theme: 'geography',
+    groups: [{ slug: 'nato', label: 'OTAN', unlocked: 3, total: 32, completed: false }],
+  })
+
+  expect(isLeagueCode('LEAG2345')).toBe(true)
+  expect(normalizeLeagueName('  Geo   Club  ')).toBe('Geo Club')
+  expect(normalizeLeagueName('A')).toBeNull()
+  const league = publicLeague({
+    code: 'LEAG2345',
+    name: 'Geo Club',
+    theme: 'geography',
+    duration_kind: '7d',
+    window_start: '2026-12-24',
+    window_end: '2026-12-30',
+    joined: true,
+    member_token: 'secret-token',
+    standings: [{
+      id: 1,
+      player_name: 'Lucas',
+      is_self: true,
+      wins: 2,
+      best_duration_ms: 45000,
+      avg_duration_ms: 52000,
+      last_play_date: '2026-12-30',
+      results: [{ play_date: '2026-12-30', difficulty: 'medium', duration_ms: 45000 }],
+    }],
+    created_at: '2026-12-24T10:00:00Z',
+  })
+  expect(league.durationKind).toBe('7d')
+  expect(league.standings[0]?.bestDurationMs).toBe(45000)
+  expect(league.standings[0]?.results).toEqual([{ playDate: '2026-12-30', difficulty: 'medium', durationMs: 45000 }])
+  expect(JSON.stringify(league)).not.toMatch(/secret-token|member_token/)
+
+  expect(isFunnelEvent('session_started')).toBe(true)
+  expect(isFunnelEvent('pwa_installed')).toBe(true)
+  expect(isFunnelEvent('evil_event')).toBe(false)
 })

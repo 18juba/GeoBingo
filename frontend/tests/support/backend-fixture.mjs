@@ -16,6 +16,7 @@ const footballRows = [category('defeated-flamengo-rj', 'Venceu Flamengo', 'oppon
 const footballColumns = [category('defeated-gremio-rs', 'Venceu Grêmio', 'opponent:gremio-rs'), category('defeated-cruzeiro-mg', 'Venceu Cruzeiro', 'opponent:cruzeiro-mg'), category('defeated-vasco-rj', 'Venceu Vasco', 'opponent:vasco-rj')]
 const sessionState = new Map()
 const challengeState = new Map()
+const leagueState = new Map()
 const backupState = new Map()
 const leaderboardState = new Map()
 let calls = [], config = {}
@@ -26,7 +27,7 @@ const server = createServer(async (req, res) => {
   const parsedUrl = new URL(req.url, 'http://localhost')
   const path = parsedUrl.pathname
   const reply = (status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'set-cookie': 'fixture-upstream-only=1' }); res.end(JSON.stringify(body)) }
-  if (path === '/__test/reset') { calls = []; config = {}; sessionState.clear(); challengeState.clear(); backupState.clear(); leaderboardState.clear(); return reply(200, {}) }
+  if (path === '/__test/reset') { calls = []; config = {}; sessionState.clear(); challengeState.clear(); leagueState.clear(); backupState.clear(); leaderboardState.clear(); return reply(200, {}) }
   if (path === '/__test/calls') return reply(200, calls)
   if (path === '/__test/config') { config = JSON.parse(raw || '{}'); return reply(200, {}) }
   const body = raw ? JSON.parse(raw) : null
@@ -38,6 +39,7 @@ const server = createServer(async (req, res) => {
     difficulty: room.difficulty,
     status: room.status,
     ...(room.started_at ? { started_at: room.started_at } : {}),
+    ...(room.rematch_code ? { rematch_code: room.rematch_code } : {}),
     ...(room.status === 'started' ? { board: room.board } : {}),
     participants: room.participants.map(p => ({
       id: p.id,
@@ -93,6 +95,42 @@ const server = createServer(async (req, res) => {
       }
       return reply(200, formatChallenge(room, token, false))
     }
+    if (action === 'rematch' && req.method === 'POST') {
+      const caller = token ? room.participants.find(p => p.token === token) : null
+      if (!caller) return reply(409, { error: 'not member' })
+      if (room.rematch_code && challengeState.has(room.rematch_code)) {
+        const nextRoom = challengeState.get(room.rematch_code)
+        const existing = nextRoom.participants.find(p => p.token === token)
+        if (!existing && nextRoom.participants.length < 2) {
+          const newToken = randomBytes(32).toString('hex')
+          nextRoom.participants.push({
+            id: nextRoom.participants.length + 1,
+            token: newToken,
+            player_name: caller.player_name,
+            is_host: false,
+            joined_at: new Date().toISOString(),
+            finished: false,
+          })
+          return reply(200, formatChallenge(nextRoom, newToken, true))
+        }
+        return reply(200, formatChallenge(nextRoom, token, false))
+      }
+      const nextCode = 'REMA' + randomBytes(2).toString('hex').toUpperCase()
+      const newToken = randomBytes(32).toString('hex')
+      const nextRoom = {
+        code: nextCode,
+        theme: room.theme,
+        difficulty: room.difficulty,
+        status: 'waiting',
+        started_at: null,
+        participants: [{ id: 1, token: newToken, player_name: caller.player_name, is_host: true, joined_at: new Date().toISOString(), finished: false }],
+        expires_at: new Date(Date.now() + 7 * 86400_000).toISOString(),
+        board: room.board,
+      }
+      challengeState.set(nextCode, nextRoom)
+      room.rematch_code = nextCode
+      return reply(200, formatChallenge(nextRoom, newToken, true))
+    }
     if (action === 'progress' && req.method === 'POST') {
       const caller = token ? room.participants.find(p => p.token === token) : null
       if (!caller) return reply(409, { error: 'not member' })
@@ -103,8 +141,55 @@ const server = createServer(async (req, res) => {
     }
     return reply(404, { error: 'not found' })
   }
-  const directChalMatch = /^\/challenges\/([A-Z0-9]{6,16})(?:\/(join|start|progress))?$/.exec(path)
+  const directChalMatch = /^\/challenges\/([A-Z0-9]{6,16})(?:\/(join|start|rematch|progress))?$/.exec(path)
   if (directChalMatch) return handleChallengeAction('', directChalMatch[1], directChalMatch[2])
+
+  if (path === '/metrics/events' && req.method === 'POST') {
+    return reply(202, { ok: true })
+  }
+  const formatLeague = (league, token, includeToken = false) => ({
+    code: league.code,
+    name: league.name,
+    theme: league.theme,
+    duration_kind: league.duration_kind || '7d',
+    window_start: league.window_start || today,
+    window_end: league.window_end || today,
+    joined: Boolean(token && league.members.some(m => m.token === token)),
+    ...(includeToken && token ? { member_token: token } : {}),
+    standings: league.members.map(m => ({
+      id: m.id,
+      player_name: m.player_name,
+      is_self: Boolean(token && m.token === token),
+      wins: m.results.length,
+      ...(m.results.length ? { best_duration_ms: Math.min(...m.results.map(r => r.duration_ms)), avg_duration_ms: Math.round(m.results.reduce((s, r) => s + r.duration_ms, 0) / m.results.length), last_play_date: today } : {}),
+      results: m.results.map(r => ({ play_date: r.date, difficulty: r.difficulty || 'easy', duration_ms: r.duration_ms })),
+    })),
+    created_at: league.created_at,
+  })
+  const leagueMatch = /^\/leagues\/([A-Z0-9]{6,16})(?:\/(join|record))?$/.exec(path)
+  if (leagueMatch) {
+    const league = leagueState.get(leagueMatch[1])
+    const token = String(req.headers['x-league-member'] || '')
+    if (!league) return reply(404, { error: 'league not found' })
+    if (!leagueMatch[2] && req.method === 'GET') return reply(200, formatLeague(league, token, false))
+    if (leagueMatch[2] === 'join' && req.method === 'POST') {
+      const playerName = typeof body?.player_name === 'string' ? body.player_name.trim() : ''
+      if (!playerName) return reply(400, { error: 'invalid name' })
+      const useToken = /^[a-f0-9]{64}$/.test(token) ? token : randomBytes(32).toString('hex')
+      const existing = league.members.find(m => m.token === useToken)
+      if (existing) existing.player_name = playerName
+      else league.members.push({ id: league.members.length + 1, token: useToken, player_name: playerName, results: [] })
+      return reply(200, formatLeague(league, useToken, true))
+    }
+    if (leagueMatch[2] === 'record' && req.method === 'POST') {
+      const member = league.members.find(m => m.token === token)
+      if (!member) return reply(409, { error: 'not member' })
+      const entry = sessionState.get(body?.session_id)
+      if (!entry?.session?.won || entry.session.modality !== 'daily') return reply(409, { error: 'not eligible' })
+      if (!member.results.some(r => r.date === today)) member.results.push({ date: today, difficulty: 'easy', duration_ms: entry.session.duration_ms })
+      return reply(200, formatLeague(league, token, false))
+    }
+  }
 
   if (path === '/backups' && req.method === 'POST') {
     const code = 'BKUP' + randomBytes(2).toString('hex').toUpperCase()
@@ -127,6 +212,30 @@ const server = createServer(async (req, res) => {
   const [, , theme] = path.split('/')
   if (themes.includes(theme)) {
     if (req.method === 'GET' && path.endsWith('/dates')) return reply(200, { theme, dates: [today, '2000-01-01', '2999-01-01'] })
+    if (req.method === 'GET' && path.endsWith('/daily/today')) {
+      return reply(200, { id: 12, theme, play_date: today + 'T00:00:00Z', difficulty: 'easy', rows: theme === 'geography' ? rows : footballRows, columns: theme === 'geography' ? columns : footballColumns })
+    }
+    if (req.method === 'POST' && path.endsWith('/achievements')) {
+      const ids = Array.isArray(body?.ids) ? body.ids : []
+      return reply(200, {
+        theme,
+        groups: [{ slug: 'nato', label: 'OTAN', unlocked: ids.includes('USA') ? 1 : 0, total: 32, completed: false }],
+      })
+    }
+    if (req.method === 'POST' && path.endsWith('/leagues')) {
+      const name = typeof body?.name === 'string' ? body.name.trim() : ''
+      const playerName = typeof body?.player_name === 'string' ? body.player_name.trim() : ''
+      if (!name || !playerName) return reply(400, { error: 'invalid league' })
+      const code = 'LEAG' + randomBytes(2).toString('hex').toUpperCase()
+      const existingToken = String(req.headers['x-league-member'] || '')
+      const useToken = /^[a-f0-9]{64}$/.test(existingToken) ? existingToken : randomBytes(32).toString('hex')
+      const durationKind = ['7d', '30d', 'custom'].includes(body?.duration_kind) ? body.duration_kind : '7d'
+      const windowStart = durationKind === 'custom' && body?.start_date ? body.start_date : today
+      const windowEnd = durationKind === 'custom' && body?.end_date ? body.end_date : today
+      const league = { code, name, theme, duration_kind: durationKind, window_start: windowStart, window_end: windowEnd, created_at: new Date().toISOString(), members: [{ id: 1, token: useToken, player_name: playerName, results: [] }] }
+      leagueState.set(code, league)
+      return reply(201, formatLeague(league, useToken, true))
+    }
     if (req.method === 'GET' && path.endsWith('/leaderboard')) {
       const dateMatch = /\/daily\/(\d{4}-\d{2}-\d{2})\/leaderboard$/.exec(path)
       const date = dateMatch ? dateMatch[1] : today
@@ -174,7 +283,7 @@ const server = createServer(async (req, res) => {
       challengeState.set(code, room)
       return reply(201, formatChallenge(room, token, Boolean(token)))
     }
-    const chalActionMatch = /\/challenges\/([A-Z0-9]{6,16})(?:\/(join|start|progress))?$/.exec(path)
+    const chalActionMatch = /\/challenges\/([A-Z0-9]{6,16})(?:\/(join|start|rematch|progress))?$/.exec(path)
     if (chalActionMatch) {
       return handleChallengeAction(theme, chalActionMatch[1], chalActionMatch[2])
     }

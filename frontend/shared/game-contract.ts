@@ -4,11 +4,24 @@ import { isGameDifficulty, isGameTheme } from './game-themes'
 export type GameModality = 'daily' | 'practice' | 'challenge'
 export type ChallengeStatus = 'waiting' | 'started'
 export interface BoardCategory { slug: string; label: string; group: string }
-export interface GameBoard { date: string; rows: BoardCategory[]; columns: BoardCategory[] }
+export interface GameBoard { date: string; difficulty?: GameDifficulty; rows: BoardCategory[]; columns: BoardCategory[] }
+export interface DailyBoardStatus { date: string; difficulty?: GameDifficulty }
 export interface GameResult { won: boolean; cells: boolean[] }
 export interface GameSession { match: string; board: GameBoard; modality: GameModality; challengeCode?: string; matrix: string[][]; attempts: number; durationMs: number; won: boolean; finished: boolean; cellResults?: boolean[] }
 export interface ChallengeParticipant { id: number; playerName: string; isHost: boolean; isSelf: boolean; joinedAt: string; filledCount?: number; finished: boolean; won?: boolean; correctCount?: number; durationMs?: number }
-export interface ChallengeBoard { code: string; theme: GameTheme; difficulty: GameDifficulty; status: ChallengeStatus; startedAt?: string; board?: GameBoard; participants: ChallengeParticipant[]; joined: boolean; expiresAt: string }
+export interface ChallengeBoard { code: string; theme: GameTheme; difficulty: GameDifficulty; status: ChallengeStatus; startedAt?: string; rematchCode?: string; board?: GameBoard; participants: ChallengeParticipant[]; joined: boolean; expiresAt: string }
+export interface GroupAchievement { slug: string; label: string; unlocked: number; total: number; completed: boolean }
+export interface AchievementsResponse { theme: GameTheme; groups: GroupAchievement[] }
+export type LeagueDurationKind = '7d' | '30d' | 'custom'
+export const isLeagueDurationKind = (value: unknown): value is LeagueDurationKind =>
+  value === '7d' || value === '30d' || value === 'custom'
+export interface LeagueMemberResult { playDate: string; difficulty: GameDifficulty; durationMs: number }
+export interface LeagueStanding { id: number; playerName: string; isSelf: boolean; wins: number; bestDurationMs?: number; avgDurationMs?: number; lastPlayDate?: string; results: LeagueMemberResult[] }
+export interface League { code: string; name: string; theme: GameTheme; durationKind: LeagueDurationKind; windowStart: string; windowEnd: string; joined: boolean; standings: LeagueStanding[]; createdAt: string }
+export const FUNNEL_EVENTS = ['session_started', 'session_submitted', 'session_won', 'session_lost', 'share_clicked', 'challenge_created', 'league_created', 'pwa_installed'] as const
+export type FunnelEvent = typeof FUNNEL_EVENTS[number]
+export const isFunnelEvent = (value: unknown): value is FunnelEvent => typeof value === 'string' && (FUNNEL_EVENTS as readonly string[]).includes(value)
+export const isLeagueCode = (value: unknown): value is string => typeof value === 'string' && /^[A-Z0-9]{6,16}$/.test(value)
 export interface CellRarity { entityId: string; pickCount: number; totalPicks: number; percentage: number }
 export interface SessionReview { theme: GameTheme; modality: GameModality; examples: string[][]; rarity?: (CellRarity | null)[] }
 export interface BackupPassportEntry { firstAt: string; count: number }
@@ -57,7 +70,15 @@ export function publicBoard(value: unknown, theme: GameTheme = 'geography', prac
       return { slug: item.slug, label: item.label, group: item.group_key }
     })
   }
-  return { date, rows: categories(value.rows), columns: categories(value.columns) }
+  const difficulty = isGameDifficulty(value.difficulty) ? value.difficulty : undefined
+  return { date, ...(difficulty ? { difficulty } : {}), rows: categories(value.rows), columns: categories(value.columns) }
+}
+export function publicDailyStatus(value: unknown, theme: GameTheme = 'geography'): DailyBoardStatus {
+  if (!record(value) || value.theme !== theme) throw new Error('Invalid daily status')
+  const date = typeof value.play_date === 'string' ? value.play_date.slice(0, 10) : ''
+  if (!isGameDate(date)) throw new Error('Invalid daily status date')
+  const difficulty = isGameDifficulty(value.difficulty) ? value.difficulty : undefined
+  return { date, ...(difficulty ? { difficulty } : {}) }
 }
 export function submissionMatrix(body: unknown, ids: ReadonlySet<string>): string[][] {
   if (!record(body) || Object.keys(body).length !== 1 || !Array.isArray(body.matrix) || body.matrix.length !== 3) throw new Error('Invalid matrix')
@@ -154,6 +175,7 @@ export function publicChallenge(value: unknown, expectedTheme?: GameTheme): Chal
     }
   })
   const startedAt = typeof value.started_at === 'string' && value.started_at.trim() ? value.started_at : undefined
+  const rematchCode = isChallengeCode(value.rematch_code) ? value.rematch_code : undefined
   const board = value.status === 'started' && value.board !== undefined && value.board !== null
     ? publicBoard(value.board, theme, true)
     : undefined
@@ -163,10 +185,114 @@ export function publicChallenge(value: unknown, expectedTheme?: GameTheme): Chal
     difficulty: value.difficulty,
     status: value.status,
     ...(startedAt ? { startedAt } : {}),
+    ...(rematchCode ? { rematchCode } : {}),
     ...(board ? { board } : {}),
     participants,
     joined: value.joined,
     expiresAt: value.expires_at,
+  }
+}
+
+export function publicAchievements(value: unknown, theme: GameTheme): AchievementsResponse {
+  if (!record(value) || value.theme !== theme || !Array.isArray(value.groups) || value.groups.length > 50) {
+    throw new Error('Invalid achievements payload')
+  }
+  const groups: GroupAchievement[] = value.groups.map(item => {
+    if (!record(item)
+      || typeof item.slug !== 'string' || !/^[a-z0-9-]{1,80}$/.test(item.slug)
+      || typeof item.label !== 'string' || !item.label.trim() || item.label.length > 120
+      || typeof item.unlocked !== 'number' || !Number.isSafeInteger(item.unlocked) || item.unlocked < 0
+      || typeof item.total !== 'number' || !Number.isSafeInteger(item.total) || item.total < 0
+      || typeof item.completed !== 'boolean') {
+      throw new Error('Invalid achievement entry')
+    }
+    return {
+      slug: item.slug,
+      label: item.label.trim(),
+      unlocked: Math.min(item.unlocked, item.total),
+      total: item.total,
+      completed: item.completed,
+    }
+  })
+  return { theme, groups }
+}
+
+export function normalizeLeagueName(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  if (DISALLOWED_NAME_CHARS.test(value) || EXCESSIVE_COMBINING.test(value)) return null
+  const normalized = value.trim().replace(/\s+/g, ' ')
+  const runes = Array.from(normalized)
+  if (runes.length < 2 || runes.length > 60) return null
+  if (!runes.some(ch => !/\s/u.test(ch) && !/[\p{Mn}\p{Me}]/u.test(ch))) return null
+  return normalized
+}
+
+export function publicLeague(value: unknown): League {
+  if (!record(value)
+    || !isLeagueCode(value.code)
+    || typeof value.name !== 'string' || !normalizeLeagueName(value.name)
+    || !isGameTheme(value.theme)
+    || !isLeagueDurationKind(value.duration_kind)
+    || !isGameDate(value.window_start)
+    || !isGameDate(value.window_end)
+    || typeof value.joined !== 'boolean'
+    || !Array.isArray(value.standings) || value.standings.length > 200
+    || typeof value.created_at !== 'string' || !value.created_at.trim()) {
+    throw new Error('Invalid league payload')
+  }
+  const standings: LeagueStanding[] = value.standings.map(entry => {
+    if (!record(entry)
+      || typeof entry.id !== 'number' || !Number.isSafeInteger(entry.id) || entry.id <= 0
+      || typeof entry.player_name !== 'string' || !normalizePlayerName(entry.player_name)
+      || typeof entry.is_self !== 'boolean'
+      || typeof entry.wins !== 'number' || !Number.isSafeInteger(entry.wins) || entry.wins < 0) {
+      throw new Error('Invalid league standing')
+    }
+    const bestDurationMs = entry.best_duration_ms === undefined ? undefined : entry.best_duration_ms
+    if (bestDurationMs !== undefined && (typeof bestDurationMs !== 'number' || !Number.isSafeInteger(bestDurationMs) || bestDurationMs < 0)) {
+      throw new Error('Invalid league standing')
+    }
+    const avgDurationMs = entry.avg_duration_ms === undefined ? undefined : entry.avg_duration_ms
+    if (avgDurationMs !== undefined && (typeof avgDurationMs !== 'number' || !Number.isSafeInteger(avgDurationMs) || avgDurationMs < 0)) {
+      throw new Error('Invalid league standing')
+    }
+    const lastPlayDate = typeof entry.last_play_date === 'string' && isGameDate(entry.last_play_date)
+      ? entry.last_play_date
+      : undefined
+    const rawResults = entry.results === undefined ? [] : entry.results
+    if (!Array.isArray(rawResults) || rawResults.length > 400) {
+      throw new Error('Invalid league standing results')
+    }
+    const results: LeagueMemberResult[] = rawResults.map(item => {
+      if (!record(item)
+        || !isGameDate(item.play_date)
+        || !isGameDifficulty(item.difficulty)
+        || typeof item.duration_ms !== 'number' || !Number.isSafeInteger(item.duration_ms) || item.duration_ms < 0) {
+        throw new Error('Invalid league member result')
+      }
+      return { playDate: item.play_date, difficulty: item.difficulty, durationMs: item.duration_ms }
+    })
+    return {
+      id: entry.id,
+      playerName: entry.player_name.trim(),
+      isSelf: entry.is_self,
+      wins: entry.wins,
+      ...(bestDurationMs !== undefined ? { bestDurationMs } : {}),
+      ...(avgDurationMs !== undefined ? { avgDurationMs } : {}),
+      ...(lastPlayDate ? { lastPlayDate } : {}),
+      results,
+    }
+  })
+  return {
+    code: value.code,
+    name: value.name.trim(),
+    theme: value.theme,
+    durationKind: value.duration_kind,
+    windowStart: value.window_start,
+    windowEnd: value.window_end,
+    joined: value.joined,
+    standings,
+    createdAt: value.created_at,
   }
 }
 

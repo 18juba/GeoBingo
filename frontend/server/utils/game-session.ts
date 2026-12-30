@@ -34,7 +34,13 @@ export const validAnswer = (value: unknown, theme: GameTheme): value is string =
 
 const cookieName = (theme: GameTheme) => `geobingo-session-${theme}`
 const CHALLENGE_COOKIE_NAME = 'geobingo-challenge'
+const LEAGUE_COOKIE_NAME = 'geobingo-league'
 export const matchForToken = (token: string) => createHash('sha256').update(token).digest('hex')
+
+export function sessionCookieToken(event: H3Event, theme: GameTheme): string | undefined {
+  const token = getCookie(event, cookieName(theme))
+  return validToken(token) ? token : undefined
+}
 
 export function challengeParticipantToken(event: H3Event): string | undefined {
   const token = getCookie(event, CHALLENGE_COOKIE_NAME)
@@ -50,6 +56,24 @@ export function saveChallengeParticipant(event: H3Event, data: unknown) {
   if (record(data) && validToken(data.participant_token)) {
     setCookie(event, CHALLENGE_COOKIE_NAME, data.participant_token, {
       httpOnly: true, sameSite: 'strict', secure: isSecureRequest(event), path: '/api/game', maxAge: 86400,
+    })
+  }
+}
+
+export function leagueMemberToken(event: H3Event): string | undefined {
+  const token = getCookie(event, LEAGUE_COOKIE_NAME)
+  return validToken(token) ? token : undefined
+}
+
+export function leagueMemberHeaders(event: H3Event): Record<string, string> | undefined {
+  const token = leagueMemberToken(event)
+  return token ? { 'x-league-member': token } : undefined
+}
+
+export function saveLeagueMember(event: H3Event, data: unknown) {
+  if (record(data) && validToken(data.member_token)) {
+    setCookie(event, LEAGUE_COOKIE_NAME, data.member_token, {
+      httpOnly: true, sameSite: 'strict', secure: isSecureRequest(event), path: '/api/game', maxAge: 365 * 86400,
     })
   }
 }
