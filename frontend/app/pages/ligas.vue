@@ -228,15 +228,32 @@ async function syncTodayResult() {
   }
 }
 
+const maxEndDateForStart = computed(() => {
+  const base = customStartDate.value || todayISO.value
+  const [y = 2026, m = 1, d = 1] = base.split('-').map(Number)
+  const max = new Date(y, m - 1, d + 364)
+  return [
+    max.getFullYear(),
+    String(max.getMonth() + 1).padStart(2, '0'),
+    String(max.getDate()).padStart(2, '0'),
+  ].join('-')
+})
+
 async function copyInvite() {
-  if (!inviteUrl.value || !import.meta.client) return
+  if (!inviteUrl.value || !activeLeague.value || !import.meta.client) return
+  const message = t('Entre na minha liga "{name}" no GeoBingo! #{code}', {
+    name: activeLeague.value.name,
+    code: activeLeague.value.code,
+  })
   try {
-    await navigator.clipboard.writeText(inviteUrl.value)
+    await navigator.clipboard.writeText(`${message}\n${inviteUrl.value}`)
     copiedLink.value = true
     clearTimeout(copyTimer)
     copyTimer = setTimeout(() => { copiedLink.value = false }, 2400)
   } catch {
-    // Clipboard unavailable.
+    if (navigator.share) {
+      void navigator.share({ text: message, url: inviteUrl.value }).catch(() => {})
+    }
   }
 }
 
@@ -295,15 +312,15 @@ onBeforeUnmount(() => {
       <template v-if="activeLeague && !loading">
         <UiPanel variant="showcase" padding="lg" class="grid gap-5">
           <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--color-border-subtle)] pb-4">
-            <div class="grid gap-1.5">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
               <h2 class="text-[clamp(32px,4.2vw,46px)] leading-[1.06] font-normal text-white">
                 {{ activeLeague.name }}
               </h2>
-              <p class="flex flex-wrap items-center gap-2 font-body text-[14px] text-[var(--color-ink-muted)] tabular-nums">
-                <UIcon name="i-pixelarticons-calendar" class="size-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+              <p class="flex flex-wrap items-center gap-2 text-[24px] leading-none text-[var(--color-accent-soft)] tabular-nums">
+                <UIcon name="i-pixelarticons-calendar" class="size-6 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
                 <span>{{ formattedPeriod }}</span>
-                <span v-if="leagueWindowState === 'upcoming'" class="text-[var(--color-accent-soft)]">· {{ t('Aguardando início') }}</span>
-                <span v-else-if="leagueWindowState === 'ended'" class="text-[var(--color-ink-subtle)]">· {{ t('Encerrada') }}</span>
+                <span v-if="leagueWindowState === 'upcoming'" class="font-body text-[13px] text-[var(--color-accent-soft)]">· {{ t('Aguardando início') }}</span>
+                <span v-else-if="leagueWindowState === 'ended'" class="font-body text-[13px] text-[var(--color-ink-subtle)]">· {{ t('Encerrada') }}</span>
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -432,26 +449,27 @@ onBeforeUnmount(() => {
               </div>
             </fieldset>
             <div v-if="durationKind === 'custom'" class="grid grid-cols-2 gap-2.5 max-[480px]:grid-cols-1">
-              <label class="grid gap-1">
+              <div class="grid gap-1">
                 <span class="font-body text-[13px] text-[var(--color-ink-muted)]">{{ t('Data de início') }}</span>
-                <input
+                <DatePicker
                   v-model="customStartDate"
-                  type="date"
-                  :min="todayISO"
-                  required
-                  class="min-h-10 rounded-md border border-[var(--color-border-panel)] bg-[var(--color-surface)] px-3 py-1.5 font-body text-[14px] text-white [color-scheme:dark] focus:border-[var(--color-accent)] focus:outline-none"
-                >
-              </label>
-              <label class="grid gap-1">
+                  :min-date="todayISO"
+                  hide-search
+                  :placeholder="t('Data de início')"
+                  :aria-label="t('Data de início')"
+                />
+              </div>
+              <div class="grid gap-1">
                 <span class="font-body text-[13px] text-[var(--color-ink-muted)]">{{ t('Data de fim') }}</span>
-                <input
+                <DatePicker
                   v-model="customEndDate"
-                  type="date"
-                  :min="customStartDate || todayISO"
-                  required
-                  class="min-h-10 rounded-md border border-[var(--color-border-panel)] bg-[var(--color-surface)] px-3 py-1.5 font-body text-[14px] text-white [color-scheme:dark] focus:border-[var(--color-accent)] focus:outline-none"
-                >
-              </label>
+                  :min-date="customStartDate || todayISO"
+                  :max-date="maxEndDateForStart"
+                  hide-search
+                  :placeholder="t('Data de fim')"
+                  :aria-label="t('Data de fim')"
+                />
+              </div>
             </div>
             <GameAction variant="board-primary" type="submit" :disabled="pending || leagueNameInput.trim().length < 2 || !playerNameInput.trim() || !customDatesValid">
               {{ t('Criar liga') }}

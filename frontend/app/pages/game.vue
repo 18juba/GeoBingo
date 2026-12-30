@@ -1259,7 +1259,10 @@ async function retry() {
       if (!alive) return
       if (import.meta.client) {
         const shareUrl = `${window.location.origin}/game?d=${encodeURIComponent(created.code)}`
-        void navigator.clipboard?.writeText(shareUrl).catch(() => {})
+        const inviteText = playerName
+          ? t('{name} te desafiou no GeoBingo! Aceita a mesma cartela 3×3? #{code}', { name: playerName, code: created.code })
+          : t('Te desafio no GeoBingo! Aceita a mesma cartela 3×3? #{code}', { code: created.code })
+        void navigator.clipboard?.writeText(`${inviteText}\n${shareUrl}`).catch(() => {})
       }
       await navigateTo({
         path: '/game',
@@ -1400,6 +1403,15 @@ onBeforeUnmount(() => {
           class="flex flex-wrap gap-1.5"
         >
           <GameAction
+            variant="board-primary"
+            size="sm"
+            class="gap-1.5"
+            @click="copyChallengeLink"
+          >
+            <UIcon :name="copiedChallengeLink ? 'i-pixelarticons-check' : 'i-pixelarticons-link'" class="size-4" aria-hidden="true" />
+            {{ t(copiedChallengeLink ? 'Link copiado!' : 'Copiar link') }}
+          </GameAction>
+          <GameAction
             variant="board"
             size="sm"
             class="gap-1.5 border border-[var(--color-border-panel)] !bg-[var(--color-surface-elevated)] !text-[var(--color-accent-soft)] hover:!bg-[var(--color-surface-hover)]"
@@ -1407,15 +1419,6 @@ onBeforeUnmount(() => {
           >
             <UIcon :name="copiedChallengeCode ? 'i-pixelarticons-check' : 'i-pixelarticons-copy'" class="size-4" aria-hidden="true" />
             {{ t(copiedChallengeCode ? 'Código copiado!' : 'Copiar código') }}
-          </GameAction>
-          <GameAction
-            variant="board"
-            size="sm"
-            class="gap-1.5 border border-[var(--color-border-panel)] !bg-[var(--color-surface-elevated)] !text-[var(--color-accent-soft)] hover:!bg-[var(--color-surface-hover)]"
-            @click="copyChallengeLink"
-          >
-            <UIcon :name="copiedChallengeLink ? 'i-pixelarticons-check' : 'i-pixelarticons-link'" class="size-4" aria-hidden="true" />
-            {{ t(copiedChallengeLink ? 'Link copiado!' : 'Copiar link') }}
           </GameAction>
         </div>
         <UiBadge

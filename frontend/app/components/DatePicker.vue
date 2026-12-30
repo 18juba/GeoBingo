@@ -2,13 +2,22 @@
 import { formatLocaleShortDate } from '~/utils/share'
 
 const props = withDefaults(defineProps<{
-  availableDates: string[]
+  availableDates?: string[]
+  dateDifficulties?: Record<string, string>
+  minDate?: string
+  maxDate?: string
+  hideSearch?: boolean
   placeholder?: string
   ariaLabel?: string
   disabled?: boolean
   compact?: boolean
   shortcut?: string
 }>(), {
+  availableDates: () => [],
+  dateDifficulties: () => ({}),
+  minDate: '',
+  maxDate: '',
+  hideSearch: false,
   placeholder: '',
   ariaLabel: '',
   disabled: false,
@@ -84,10 +93,21 @@ const todayIso = computed(() => {
   return toIso(now.getFullYear(), now.getMonth(), now.getDate())
 })
 
+const isRangeMode = computed(() => Boolean(props.minDate || props.maxDate))
+const canOpen = computed(() => !props.disabled && (isRangeMode.value || props.availableDates.length > 0))
 const sortedDates = computed(() => [...new Set(props.availableDates)].sort())
 const availableSet = computed(() => new Set(sortedDates.value))
-const earliestDate = computed(() => sortedDates.value[0] || '')
-const latestDate = computed(() => sortedDates.value[sortedDates.value.length - 1] || '')
+const earliestDate = computed(() => isRangeMode.value ? props.minDate : (sortedDates.value[0] || ''))
+const latestDate = computed(() => isRangeMode.value ? props.maxDate : (sortedDates.value[sortedDates.value.length - 1] || ''))
+
+function isDateSelectable(iso: string) {
+  if (isRangeMode.value) {
+    if (props.minDate && iso < props.minDate) return false
+    if (props.maxDate && iso > props.maxDate) return false
+    return true
+  }
+  return availableSet.value.has(iso)
+}
 
 const minMonth = computed(() => {
   if (!earliestDate.value) return null
@@ -127,8 +147,16 @@ interface CalendarCell {
   iso: string
   day: number
   available: boolean
+  difficulty?: string
   isToday: boolean
   isSelected: boolean
+}
+
+function difficultyDotClass(difficulty?: string) {
+  if (difficulty === 'easy') return 'bg-[var(--color-success-ink)]'
+  if (difficulty === 'medium') return 'bg-[var(--color-warning-ink)]'
+  if (difficulty === 'hard') return 'bg-[var(--color-danger-ink)]'
+  return 'bg-[var(--color-accent)]'
 }
 
 const weeks = computed<(CalendarCell | null)[][]>(() => {
@@ -142,7 +170,8 @@ const weeks = computed<(CalendarCell | null)[][]>(() => {
     cells.push({
       iso,
       day,
-      available: availableSet.value.has(iso),
+      available: isDateSelectable(iso),
+      difficulty: props.dateDifficulties[iso],
       isToday: iso === todayIso.value,
       isSelected: iso === modelValue.value,
     })
@@ -179,9 +208,9 @@ function focusActiveDay() {
 
 watch(open, isOpen => {
   if (!isOpen) return
-  const initial = (modelValue.value && availableSet.value.has(modelValue.value))
+  const initial = (modelValue.value && isDateSelectable(modelValue.value))
     ? modelValue.value
-    : latestDate.value || todayIso.value
+    : (isRangeMode.value ? (props.minDate || todayIso.value) : (latestDate.value || todayIso.value))
   syncViewTo(initial)
   if (shouldFocusGrid) {
     setTimeout(focusActiveDay, 0)
@@ -189,7 +218,7 @@ watch(open, isOpen => {
 })
 
 function openFromInput() {
-  if (props.disabled || !props.availableDates.length) return
+  if (!canOpen.value) return
   inputEl.value?.focus()
   if (!open.value) {
     shouldFocusGrid = false
@@ -198,13 +227,13 @@ function openFromInput() {
 }
 
 function toggleFromButton() {
-  if (props.disabled || !props.availableDates.length) return
+  if (!canOpen.value) return
   shouldFocusGrid = true
   open.value = !open.value
 }
 
 function onInputKeydown(event: KeyboardEvent) {
-  if (event.key === 'ArrowDown' && props.availableDates.length) {
+  if (event.key === 'ArrowDown' && canOpen.value) {
     event.preventDefault()
     shouldFocusGrid = true
     if (!open.value) open.value = true
@@ -320,19 +349,11 @@ function onDialogEscape() {
 }
 
 function selectDate(iso: string) {
-  if (!availableSet.value.has(iso)) return
+  if (!isDateSelectable(iso)) return
   modelValue.value = iso
   emit('select', iso)
   open.value = false
   void nextTick(() => triggerEl.value?.focus())
-}
-
-function selectLatest() {
-  if (!latestDate.value) return
-  const clamped = clampViewMonth(parseIso(latestDate.value).y, parseIso(latestDate.value).m)
-  viewYear.value = clamped.y
-  viewMonth.value = clamped.m
-  selectDate(latestDate.value)
 }
 
 function cellTabindex(iso: string) {
@@ -370,12 +391,40 @@ function cellAriaLabel(cell: CalendarCell) {
   >
     <template #anchor>
       <div
+        v-if="hideSearch"
+        ref="anchorEl"
+        class="flex items-center justify-between gap-2 rounded-lg border-2 bg-[var(--color-surface-input)] py-1 pr-1 pl-3 text-[var(--color-accent)] motion-safe:transition-colors motion-safe:duration-150 focus-within:border-[var(--color-focus)]"
+        :class="[
+          open ? 'border-[var(--color-focus)]' : 'border-[var(--color-border-subtle)]',
+          canOpen && 'cursor-pointer',
+        ]"
+        @click="toggleFromButton"
+      >
+        <span class="min-w-0 truncate text-[21px] leading-none tabular-nums" :class="formattedSelected ? 'text-white' : 'text-[var(--color-placeholder)]'">
+          {{ formattedSelected || placeholder }}
+        </span>
+        <UiIconButton
+          ref="triggerEl"
+          icon="i-pixelarticons-calendar"
+          :label="ariaLabel || t('Abrir calendário')"
+          variant="accent"
+          size="sm"
+          class="!size-9 shrink-0"
+          :active="open"
+          :disabled="!canOpen"
+          :aria-expanded="open"
+          aria-haspopup="dialog"
+          @click.stop="toggleFromButton"
+        />
+      </div>
+      <div
+        v-else
         ref="anchorEl"
         class="flex items-center gap-2 rounded-lg border-2 bg-[var(--color-surface-input)] py-1.5 pr-1.5 pl-4 text-[var(--color-accent)] motion-safe:transition-colors motion-safe:duration-150 focus-within:border-[var(--color-focus)]"
         :class="[
           compact ? 'min-w-0 flex-1' : 'mt-6 short-desktop:mt-4',
           open ? 'border-[var(--color-focus)]' : 'border-[var(--color-border-subtle)]',
-          !disabled && availableDates.length && 'cursor-pointer',
+          canOpen && 'cursor-pointer',
         ]"
         @click="openFromInput"
       >
@@ -450,7 +499,7 @@ function cellAriaLabel(cell: CalendarCell) {
           />
         </div>
 
-        <div v-if="!availableDates.length" class="py-6 text-center font-body text-[14px] text-[var(--color-ink-muted)]">
+        <div v-if="!isRangeMode && !availableDates.length" class="py-6 text-center font-body text-[14px] text-[var(--color-ink-muted)]">
           {{ t('Nenhuma data disponível') }}
         </div>
 
@@ -491,29 +540,29 @@ function cellAriaLabel(cell: CalendarCell) {
               >
                 <span>{{ cell.day }}</span>
                 <span
-                  v-if="cell.available && !cell.isSelected"
+                  v-if="cell.available && !cell.isSelected && !isRangeMode"
                   aria-hidden="true"
-                  class="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-[var(--color-accent)]"
+                  class="absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full"
+                  :class="difficultyDotClass(cell.difficulty)"
                 />
               </button>
             </div>
           </div>
         </div>
 
-        <div v-if="latestDate" class="flex items-center justify-between gap-2 border-t border-[var(--color-border-subtle)] pt-2">
-          <span class="inline-flex items-center gap-1.5 font-body text-[12px] text-[var(--color-ink-subtle)]">
-            <span class="size-2 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
-            {{ t('Disponível') }}
+        <div v-if="!isRangeMode" class="flex items-center justify-center gap-4 border-t border-[var(--color-border-subtle)] pt-2 font-body text-[12px] text-[var(--color-ink-muted)]">
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="size-2 rounded-full bg-[var(--color-success-ink)]" aria-hidden="true" />
+            {{ t('Fácil') }}
           </span>
-          <GameAction
-            variant="subtle"
-            size="sm"
-            class="!min-h-8 !px-2 !py-1 !text-[18px] !tracking-normal !text-[var(--color-accent-soft)]"
-            :disabled="modelValue === latestDate"
-            @click="selectLatest"
-          >
-            {{ t('Mais recente') }}
-          </GameAction>
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="size-2 rounded-full bg-[var(--color-warning-ink)]" aria-hidden="true" />
+            {{ t('Média') }}
+          </span>
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span class="size-2 rounded-full bg-[var(--color-danger-ink)]" aria-hidden="true" />
+            {{ t('Difícil') }}
+          </span>
         </div>
       </div>
     </template>

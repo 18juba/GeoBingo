@@ -5,6 +5,7 @@ import { difficulties, themeLabels, visibleGameThemes } from '#shared/game-theme
 import type { GameDifficulty, GameTheme } from '#shared/game-themes'
 import { difficultyBadgeTone, difficultyLabelKey } from '~/utils/game-rules'
 import { moveFocusByArrow } from '~/utils/keyboard'
+import { formatLocaleShortDate } from '~/utils/share'
 
 const choiceStyle = 'flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-[#42465e] bg-[var(--color-surface-card)] px-4 py-3 text-center hover:border-[#626b96] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)] aria-checked:border-[var(--color-accent)] aria-checked:bg-[var(--color-accent-bg)] aria-checked:text-[var(--color-accent-soft)] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-150 short-dialog:min-h-11 short-dialog:px-3 short-dialog:py-2'
 const difficultyTones: Record<GameDifficulty, 'neutral' | 'success' | 'warning' | 'danger'> = {
@@ -15,7 +16,7 @@ const difficultyTones: Record<GameDifficulty, 'neutral' | 'success' | 'warning' 
 }
 
 const open = defineModel<boolean>('open', { required: true })
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { read: readStoredName } = usePlayerName()
 const hasMultipleThemes = visibleGameThemes.length > 1
 const step = ref<'theme' | 'mode'>(hasMultipleThemes ? 'theme' : 'mode')
@@ -38,7 +39,10 @@ const resumeModality = ref<GameModality | null>(null)
 const resumeChallengeCode = ref('')
 const api = useGameApi()
 const { track } = useFunnelMetrics()
-const { dailyDifficulty, todayCompleted, countdown } = useDailyBoardStatus()
+const { dailyDate, dailyDifficulty, todayCompleted, countdown } = useDailyBoardStatus()
+const formattedTodayDate = computed(() =>
+  dailyDate.value ? formatLocaleShortDate(dailyDate.value, locale.value) : '',
+)
 const dailyDifficultyText = computed(() => {
   const key = difficultyLabelKey(dailyDifficulty.value)
   return key ? t(key) : ''
@@ -242,7 +246,10 @@ async function enter(resume = false) {
         code = created.code
         if (import.meta.client) {
           const shareUrl = `${window.location.origin}/game?d=${encodeURIComponent(code)}`
-          void navigator.clipboard?.writeText(shareUrl).catch(() => {})
+          const inviteText = storedName
+            ? t('{name} te desafiou no GeoBingo! Aceita a mesma cartela 3×3? #{code}', { name: storedName, code })
+            : t('Te desafio no GeoBingo! Aceita a mesma cartela 3×3? #{code}', { code })
+          void navigator.clipboard?.writeText(`${inviteText}\n${shareUrl}`).catch(() => {})
         }
       }
       open.value = false
@@ -332,29 +339,37 @@ async function enter(resume = false) {
         </div>
 
         <div
-          v-if="modality === 'daily' && (todayCompleted || dailyDifficultyText || countdown)"
-          class="flex flex-wrap items-center gap-2 font-body text-[14px] text-[var(--color-ink-muted)]"
+          v-if="modality === 'daily' && (formattedTodayDate || dailyDifficultyText || countdown || todayCompleted)"
+          class="flex flex-wrap items-center gap-x-3 gap-y-2 text-[22px] leading-none text-[var(--color-ink-soft)] tabular-nums"
         >
-          <span
-            v-if="todayCompleted"
-            class="inline-flex items-center gap-1 text-[var(--color-success-ink)]"
-          >
-            <UIcon name="i-pixelarticons-check" class="size-4 shrink-0" aria-hidden="true" />
-            {{ t('Concluída') }}
+          <span v-if="formattedTodayDate" class="inline-flex items-center gap-1.5">
+            <UIcon name="i-pixelarticons-calendar" class="size-5 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+            <span>{{ formattedTodayDate }}</span>
           </span>
-          <span v-if="todayCompleted && (dailyDifficultyText || countdown)" aria-hidden="true" class="text-[var(--color-ink-subtle)]">·</span>
           <UiBadge
             v-if="dailyDifficultyText"
             :tone="difficultyBadgeTone(dailyDifficulty)"
-            size="sm"
-            class="!font-body"
+            size="md"
+            class="!px-2.5 !py-1 !text-[20px] !leading-none"
           >
-            {{ t('Hoje: {difficulty}', { difficulty: dailyDifficultyText }) }}
+            {{ dailyDifficultyText }}
           </UiBadge>
-          <span v-if="dailyDifficultyText && countdown" aria-hidden="true" class="text-[var(--color-ink-subtle)]">·</span>
-          <span v-if="countdown" class="inline-flex items-center gap-1 tabular-nums">
-            <UIcon name="i-pixelarticons-clock" class="size-4 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
-            {{ countdown }}
+          <span
+            v-if="countdown"
+            class="inline-flex items-center gap-1.5 text-[var(--color-ink-muted)]"
+            :title="t('Próxima em {time}', { time: countdown })"
+            :aria-label="t('Próxima em {time}', { time: countdown })"
+          >
+            <UIcon name="i-pixelarticons-clock" class="size-5 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
+            <span>{{ countdown }}</span>
+          </span>
+          <span
+            v-if="todayCompleted"
+            class="inline-flex items-center gap-1 text-[var(--color-success-ink)]"
+            :title="t('Cartela de hoje concluída')"
+          >
+            <UIcon name="i-pixelarticons-check" class="size-5 shrink-0" aria-hidden="true" />
+            <span>{{ t('Concluída') }}</span>
           </span>
         </div>
 

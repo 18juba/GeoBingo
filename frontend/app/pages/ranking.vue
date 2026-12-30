@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { GameTheme } from '#shared/game-themes'
+import type { GameDifficulty, GameTheme } from '#shared/game-themes'
 import type { Leaderboard } from '#shared/game-contract'
 import { SITE_URL, buildPageJsonLd } from '#shared/seo'
 import { durationLabel } from '~/utils/game-display'
@@ -13,6 +13,7 @@ const { publishedFor } = usePlayerName()
 const api = useGameApi()
 const theme = ref<GameTheme>('geography')
 const dates = ref<string[]>([])
+const dateDifficulties = ref<Record<string, GameDifficulty>>({})
 const selectedDate = ref('')
 const dateQuery = ref('')
 const datePickerRef = ref<{ focus: () => void }>()
@@ -63,6 +64,7 @@ async function loadDates() {
     const result = await api.dates(theme.value, controller.signal)
     if (!controller.signal.aborted) {
       dates.value = result.dates
+      dateDifficulties.value = result.difficulties ?? {}
     }
   } catch {
     // Non-blocking: today's leaderboard still loads without archive dates.
@@ -165,6 +167,7 @@ onBeforeUnmount(() => {
             :model-value="selectedDate || day"
             v-model:query="dateQuery"
             :available-dates="dates"
+            :date-difficulties="dateDifficulties"
             :placeholder="t('Data')"
             :aria-label="t('Filtrar ranking por data')"
             :disabled="loading"

@@ -53,6 +53,12 @@ const difficultyBadges = computed(() => [
   { key: 'hard', label: t('Difícil'), done: difficultyWins.value.hard },
   { key: 'all', label: t('Todas as dificuldades'), done: allDifficulties.value },
 ])
+const territoryAchievements = computed(() =>
+  groupAchievements.value.filter(g => g.slug === 'independent' || g.slug === 'non-independent'),
+)
+const allianceAchievements = computed(() =>
+  groupAchievements.value.filter(g => g.slug !== 'independent' && g.slug !== 'non-independent'),
+)
 
 const query = ref('')
 const selectedContinents = ref<string[]>([])
@@ -321,7 +327,7 @@ watch(locale, () => {
         <div>
           <h1 class="text-[clamp(40px,5.6vw,62px)] leading-[1.05] font-normal">{{ t('Passaporte') }}</h1>
           <p class="mt-1 font-body text-[15px] text-[var(--color-ink-muted)]">
-            {{ t('Acerte países nas partidas para carimbar sua bandeira e desbloquear curiosidades.') }}
+            {{ t('Acerte territórios nas partidas para carimbar sua bandeira e desbloquear curiosidades.') }}
           </p>
         </div>
         <div class="flex items-center gap-3">
@@ -340,8 +346,8 @@ watch(locale, () => {
           variant="search"
           size="sm"
           leading-icon="i-pixelarticons-search"
-          :aria-label="t('Buscar país')"
-          :placeholder="t('Buscar país')"
+          :aria-label="t('Buscar território')"
+          :placeholder="t('Buscar território')"
           clearable
           :clear-label="t('Limpar busca')"
           wrapper-class="min-w-0 flex-1"
@@ -359,68 +365,88 @@ watch(locale, () => {
           @click="view = view === 'countries' ? 'badges' : 'countries'"
         >
           <UIcon :name="view === 'countries' ? 'i-pixelarticons-trophy' : 'i-pixelarticons-flag'" class="size-4 shrink-0" aria-hidden="true" />
-          <span>{{ t(view === 'countries' ? 'Ver selos' : 'Ver países') }}</span>
+          <span>{{ t(view === 'countries' ? 'Ver selos' : 'Ver territórios') }}</span>
         </GameAction>
       </div>
 
-      <section v-if="view === 'badges'" class="grid gap-6 border-t border-[var(--color-border-subtle)]/80 pt-5">
-        <p v-if="passportProgress.suggestedGoal" class="flex items-center gap-2 font-body text-[15px] text-[var(--color-ink-soft)]">
-          <ContinentIcon :continent="passportProgress.suggestedGoal.continent" class="size-5 shrink-0 text-[var(--color-accent)]" />
+      <section v-if="view === 'badges'" class="grid gap-7 border-t border-[var(--color-border-subtle)]/80 pt-6">
+        <p v-if="passportProgress.suggestedGoal" class="flex items-center gap-2.5 text-[24px] leading-snug text-[var(--color-ink-soft)]">
+          <ContinentIcon :continent="passportProgress.suggestedGoal.continent" class="size-6 shrink-0 text-[var(--color-accent)]" />
           <span>
             <strong class="font-normal text-[var(--color-accent)]">{{ t('Meta sugerida') }}:</strong>
             {{ t(
               passportProgress.suggestedGoal.remaining === 1
-                ? 'Falta 1 país para completar {continent}'
-                : 'Faltam {count} países para completar {continent}',
+                ? 'Falta 1 território para completar {continent}'
+                : 'Faltam {count} territórios para completar {continent}',
               { count: passportProgress.suggestedGoal.remaining, continent: t(passportProgress.suggestedGoal.continent) },
             ) }}
           </span>
         </p>
 
-        <div class="grid gap-2">
-          <h2 class="font-body text-[12px] tracking-[0.06em] uppercase text-[var(--color-ink-subtle)]">{{ t('Continentes') }}</h2>
-          <div class="flex flex-wrap gap-x-5 gap-y-2 font-body text-[14px]">
+        <div class="grid gap-3">
+          <h2 class="font-body text-[14px] tracking-[0.06em] uppercase text-[var(--color-ink-subtle)]">{{ t('Continentes') }}</h2>
+          <div class="flex flex-wrap gap-x-7 gap-y-3 text-[23px] leading-none">
             <span
               v-for="badge in passportProgress.continents"
               :key="badge.continent"
-              class="inline-flex items-center gap-1.5"
+              class="inline-flex items-center gap-2"
               :class="badge.completed ? 'text-[var(--color-success-ink)]' : 'text-[var(--color-ink-muted)]'"
             >
-              <ContinentIcon :continent="badge.continent" class="size-4 shrink-0" />
+              <ContinentIcon :continent="badge.continent" class="size-6 shrink-0" />
               <span>{{ t(badge.continent) }}</span>
-              <span class="text-[12px] opacity-75 tabular-nums">{{ badge.unlocked }}/{{ badge.total }}</span>
-              <UIcon v-if="badge.completed" name="i-pixelarticons-check" class="size-3.5 shrink-0" aria-hidden="true" />
+              <span class="text-[19px] opacity-80 tabular-nums">{{ badge.unlocked }}/{{ badge.total }}</span>
+              <UIcon v-if="badge.completed" name="i-pixelarticons-check" class="size-5 shrink-0" aria-hidden="true" />
             </span>
           </div>
         </div>
 
-        <div class="grid gap-2 border-t border-[var(--color-border-subtle)]/50 pt-4">
-          <h2 class="font-body text-[12px] tracking-[0.06em] uppercase text-[var(--color-ink-subtle)]">{{ t('Dificuldades') }}</h2>
-          <div class="flex flex-wrap gap-x-5 gap-y-2 font-body text-[14px]">
+        <div v-if="territoryAchievements.length" class="grid gap-3 border-t border-[var(--color-border-subtle)]/50 pt-5">
+          <h2 class="font-body text-[14px] tracking-[0.06em] uppercase text-[var(--color-ink-subtle)]">{{ t('Países e territórios') }}</h2>
+          <div class="flex flex-wrap gap-x-7 gap-y-3 text-[23px] leading-none">
+            <span
+              v-for="group in territoryAchievements"
+              :key="group.slug"
+              class="inline-flex items-center gap-2"
+              :class="group.completed ? 'text-[var(--color-success-ink)]' : 'text-[var(--color-ink-muted)]'"
+            >
+              <UIcon
+                :name="group.completed ? 'i-pixelarticons-check' : 'i-pixelarticons-flag'"
+                class="size-6 shrink-0 opacity-85"
+                aria-hidden="true"
+              />
+              <span>{{ t(group.label) }}</span>
+              <span class="text-[19px] opacity-80 tabular-nums">{{ group.unlocked }}/{{ group.total }}</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="grid gap-3 border-t border-[var(--color-border-subtle)]/50 pt-5">
+          <h2 class="font-body text-[14px] tracking-[0.06em] uppercase text-[var(--color-ink-subtle)]">{{ t('Dificuldades') }}</h2>
+          <div class="flex flex-wrap gap-x-7 gap-y-3 text-[23px] leading-none">
             <span
               v-for="badge in difficultyBadges"
               :key="badge.key"
-              class="inline-flex items-center gap-1.5"
+              class="inline-flex items-center gap-2"
               :class="badge.done ? 'text-[var(--color-success-ink)]' : 'text-[var(--color-ink-subtle)]'"
             >
-              <UIcon :name="badge.done ? 'i-pixelarticons-check' : 'i-pixelarticons-lock'" class="size-4 shrink-0" aria-hidden="true" />
+              <UIcon :name="badge.done ? 'i-pixelarticons-check' : 'i-pixelarticons-lock'" class="size-6 shrink-0" aria-hidden="true" />
               <span>{{ badge.label }}</span>
             </span>
           </div>
         </div>
 
-        <div v-if="groupAchievements.length" class="grid gap-2 border-t border-[var(--color-border-subtle)]/50 pt-4">
-          <h2 class="font-body text-[12px] tracking-[0.06em] uppercase text-[var(--color-ink-subtle)]">{{ t('Grupos e alianças') }}</h2>
-          <div class="flex flex-wrap gap-x-5 gap-y-2 font-body text-[14px]">
+        <div v-if="allianceAchievements.length" class="grid gap-3 border-t border-[var(--color-border-subtle)]/50 pt-5">
+          <h2 class="font-body text-[14px] tracking-[0.06em] uppercase text-[var(--color-ink-subtle)]">{{ t('Grupos e alianças') }}</h2>
+          <div class="flex flex-wrap gap-x-7 gap-y-3 text-[23px] leading-none">
             <span
-              v-for="group in groupAchievements"
+              v-for="group in allianceAchievements"
               :key="group.slug"
-              class="inline-flex items-center gap-1.5"
+              class="inline-flex items-center gap-2"
               :class="group.completed ? 'text-[var(--color-success-ink)]' : 'text-[var(--color-ink-muted)]'"
             >
-              <UIcon :name="group.completed ? 'i-pixelarticons-check' : 'i-pixelarticons-shield'" class="size-4 shrink-0 opacity-80" aria-hidden="true" />
+              <UIcon :name="group.completed ? 'i-pixelarticons-check' : 'i-pixelarticons-shield'" class="size-6 shrink-0 opacity-85" aria-hidden="true" />
               <span>{{ t(group.label) }}</span>
-              <span class="text-[12px] opacity-75 tabular-nums">{{ group.unlocked }}/{{ group.total }}</span>
+              <span class="text-[19px] opacity-80 tabular-nums">{{ group.unlocked }}/{{ group.total }}</span>
             </span>
           </div>
         </div>
@@ -472,7 +498,7 @@ watch(locale, () => {
           :class="country.discovered
             ? 'cursor-pointer border-[var(--color-success-border)]/75 bg-[var(--color-surface-elevated)] hover:border-[var(--color-accent)] hover:bg-[var(--color-surface-hover)] motion-safe:active:scale-[0.98]'
             : 'cursor-default border-[var(--color-border-subtle)] bg-[var(--color-surface)]/70 opacity-60'"
-          :aria-label="country.discovered ? `${country.displayName} · ${t('Ver curiosidades')}` : `${t('País bloqueado')} · ${t(country.continent)}`"
+          :aria-label="country.discovered ? `${country.displayName} · ${t('Ver curiosidades')}` : `${t('Território bloqueado')} · ${t(country.continent)}`"
           @focus="country.discovered && (activeCountryId = country.id)"
           @click="openCountry(country)"
           @keydown="onGridKeydown($event, index)"
@@ -499,13 +525,13 @@ watch(locale, () => {
           </template>
         </button>
       </div>
-      <WorldNotice v-else role="status">{{ t('Nenhum país encontrado.') }}</WorldNotice>
+      <WorldNotice v-else role="status">{{ t('Nenhum território encontrado.') }}</WorldNotice>
       </template>
 
       <GameDialog
         v-model:open="dialogOpen"
         :title="activeCountry ? countryName(activeCountry.code, activeCountry.name) : t('Passaporte')"
-        :description="t('Curiosidades desbloqueadas sobre este país.')"
+        :description="t('Curiosidades desbloqueadas sobre este território.')"
         size="md"
         flow
       >

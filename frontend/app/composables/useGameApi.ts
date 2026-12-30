@@ -2,7 +2,8 @@ import type { AchievementsResponse, BackupCreated, BackupPayload, BackupRecord, 
 import type { GameTheme, GameDifficulty } from '#shared/game-themes'
 
 export function useGameApi() {
-  const dates = (theme: GameTheme = 'geography', signal?: AbortSignal) => $fetch<{ dates: string[] }>('/api/game/boards/dates', { query: { theme }, signal, retry: 0, timeout: 10000 })
+  const dates = (theme: GameTheme = 'geography', signal?: AbortSignal) =>
+    $fetch<{ dates: string[]; difficulties?: Record<string, GameDifficulty> }>('/api/game/boards/dates', { query: { theme }, signal, retry: 0, timeout: 10000 })
   const dailyStatus = (theme: GameTheme = 'geography', signal?: AbortSignal) =>
     $fetch<DailyBoardStatus>('/api/game/daily-status', { query: { theme }, signal, retry: 0, timeout: 10000 })
   const achievements = (theme: GameTheme, ids: string[], signal?: AbortSignal) =>

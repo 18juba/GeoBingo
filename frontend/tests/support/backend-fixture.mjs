@@ -211,7 +211,13 @@ const server = createServer(async (req, res) => {
 
   const [, , theme] = path.split('/')
   if (themes.includes(theme)) {
-    if (req.method === 'GET' && path.endsWith('/dates')) return reply(200, { theme, dates: [today, '2000-01-01', '2999-01-01'] })
+    if (req.method === 'GET' && path.endsWith('/dates')) {
+      return reply(200, {
+        theme,
+        dates: [today, '2000-01-01', '2999-01-01'],
+        difficulties: { [today]: 'easy', '2000-01-01': 'hard', '2999-01-01': 'medium' },
+      })
+    }
     if (req.method === 'GET' && path.endsWith('/daily/today')) {
       return reply(200, { id: 12, theme, play_date: today + 'T00:00:00Z', difficulty: 'easy', rows: theme === 'geography' ? rows : footballRows, columns: theme === 'geography' ? columns : footballColumns })
     }

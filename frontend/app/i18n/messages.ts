@@ -1003,6 +1003,14 @@ export const messages: Record<string, [string, string]> = {
     '¿Puedes superar mi tiempo de {time} en el cartón del {date} en GeoBingo?',
   ],
   'Desafio de {name}': ["{name}'s Challenge", 'Desafío de {name}'],
+  '{name} te desafiou no GeoBingo! Aceita a mesma cartela 3×3? #{code}': [
+    '{name} challenged you on GeoBingo! Want to play the same 3×3 board? #{code}',
+    '¡{name} te desafió en GeoBingo! ¿Aceptas jugar el mismo cartón 3×3? #{code}',
+  ],
+  'Te desafio no GeoBingo! Aceita a mesma cartela 3×3? #{code}': [
+    'I challenge you on GeoBingo! Want to play the same 3×3 board? #{code}',
+    '¡Te desafío en GeoBingo! ¿Aceptas jugar el mismo cartón 3×3? #{code}',
+  ],
   '{name} te desafiou na mesma cartela 3×3 do GeoBingo! Quem acertar mais países no menor tempo vence.': [
     '{name} challenged you on the same 3×3 GeoBingo board! Most correct countries in the fastest time wins.',
     '¡{name} te desafió en el mismo cartón 3×3 de GeoBingo! Quien acierte más países en el menor tiempo gana.',
@@ -1051,6 +1059,18 @@ export const messages: Record<string, [string, string]> = {
   ],
   'Ver selos': ['View badges', 'Ver sellos'],
   'Ver países': ['View countries', 'Ver países'],
+  'Ver territórios': ['View territories', 'Ver territorios'],
+  'Acerte territórios nas partidas para carimbar sua bandeira e desbloquear curiosidades.': [
+    'Guess territories correctly to stamp their flag and unlock facts.',
+    'Acierta territorios en las partidas para sellar su bandera y desbloquear curiosidades.',
+  ],
+  'Buscar território': ['Search territories', 'Buscar territorios'],
+  'Falta 1 território para completar {continent}': ['1 territory left to complete {continent}', 'Falta 1 territorio para completar {continent}'],
+  'Faltam {count} territórios para completar {continent}': ['{count} territories left to complete {continent}', 'Faltan {count} territorios para completar {continent}'],
+  'Território bloqueado': ['Locked territory', 'Territorio bloqueado'],
+  'Nenhum território encontrado.': ['No territories found.', 'No se encontraron territorios.'],
+  'Curiosidades desbloqueadas sobre este território.': ['Unlocked fun facts about this territory.', 'Curiosidades desbloqueadas sobre este territorio.'],
+  'Países e territórios': ['Countries and territories', 'Países y territorios'],
   'Crie ligas privadas com amigos no GeoBingo, compartilhe o link e dispute o ranking semanal das cartelas diárias.': [
     'Create private friend leagues on GeoBingo, share the invite link, and compete on the weekly daily-board leaderboard.',
     'Crea ligas privadas con amigos en GeoBingo, comparte el enlace y compite en la clasificación semanal de los cartones diarios.',
@@ -1064,6 +1084,10 @@ export const messages: Record<string, [string, string]> = {
   'Liga': ['League', 'Liga'],
   'Janela semanal: {start} – {end}': ['Weekly window: {start} – {end}', 'Ventana semanal: {start} – {end}'],
   'Copiar convite': ['Copy invite', 'Copiar invitación'],
+  'Entre na minha liga "{name}" no GeoBingo! #{code}': [
+    'Join my league "{name}" on GeoBingo! #{code}',
+    '¡Únete a mi liga "{name}" en GeoBingo! #{code}',
+  ],
   'Registrar vitória diária': ['Record daily win', 'Registrar victoria diaria'],
   'Entrar na liga': ['Join league', 'Unirse a la liga'],
   'Classificação semanal': ['Weekly standings', 'Clasificación semanal'],

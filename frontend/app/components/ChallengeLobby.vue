@@ -88,10 +88,17 @@ async function copyCode() {
   }
 }
 
+function challengeInviteMessage() {
+  const host = hostParticipant.value?.playerName?.trim()
+  return host
+    ? t('{name} te desafiou no GeoBingo! Aceita a mesma cartela 3×3? #{code}', { name: host, code: props.challenge.code })
+    : t('Te desafio no GeoBingo! Aceita a mesma cartela 3×3? #{code}', { code: props.challenge.code })
+}
+
 async function copyLink() {
   if (!props.shareUrl || !import.meta.client) return
   try {
-    await navigator.clipboard.writeText(props.shareUrl)
+    await navigator.clipboard.writeText(`${challengeInviteMessage()}\n${props.shareUrl}`)
     copiedLink.value = true
     copiedCode.value = false
     clearTimeout(copyLinkTimer)
@@ -107,6 +114,7 @@ async function shareLink() {
   try {
     await navigator.share({
       title: `GeoBingo · #${props.challenge.code}`,
+      text: challengeInviteMessage(),
       url: props.shareUrl,
     })
   } catch {
@@ -199,13 +207,13 @@ function submitJoin() {
           @click="selectCode"
         />
         <div ref="inviteActionsEl" class="flex flex-wrap gap-2" @keydown="moveFocusByArrow($event, inviteActionsEl, { orientation: 'horizontal' })">
-          <GameAction variant="board-primary" type="button" class="flex-1 sm:flex-none" @click="copyCode">
-            <UIcon :name="copiedCode ? 'i-pixelarticons-check' : 'i-pixelarticons-copy'" class="mr-1.5 size-4" aria-hidden="true" />
-            {{ t(copiedCode ? 'Código copiado!' : 'Copiar código') }}
-          </GameAction>
-          <GameAction variant="board" type="button" class="flex-1 sm:flex-none" @click="copyLink">
+          <GameAction variant="board-primary" type="button" class="flex-1 sm:flex-none" @click="copyLink">
             <UIcon :name="copiedLink ? 'i-pixelarticons-check' : 'i-pixelarticons-link'" class="mr-1.5 size-4" aria-hidden="true" />
             {{ t(copiedLink ? 'Link copiado!' : 'Copiar link') }}
+          </GameAction>
+          <GameAction variant="board" type="button" class="flex-1 sm:flex-none" @click="copyCode">
+            <UIcon :name="copiedCode ? 'i-pixelarticons-check' : 'i-pixelarticons-copy'" class="mr-1.5 size-4" aria-hidden="true" />
+            {{ t(copiedCode ? 'Código copiado!' : 'Copiar código') }}
           </GameAction>
           <GameAction v-if="canShare" variant="board" type="button" @click="shareLink">
             <UIcon name="i-pixelarticons-share" class="mr-1.5 size-4" aria-hidden="true" />

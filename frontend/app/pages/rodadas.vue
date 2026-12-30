@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { themeLabels, visibleGameThemes } from '#shared/game-themes'
-import type { GameTheme } from '#shared/game-themes'
+import type { GameDifficulty, GameTheme } from '#shared/game-themes'
 import { SITE_URL, buildPageJsonLd } from '#shared/seo'
 import { normalizeCountry } from '~/utils/countries'
 import { difficultyBadgeTone, difficultyLabelKey, localTodayISO } from '~/utils/game-rules'
@@ -32,6 +32,7 @@ const { dailyDifficulty } = useDailyBoardStatus()
 const theme = ref<GameTheme>('geography')
 const query = ref('')
 const dates = ref<string[]>([])
+const difficulties = ref<Record<string, GameDifficulty>>({})
 const selectedDate = ref('')
 const loading = ref(true)
 const error = ref(false)
@@ -59,11 +60,18 @@ const boards = computed(() => {
 })
 const visibleDate = computed(() => boards.value.includes(selectedDate.value) ? selectedDate.value : boards.value[0])
 const isTodaySelected = computed(() => Boolean(visibleDate.value && visibleDate.value === localTodayISO()))
-const selectedDifficultyText = computed(() => {
-  if (!isTodaySelected.value || theme.value !== 'geography') return ''
-  const key = difficultyLabelKey(dailyDifficulty.value)
+function difficultyForDate(date: string): GameDifficulty | null {
+  const fromList = difficulties.value[date]
+  if (fromList === 'easy' || fromList === 'medium' || fromList === 'hard') return fromList
+  if (date === localTodayISO() && theme.value === 'geography') return dailyDifficulty.value
+  return null
+}
+function difficultyName(date: string): string {
+  const key = difficultyLabelKey(difficultyForDate(date))
   return key ? t(key) : ''
-})
+}
+const selectedDifficulty = computed(() => visibleDate.value ? difficultyForDate(visibleDate.value) : null)
+const selectedDifficultyText = computed(() => visibleDate.value ? difficultyName(visibleDate.value) : '')
 const playButtonLabel = computed(() => {
   if (!visibleDate.value) return ''
   if (isTodaySelected.value) return t('Jogar cartela de hoje')
@@ -77,10 +85,14 @@ async function loadDates() {
   loading.value = true
   error.value = false
   dates.value = []
+  difficulties.value = {}
   selectedDate.value = ''
   try {
     const result = await api.dates(theme.value, controller.signal)
-    if (!controller.signal.aborted) dates.value = result.dates
+    if (!controller.signal.aborted) {
+      dates.value = result.dates
+      difficulties.value = result.difficulties ?? {}
+    }
   } catch {
     if (!controller.signal.aborted) error.value = true
   } finally {
@@ -167,6 +179,7 @@ onBeforeUnmount(() => {
           :model-value="visibleDate || ''"
           v-model:query="query"
           :available-dates="dates"
+          :date-difficulties="difficulties"
           :placeholder="t(showTheme ? 'Tema ou data' : 'Data')"
           :aria-label="t('Cartelas')"
           :disabled="loading"
@@ -195,7 +208,15 @@ onBeforeUnmount(() => {
                 <span class="max-w-[140px] text-[21px] text-[var(--color-accent)]">{{ formatDay(date, hasMultipleYears) }}</span>
                 <strong class="text-[26px] font-normal text-white">{{ t(themeLabels[theme]) }}</strong>
               </template>
-              <span aria-hidden="true" class="ml-auto text-[var(--color-accent)]">{{ visibleDate === date ? '▸' : '' }}</span>
+              <UiBadge
+                v-if="difficultyName(date)"
+                :tone="difficultyBadgeTone(difficultyForDate(date))"
+                size="sm"
+                class="ml-auto !font-body"
+              >
+                {{ difficultyName(date) }}
+              </UiBadge>
+              <span aria-hidden="true" class="text-[var(--color-accent)]" :class="!difficultyName(date) && 'ml-auto'">{{ visibleDate === date ? '▸' : '' }}</span>
             </button>
           </li>
         </ul>
@@ -219,7 +240,7 @@ onBeforeUnmount(() => {
               {{ showTheme ? t(themeLabels[theme]) : formatDay(visibleDate, true) }}
             </h2>
             <p v-if="showTheme" class="mt-1 text-[22px] text-[var(--color-ink-muted)]">{{ formatDay(visibleDate, true) }}</p>
-            <UiBadge v-if="selectedDifficultyText" :tone="difficultyBadgeTone(dailyDifficulty)" size="sm" class="mt-3 !font-body">
+            <UiBadge v-if="selectedDifficultyText" :tone="difficultyBadgeTone(selectedDifficulty)" size="md" class="mt-3 !px-3 !py-1 !text-[22px] !leading-none">
               {{ t('Dificuldade: {difficulty}', { difficulty: selectedDifficultyText }) }}
             </UiBadge>
           </header>

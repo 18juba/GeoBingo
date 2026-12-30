@@ -20,6 +20,7 @@ export interface UseChallengeRoomOptions {
 }
 
 export function useChallengeRoom(options: UseChallengeRoomOptions) {
+  const { t } = useI18n()
   const api = useGameApi()
   const { read: readStoredName, write: writeStoredName } = usePlayerName()
 
@@ -318,9 +319,18 @@ export function useChallengeRoom(options: UseChallengeRoomOptions) {
 
   async function copyChallengeLink() {
     const link = challengeShareUrl.value
-    if (!link || !import.meta.client) return
+    const code = activeCode.value
+    if (!link || !code || !import.meta.client) return
+    const host = (
+      challengeRoom.value?.participants.find(p => p.isHost)?.playerName
+      || challengeRoom.value?.participants.find(p => p.isSelf)?.playerName
+      || options.playerName.value
+    ).trim()
+    const message = host
+      ? t('{name} te desafiou no GeoBingo! Aceita a mesma cartela 3×3? #{code}', { name: host, code })
+      : t('Te desafio no GeoBingo! Aceita a mesma cartela 3×3? #{code}', { code })
     try {
-      await navigator.clipboard.writeText(link)
+      await navigator.clipboard.writeText(`${message}\n${link}`)
       copiedChallengeLink.value = true
       copiedChallengeCode.value = false
       clearTimeout(copyLinkTimer)
@@ -328,7 +338,7 @@ export function useChallengeRoom(options: UseChallengeRoomOptions) {
       copyLinkTimer = setTimeout(() => { copiedChallengeLink.value = false }, 2400)
     } catch {
       if (navigator.share) {
-        void navigator.share({ url: link }).catch(() => {})
+        void navigator.share({ text: message, url: link }).catch(() => {})
       }
     }
   }
