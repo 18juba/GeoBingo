@@ -967,6 +967,7 @@ export const messages: Record<string, [string, string]> = {
   'Cartela de hoje concluída': ["Today's board completed", 'Cartón de hoy completado'],
   'Hoje: {difficulty}': ['Today: {difficulty}', 'Hoy: {difficulty}'],
   'Próxima em {time}': ['Next in {time}', 'Próximo en {time}'],
+  'Termina em {time}': ['Ends in {time}', 'Termina en {time}'],
   'Próxima cartela em {time}': ['Next board in {time}', 'Próximo cartón en {time}'],
   'Dificuldade: {difficulty}': ['Difficulty: {difficulty}', 'Dificultad: {difficulty}'],
   'Exemplos válidos:': ['Valid examples:', 'Ejemplos válidos:'],

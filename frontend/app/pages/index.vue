@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { GUIDE_PATHS, SITE_URL, buildHomeJsonLd } from '#shared/seo'
-import { difficultyLabelKey } from '~/utils/game-rules'
 import { focusableItems, moveFocusByArrow, shouldIgnoreGlobalKey } from '~/utils/keyboard'
 
 const { t, locale } = useI18n()
@@ -14,7 +13,7 @@ usePageSeo({
   ogImageAlt: () => t('GeoBingo — Jogo diário de geografia em grade 3×3 com bandeiras em pixel art'),
   jsonLd: () => buildHomeJsonLd(locale.value, baseUrl),
 })
-const { dailyDifficulty, countdown, currentStreak, todayScore } = useDailyBoardStatus()
+const { countdown, currentStreak, todayScore } = useDailyBoardStatus()
 const introOpen = ref(false)
 const creditsOpen = ref(false)
 const shortcutsOpen = useState('shortcuts-open', () => false)
@@ -25,8 +24,7 @@ const playStatus = computed(() => {
   if (todayScore.value !== null) {
     return countdown.value ? `${todayScore.value}/9 · ${t('Próxima em {time}', { time: countdown.value })}` : `${todayScore.value}/9`
   }
-  const difficulty = difficultyLabelKey(dailyDifficulty.value)
-  return difficulty ? `${t('Cartela do dia')} · ${t(difficulty)}` : ''
+  return countdown.value ? `${t('Cartela do dia')} · ${t('Termina em {time}', { time: countdown.value })}` : t('Cartela do dia')
 })
 
 const rowItemSelector = 'button:not(:disabled):not([tabindex="-1"]), a[href]'
