@@ -118,6 +118,21 @@ body {
   .intro-step-leave-to { opacity: 0; transform: translateY(-8px); }
 }
 
+@keyframes menu-border-beam {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-play-beam {
+    animation: menu-border-beam 10s linear infinite;
+  }
+}
+
 :root[data-reduced-motion='true'] *,
 :root[data-reduced-motion='true'] *::before,
 :root[data-reduced-motion='true'] *::after {
